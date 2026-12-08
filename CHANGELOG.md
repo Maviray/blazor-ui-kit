@@ -2,7 +2,23 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
-## 0.3.0 (unreleased)
+## 0.2.12 (2026-12-08)
+
+### Fixed
+
+- Date inputs: a read-only field's calendar button is disabled and gray, as on a disabled field. It opened the calendar
+  and let the user pick a new date.
+
+## 0.2.11 (2026-11-14)
+
+No code changes.
+
+- The packages declare their license with the `MIT` license expression, so package feeds show it. `LICENSE.txt` still
+  ships in each package, and the copyright reads 2025-2026.
+- The package README describes the components and how to install the packages from GitHub Packages.
+- The Claude Code skills for using these libraries ship as the `maviray-material` plugin.
+
+## 0.2.10 (2026-11-11)
 
 ### Upgrade notes
 
@@ -45,8 +61,6 @@ Check these when you update an app:
   and null values sort after all values when ascending (first when descending, which reverses the order).
 - Popups listen for outside clicks only while open.
 - Date inputs: trimming reports no warnings for their JavaScript callbacks.
-- Date inputs: a read-only field's calendar button is disabled and gray, as on a disabled field. It opened the calendar
-  and let the user pick a new date.
 
 ### Performance
 
