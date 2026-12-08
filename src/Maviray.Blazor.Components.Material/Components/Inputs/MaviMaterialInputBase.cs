@@ -795,9 +795,14 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
         return $"absolute flex {GetIconTopOffset()} -translate-y-1/2 left-3 pointer-events-none transition-colors duration-200 z-10 {color}";
     }
 
-    protected virtual string GetEndIconClass()
+    protected virtual string GetEndIconClass() => BuildEndIconClass(Disabled || EndIconDisabled);
+
+    /// <summary>
+    ///     Classes for a button at the end of the field. A disabled button is gray and shows the not-allowed cursor.
+    /// </summary>
+    protected string BuildEndIconClass(bool isDisabled)
     {
-        var state = Disabled || EndIconDisabled
+        var state = isDisabled
             ? "cursor-not-allowed text-black/[0.38]"
             : $"cursor-pointer hover:bg-black/[0.04] active:bg-black/[0.1] {GetAccentTextColor()}";
 

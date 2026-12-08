@@ -248,7 +248,8 @@ Floating-label date field that by default opens a custom calendar picker.
 | `FormatCulture` | `CultureInfo?` | `CultureInfo.CurrentCulture` | Parse/format culture of the typed and displayed date. |
 | `UseCalendarPicker` | `bool` | `true` | Use the custom calendar; `false` = plain text input with parsing. |
 
-Parses many common date formats; shows a calendar icon that toggles the picker.
+Parses many common date formats; shows a calendar icon that toggles the picker. On a
+`Disabled` or `Readonly` field the icon is disabled and the calendar does not open.
 
 ### MaviDatePicker  (standalone calendar; `MaviComponentBase`)
 

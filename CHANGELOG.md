@@ -45,6 +45,8 @@ Check these when you update an app:
   and null values sort after all values when ascending (first when descending, which reverses the order).
 - Popups listen for outside clicks only while open.
 - Date inputs: trimming reports no warnings for their JavaScript callbacks.
+- Date inputs: a read-only field's calendar button is disabled and gray, as on a disabled field. It opened the calendar
+  and let the user pick a new date.
 
 ### Performance
 
