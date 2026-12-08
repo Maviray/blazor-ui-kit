@@ -54,10 +54,10 @@
         @if (UseCalendarPicker && string.IsNullOrEmpty(EndIcon))
         {
             <button type="button"
-                    class="@GetEndIconClass()"
+                    class="@GetCalendarButtonClass()"
                     @onclick="ToggleCalendar"
                     @onclick:stopPropagation="true"
-                    disabled="@Disabled"
+                    disabled="@(!CanOpenCalendar)"
                     title="Open calendar"
                     aria-label="Open calendar"
                     tabindex="-1">

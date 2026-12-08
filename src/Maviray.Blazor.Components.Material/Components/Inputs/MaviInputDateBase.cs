@@ -34,6 +34,17 @@ public abstract class MaviInputDateBase<TValue,
 
     protected CultureInfo CurrentCulture => FormatCulture ?? CultureInfo.CurrentCulture;
 
+    /// <summary>
+    ///     The calendar opens only on a field the user can edit, so a disabled or read-only field offers no way to
+    ///     pick a new date.
+    /// </summary>
+    protected bool CanOpenCalendar => UseCalendarPicker && !Disabled && !Readonly;
+
+    /// <summary>
+    ///     Classes for the calendar button, styled as disabled when the calendar cannot open.
+    /// </summary>
+    protected string GetCalendarButtonClass() => BuildEndIconClass(!CanOpenCalendar);
+
     #endregion
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -224,7 +235,7 @@ public abstract class MaviInputDateBase<TValue,
             Logger?.LogDebugLifeCycle(Id, GetType());
         }
 
-        if (UseCalendarPicker && !Disabled && !Readonly)
+        if (CanOpenCalendar)
         {
             _isCalendarOpen = !_isCalendarOpen;
         }
@@ -232,7 +243,7 @@ public abstract class MaviInputDateBase<TValue,
 
     protected void ToggleCalendar()
     {
-        if (!Disabled)
+        if (CanOpenCalendar)
         {
             _isCalendarOpen = !_isCalendarOpen;
         }
