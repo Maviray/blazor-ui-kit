@@ -2,6 +2,10 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## 0.3.0 (2026-12-08)
+
+No code changes: the same code as 0.2.12. This release was meant to be 0.2.13 and got a new minor version by mistake.
+
 ## 0.2.12 (2026-12-08)
 
 ### Fixed
