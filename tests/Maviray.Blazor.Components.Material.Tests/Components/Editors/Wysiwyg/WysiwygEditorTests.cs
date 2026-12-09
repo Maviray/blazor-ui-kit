@@ -7,6 +7,8 @@ namespace Maviray.Blazor.Components.Material.Tests.Components.Editors.Wysiwyg;
 
 public class WysiwygEditorTests : ComponentTestBase
 {
+    private const string STORED_HTML = "<p>stored</p>";
+
     public WysiwygEditorTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -363,5 +365,119 @@ public class WysiwygEditorTests : ComponentTestBase
         var cut = Render<WysiwygEditor>(p => p.Add(x => x.Title, "Bio editor"));
 
         cut.Find("[data-mavi-wysiwyg-surface]").GetAttribute("aria-label").Should().Be("Bio editor");
+    }
+
+    // Start-up: the surface renders empty and receives Content only after "initialize" and "setHtml".
+    // A planned JS call without a result stays pending, which holds the editor in that window.
+
+    [Fact]
+    public async Task GetContentAsync_WhileEditorStarts_ReturnsContent()
+    {
+        JSInterop.SetupVoid("initialize", _ => true);
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult(string.Empty);
+
+        var cut = Render<WysiwygEditor>(p => p.Add(x => x.Content, STORED_HTML));
+
+        (await cut.Instance.GetContentAsync()).Should().Be(STORED_HTML);
+    }
+
+    [Fact]
+    public async Task Save_WhileEditorStarts_SavesContent_AndKeepsTheBoundValue()
+    {
+        JSInterop.SetupVoid("initialize", _ => true);
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult(string.Empty);
+        string? saved = null;
+        var changes = new List<string?>();
+
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add))
+            .Add(x => x.ShowSaveButton, true)
+            .Add(x => x.OnSave, EventCallback.Factory.Create<string>(this, v => saved = v)));
+
+        await cut.Find("[data-mavi-wysiwyg-save]").ClickAsync(new());
+
+        saved.Should().Be(STORED_HTML);
+        changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CodeView_WhileEditorStarts_ShowsContent_AndSwitchingBackKeepsIt()
+    {
+        JSInterop.SetupVoid("initialize", _ => true);
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult(string.Empty);
+        var changes = new List<string?>();
+
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+        cut.Find("[data-mavi-wysiwyg-codearea]").GetAttribute("value").Should().Be(STORED_HTML);
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        changes.Should().BeEmpty();
+        (await cut.Instance.GetContentAsync()).Should().Be(STORED_HTML);
+    }
+
+    [Fact]
+    public async Task GetContentAsync_ReadsTheSurface_OnceStartupHasWrittenContent()
+    {
+        var writeStored = JSInterop.SetupVoid("setHtml", _ => true);
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>typed</p>");
+
+        var cut = Render<WysiwygEditor>(p => p.Add(x => x.Content, STORED_HTML));
+
+        (await cut.Instance.GetContentAsync()).Should().Be(STORED_HTML);
+
+        writeStored.SetVoidResult();
+        string? html = null;
+        await cut.InvokeAsync(async () => html = await cut.Instance.GetContentAsync());
+
+        html.Should().Be("<p>typed</p>");
+    }
+
+    [Fact]
+    public async Task Blur_WhileStartupWritesContent_KeepsTheBoundValue()
+    {
+        JSInterop.SetupVoid("setHtml", _ => true);
+        var changes = new List<string?>();
+
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+
+        // The browser reports the still-empty surface when it loses focus.
+        await cut.InvokeAsync(() => cut.Instance.OnEditorBlurAsync(string.Empty));
+
+        changes.Should().BeEmpty();
+        (await cut.Instance.GetContentAsync()).Should().Be(STORED_HTML);
+    }
+
+    [Fact]
+    public async Task SetContentAsync_WhileStartupWritesContent_LeavesTheNewContentOnTheSurface()
+    {
+        var writeStored = JSInterop.SetupVoid("setHtml", call => Equals(call.Arguments[1], STORED_HTML));
+        var cut = Render<WysiwygEditor>(p => p.Add(x => x.Content, STORED_HTML));
+
+        await cut.InvokeAsync(() => cut.Instance.SetContentAsync("<p>new</p>"));
+        writeStored.SetVoidResult();
+        await cut.InvokeAsync(() => { });
+
+        JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>new</p>");
+    }
+
+    [Fact]
+    public async Task Dispose_WhileEditorStarts_DisposesTheModule_AndStopsStartup()
+    {
+        var initialize = JSInterop.SetupVoid("initialize", _ => true);
+        var cut = Render<WysiwygEditor>(p => p.Add(x => x.Content, STORED_HTML));
+
+        await DisposeComponentsAsync();
+        initialize.SetVoidResult();
+        await cut.InvokeAsync(() => { });
+
+        JSInterop.Invocations.Identifiers.Should().Contain("dispose").And.NotContain("setHtml");
     }
 }
