@@ -67,7 +67,7 @@ Block styles are `WysiwygBlockStyle.All` (Normal, Heading 1–6, Quote, Code).
 
 | Method | Purpose |
 |--------|---------|
-| `Task<string> GetContentAsync()` | Current HTML of the surface, sanitized. |
+| `Task<string> GetContentAsync()` | Current HTML of the surface, sanitized. While the editor starts, the `Content` it was given. |
 | `Task<string> GetTextAsync()` | Current plain text (no markup). |
 | `Task SetContentAsync(string? html)` | Sanitize the HTML, replace the content and raise `ContentChanged`. |
 | `Task ClearAsync()` | Clear all content. |

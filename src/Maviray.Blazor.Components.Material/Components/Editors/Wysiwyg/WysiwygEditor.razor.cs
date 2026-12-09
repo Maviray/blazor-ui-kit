@@ -15,7 +15,12 @@ public partial class WysiwygEditor : IAsyncDisposable
         "./_content/Maviray.Blazor.Components.Material/js/maviWysiwygJsInterop.js";
 
     private ElementReference _surfaceRef;
+
+    // Set only once start-up has written Content to the surface, so every "_jsModule is null" check also covers
+    // start-up: reads return Content and commands do nothing. _importedModule is kept for disposal.
     private IJSObjectReference? _jsModule;
+    private IJSObjectReference? _importedModule;
+    private bool _disposed;
     private DotNetObjectReference<WysiwygEditor>? _dotNetRef;
     private readonly OutsideClickListener _outsideClick = new();
     private IHtmlSanitizer _sanitizer = WysiwygHtmlSanitizer.Default;
@@ -101,14 +106,7 @@ public partial class WysiwygEditor : IAsyncDisposable
 
         if (firstRender)
         {
-            _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", JsModulePath);
-            _dotNetRef = DotNetObjectReference.Create(this);
-            await _jsModule.InvokeVoidAsync("initialize", _surfaceRef, _dotNetRef);
-
-            if (!string.IsNullOrEmpty(Content))
-            {
-                await _jsModule.InvokeVoidAsync("setHtml", _surfaceRef, Sanitize(Content));
-            }
+            await StartEditorAsync(JsRuntime);
         }
 
         var jsRuntime = JsRuntime;
@@ -118,6 +116,38 @@ public partial class WysiwygEditor : IAsyncDisposable
             () => _openPopover is not null,
             () => jsRuntime.InvokeVoidAsync(JsInteropConstants.REGISTER_OUT_OF_FOCUS_CALLBACK_LISTENER, Id, _dotNetRef, nameof(HandleOutsideClick)),
             () => jsRuntime.InvokeVoidAsync(JsInteropConstants.UN_REGISTER_OUT_OF_FOCUS_CALLBACK_LISTENER, Id));
+    }
+
+    /// <summary>
+    ///     Imports the script, connects the surface and writes Content to it. The surface renders empty, so the module is
+    ///     published to <see cref="_jsModule" /> only at the end, once the surface holds Content.
+    /// </summary>
+    private async Task StartEditorAsync(IJSRuntime jsRuntime)
+    {
+        var module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", JsModulePath);
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        _importedModule = module;
+        _dotNetRef = DotNetObjectReference.Create(this);
+        await module.InvokeVoidAsync("initialize", _surfaceRef, _dotNetRef);
+
+        // SetContentAsync can change Content while a call is in flight, so write until the surface holds the latest.
+        var written = string.Empty;
+
+        while (!_disposed && !string.Equals(written, Content ?? string.Empty, StringComparison.Ordinal))
+        {
+            written = Content ?? string.Empty;
+            await module.InvokeVoidAsync("setHtml", _surfaceRef, Sanitize(written));
+        }
+
+        if (!_disposed)
+        {
+            _jsModule = module;
+        }
     }
 
     private bool IsInteractive => !ReadOnly && !Disabled;
@@ -218,6 +248,12 @@ public partial class WysiwygEditor : IAsyncDisposable
     [JSInvokable]
     public async Task OnEditorBlurAsync(string html)
     {
+        // Until start-up has written Content, the surface is empty and does not hold the content.
+        if (_jsModule is null)
+        {
+            return;
+        }
+
         await UpdateContentAsync(html);
     }
 
@@ -412,6 +448,8 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
+
         try
         {
             if (JsRuntime is not null && _outsideClick.IsAttached)
@@ -421,12 +459,13 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
         catch (JSDisconnectedException) { /* circuit gone */ }
 
-        if (_jsModule is not null)
+        // Also when start-up was cut short and never published the module.
+        if (_importedModule is not null)
         {
             try
             {
-                await _jsModule.InvokeVoidAsync("dispose", _surfaceRef);
-                await _jsModule.DisposeAsync();
+                await _importedModule.InvokeVoidAsync("dispose", _surfaceRef);
+                await _importedModule.DisposeAsync();
             }
             catch (JSDisconnectedException) { /* circuit gone */ }
         }
