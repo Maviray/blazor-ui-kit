@@ -2,6 +2,14 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## Unreleased
+
+### Fixed
+
+- WysiwygEditor: while the editor starts, `GetContentAsync()`, the toolbar's Save and code view use the `Content` the
+  editor was given. They read the still-empty editing area, so a save in that moment stored empty content and cleared
+  the bound value. Leaving the editing area in that moment no longer clears it either.
+
 ## 0.3.0 (2026-12-08)
 
 No code changes: the same code as 0.2.12. This release was meant to be 0.2.13 and got a new minor version by mistake.
