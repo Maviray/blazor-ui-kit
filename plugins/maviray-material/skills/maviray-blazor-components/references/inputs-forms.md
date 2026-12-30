@@ -170,7 +170,9 @@ the role's fill.
 
 The group's element has `role="radiogroup"` and takes unmatched attributes;
 an `aria-label` or `aria-labelledby` names it instead of `Label`. The shown
-helper text is linked with `aria-describedby`.
+helper text is linked with `aria-describedby`. A `Readonly` group stays
+focusable and is marked with `aria-readonly`; clicks and keys don't change its
+selection.
 
 **`MaviRadioGroupItem<TValue>`**: `Label`, `OptionValue` (the item's value),
 plus standalone `Value`/`ValueChanged`/`Disabled`/`ElementSize`/`ThemeColorScheme`

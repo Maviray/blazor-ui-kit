@@ -147,7 +147,7 @@
             </MaviRadioGroup>
         </SampleExample>
 
-        <SampleExample Title="Read-only" Description="The selection is visible and the items aren't dimmed, but they are disabled: they can't be changed or focused." Code="@READONLY_CODE">
+        <SampleExample Title="Read-only" Description="The selection is visible and the items aren't dimmed. They take focus, but the user can't change the selection." Code="@READONLY_CODE">
             <MaviRadioGroup TValue="string"
                             @bind-Value="_selectedReadonly"
                             Readonly="true">
@@ -363,7 +363,8 @@
         "Space selects the focused item.",
         "Each item's `Label` is its accessible name, and the drawn circle gets a focus outline for keyboard users.",
         "The group has the `radiogroup` role. Its `Label` names it, unless you give it an `aria-label` or `aria-labelledby`, and its helper text is linked with `aria-describedby`.",
-        "The items of a disabled or read-only group are disabled, so Tab skips them."
+        "The items of a disabled group are disabled, so Tab skips them.",
+        "A read-only group takes focus and is marked with `aria-readonly`. The arrow keys move the focus between its items without selecting one."
     ];
 
     private static readonly Dictionary<string, string> GROUP_DESCRIPTIONS = new()
@@ -373,8 +374,7 @@
         ["Id"] = "The id of the group's element, also used as the `name` of its radio buttons. A unique one is generated when " +
                  "you don't set it.",
         ["Disabled"] = "Disables and dims every item.",
-        ["Readonly"] = "Stops the user from changing the selection. The items are disabled, so they can't be focused, but they " +
-                       "aren't dimmed.",
+        ["Readonly"] = "Stops the user from changing the selection. The items still take focus, and they aren't dimmed.",
         ["ElementSize"] = "The size of every item: small, regular or large. It replaces the items' own.",
         ["ThemeColorScheme"] = "The color of the selected item. It replaces the items' own.",
         ["Width"] = "CSS classes for the width of the element around the items.",

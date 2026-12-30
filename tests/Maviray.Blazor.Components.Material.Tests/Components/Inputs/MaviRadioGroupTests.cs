@@ -243,6 +243,43 @@ public class MaviRadioGroupTests : ComponentTestBase
     }
 
     [Fact]
+    public void ReadonlyGroup_RadiosStayFocusableAndTheGroupIsMarkedReadonly()
+    {
+        var cut = RenderGroup(p => p.Add(x => x.Value, "a").Add(x => x.Readonly, true));
+
+        cut.FindAll("input").Should().NotContain(i => i.HasAttribute("disabled"));
+        cut.Find("[role=radiogroup]").GetAttribute("aria-readonly").Should().Be("true");
+        RenderGroup().Find("[role=radiogroup]").HasAttribute("aria-readonly").Should().BeFalse();
+    }
+
+    // A click, Space and the arrow keys all reach a radio as a click. Cancelling it is what keeps the browser's
+    // checked radio in step with the value: once the change event is raised, the browser has already moved the check.
+    [Fact]
+    public void ReadonlyGroup_CancelsTheClickAndKeepsTheSelection()
+    {
+        var reported = new List<string?>();
+        var cut = RenderGroup(p => p
+            .Add(x => x.Value, "a")
+            .Add(x => x.ValueChanged, v => reported.Add(v))
+            .Add(x => x.Readonly, true));
+
+        cut.FindAll("input").Should().OnlyContain(i => i.HasAttribute("blazor:onclick:preventDefault"));
+        cut.FindAll("input")[1].Change(true);
+
+        reported.Should().BeEmpty();
+        cut.FindAll("input").Select(i => i.HasAttribute("checked")).Should().Equal(true, false);
+        RenderGroup().FindAll("input").Should().NotContain(i => i.HasAttribute("blazor:onclick:preventDefault"));
+    }
+
+    [Fact]
+    public void DisabledGroup_RadiosAreDisabled()
+    {
+        var cut = RenderGroup(p => p.Add(x => x.Disabled, true).Add(x => x.Readonly, true));
+
+        cut.FindAll("input").Should().OnlyContain(i => i.HasAttribute("disabled"));
+    }
+
+    [Fact]
     public void UsesRoleTokensOnly()
     {
         foreach (var scheme in Enum.GetValues<ThemeColorScheme>())
