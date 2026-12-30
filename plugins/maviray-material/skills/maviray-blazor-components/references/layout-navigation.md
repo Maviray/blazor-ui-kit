@@ -205,7 +205,10 @@ the browser, which loads the page. Clicking a link
 doesn't set `Selected` (the address decides which link is current); items
 without `NavigateTo` are marked `Selected` when clicked. The menu removes that
 mark of its own when a link is clicked or the address becomes a link's, so the
-link is current again; a `Selected` the app set stays and takes precedence. Count pills
+link is current again; a `Selected` the app set stays and takes precedence. A
+click on a group's header only opens or closes the group (one group is open at a
+time) and changes no `Selected`; a click on an item without `NavigateTo` inside
+it marks the group too. Count pills
 (`BadgeText`) use the role's tonal pair, or the fill pair in `DarkMode`.
 
 ### MaviDropDownMenu  (`MenuBase` : `MaviComponentBase`)
@@ -215,7 +218,9 @@ A menu button (WAI-ARIA APG) that opens a menu of `MenuItem`s. An item with
 handler must not call `NavigationManager.NavigateTo` for it (it would navigate
 twice); with `RequireFullPageReload` the link has `target="_top"` and the
 browser loads the page. A `Disabled` item can be focused but does nothing.
-A `Hidden` item is not shown, and a menu with nothing to show doesn't open.
+A `Hidden` item is not shown. While a menu has nothing to show (no items, or all
+`Hidden`), its button is disabled; the same goes for `MaviMenuPopup` without
+`Items`.
 Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
 to the next match. An item shows its `Icon`, its `BadgeText` pill in

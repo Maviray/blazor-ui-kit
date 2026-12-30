@@ -187,10 +187,10 @@
                                 class="@Tailwind.Theme.Typography.BODY_MEDIUM @Tailwind.Theme.Colors.Text.THEME_DEFAULT_NINE_TEXT @Tailwind.Theme.Colors.Background.THEME_DEFAULT_ONE_BG @Tailwind.Theme.Colors.Border.THEME_DEFAULT_THREE_BORDER border rounded-md px-2 py-1 cursor-pointer focus:ring-0 transition-shadow w-[70px]"
                                 @onchange="UpdatePageSize"
                                 title="@EffectiveParameters.SelectNumberOfRowsToDisplayText">
-                            <option value="10" selected="@(Collection?.PageSize == 10)">10</option>
-                            <option value="25" selected="@(Collection?.PageSize == 25)">25</option>
-                            <option value="50" selected="@(Collection?.PageSize == 50)">50</option>
-                            <option value="100" selected="@(Collection?.PageSize == 100)">100</option>
+                            @foreach (var size in PageSizeOptions)
+                            {
+                                <option @key="size" value="@size" selected="@(Collection?.PageSize == size)">@size</option>
+                            }
                         </select>
                     </div>
 

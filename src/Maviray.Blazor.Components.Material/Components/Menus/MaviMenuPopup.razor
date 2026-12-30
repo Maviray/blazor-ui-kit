@@ -17,7 +17,7 @@
     a link goes to its address instead, by itself: the menu only follows it for Space, which a link has no click for. A
     link that requires a full page reload has target="_top", so Blazor's router leaves it to the browser, and Ctrl or a
     middle click still opens it in a new tab. Escape closes the menu and focuses the button; Tab and a click outside
-    close it.
+    close it. Without items the button is disabled: there is nothing to open.
     A small script places the open menu from the button, where a scrolling container can't clip it; without the script,
     the menu's classes place it under or over the button.
 *@
@@ -25,12 +25,13 @@
     <button @ref="_triggerRef"
             id="@TriggerId"
             type="button"
-            class="@TriggerClass"
+            class="@CssManager.Combine(TriggerClass, DISABLED_TRIGGER_CLASS)"
             title="@Title"
             aria-label="@TriggerLabel"
             aria-haspopup="menu"
             aria-expanded="@(_isOpen ? "true" : "false")"
             aria-controls="@MenuId"
+            disabled="@(Items.Count == 0)"
             @onclick="ToggleMenu"
             @onfocus="AttachKeysAsync"
             @onkeydown="HandleTriggerKeyDown">
@@ -89,6 +90,9 @@
     // A pending focus on the button rather than on an item.
     private const int TRIGGER = -1;
 
+    // The look of the library's disabled buttons.
+    private const string DISABLED_TRIGGER_CLASS = "disabled:opacity-40 disabled:cursor-not-allowed";
+
     // The surface, and the items on it. Hover and focus change the background only, never the weight, so the text
     // doesn't move; keyboard focus also draws the library's focus outline.
     private const string MENU_CLASS = "absolute z-50 flex flex-col gap-0.5 rounded-lg border border-(--theme-default-three) bg-(--color-white) p-1 shadow-lg";
@@ -112,7 +116,7 @@
     private ListboxNavigator? _navigator;
     private DotNetObjectReference<MaviMenuPopup>? _dotNetRef;
 
-    /// <summary>The menu's items, in order.</summary>
+    /// <summary>The menu's items, in order. While there are none, the button is disabled.</summary>
     [Parameter]
     [EditorRequired]
     public IReadOnlyList<MenuPopupItem> Items { get; set; } = [];
@@ -244,8 +248,8 @@
 
         if (_isOpen && Items.Count == 0)
         {
-            // The items went away, and with them whatever had focus.
-            Close(focusTrigger: true);
+            // The items went away. The button can't take focus back: it is disabled now.
+            Close(focusTrigger: false);
         }
         else if (_isOpen)
         {

@@ -265,6 +265,15 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         }
     }
 
+    private static readonly int[] STANDARD_PAGE_SIZES = [10, 25, 50, 100];
+
+    // The sizes the rows-per-page list offers. The collection's own size is among them, or the list, which has no
+    // option for it, would show another number.
+    private protected IEnumerable<int> PageSizeOptions =>
+        Collection is { PageSize: > 0 } collection
+            ? STANDARD_PAGE_SIZES.Append(collection.PageSize).Distinct().Order()
+            : STANDARD_PAGE_SIZES;
+
     protected virtual async Task UpdatePageSize(ChangeEventArgs e)
     {
         if (Collection == null)
