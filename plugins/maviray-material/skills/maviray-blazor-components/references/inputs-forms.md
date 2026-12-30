@@ -6,9 +6,21 @@ base surface documented in `SKILL.md` (`Label`, `HelperText`, `DisplayHelperText
 `Required`, `Disabled`, `Readonly`, `ThemeColorScheme`, `ElementSize`, `Width`,
 `StartIcon`, `EndIcon`, `EndIconAlternative`, `OnEndIconClick`, `EndIconDisabled`,
 `ButtonLabel`, `ShowErrorText`, `InferFromModelAttributes`, `Immediate`, `Class`,
-`Style`, `Title`, `Id`), the `SetError`/`ClearError` methods, and `@bind-Value` +
+`Style`, `Title`, `Id`, `DisplayName`), the `SetError`/`ClearError` methods, and `@bind-Value` +
 `EditForm` validation. Only the **component-specific** additions are listed below.
-The keys each widget handles are in `SKILL.md` ("Keyboard behavior").
+`MaviTextArea` ignores `StartIcon`, and it, `MaviDropdown` and `MaviMultiSelect`
+ignore `EndIcon`, `EndIconAlternative`, `EndIconDisabled`, `OnEndIconClick` and
+`ButtonLabel`. A parse message (number, date, checkbox) names the field by
+`DisplayName`, else by its label.
+
+`Class` goes on the field's outer element, the one `Width` sizes, so it places
+and spaces the field; `Style` goes on the control (on `MaviCheckbox` the drawn
+box, on `MaviSwitch` the outer element).
+The keys each widget handles are in `SKILL.md` ("Keyboard behavior"). The end
+icon's button is in the tab order, so the keyboard reaches a password toggle or
+your `OnEndIconClick` action; `MaviAutoComplete`'s is only while you set
+`OnEndIconClick`. While an async action runs, a spinner shows in the icon's place
+and the button ignores further clicks but keeps the focus.
 
 **When the bound value updates.** Text, number, date and textarea inputs update
 `@bind-Value` when the user commits the value: when they leave the field, or
@@ -17,7 +29,7 @@ sends no server call per keystroke. Validation also runs once per commit. For
 live updates (search-as-you-type, previews), set `Immediate="true"`; each
 keystroke is then a server call in Blazor Server, still without validating.
 `MaviTextArea` updates live while `ShowCharacterCount` is on. `MaviAutoComplete`
-always searches as the user types. Dropdowns, multi-selects, checkboxes and
+always searches as the user types and ignores `Immediate`. Dropdowns, multi-selects, checkboxes and
 other click-driven inputs update on selection and ignore `Immediate`.
 
 All render a Material floating-label outlined text field, drawn by the shared
@@ -52,7 +64,7 @@ Single-line text field.
 <MaviInputString @bind-Value="_model.Password"
                  StringInputType="StringInputType.Password"
                  TogglePasswordOnClick="true"
-                 EndIcon="lni lni-eye" EndIconAlternative="lni lni-eye-crossed" />
+                 EndIcon="lni lni-eye" EndIconAlternative="lni lni-locked-1" />
 ```
 
 ### MaviTextArea  (`TValue = string`)
@@ -173,6 +185,8 @@ the role's fill.
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Cascaded. |
 | `Width`, `HelperText`, `DisplayHelperText` | | | Layout/helper. |
 | `ChildContent` | `RenderFragment?` | | The `MaviRadioGroupItem`s. |
+| `Class`, `Style`, `Id` | | | On the group's element. |
+| `Title` | | | Has no effect. |
 
 The group's element has `role="radiogroup"` and takes unmatched attributes;
 an `aria-label` or `aria-labelledby` names it instead of `Label`. The shown
@@ -182,7 +196,8 @@ selection.
 
 **`MaviRadioGroupItem<TValue>`**: `Label`, `OptionValue` (the item's value),
 plus standalone `Value`/`ValueChanged`/`Disabled`/`ElementSize`/`ThemeColorScheme`
-when used outside a group.
+when used outside a group. `Class`, `Style` and `Title` (its tooltip) go on the
+item's `label`, `Id` on its radio button.
 
 ```razor
 <MaviRadioGroup TValue="string" Label="Plan" @bind-Value="_model.Plan" ThemeColorScheme="ThemeColorScheme.Primary">
@@ -337,7 +352,7 @@ in the field with its error after blur; the model keeps its last valid value.
 Parses many common date formats (the culture's short format first); shows a calendar button
 ("Choose date", in the tab order, with `aria-expanded`) that toggles the picker. A click in the
 field is for typing and closes an open calendar; only a field whose own `EndIcon` replaces the
-calendar button opens it on a click. Because the calendar is modal and takes focus, a mouse
+calendar button opens it on a click, or with Alt+Down from the keyboard. Because the calendar is modal and takes focus, a mouse
 user then types in such a field after Escape or a second click in the field. On a `Disabled`
 or `Readonly` field the button is disabled and the calendar does not open (a field that turns
 locked closes it). When the calendar closes itself, focus goes back to the calendar button (or
@@ -378,7 +393,8 @@ the script, the calendar opens below, inside its container.
 Range slider (a native `<input type="range">` with a drawn track and thumb),
 themed by color: the inactive track is default-seven (default-five for Default and Dark), the active track and
 thumb the role's fill. Unmatched attributes (`name`, `aria-describedby`, …) are
-passed to the range input.
+passed to the range input, and so are `Id`, `Class` and `Title`; `Style` goes on
+the element around the track and the input, which `Label` sits outside.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|

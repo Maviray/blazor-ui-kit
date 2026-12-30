@@ -65,6 +65,7 @@ the item from its list**. Toasts are described by the immutable record
 | `MaxVisible` | `int` | 5 | Max shown at once (0 = unlimited). |
 | `OnClose` | `EventCallback<string>` | — | Fires with the toast `Id` on close/timeout — parent must remove it. |
 | `AriaLabel` | `string` | `"Notifications"` | Accessible name of the region that holds the toasts; set it to translate it. |
+| `Class`, `Style`, `Id` | | | On the fixed region that holds the toasts, which lets the pointer through; `Title` has no effect. |
 
 `MaviToastNotification` (record):
 `Id, Title, Message, ThemeColorScheme = Default, ElementVariant = Filled,
@@ -133,6 +134,9 @@ app's `MaviToastr` shows its toasts inside it (see MaviToastr).
 | `MaviDialogBaseParameters` | `MaviDialogBaseParameters` | `new()` | All appearance/behavior config (below). |
 | `ChildContent` | `RenderFragment?` | — | Dialog body. |
 | `DialogButtonClick` | `EventCallback<DialogButtonClickEventArgs>` | — | Fires on any footer/close button with which button was clicked. |
+
+The component's own `Title` has no effect; the heading is the parameters'
+`Title`.
 
 **`MaviDialogBaseParameters`** (mutable config; has fluent `SetTitle`/`SetWidth`/
 `SetBackgroundColor`/`SetModalCss` helpers and `Update(other)`):
@@ -212,7 +216,8 @@ being modal and logs a warning.
 The `<dialog id="{Id}">` fills the viewport. The panel is full height and full
 width up to `Width`, so it fills a narrow screen; it has a 1px
 `--theme-default-three` border on its inner edge and no shadow. `Class` and
-`Style` go on the panel, so `Class="shadow-xl"` adds a shadow. The heading is an
+`Style` go on the panel, so `Class="shadow-xl"` adds a shadow. `Title` has no
+effect. The heading is an
 `<h2 id="{Id}-heading">` that names the drawer, and the description a
 `<p id="{Id}-description">` that describes it.
 
@@ -303,6 +308,7 @@ and simple modals.
 | `ZIndex` | `ZIndex` | `Zero` | Stacking (`z-*`). |
 | `Visible` | `bool` | `false` | Bind to show/hide declaratively. |
 | `InitiallyActive` | `bool` | `false` | Start active on first render. |
+| `Title` | | | Has no effect. |
 
 `bool Active { get; }` and **methods** `Task Display()` / `Task Hide()` control
 it imperatively. It positions `absolute inset-0`, so place it in a `relative`

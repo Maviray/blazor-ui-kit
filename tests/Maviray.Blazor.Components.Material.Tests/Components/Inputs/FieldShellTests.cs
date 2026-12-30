@@ -1,6 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 using System.Text.RegularExpressions;
+using Bunit.Rendering;
 using Maviray.Blazor.Components.Core.Enums;
+using Maviray.Blazor.Components.Core.EventArgs;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
@@ -77,6 +80,20 @@ public class FieldShellTests : ComponentTestBase
 
         field.Cut.FindAll($"#{FIELD_ID}-helper, #{FIELD_ID}-error").Should().BeEmpty();
         Control(field).HasAttribute("aria-describedby").Should().BeFalse();
+    }
+
+    [Theory]
+    [MemberData(nameof(FieldKinds))]
+    public void Tooltip_IsTheTitle_NeverTheHelperText(string kind)
+    {
+        var hidden = RenderField(kind, new FieldOptions { HelperText = "Internal hint", DisplayHelperText = false });
+        Control(hidden).HasAttribute("title").Should().BeFalse("hidden helper text stays hidden");
+
+        var shown = RenderField(kind, new FieldOptions { HelperText = "Use your work details" });
+        Control(shown).HasAttribute("title").Should().BeFalse("the helper text is already below the field");
+
+        var titled = RenderField(kind, new FieldOptions { HelperText = "Use your work details", Title = "As on your badge" });
+        Control(titled).GetAttribute("title").Should().Be("As on your badge");
     }
 
     [Theory]
@@ -340,6 +357,37 @@ public class FieldShellTests : ComponentTestBase
         await click;
     }
 
+    // Focus stays on a button that stays: replacing it with the spinner would drop focus to the page.
+    [Fact]
+    public async Task BusyEndIcon_KeepsItsButton_WhichIgnoresFurtherClicks()
+    {
+        var clicks = 0;
+        var release = new TaskCompletionSource();
+        var cut = Render<MaviInputString>(p => p
+            .Bind(x => x.Value, string.Empty, _ => { })
+            .Add(x => x.EndIcon, "icon-search")
+            .Add(x => x.OnEndIconClick, _ =>
+            {
+                clicks++;
+                return release.Task;
+            }));
+        cut.Find("button").HasAttribute("aria-disabled").Should().BeFalse();
+
+        var click = cut.Find("button").ClickAsync(new());
+
+        var busy = cut.Find("button");
+        busy.GetAttribute("aria-disabled").Should().Be("true");
+        busy.HasAttribute("disabled").Should().BeFalse("a disabled button loses the focus");
+        busy.QuerySelector("i").Should().BeNull("the spinner shows in the icon's place");
+        await busy.ClickAsync(new());
+        clicks.Should().Be(1);
+
+        release.SetResult();
+        await click;
+        cut.Find("button").HasAttribute("aria-disabled").Should().BeFalse();
+        cut.FindAll("button i.icon-search").Should().ContainSingle();
+    }
+
     [Fact]
     public void PasswordToggle_ShowsAndHidesThePassword()
     {
@@ -356,6 +404,77 @@ public class FieldShellTests : ComponentTestBase
 
         cut.Find("button").Click();
         cut.Find("input").GetAttribute("type").Should().Be("password");
+    }
+
+    // A native button is what Enter and Space press, and type="button" keeps Enter from submitting the form.
+    [Fact]
+    public void PasswordToggle_IsAButtonInTheTabOrder()
+    {
+        var cut = Render<MaviInputString>(p => p
+            .Bind(x => x.Value, "secret", _ => { })
+            .Add(x => x.StringInputType, StringInputType.Password)
+            .Add(x => x.TogglePasswordOnClick, true)
+            .Add(x => x.EndIcon, "icon-show"));
+
+        var button = cut.Find("button");
+
+        button.GetAttribute("type").Should().Be("button");
+        button.HasAttribute("tabindex").Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(typeof(MaviInputString))]
+    [InlineData(typeof(MaviInputNumber<int>))]
+    [InlineData(typeof(MaviInputDate<DateTime?>))]
+    [InlineData(typeof(MaviAutoComplete<string>))]
+    public void EndButtonWithTheAppsAction_IsInTheTabOrder_UnlessDisabled(Type fieldType)
+    {
+        var enabled = RenderWithEndAction(fieldType, disabled: false).Find("button[aria-label='Look up']");
+        enabled.HasAttribute("tabindex").Should().BeFalse();
+        enabled.HasAttribute("disabled").Should().BeFalse();
+
+        // The browser keeps a disabled button out of the tab order.
+        var disabled = RenderWithEndAction(fieldType, disabled: true).Find("button[aria-label='Look up']");
+        disabled.HasAttribute("disabled").Should().BeTrue();
+    }
+
+    // Without an action of the app's, the button only clears or searches, which Escape and Enter do from the input.
+    [Fact]
+    public void AutoCompleteButtonWithoutTheAppsAction_IsNotATabStop()
+    {
+        var cut = Render<MaviAutoComplete<string>>(p => p
+            .Bind(x => x.Value, _model.City!, _ => { })
+            .Add(x => x.OnSearch, _ => Task.FromResult<IEnumerable<string>>([])));
+
+        cut.Find("button").GetAttribute("tabindex").Should().Be("-1");
+    }
+
+    private IRenderedComponent<ContainerFragment> RenderWithEndAction(Type fieldType, bool disabled) =>
+        Render(builder =>
+        {
+            builder.OpenComponent(0, fieldType);
+            builder.AddAttribute(1, nameof(MaviInputString.EndIcon), "icon-search");
+            builder.AddAttribute(2, nameof(MaviInputString.ButtonLabel), "Look up");
+            builder.AddAttribute(3, nameof(MaviInputString.Disabled), disabled);
+            builder.AddAttribute(4, nameof(MaviInputString.OnEndIconClick),
+                EventCallback.Factory.Create<MouseClickEventArgs>(this, _ => { }));
+            builder.AddAttribute(5, nameof(MaviInputString.ValueExpression), ValueExpressionFor(fieldType));
+            builder.CloseComponent();
+        });
+
+    private object ValueExpressionFor(Type fieldType)
+    {
+        if (fieldType == typeof(MaviInputNumber<int>))
+        {
+            return (Expression<Func<int>>)(() => _model.Quantity);
+        }
+
+        if (fieldType == typeof(MaviInputDate<DateTime?>))
+        {
+            return (Expression<Func<DateTime?>>)(() => _model.Due);
+        }
+
+        return (Expression<Func<string>>)(() => _model.Name!);
     }
 
     [Fact]
@@ -446,6 +565,7 @@ public class FieldShellTests : ComponentTestBase
         parameters.TryAdd(nameof(MaviInputString.DisplayHelperText), options.DisplayHelperText);
         parameters.TryAdd(nameof(MaviInputString.ShowErrorText), options.ShowErrorText);
         parameters.TryAdd(nameof(MaviInputString.StartIcon), options.StartIcon);
+        parameters.TryAdd(nameof(MaviInputString.Title), options.Title);
 
         return parameters;
     }
@@ -458,6 +578,7 @@ public class FieldShellTests : ComponentTestBase
         public bool DisplayHelperText { get; init; } = true;
         public bool ShowErrorText { get; init; } = true;
         public string? StartIcon { get; init; }
+        public string? Title { get; init; }
     }
 
     private sealed class FormModel

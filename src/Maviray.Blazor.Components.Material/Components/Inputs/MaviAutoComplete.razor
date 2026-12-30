@@ -9,7 +9,7 @@
 @inject IJSRuntime JsRuntime
 @inject IServiceProvider Services
 
-<div class="@Width relative">
+<div class="@CssManager.Combine(Width, "relative", Class)">
     <MaviFieldShell Field="this">
         <ChildContent>
             <!-- The editable combobox with list autocomplete: focus stays in the input, which points at the active option -->
@@ -830,6 +830,10 @@
     private bool IsClearIconShown => !Readonly && HasValue && !string.IsNullOrWhiteSpace(_searchText);
 
     protected internal override bool HasEndIcon => true;
+
+    // Clearing and searching have their keys on the input (Escape and Enter), so the button is a tab stop only for
+    // an action of the app's.
+    internal override bool EndIconIsTabStop => OnEndIconClick.HasDelegate;
 
     // The button is named for what it does: "Clear" while it clears, "Search" otherwise, unless the app named it.
     internal override string EffectiveButtonLabel =>

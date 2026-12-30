@@ -5,7 +5,8 @@
 
 <CascadingValue Value="Context">
     <div id="@Id"
-         class="@CssManager.Combine(Width, "flex flex-col gap-2")"
+         class="@CssManager.Combine(Width, "flex flex-col gap-2", Class)"
+         style="@Style"
          role="radiogroup"
          aria-readonly="@(Readonly ? "true" : null)"
          aria-labelledby="@LabelledBy"

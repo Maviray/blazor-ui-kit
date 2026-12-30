@@ -40,15 +40,14 @@ and border.
 | `ElementSize` | `ElementSize` | `Regular` | Small/Regular/Large. |
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled` or `Outlined` (Text renders without colors). |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color. |
-| `CssClass` | `string?` | — | **Extra classes** — note this component uses `CssClass`, not `Class`. |
+| `CssClass` | `string?` | — | Extra classes, added before those in `Class`. |
+| `Class`, `Style`, `Id` | | | As base, on the chip. |
+| `Title` | `string?` | `Text` | The chip's tooltip. |
 
 ```razor
 <MaviChip Text="Active" ThemeColorScheme="ThemeColorScheme.Success"
           StartIcon="lni lni-check-circle-1" />
 ```
-
-> Gotcha: `MaviChip` exposes `CssClass` for extra utilities (the base `Class`
-> parameter exists but isn't applied to the chip markup).
 
 ---
 

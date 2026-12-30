@@ -6,7 +6,7 @@
 @using Maviray.Blazor.Components.Material.Constants
 @inherits MaviInMemoryTableBase
 
-<div class="w-full overflow-hidden rounded-xl border @BORDER_COLOR_CLASS text-sm min-h-40 relative">
+<div id="@Id" class="@CssManager.Combine("w-full overflow-hidden rounded-xl border", BORDER_COLOR_CLASS, "text-sm min-h-40 relative", Class)" style="@Style">
     <MaviBackdrop @ref="_maviBackdrop"
                   Opacity="BackdropOpacity"
                   ZIndex="ZIndex"

@@ -5,7 +5,7 @@
 @using System.Reflection
 @using Microsoft.Extensions.Logging
 
-<div class="@Width" @ref="_containerRef">
+<div class="@CssManager.Combine(Width, Class)" @ref="_containerRef">
     <MaviFieldShell Field="this" EndContent="@(ShowsCalendarButton ? CalendarButton : null)">
         <ChildContent>
             <input @ref="InputRef"
@@ -27,6 +27,7 @@
                    @onfocus="OnFocus"
                    @onblur="OnBlur"
                    @onclick="HandleInputClick"
+                   @onkeydown="InputKeyDownCallback"
                    @attributes="InputAttributes"/>
         </ChildContent>
         <ContainerContent>
@@ -46,7 +47,8 @@
 
             @if (UseCalendarPicker)
             {
-                <MaviDatePicker @bind-Value="PickerValue"
+                <MaviDatePicker @ref="_datePicker"
+                                @bind-Value="PickerValue"
                                 IsOpen="_isCalendarOpen"
                                 IsOpenChanged="OnCalendarOpenChanged"
                                 Min="@EffectiveMin"
@@ -70,11 +72,17 @@
     [Parameter]
     public bool ShowClearButton { get; set; } = true;
 
+    private MaviDatePicker? _datePicker;
+
     // Immediate: the value bound before the current edit, restored when the typed text can't be bound.
     private bool _isTyping;
     private TValue? _valueBeforeTyping;
 
-    private string FieldName => string.IsNullOrEmpty(EffectiveLabel) ? "date" : EffectiveLabel;
+    // What the messages call the field.
+    private string FieldName =>
+        !string.IsNullOrEmpty(DisplayName) ? DisplayName
+        : !string.IsNullOrEmpty(EffectiveLabel) ? EffectiveLabel
+        : "date";
 
     // A field that accepts typed text and has no helper text of its own says how to write the date.
     internal override string? EffectiveHelperText =>
@@ -331,7 +339,17 @@
 
     // Bound with @bind, which tells Blazor that the change event altered the input's text. Blazor then writes the
     // display value back even when it renders the same as before, as when a date is retyped in another format.
-    private Task HandleTextCommit(string? text) => HandleChange(new ChangeEventArgs { Value = text });
+    private async Task HandleTextCommit(string? text)
+    {
+        await HandleChange(new ChangeEventArgs { Value = text });
+
+        // The field reports typed text when it loses focus. When it lost it to the calendar it had just opened, the
+        // calendar still shows the day from before the typing.
+        if (_isCalendarOpen)
+        {
+            _datePicker?.FocusDay(PickerValue);
+        }
+    }
 
     private void ClearValue()
     {

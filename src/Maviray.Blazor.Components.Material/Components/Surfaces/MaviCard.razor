@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviComponentBase
 
-<div id="@Id" class="@ContainerCss()">
+<div id="@Id" class="@ContainerCss()" style="@Style">
     <div class="@TitleCss()">@Title</div>
     <div class="p-4">
         @ChildContent
@@ -44,6 +44,11 @@
         if (ElementVariant == ElementVariant.Outlined)
         {
             classes.Add(ThemeRoleClasses.For(ThemeColorScheme).TonalBorder);
+        }
+
+        if (!string.IsNullOrWhiteSpace(Class))
+        {
+            classes.Add(Class);
         }
 
         return string.Join(" ", classes);

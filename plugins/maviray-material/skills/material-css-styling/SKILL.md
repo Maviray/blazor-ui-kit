@@ -215,9 +215,7 @@ Most `Mavi*` components take some subset of these enums (namespace
 
 **Extension seam:** `MaviComponentBase` gives every component `Id`, `Class`,
 `Style`, `Title`. Pass extra utilities via **`Class`** — components append it to
-their computed classes, so you extend rather than fight the base. (A few
-components, e.g. `MaviChip`, expose `CssClass` instead — check the component's
-parameters / IntelliSense.)
+their computed classes, so you extend rather than fight the base.
 
 ```razor
 @* Configure via enums; extend via Class — don't hand-roll a button *@

@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviComponentBase
 
-<div class="@ContainerCss()">
+<div id="@Id" class="@ContainerCss()" style="@Style">
     <div class="@TitleCss()">@Title</div>
     <div class="@ChildContentContainerCss">
         @ChildContent
@@ -23,7 +23,7 @@
     {
         var borderColor = GetBorderColor();
 
-        return $"relative rounded-md border {borderColor} px-3 py-2";
+        return CssManager.Combine("relative rounded-md border", borderColor, "px-3 py-2", Class);
     }
 
     private string TitleCss()

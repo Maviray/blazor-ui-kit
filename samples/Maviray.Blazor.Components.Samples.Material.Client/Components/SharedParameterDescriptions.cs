@@ -33,8 +33,7 @@ public static class SharedParameterDescriptions
         [(typeof(MaviInputBase<>), "Id")] = "The id of the input's control. A unique one is generated when you don't set it.",
         [(typeof(MaviInputBase<>), "Width")] = "CSS classes that set the input's width, such as `w-full`.",
         [(typeof(MaviInputBase<>), "Style")] = "Inline CSS for the input.",
-        [(typeof(MaviInputBase<>), "Title")] =
-            "Text shown as the input's tooltip. When it's empty, the tooltip shows the `HelperText`.",
+        [(typeof(MaviInputBase<>), "Title")] = "Text shown as the input's tooltip.",
         [(typeof(MaviInputBase<>), "ThemeColorScheme")] = "The theme color of the input, such as its focused or checked state.",
         [(typeof(MaviInputBase<>), "ElementSize")] = "The size of the input: small, regular or large.",
         [(typeof(MaviInputBase<>), "Label")] =
@@ -47,7 +46,7 @@ public static class SharedParameterDescriptions
             "It validates nothing by itself: for that, the model needs `[Required]` on a nullable or reference property.",
         [(typeof(MaviInputBase<>), "Disabled")] = "Disables the input, so the user can't use it.",
         [(typeof(MaviInputBase<>), "Readonly")] = "Shows the value but stops the user from changing it.",
-        [(typeof(MaviInputBase<>), "Class")] = NO_EFFECT,
+        [(typeof(MaviInputBase<>), "Class")] = "Extra CSS classes for the input's outer element, the one that `Width` sizes.",
 
         [(typeof(MaviMaterialInputBase<>), "StartIcon")] =
             "Icon font classes for an icon at the start of the field.",
@@ -85,7 +84,9 @@ public static class SharedParameterDescriptions
         [(typeof(InputBase<>), "@bind-Value")] = "The input's value, bound both ways.",
         [(typeof(InputBase<>), "AdditionalAttributes")] =
             "Any other HTML attributes you set on the input, which it adds to its control.",
-        [(typeof(InputBase<>), "DisplayName")] = NO_EFFECT
+        [(typeof(InputBase<>), "DisplayName")] =
+            "Names the field in its parse messages, in place of the label. The number, date and checkbox inputs have " +
+            "such messages; on the others it has no effect."
     };
 
     public static string? Find(Type declaringType, string rowName)

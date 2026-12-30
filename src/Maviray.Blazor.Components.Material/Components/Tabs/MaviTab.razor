@@ -185,7 +185,7 @@
             ? "opacity-50 pointer-events-none"
             : string.Empty;
 
-        return $"{baseCss} {dimensions} {fontSize} {stateCss} {disabledCss}";
+        return CssManager.Combine(baseCss, dimensions, fontSize, stateCss, disabledCss, Class);
     }
 
     private string GetIconSizeCss()
