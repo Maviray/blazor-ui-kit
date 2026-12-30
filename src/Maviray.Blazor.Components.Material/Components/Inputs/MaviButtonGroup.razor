@@ -176,7 +176,11 @@
         var isMiddle = !isFirst && !isLast;
 
         // Border radius based on position
-        if (isFirst)
+        if (isFirst && isLast)
+        {
+            classes.Add("rounded-md");
+        }
+        else if (isFirst)
         {
             classes.Add("rounded-l-md");
             if (ElementVariant != ElementVariant.Text)

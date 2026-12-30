@@ -33,6 +33,22 @@ public class MaviButtonGroupTests : ComponentTestBase
         cut.Find("button").GetAttribute("type").Should().Be(type);
     }
 
+    [Theory]
+    [InlineData(ElementVariant.Filled)]
+    [InlineData(ElementVariant.Outlined)]
+    [InlineData(ElementVariant.Text)]
+    public void OnlyButton_IsRoundedOnBothSides(ElementVariant variant)
+    {
+        var cut = Render<MaviButtonGroup>(parameters => parameters
+            .Add(p => p.ElementVariant, variant)
+            .Add(p => p.Buttons, [new ButtonModel { Title = "Only" }]));
+
+        var classes = cut.Find("button").ClassList;
+
+        classes.Should().Contain("rounded-md");
+        classes.Should().NotContain(["rounded-l-none", "rounded-r-none", "-ml-px"]);
+    }
+
     [Fact]
     public void AriaLabel_NamesItsButton()
     {
