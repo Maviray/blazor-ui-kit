@@ -91,7 +91,10 @@ and `decimal`, and their nullables. Any other `TValue` throws
 **Field type.** The integer types render a native number field
 (`type="number"`) unless `FormatMask` needs text; the browser shows and sends
 that value culture-invariant (`-12`, no grouping), so a negative number
-displays in every culture. `float`, `double` and `decimal` are text fields that
+displays in every culture. Text the browser can't read there (`1-2`, `1e`) is
+rejected like any other text that isn't a number; a small script, loaded when
+the field first gets focus, reports it (a number input only says it is empty).
+Without the script such text counts as an empty field. `float`, `double` and `decimal` are text fields that
 parse and format with `FormatCulture` (e.g. `1 234,5` in `sv-SE`).
 
 **Values and validation.** A non-nullable number shows `0` for 0; a nullable
@@ -296,11 +299,21 @@ other `TValue` throws `InvalidOperationException` on first render.
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `DateInputType` | `DateInputType` | `Date` | `Date, DateTime, Time, Month, Week`. Inferred from `[DataType]` while left at `Date`. |
-| `Min` / `Max` | `DateTime?` | — | Selectable range (inferred from `[Range]` while unset). |
+| `Min` / `Max` | `DateTime?` | — | Selectable range, compared by day; a typed date outside it is rejected like unreadable text. While unset, a `[Range(typeof(DateTime), ...)]` limits the calendar only: a typed date outside it is bound, and the attribute reports it with its own message. |
 | `DisplayFormat` | `string?` | culture default | e.g. `"dd/MM/yyyy"`, `"yyyy-MM-dd"`. |
 | `FormatCulture` | `CultureInfo?` | `CultureInfo.CurrentCulture` | The one culture for parsing, display and the calendar. Dates are Gregorian in the culture's language, also when its default calendar is another one (ar-SA, th-TH, fa-IR). |
 | `UseCalendarPicker` | `bool` | `true` | Use the custom calendar; `false` = plain text input with parsing. |
 | `ShowClearButton` | `bool` | `true` | A `DateTime?` field with a value shows a clear button (never for `DateTime`). |
+
+A field edits only the part the user changes: on a `DateTime` or `Time` field a calendar pick
+keeps the time of day and the `DateTime.Kind`, and a time typed into a `Time` field keeps the
+date (today's when the field is empty) and the kind. `Min`/`Max` don't check a date the user
+didn't type. A typed month or week is accepted when any of its days is in the range, and binds
+its first day, which can be before `Min`.
+
+A `Week` field shows and reads the ISO 8601 week (`2026-W20`, `System.Globalization.ISOWeek`,
+the same in every culture); a typed week binds its Monday, and a week the year doesn't have is
+rejected. A `DisplayFormat` replaces the week number.
 
 A field that accepts typed text shows its expected format as helper text
 (`Format: dd.MM.yyyy`) when `HelperText` is empty. Text that isn't a date stays

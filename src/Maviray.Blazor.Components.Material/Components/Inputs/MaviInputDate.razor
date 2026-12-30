@@ -9,9 +9,9 @@
     <MaviFieldShell Field="this" EndContent="@(ShowsCalendarButton ? CalendarButton : null)">
         <ChildContent>
             <input @ref="InputRef"
-                   value="@GetDisplayValue()"
+                   @bind:get="GetDisplayValue()"
+                   @bind:set="HandleTextCommit"
                    placeholder=" "
-                   @onchange="HandleChange"
                    type="text"
                    id="@Id"
                    disabled="@Disabled"
@@ -70,6 +70,10 @@
     [Parameter]
     public bool ShowClearButton { get; set; } = true;
 
+    // Immediate: the value bound before the current edit, restored when the typed text can't be bound.
+    private bool _isTyping;
+    private TValue? _valueBeforeTyping;
+
     private string FieldName => string.IsNullOrEmpty(EffectiveLabel) ? "date" : EffectiveLabel;
 
     // A field that accepts typed text and has no helper text of its own says how to write the date.
@@ -98,7 +102,7 @@
     // The calendar's value. A DateTime field has no empty state, so default(DateTime) shows nothing selected.
     private DateTime? PickerValue
     {
-        get => DateValue is { } date && (IsNullable || date != default) ? date : null;
+        get => Held(CurrentValue);
         set
         {
             if (Disabled || Readonly || (!value.HasValue && !IsNullable))
@@ -106,8 +110,15 @@
                 return;
             }
 
+            // The calendar picks a day, so a field that shows a time keeps the one it has.
+            if (value is { } day && ShowsTime && Held(CurrentValue) is { } current)
+            {
+                value = WithTimeOf(day, current, current.Kind);
+            }
+
             var hadRejection = ClearRejection();
             _rawInputValue = null;
+            _isTyping = false;
             CurrentValue = FromDate(value);
             RememberValue();
 
@@ -117,6 +128,15 @@
             }
         }
     }
+
+    private bool ShowsTime => EffectiveDateInputType is DateInputType.DateTime or DateInputType.Time;
+
+    // The date a value holds, or null for an empty field, which for a DateTime is default.
+    private static DateTime? Held(TValue? value) =>
+        ToDate(value) is { } date && (IsNullable || date != default) ? date : null;
+
+    private static DateTime WithTimeOf(DateTime day, DateTime time, DateTimeKind kind) =>
+        DateTime.SpecifyKind(day.Date + time.TimeOfDay, kind);
 
     protected override bool HasValue =>
         (DateValue is { } date && (IsNullable || date != default)) || !string.IsNullOrWhiteSpace(_rawInputValue);
@@ -140,6 +160,7 @@
         {
             // Set from outside (code, a reset, another field): show it, and drop what the user had typed.
             _rawInputValue = null;
+            _isTyping = false;
             DiscardRejectedInput();
         }
         else if (Disabled || Readonly)
@@ -167,26 +188,71 @@
             return true;
         }
 
-        var text = value.Trim();
+        if (!TryReadDate(value.Trim(), out var date))
+        {
+            result = default!;
+            validationErrorMessage = $"The {FieldName} field must be a valid date.";
+            return false;
+        }
+
+        // A time typed without a date edits only the time: the field keeps its date, the one from before the edit
+        // while typing, or gets today's when it holds none.
+        var dateTyped = true;
+
+        if (EffectiveDateInputType == DateInputType.Time && date.Date == default)
+        {
+            var held = Held(_isTyping ? _valueBeforeTyping : CurrentValue);
+            dateTyped = false;
+            date = WithTimeOf(held ?? DateTime.Today, date, held?.Kind ?? DateTimeKind.Unspecified);
+        }
+
+        // Compared by day, as the calendar does. A date the user didn't type isn't checked.
+        if (dateTyped && Min is { } min && date.Date < FirstDayAllowed(min))
+        {
+            result = default!;
+            validationErrorMessage = $"The {FieldName} field must be on or after {min.ToString(LimitFormat, TextFormat)}.";
+            return false;
+        }
+
+        if (dateTyped && Max is { } max && date.Date > max.Date)
+        {
+            result = default!;
+            validationErrorMessage = $"The {FieldName} field must be on or before {max.ToString(LimitFormat, TextFormat)}.";
+            return false;
+        }
+
+        result = FromDate(date)!;
+        return true;
+    }
+
+    // A typed month or week stands for its first day, so the one that Min falls in counts from its start.
+    private DateTime FirstDayAllowed(DateTime min) =>
+        EffectiveDateInputType switch
+        {
+            DateInputType.Month => new DateTime(min.Year, min.Month, 1),
+            DateInputType.Week => min.Date.AddDays(-(((int)min.DayOfWeek + 6) % 7)),
+            _ => min.Date
+        };
+
+    // Min and Max are days, so their messages show a date alone, in the app's format when the field shows one.
+    private string LimitFormat =>
+        EffectiveDateInputType == DateInputType.Date && !string.IsNullOrEmpty(DisplayFormat) ? DisplayFormat : "d";
+
+    // A Time field reads text that names no date as a time on 1 January 0001, so it can tell that no date was typed.
+    private bool TryReadDate(string text, out DateTime date)
+    {
+        var styles = EffectiveDateInputType == DateInputType.Time ? DateTimeStyles.NoCurrentDateDefault : DateTimeStyles.None;
 
         foreach (var format in GetParseFormats())
         {
-            if (DateTime.TryParseExact(text, format, TextFormat, DateTimeStyles.None, out var parsed))
+            if (DateTime.TryParseExact(text, format, TextFormat, styles, out date))
             {
-                result = FromDate(parsed)!;
                 return true;
             }
         }
 
-        if (DateTime.TryParse(text, TextFormat, DateTimeStyles.None, out var fallback))
-        {
-            result = FromDate(fallback)!;
-            return true;
-        }
-
-        result = default!;
-        validationErrorMessage = $"The {FieldName} field must be a valid date.";
-        return false;
+        return (EffectiveDateInputType == DateInputType.Week && IsoWeekFormat.TryParse(text, out date))
+               || DateTime.TryParse(text, TextFormat, styles, out date);
     }
 
     protected override Task HandleInput(ChangeEventArgs e)
@@ -204,12 +270,16 @@
 
         _rawInputValue = e.Value?.ToString();
 
-        // Follow the typing without validating; text that can't be bound leaves the value as it was.
-        if (TryParseValueFromString(_rawInputValue, out var parsedValue, out _))
+        if (!_isTyping)
         {
-            SetValueWhileTyping(parsedValue);
-            RememberValue();
+            _isTyping = true;
+            _valueBeforeTyping = Value;
         }
+
+        // Follow the typing without validating; validation waits for the commit. Text that can't be bound
+        // (unreadable or out of range) puts back the value from before the edit, never a partial one.
+        SetValueWhileTyping(TryParseValueFromString(_rawInputValue, out var parsedValue, out _) ? parsedValue : _valueBeforeTyping);
+        RememberValue();
 
         return Task.CompletedTask;
     }
@@ -244,13 +314,24 @@
         {
             // The text stays on screen with its error; the bound value keeps its last valid date.
             _rawInputValue = inputValue;
+
+            if (_isTyping)
+            {
+                SetValueWhileTyping(_valueBeforeTyping);
+            }
+
             RejectInput(message);
         }
 
+        _isTyping = false;
         RememberValue();
 
         return Task.CompletedTask;
     }
+
+    // Bound with @bind, which tells Blazor that the change event altered the input's text. Blazor then writes the
+    // display value back even when it renders the same as before, as when a date is retyped in another format.
+    private Task HandleTextCommit(string? text) => HandleChange(new ChangeEventArgs { Value = text });
 
     private void ClearValue()
     {
@@ -261,6 +342,7 @@
 
         var hadRejection = ClearRejection();
         _rawInputValue = null;
+        _isTyping = false;
         CurrentValue = default;
         RememberValue();
         EditContext?.NotifyFieldChanged(FieldIdentifier);
@@ -284,6 +366,8 @@
         {
             _rawInputValue = null;
         }
+
+        _isTyping = false;
 
         base.OnBlur();
     }
@@ -313,8 +397,8 @@
             return _rawInputValue ?? string.Empty;
         }
 
-        // While typing without the calendar picker, show what is being typed.
-        if (IsFocused && !string.IsNullOrWhiteSpace(_rawInputValue) && !UseCalendarPicker)
+        // While typing, show what is being typed.
+        if (IsFocused && !string.IsNullOrWhiteSpace(_rawInputValue))
         {
             return _rawInputValue;
         }
@@ -325,8 +409,11 @@
             return string.Empty;
         }
 
-        return date.ToString(GetDisplayFormat(), TextFormat);
+        return ShowsIsoWeek ? IsoWeekFormat.Format(date) : date.ToString(GetDisplayFormat(), TextFormat);
     }
+
+    // A custom format wins over the week number, as over every other kind's pattern.
+    private bool ShowsIsoWeek => EffectiveDateInputType == DateInputType.Week && string.IsNullOrEmpty(DisplayFormat);
 
     // The hint matches what GetDisplayFormat shows: a custom format, else the culture's pattern for the field's kind.
     private string FormatHint()
@@ -343,7 +430,7 @@
             DateInputType.DateTime => $"{formats.ShortDatePattern} {formats.ShortTimePattern}",
             DateInputType.Time => formats.ShortTimePattern,
             DateInputType.Month => formats.YearMonthPattern,
-            DateInputType.Week => "yyyy-'W'ww",
+            DateInputType.Week => "yyyy-Www",
             _ => formats.ShortDatePattern
         };
     }

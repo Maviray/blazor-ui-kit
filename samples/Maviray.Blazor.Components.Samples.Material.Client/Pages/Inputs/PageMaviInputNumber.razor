@@ -43,7 +43,7 @@
                 </SampleValue>
             </SampleExample>
 
-            <SampleExample Title="Thousands separators" Description="Focus the field to edit the plain number. After you leave the field, a value with a thousands separator shows empty: see the known issue above." Code="@SEPARATORS_CODE">
+            <SampleExample Title="Thousands separators" Description="Focus the field to edit the plain number. After you leave the field, it shows the separators again." Code="@SEPARATORS_CODE">
                 <MaviInputNumber @bind-Value="_model.StockCount"
                                  FormatMask="@InputFormatMasks.NUMBER"
                                  Width="w-full"/>
@@ -442,11 +442,10 @@
     private static readonly string[] NUMBER_RULES =
     [
         "`short`, `int` and `long` use the browser's number input, with a `Step` of 1 unless you set another. With a `FormatMask` the field is a text input that shows the formatted value. With an N, D, G or F mask it turns into a number input while it has focus, unless `ShowFormattedWhileFocused` is on.",
-        "Known issue: on `short`, `int` and `long` with an N mask, a value with thousands separators shows as an empty field after the field loses focus. The value is kept, and `ShowFormattedWhileFocused` avoids it.",
         "`float`, `double` and `decimal` use a text input with a decimal keyboard. `DecimalPlaces` and `AllowScientificNotation` apply to these three only.",
         "`Min`, `Max` and `Step` are `decimal?` for every type. Write fractions with the `m` suffix, as in `Min=\"0.5m\"`. A `[Range]` on the model property fills in `Min` and `Max` where you haven't set them, unless `InferFromModelAttributes` is off.",
         "Text that isn't a number of the type, or a number outside `Min` and `Max`, is rejected when it's committed: the text stays in the field and the bound value doesn't change. Inside an `EditForm` the field also says why.",
-        "One exception: in the browser's number input, text the browser can't read, such as `-` or `1e`, counts as empty. It binds `0`, or `null` for a nullable type, and the field itself reports no error. Inside an `EditForm` with a `DataAnnotationsValidator`, an attribute such as `[Range]` still checks the bound value, and its message appears at the field when the value breaks the rule.",
+        "That includes text the browser's number input can't read, such as `1-2` or `1e`: a small script tells the field about it. Without the script such text counts as empty.",
         "Emptying the field binds `0`, or `null` for a nullable type. `Min` and `Max` don't apply to an empty field.",
         "A non-nullable number shows `0` when its value is 0, and a nullable number shows an empty field for `null`.",
         "The value is committed when the user leaves the field or presses Enter. With `Immediate` it also follows the typing."
@@ -477,8 +476,7 @@
         ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
             " `[Range]` sets `Min` and `Max` where you haven't set them.",
         ["Immediate"] = "Updates the bound value on each keystroke instead of when the user leaves the field or presses Enter. " +
-                        "While the text can't be bound, the value from before the edit is put back; text the browser can't read in its number " +
-                        "input, such as `-` or `1e`, binds `0` or `null` instead. Validation still waits for the commit."
+                        "While the text can't be bound, the value from before the edit is put back. Validation still waits for the commit."
     };
 
     private static readonly IReadOnlyList<string>[] INPUT_METHODS =
