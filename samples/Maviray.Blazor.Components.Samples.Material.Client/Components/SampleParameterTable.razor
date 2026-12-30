@@ -1,0 +1,52 @@
+﻿@* The parameters of a component, or the properties of a related type, read from the type itself. *@
+<SampleTable Title="@Title" Columns="@_columns" Rows="@_cells"/>
+
+@code {
+    private const string NO_DESCRIPTION = "—";
+
+    private IReadOnlyList<string> _columns = [];
+    private IReadOnlyList<IReadOnlyList<string>> _cells = [];
+    private Type? _readType;
+    private IReadOnlyDictionary<string, string>? _readDescriptions;
+    private bool _hasNewRows;
+
+    [Parameter, EditorRequired]
+    public Type Type { get; set; } = null!;
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>The descriptions by row name, such as <c>@@bind-Value</c>. Pass the same instance on every render.</summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, string>? Descriptions { get; set; }
+
+    public IReadOnlyList<ParameterRow> Rows { get; private set; } = [];
+
+    // Reading a type creates instances of it, and a page renders again on every keystroke in its demos.
+    protected override void OnParametersSet()
+    {
+        _hasNewRows = Type != _readType || !ReferenceEquals(Descriptions, _readDescriptions);
+
+        if (!_hasNewRows)
+        {
+            return;
+        }
+
+        _readType = Type;
+        _readDescriptions = Descriptions;
+        Rows = ParameterReader.Read(Type, Descriptions);
+        _columns = [typeof(IComponent).IsAssignableFrom(Type) ? "Parameter" : "Property", "Type", "Default", "Description"];
+        _cells = [.. Rows.Select(Cells)];
+    }
+
+    protected override bool ShouldRender() => _hasNewRows;
+
+    private static IReadOnlyList<string> Cells(ParameterRow row) =>
+    [
+        row.Required ? $"`{row.Name}` (required)" : $"`{row.Name}`",
+        $"`{row.Type}`",
+        // "generated" and the dash are words about the default, not code.
+        row.Default is "generated" or "—" ? row.Default : $"`{row.Default}`",
+        row.Description ?? NO_DESCRIPTION
+    ];
+}

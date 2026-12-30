@@ -1,0 +1,45 @@
+﻿<div class="mb-6">
+    @if (Title is not null)
+    {
+        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">@Title</h3>
+    }
+
+    <div class="overflow-x-auto rounded-lg border border-(--theme-table-border)">
+        <table class="min-w-full border-collapse text-left">
+            <thead class="bg-(--theme-table-header) text-(--theme-on-table-header)">
+            <tr>
+                @foreach (var column in Columns)
+                {
+                    <th scope="col" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider leading-5 font-ui">
+                        <SampleText Text="@column"/>
+                    </th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Rows)
+            {
+                <tr class="border-t border-(--theme-table-border)">
+                    @foreach (var cell in row)
+                    {
+                        <td class="@CssManager.Combine("px-4 py-2 align-top", Tailwind.Theme.Typography.BODY_SMALL)">
+                            <SampleText Text="@cell"/>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Columns { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IReadOnlyList<string>> Rows { get; set; } = [];
+}

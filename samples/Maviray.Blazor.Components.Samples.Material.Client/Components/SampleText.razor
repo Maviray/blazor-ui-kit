@@ -1,0 +1,30 @@
+﻿@* Plain text in which `backticks` mark code, so that intros, descriptions and table cells stay plain strings. *@
+@for (var i = 0; i < _parts.Length; i++)
+{
+    if (i % 2 == 1)
+    {
+        <code>@_parts[i]</code>
+    }
+    else
+    {
+        @_parts[i]
+    }
+}
+
+@code {
+    private const char MARKER = '`';
+    private string[] _parts = [];
+
+    [Parameter]
+    public string? Text { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var parts = string.IsNullOrEmpty(Text) ? [] : Text.Split(MARKER);
+
+        // An even number of parts means the last backtick has no partner, so it stays as text.
+        _parts = parts.Length > 0 && parts.Length % 2 == 0
+            ? [.. parts[..^2], $"{parts[^2]}{MARKER}{parts[^1]}"]
+            : parts;
+    }
+}
