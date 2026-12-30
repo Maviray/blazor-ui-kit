@@ -251,7 +251,7 @@ numeric, select, and date input:
 | `ThemeColorScheme` | `ThemeColorScheme` | `Primary` | Accent color (label/border/icon). |
 | `ElementSize` | `ElementSize` | `Regular` | `Small` (h-10), `Regular` (h-12), `Large` (h-14). |
 | `Width` | `string` | `"w-auto"` | Width utility class (e.g. `"w-96"`, `"w-full"`). |
-| `StartIcon` | `string?` | — | Leading icon CSS class (an icon font class of your own, e.g. a LineIcons `"lni lni-user"`). |
+| `StartIcon` | `string?` | — | Leading icon CSS class (an icon font class of your own, e.g. a LineIcons `"lni lni-user-4"`). |
 | `EndIcon` | `string?` | — | Trailing clickable icon. |
 | `EndIconAlternative` | `string?` | — | Icon swapped in on end-icon click (toggle icons). |
 | `OnEndIconClick` | `EventCallback<MouseClickEventArgs>` | — | Fires on end-icon click; shows a spinner while awaiting. |

@@ -64,7 +64,7 @@ Single-line text field.
 <MaviInputString @bind-Value="_model.Password"
                  StringInputType="StringInputType.Password"
                  TogglePasswordOnClick="true"
-                 EndIcon="lni lni-eye" EndIconAlternative="lni lni-eye-crossed" />
+                 EndIcon="lni lni-eye" EndIconAlternative="lni lni-locked-1" />
 ```
 
 ### MaviTextArea  (`TValue = string`)
