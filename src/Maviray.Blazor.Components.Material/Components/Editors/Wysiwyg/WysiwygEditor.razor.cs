@@ -76,6 +76,9 @@ public partial class WysiwygEditor : IAsyncDisposable
     private bool _fullscreen;
     private string _codeHtml = string.Empty;
 
+    // The source as the surface holds it, to tell whether the user has typed anything that is not applied yet.
+    private string _appliedCodeHtml = string.Empty;
+
     #endregion
 
     #region Font / color parameters
@@ -110,23 +113,54 @@ public partial class WysiwygEditor : IAsyncDisposable
     {
         await base.OnParametersSetAsync();
 
+        // A read-only editor shows its content, not the HTML source, so the code view closes. What was typed there is
+        // applied, unless the same parameters bring other content.
+        var typedSource = ReadOnly && _codeView && _codeHtml != _appliedCodeHtml ? _codeHtml : null;
+        if (ReadOnly)
+        {
+            _codeView = false;
+        }
+
         // A popover offers commands, so it closes when the editor stops taking them.
         if (!IsInteractive)
         {
             _openPopover = null;
         }
 
-        if (string.Equals(Content, _lastContent, StringComparison.Ordinal))
+        if (!string.Equals(Content, _lastContent, StringComparison.Ordinal))
         {
-            return;
+            _lastContent = Content;
+
+            if (await ShowNewContentAsync())
+            {
+                return;
+            }
         }
 
-        _lastContent = Content;
+        if (typedSource is not null)
+        {
+            try
+            {
+                await SetContentAsync(typedSource);
+            }
+            catch (JSException ex)
+            {
+                Logger?.Error(ex, ex.Message);
+            }
+            catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+            {
+                // The circuit or the module is gone, so there is no surface left to write to.
+            }
+        }
+    }
 
+    // Returns whether the Content parameter replaced what the editor holds.
+    private async Task<bool> ShowNewContentAsync()
+    {
         // A Content that is already the editor's HTML (the parent echoing a ContentChanged value) writes nothing.
         if (string.Equals(Content, _html, StringComparison.Ordinal))
         {
-            return;
+            return false;
         }
 
         _html = Sanitize(Content);
@@ -147,6 +181,8 @@ public partial class WysiwygEditor : IAsyncDisposable
                 // The circuit or the module is gone, so there is no surface left to write to.
             }
         }
+
+        return true;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -378,7 +414,10 @@ public partial class WysiwygEditor : IAsyncDisposable
         if (!_codeView)
         {
             _codeHtml = await GetContentAsync();
-            _codeView = true;
+            _appliedCodeHtml = _codeHtml;
+
+            // ReadOnly can be switched on while the surface is read.
+            _codeView = !ReadOnly;
         }
         else
         {

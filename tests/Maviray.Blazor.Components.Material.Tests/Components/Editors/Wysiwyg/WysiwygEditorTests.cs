@@ -699,4 +699,120 @@ public class WysiwygEditorTests : ComponentTestBase
 
         cut.FindAll("[data-mavi-popover]").Should().BeEmpty();
     }
+
+    // Opens the code view on stored content and types other HTML into it, without leaving it.
+    private async Task<IRenderedComponent<WysiwygEditor>> RenderWithEditedCodeView(List<string?> changes)
+    {
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult(STORED_HTML);
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>edited</p>");
+
+        return cut;
+    }
+
+    [Fact]
+    public async Task CodeView_ReadOnly_AppliesTheTypedSource_Sanitized_Once()
+    {
+        var changes = new List<string?>();
+        var cut = await RenderWithEditedCodeView(changes);
+        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>typed</p><script>alert(1)</script>");
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+
+        cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
+        cut.Find("[data-mavi-wysiwyg-surface]").ClassList.Should().NotContain("hidden");
+        JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>typed</p>");
+
+        cut.Render(p => p.Add(x => x.ReadOnly, false));
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+
+        cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
+        changes.Should().Equal("<p>typed</p>");
+    }
+
+    // The source shows what the page holds, which the browser may have written differently from the Content.
+    [Fact]
+    public async Task CodeView_ReadOnly_WithUnchangedSource_RaisesNothing()
+    {
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>rewritten by the browser</p>");
+        var changes = new List<string?>();
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+
+        cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
+        changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CodeView_ReadOnly_WithNewContent_ShowsTheNewContent()
+    {
+        var changes = new List<string?>();
+        var cut = await RenderWithEditedCodeView(changes);
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true).Add(x => x.Content, "<p>from the app</p>"));
+
+        cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
+        JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>from the app</p>");
+        changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CodeView_ReadOnly_WhenTheParentRendersAgainOnTheChange_RaisesOnce()
+    {
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult(STORED_HTML);
+        var changes = new List<string?>();
+        IRenderedComponent<WysiwygEditor>? cut = null;
+        cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, value =>
+            {
+                changes.Add(value);
+                cut!.Render(again => again.Add(x => x.Content, value).Add(x => x.ReadOnly, true));
+            })));
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>edited</p>");
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+
+        changes.Should().Equal("<p>edited</p>");
+        JSInterop.Invocations["setHtml"].Count(i => Equals(i.Arguments[1], "<p>edited</p>")).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task CodeView_Disabled_DisablesTheTextarea_UntilItIsSwitchedOff()
+    {
+        var cut = await RenderWithEditedCodeView([]);
+
+        cut.Render(p => p.Add(x => x.Disabled, true));
+
+        cut.Find("[data-mavi-wysiwyg-codearea]").HasAttribute("disabled").Should().BeTrue();
+
+        cut.Render(p => p.Add(x => x.Disabled, false));
+
+        var textarea = cut.Find("[data-mavi-wysiwyg-codearea]");
+        textarea.HasAttribute("disabled").Should().BeFalse();
+        textarea.GetAttribute("value").Should().Be("<p>edited</p>");
+    }
+
+    [Fact]
+    public async Task CodeView_ReadOnlySwitchedOnWhileItOpens_StaysClosed()
+    {
+        var read = JSInterop.Setup<string>("getHtml", _ => true);
+        var cut = Render<WysiwygEditor>();
+        var opening = cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+        read.SetResult(STORED_HTML);
+        await opening;
+
+        cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
+    }
 }
