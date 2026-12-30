@@ -341,6 +341,67 @@ public class MaviInputDateTests : ComponentTestBase
         return (() => model.Start, editContext, cut);
     }
 
+    [Fact]
+    public void RangeAttribute_LimitsTheCalendar()
+    {
+        var model = new RangedModel { Day = new DateTime(2000, 1, 15) };
+
+        var cut = RenderRanged(model);
+        cut.Find("button[aria-label='Choose date']").Click();
+
+        cut.Find("select[aria-label='Year']").QuerySelectorAll("option").Select(o => o.TextContent)
+            .Should().Equal("2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007", "2008", "2009", "2010");
+        cut.Find("button[aria-label='Friday, 7 January 2000']").HasAttribute("disabled").Should().BeTrue();
+        cut.Find("button[aria-label='Monday, 10 January 2000']").HasAttribute("disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void MinAndMaxParameters_WinOverTheRangeAttribute()
+    {
+        var model = new RangedModel { Day = new DateTime(2020, 6, 15) };
+
+        var cut = RenderRanged(model, p => p
+            .Add(x => x.Min, new DateTime(2020, 1, 1))
+            .Add(x => x.Max, new DateTime(2021, 12, 31)));
+        cut.Find("button[aria-label='Choose date']").Click();
+
+        cut.Find("select[aria-label='Year']").QuerySelectorAll("option").Select(o => o.TextContent)
+            .Should().Equal("2020", "2021");
+    }
+
+    // The attribute reports a date outside its own range, with the app's message, so the field doesn't reject it.
+    [Fact]
+    public void TypedDate_OutsideTheRangeAttribute_IsBoundAndLeftToTheModelsValidation()
+    {
+        var model = new RangedModel();
+        var editContext = new EditContext(model);
+        editContext.EnableDataAnnotationsValidation(Services);
+        var cut = RenderRanged(model, p => p.AddCascadingValue(editContext));
+
+        cut.Find("input").Change("01/06/2020");
+
+        model.Day.Should().Be(new DateTime(2020, 6, 1));
+        editContext.GetValidationMessages().Should().Equal("Pick a day of the noughties.");
+    }
+
+    private IRenderedComponent<MaviInputDate<DateTime?>> RenderRanged(
+        RangedModel model, Action<ComponentParameterCollectionBuilder<MaviInputDate<DateTime?>>>? more = null) =>
+        Render<MaviInputDate<DateTime?>>(p =>
+        {
+            p.Add(x => x.Value, model.Day)
+                .Add(x => x.ValueChanged, EventCallback.Factory.Create<DateTime?>(this, v => model.Day = v))
+                .Add(x => x.ValueExpression, () => model.Day)
+                .Add(x => x.FormatCulture, BritishEnglish);
+            more?.Invoke(p);
+        });
+
+    private sealed class RangedModel
+    {
+        [System.ComponentModel.DataAnnotations.Range(typeof(DateTime), "2000-01-10", "2010-12-31",
+            ParseLimitsInInvariantCulture = true, ErrorMessage = "Pick a day of the noughties.")]
+        public DateTime? Day { get; set; }
+    }
+
     private sealed class DateModel
     {
         public DateTime Start { get; set; }

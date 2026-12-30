@@ -128,7 +128,7 @@
         </SampleSection>
 
         <SampleSection Title="Date range" Columns="2"
-                       Description="`Min` and `Max` limit the days that can be picked in the calendar, and a typed date outside them is rejected: the value stays as it was and the field shows an error. A `[Range]` attribute on the model property can also check the value: inside an `EditForm` with a `DataAnnotationsValidator`, a date outside the range is still bound, and the field is marked invalid.">
+                       Description="`Min` and `Max` limit the days that can be picked in the calendar, and a typed date outside them is rejected: the value stays as it was and the field shows an error. A `[Range]` attribute on the model property also limits the calendar while `Min` and `Max` are unset. A typed date outside the attribute's range is still bound, and inside an `EditForm` with a `DataAnnotationsValidator` the field shows the attribute's message.">
             <SampleExample Title="Future dates only" Description="The calendar offers today to a year ahead, and a typed date outside that is rejected." Code="@FUTURE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwelve"
                                Min="@DateTime.Today"
@@ -475,7 +475,7 @@
         ["ThemeColorScheme"] = "The theme color of the field while it has focus. The calendar stays in the primary colors.",
         ["Readonly"] = "Shows the value but stops the user from changing it. The calendar can't be opened.",
         ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
-            " `[DataType]` sets `DateInputType` while it's `Date`. A `[Range]` doesn't set `Min` or `Max`.",
+            " `[DataType]` sets `DateInputType` while it's `Date`. A `[Range]` limits the calendar while `Min` and `Max` are unset.",
         ["Immediate"] = "Updates the bound value while the user types, as soon as the text reads as a date. The typed text " +
             "stays as it is until the field is left."
     };
