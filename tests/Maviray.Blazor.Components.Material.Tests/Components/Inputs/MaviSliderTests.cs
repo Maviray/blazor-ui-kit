@@ -98,6 +98,66 @@ public class MaviSliderTests : ComponentTestBase
         received.Should().Be(30);
     }
 
+    // A browser raises input while the value moves and change when it is committed, with the same value.
+    [Fact]
+    public void InputThenChange_RaisesValueChangedOncePerValue()
+    {
+        var received = new List<double>();
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v => received.Add(v)));
+
+        cut.Find("input[type=range]").Input("20");
+        cut.Find("input[type=range]").Input("30");
+        cut.Find("input[type=range]").Change("30");
+
+        received.Should().Equal(20, 30);
+    }
+
+    [Fact]
+    public void ChangeWithoutInput_RaisesValueChanged()
+    {
+        var received = new List<double>();
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v => received.Add(v)));
+
+        cut.Find("input[type=range]").Change("30");
+        cut.Find("input[type=range]").Change("30");
+
+        received.Should().Equal(30);
+    }
+
+    // The change can reach the component after the parent has already answered the input with its own value.
+    [Fact]
+    public void ParentValueSetInTheHandler_SurvivesTheChangeThatFollows()
+    {
+        var received = new List<double>();
+        IRenderedComponent<MaviSlider> cut = null!;
+        cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v =>
+        {
+            received.Add(v);
+            cut.Render(r => r.Add(x => x.Value, 20));
+        }));
+
+        cut.Find("input[type=range]").Input("30");
+        cut.Find("input[type=range]").Change("30");
+
+        received.Should().Equal(30);
+        cut.Find("input[type=range]").GetAttribute("value").Should().Be("20");
+    }
+
+    // The same value as the last drag's is a new choice once the parent has moved the slider elsewhere.
+    [Fact]
+    public void SameValueAfterTheParentMovedTheSlider_IsReportedAgain()
+    {
+        var received = new List<double>();
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v => received.Add(v)));
+        cut.Find("input[type=range]").Input("30");
+        cut.Find("input[type=range]").Change("30");
+
+        cut.Render(p => p.Add(x => x.Value, 70));
+        cut.Find("input[type=range]").Input("30");
+
+        received.Should().Equal(30, 30);
+    }
+
     [Fact]
     public void InputUnderGermanCulture_ParsesInvariant()
     {

@@ -349,7 +349,7 @@ passed to the range input.
 | `Label` | `string?` | — | Visible label and accessible name (a `<label for>`). |
 | `ValueText` | `Func<double, string>?` | — | Sets `aria-valuetext`, e.g. `v => $"{v} %"`. |
 | `Disabled` | `bool` | `false` | |
-| `ValueChanged` | `EventCallback<double>` | — | The only change callback; `@bind-Value` uses it. |
+| `ValueChanged` | `EventCallback<double>` | — | The only change callback; `@bind-Value` uses it. Called once for each new value, also while dragging. |
 
 > Note: `MaviSlider` is **not** an `EditForm` input — it binds via `@bind-Value` only.
 

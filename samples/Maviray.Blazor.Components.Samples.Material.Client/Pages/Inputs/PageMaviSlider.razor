@@ -157,7 +157,7 @@
     </SampleSection>
 
     <SampleSection Title="Event handling"
-                   Description="@("`@bind-Value:after` runs while the user drags, and once more with the same value when the change is committed.")">
+                   Description="@("`@bind-Value:after` runs once for each new value: with every step of a drag or an arrow key.")">
         <SampleExample Code="@EVENT_CODE">
             <MaviSlider @bind-Value="_eventValue"
                         @bind-Value:after="HandleEventValueChange"
