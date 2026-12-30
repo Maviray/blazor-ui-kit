@@ -5,17 +5,14 @@ using Maviray.Blazor.Components.Samples.Material.Client.Pages;
 namespace Maviray.Blazor.Components.Samples.Material.Tests.Pages;
 
 /// <summary>
-///     The page standard: what every converted sample page has to meet.
+///     The page standard: what every sample page has to meet.
 /// </summary>
 public class PageStandardTests : SampleTestBase
 {
     // The shared components own the title, the code blocks and the tables, and the colors come from the theme.
     private static readonly Regex OWN_MARKUP = new(@"<(h1|pre|table)\b|\b(gray|slate)-\d{2,3}\b");
 
-    public static TheoryData<Type> ConvertedPages =>
-    [
-        .. SamplePageCatalog.All.Select(entry => entry.Page).Where(page => !SamplePageCatalog.Pending.Contains(page))
-    ];
+    public static TheoryData<Type> CatalogPages => [.. SamplePageCatalog.All.Select(entry => entry.Page)];
 
     [Fact]
     public void Catalog_ListsEveryRoutedPage()
@@ -26,8 +23,8 @@ public class PageStandardTests : SampleTestBase
         SamplePageCatalog.All.Select(entry => entry.Page).Should().BeEquivalentTo(routedPages);
     }
 
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(ConvertedPages))]
+    [Theory]
+    [MemberData(nameof(CatalogPages))]
     public void Page_HasOneTitle(Type page)
     {
         var cut = RenderPage(page);
@@ -35,8 +32,8 @@ public class PageStandardTests : SampleTestBase
         cut.FindAll("h1").Select(heading => heading.TextContent.Trim()).Should().Equal(Entry(page).Title);
     }
 
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(ConvertedPages))]
+    [Theory]
+    [MemberData(nameof(CatalogPages))]
     public void Page_HasItsTables(Type page)
     {
         var cut = RenderPage(page);
@@ -45,8 +42,8 @@ public class PageStandardTests : SampleTestBase
             .Should().Equal(Entry(page).Tables);
     }
 
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(ConvertedPages))]
+    [Theory]
+    [MemberData(nameof(CatalogPages))]
     public void Page_DescribesEveryParameter(Type page)
     {
         var tables = RenderPage(page).FindComponents<SampleParameterTable>().Select(table => table.Instance);
@@ -66,8 +63,8 @@ public class PageStandardTests : SampleTestBase
         string.Join("; ", problems).Should().BeEmpty();
     }
 
-    [Theory(SkipTestWithoutData = true)]
-    [MemberData(nameof(ConvertedPages))]
+    [Theory]
+    [MemberData(nameof(CatalogPages))]
     public void Page_UsesTheSharedMarkup(Type page)
     {
         var path = Directory

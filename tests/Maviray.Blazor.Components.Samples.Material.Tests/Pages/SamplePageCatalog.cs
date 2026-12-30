@@ -25,7 +25,7 @@ using Maviray.Blazor.Components.Samples.Material.Client.Pages.TablesAndGrids;
 namespace Maviray.Blazor.Components.Samples.Material.Tests.Pages;
 
 /// <summary>
-///     Every routed page of the sample app, and the ones that don't meet the page standard yet.
+///     Every routed page of the sample app, with its title and the types that get a parameter table.
 /// </summary>
 internal static class SamplePageCatalog
 {
@@ -70,11 +70,4 @@ internal static class SamplePageCatalog
         new(typeof(PageMaviMultiSelect), "MaviMultiSelect", typeof(MaviMultiSelect<,>)),
         new(typeof(PageMaviAutocomplete), "MaviAutoComplete", typeof(MaviAutoComplete<>))
     ];
-
-    /// <summary>
-    ///     The pages that aren't converted yet. Converting a page removes its line.
-    /// </summary>
-    public static IReadOnlySet<Type> Pending { get; } = new HashSet<Type>
-    {
-    };
 }

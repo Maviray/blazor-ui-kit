@@ -43,12 +43,16 @@ public class SampleTableTests : SampleTestBase
     [Fact]
     public void KeepCellsOnOneLine_LetsOnlyTheLastColumnWrap()
     {
+        string[] columns = ["Name", "Type", "Description"];
+        string[][] rows = [["Hide", "void", "Closes it"], ["Display", "Task", "Opens it"]];
+
         var cut = Render<SampleTable>(p => p
-            .Add(x => x.Columns, COLUMNS)
-            .Add(x => x.Rows, ROWS)
+            .Add(x => x.Columns, columns)
+            .Add(x => x.Rows, rows)
             .Add(x => x.KeepCellsOnOneLine, true));
 
-        cut.FindAll("tbody td:first-child").Should().OnlyContain(td => td.ClassList.Contains("whitespace-nowrap"));
+        cut.FindAll("tbody td:not(:last-child)").Should().HaveCount(4)
+            .And.OnlyContain(td => td.ClassList.Contains("whitespace-nowrap"));
         cut.FindAll("tbody td:last-child").Should().OnlyContain(td => !td.ClassList.Contains("whitespace-nowrap"));
     }
 
