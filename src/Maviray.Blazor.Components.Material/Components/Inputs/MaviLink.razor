@@ -3,17 +3,19 @@
 @using Microsoft.Extensions.Logging
 @inherits NavLink
 
-<a @attributes="AdditionalAttributes"
+@* A disabled link has no address, so nothing can open it: a click, a middle click, the context menu. *@
+<a role="@(Disabled ? "link" : null)"
+   @attributes="AdditionalAttributes"
    id="@Id"
-   href="@Href"
+   href="@(Disabled ? null : Href)"
    title="@Title"
    class="@GetCssClass()"
    style="@Style"
    data-badge="@Badge"
-   aria-disabled="@Disabled"
+   aria-current="@GetAriaCurrent()"
+   aria-disabled="@(Disabled ? "true" : null)"
    tabindex="@(Disabled ? -1 : 0)"
-   @onclick="HandleClick"
-   @onclick:preventDefault="Disabled">
+   @onclick="HandleClick">
     @if (LeftIcon != null)
     {
         <span class="@Tailwind.Theme.NavLink.ICON_CONTAINER">
@@ -24,6 +26,7 @@
     {
         <span>@Label</span>
     }
+    @ChildContent
     @if (RightIcon != null)
     {
         <span class="@Tailwind.Theme.NavLink.ICON_CONTAINER">
@@ -67,6 +70,9 @@
     [Parameter]
     public string? Style { get; set; }
 
+    /// <summary>
+    ///     Put on the link as <c>data-badge</c>, a hook for the app's own styles. The component draws nothing for it.
+    /// </summary>
     [Parameter]
     public string? Badge { get; set; }
 
@@ -101,13 +107,40 @@
         }
     }
 
+    protected override void OnParametersSet()
+    {
+        // NavLink looks for the address among the unmatched attributes, where Href never lands.
+        var attributes = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, value) in AdditionalAttributes ?? new Dictionary<string, object>())
+        {
+            attributes[name] = value;
+        }
+
+        // As a prefix, an empty address would mark the link on every page.
+        if (string.IsNullOrEmpty(Href) && Match != NavLinkMatch.All)
+        {
+            attributes.Remove("href");
+        }
+        else
+        {
+            attributes["href"] = Href ?? "";
+        }
+
+        AdditionalAttributes = attributes;
+
+        base.OnParametersSet();
+    }
+
+    // NavLink's CssClass holds the active class and nothing else, as "class" is taken by the Class parameter.
+    private object? GetAriaCurrent() => CssClass is not null ? "page" : AdditionalAttributes?.GetValueOrDefault("aria-current");
+
     private string GetCssClass()
     {
         var variantClass = GetVariantCssClass();
 
         var disabledClass = Disabled ? Tailwind.Theme.NavLink.DISABLED : string.Empty;
 
-        return CssManager.Combine(Tailwind.Theme.NavLink.BASE, variantClass, Width, disabledClass, Class);
+        return CssManager.Combine(Tailwind.Theme.NavLink.BASE, variantClass, Width, disabledClass, Class, CssClass);
     }
 
     private string GetVariantCssClass()
@@ -124,14 +157,14 @@
     {
         var set = ThemeRoleClasses.For(ThemeColorScheme);
 
-        return $"{set.Text} {set.TonalHover} {GetSurroundSizeClass()} {Tailwind.Theme.NavLink.SURROUND}";
+        return $"{set.Text} {Hover(set.TonalHover)} {GetSurroundSizeClass()} {Tailwind.Theme.NavLink.SURROUND}";
     }
 
     private string GetOutlinedCssClass()
     {
         var set = ThemeRoleClasses.For(ThemeColorScheme);
 
-        return $"{set.Text} {GetSurroundSizeClass()} {Tailwind.Theme.NavLink.LINK_UNDERLINE} {Tailwind.Theme.NavLink.SURROUND}";
+        return $"{set.Text} {GetSurroundSizeClass()} {Hover(Tailwind.Theme.NavLink.LINK_UNDERLINE)} {Tailwind.Theme.NavLink.SURROUND}";
     }
 
     private string GetTextCssClass()
@@ -145,8 +178,11 @@
             _ => Tailwind.Theme.Typography.LABEL_MEDIUM
         };
 
-        return $"{set.Text} {size} {Tailwind.Theme.NavLink.LINK_TEXT}";
+        return $"{set.Text} {size} {Hover(Tailwind.Theme.NavLink.LINK_TEXT)}";
     }
+
+    // A disabled link still takes the pointer, for its tooltip and cursor, but doesn't answer to it.
+    private string Hover(string classes) => Disabled ? string.Empty : classes;
 
     private string GetSurroundSizeClass()
     {
@@ -165,7 +201,8 @@
             Logger?.LogDebugLifeCycle(Id, GetType());
         }
 
-        if (OnClick.HasDelegate)
+        // Script and assistive technology can click a link that the pointer and the Tab key can't reach.
+        if (OnClick.HasDelegate && !Disabled)
         {
             var customArgs = new MouseClickEventArgs(Id, args);
 

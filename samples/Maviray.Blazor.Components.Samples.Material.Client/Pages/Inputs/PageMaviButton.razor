@@ -90,7 +90,7 @@
     </SampleSection>
 
     <SampleSection Title="States"
-                   Description="`Disabled` dims a button and blocks clicks. A button whose `OnClick` is still running isn't disabled, but further clicks don't run the handler again.">
+                   Description="`Disabled` dims a button and blocks clicks. A button whose `OnClick` is still running keeps the focus and is announced as disabled: further clicks neither run the handler again nor submit or reset a form.">
         <SampleExample Title="Disabled" Code="@DISABLED_CODE">
             <div class="flex flex-col gap-3">
                 @foreach (var row in COLOR_ROWS)
@@ -124,7 +124,7 @@
     </SampleSection>
 
     <SampleSection Title="Icon buttons"
-                   Description="`MaviButtonIcon` has the same variants, colors and sizes. Its `Title` isn't shown as text. With a bundled icon (`Name`), it names the button for screen readers. With an `Icon` class, they take the icon's glyph as the name instead, so add an `aria-label` in your app.">
+                   Description="`MaviButtonIcon` has the same variants, colors and sizes. Its `Title` isn't shown as text, but names the button for screen readers.">
         <SampleExample Title="Variants, colors and sizes" Code="@ICON_BUTTON_CODE">
             <div class="grid gap-6" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                 @foreach (var elementVariant in Enum.GetValues<ElementVariant>())
@@ -322,26 +322,27 @@
 
     private static readonly Dictionary<string, string> BUTTON_DESCRIPTIONS = new()
     {
-        ["Title"] = "The button's text, also shown as its tooltip.",
+        ["Title"] = "The button's text, also shown as its tooltip. With `ChildContent`, it's only the tooltip.",
+        ["ChildContent"] = "What the button shows between its icons, in place of the `Title` text.",
         ["Width"] = "CSS classes that set the button's width. The default only sets a minimum.",
         ["StartIcon"] = "Icon font classes for an icon before the text.",
         ["EndIcon"] = "Icon font classes for an icon after the text.",
-        ["ShowSpinner"] = "While `OnClick` runs, replaces the icons and `Title` with a spinner and `SpinnerText`.",
+        ["ShowSpinner"] = "While `OnClick` runs, replaces the icons and the text or `ChildContent` with a spinner and `SpinnerText`.",
         ["SpinnerText"] = "The text beside the spinner. It only shows with `ShowSpinner`, while `OnClick` runs.",
-        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again. The button " +
-                      "isn't disabled meanwhile, so a submit or reset button still acts on its form."
+        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again and don't " +
+                      "submit or reset a form. The button keeps the focus meanwhile, with `aria-disabled` set."
     };
 
     private static readonly Dictionary<string, string> ICON_BUTTON_DESCRIPTIONS = new()
     {
         ["Icon"] = "Icon font classes for the button's icon. It takes the place of `Name`.",
         ["Name"] = "A bundled icon, drawn when `Icon` is empty.",
-        ["Title"] = "The tooltip, which doesn't show while the button is `Disabled`. It isn't shown as text. With an `Icon` class it isn't the accessible name either: set `aria-label`.",
+        ["Title"] = "The tooltip, also while the button is `Disabled`, and the button's accessible name. It isn't shown as text.",
         ["ElementSize"] = "The size of the circle and its icon: small, regular or large.",
         ["TextTransform"] = SharedParameterDescriptions.NO_EFFECT,
         ["AdditionalAttributes"] = "Any other HTML attributes, such as `aria-label`, which the component adds to its button.",
-        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again, with nothing " +
-                      "on the button to show it. The button isn't disabled meanwhile, so a submit or reset button still acts on its form."
+        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again and don't " +
+                      "submit or reset a form. The button keeps the focus and sets `aria-disabled` meanwhile, without looking different."
     };
 
     // The two rows of the color examples, with each button's text.

@@ -2,7 +2,7 @@
 @inherits SamplePageBase
 
 <SamplePage Title="MaviLink"
-            Intro="`MaviLink` is a link in a theme color, with optional icons. It renders an `a` element that goes to `Href`.">
+            Intro="`MaviLink` is a link in a theme color, with optional icons. It renders an `a` element that goes to `Href`. A link to the current page gets the `active` class and `aria-current=page`, as every example here does.">
     <SampleSection Title="Variants"
                    Description="`ElementVariant` sets how the link reacts to the pointer. No variant has a solid fill or an outline. `ElementSize` sets the text size.">
         <SampleExample Title="Outlined" Description="Padding around the text, and a line under it on hover." Code="@OUTLINED_CODE">
@@ -76,7 +76,7 @@
     </SampleSection>
 
     <SampleSection Title="States"
-                   Description="`Disabled` dims the link and keeps the pointer and the Tab key off it. Screen readers aren't told that it's disabled."
+                   Description="`Disabled` dims the link, stops it from navigating and takes it out of the Tab order. Its tooltip still shows, and screen readers announce it as disabled."
                    Code="@STATE_CODE">
         @foreach (var variant in DISABLED_VARIANTS)
         {
@@ -383,18 +383,19 @@
         ["ElementSize"] = "Small, regular or large. It sets the text size, and for `Filled` and `Outlined` also the height and padding.",
         ["ElementVariant"] = "`Filled` shows a tinted background on hover, `Outlined` a line under the link, and `Text` " +
                              "underlines the text and has no padding.",
-        ["Title"] = "Text shown as the link's tooltip, except while the link is `Disabled`.",
+        ["Title"] = "Text shown as the link's tooltip, also while the link is `Disabled`.",
         ["Label"] = "The link's text. When it's empty or only spaces, no text shows.",
         ["Class"] = "Extra CSS classes for the link.",
         ["Style"] = "Inline CSS for the link.",
         ["Badge"] = "Added to the link as a `data-badge` attribute. The component draws nothing for it.",
         ["Width"] = "CSS classes that set the link's width. The default only sets a minimum.",
-        ["Disabled"] = "Dims the link and keeps the pointer and the Tab key off it. Screen readers aren't told that it's disabled.",
-        ["OnClick"] = "Runs on each click, and the link navigates. A `Disabled` link doesn't navigate, but `OnClick` still runs if " +
-                      "something activates the link, such as a screen reader.",
-        ["ActiveClass"] = SharedParameterDescriptions.NO_EFFECT,
-        ["ChildContent"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Match"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Disabled"] = "Dims the link, removes its `href`, takes it out of the Tab order and sets `aria-disabled`.",
+        ["OnClick"] = "Runs on each click, and the link navigates. A `Disabled` link does neither, also when something else " +
+                      "activates it, such as a screen reader.",
+        ["ActiveClass"] = "The class the link gets while it leads to the current page, `active` when you don't set it.",
+        ["ChildContent"] = "Content after the label.",
+        ["Match"] = "`Prefix` also marks the link on the pages below `Href`, and `All` only on `Href` itself. Use `All` for a " +
+                    "link to the home page.",
         ["AdditionalAttributes"] = "Any other HTML attributes, such as `target`, added to the link. The component's own " +
                                    "`tabindex` and `aria-disabled` replace yours."
     };

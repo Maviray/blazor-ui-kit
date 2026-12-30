@@ -134,7 +134,7 @@
     </SampleSection>
 
     <SampleSection Title="Icons"
-                   Description="`StartIcon` and `EndIcon` take icon font classes. A button without a `Title` has no readable name for screen readers.">
+                   Description="`StartIcon` and `EndIcon` take icon font classes, which screen readers skip. Give a button without a `Title` an `AriaLabel`, or it has no name for them.">
         <SampleExample Code="@ICON_CODE">
             <div class="flex flex-wrap gap-4">
                 <MaviButtonGroup ElementVariant="ElementVariant.Filled"
@@ -273,9 +273,9 @@
         @code {
             private static List<ButtonModel> GenerateIconButtonGroup() =>
             [
-                new() { StartIcon = "lni lni-chevron-left" },
-                new() { StartIcon = "lni lni-shield-2-check" },
-                new() { EndIcon = "lni lni-check-square-2" }
+                new() { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
+                new() { StartIcon = "lni lni-shield-2-check", AriaLabel = "Protect" },
+                new() { EndIcon = "lni lni-check-square-2", AriaLabel = "Done" }
             ];
 
             private Task OnButtonGroupClick(MouseGroupClickEventArgs args) => Task.CompletedTask;
@@ -302,13 +302,15 @@
     {
         ["Id"] = "The button's HTML id, and `ButtonId` in `OnClick`. Set your own to know which button was clicked.",
         ["Title"] = "The button's text. It isn't shown as a tooltip.",
-        ["ButtonRole"] = SharedParameterDescriptions.NO_EFFECT,
-        ["ButtonType"] = SharedParameterDescriptions.NO_EFFECT,
-        ["ElementSize"] = SharedParameterDescriptions.NO_EFFECT,
-        ["TextTransform"] = SharedParameterDescriptions.NO_EFFECT,
-        ["ElementVariant"] = SharedParameterDescriptions.NO_EFFECT,
+        ["AriaLabel"] = "The button's accessible name, in place of `Title`. Set it on a button that has only an icon.",
+        ["ButtonRole"] = "The HTML type of the button: `Button`, `Submit` or `Reset`. A `Submit` or `Reset` button acts on " +
+                         "the form around the group.",
+        ["ButtonType"] = "Obsolete. It has no effect: the group's `ThemeColorScheme` colors every button.",
+        ["ElementSize"] = "Obsolete. It has no effect: the group's `ElementSize` sizes every button.",
+        ["TextTransform"] = "Obsolete. It has no effect: the group's `TextTransform` applies to every button.",
+        ["ElementVariant"] = "Obsolete. It has no effect: the group's `ElementVariant` styles every button.",
         ["Disabled"] = "Disables this button.",
-        ["Width"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Width"] = "Obsolete. It has no effect.",
         ["StartIcon"] = "Icon font classes for an icon before the text.",
         ["EndIcon"] = "Icon font classes for an icon after the text."
     };
@@ -332,9 +334,9 @@
 
     private static List<ButtonModel> GenerateIconButtonGroup() =>
     [
-        new() { StartIcon = "lni lni-chevron-left" },
-        new() { StartIcon = "lni lni-shield-2-check" },
-        new() { EndIcon = "lni lni-check-square-2" }
+        new() { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
+        new() { StartIcon = "lni lni-shield-2-check", AriaLabel = "Protect" },
+        new() { EndIcon = "lni lni-check-square-2", AriaLabel = "Done" }
     ];
 
     private static List<ButtonModel> GeneratePartiallyDisabledButtonGroup() =>

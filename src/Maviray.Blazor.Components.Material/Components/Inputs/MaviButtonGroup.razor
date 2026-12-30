@@ -8,15 +8,16 @@
         @foreach (var (button, index) in Buttons.Select((b, i) => (b, i)))
         {
             <button id="@button.Id"
-                    type="button"
+                    type="@button.ButtonRole.ToString().ToLowerInvariant()"
                     display="@button.Title"
+                    aria-label="@button.AriaLabel"
                     class="@GetButtonClasses(index)"
                     disabled="@(Disabled || button.Disabled)"
                     @onclick="async e => { await HandleButtonClick(e, button.Id); }">
 
                 @if (!string.IsNullOrEmpty(button.StartIcon))
                 {
-                    <i class="@GetIconClasses(button.StartIcon)"></i>
+                    <i class="@GetIconClasses(button.StartIcon)" aria-hidden="true"></i>
                 }
 
                 <span class="@GetTextClasses()">
@@ -25,7 +26,7 @@
 
                 @if (!string.IsNullOrEmpty(button.EndIcon))
                 {
-                    <i class="@GetIconClasses(button.EndIcon)"></i>
+                    <i class="@GetIconClasses(button.EndIcon)" aria-hidden="true"></i>
                 }
             </button>
         }
@@ -100,7 +101,8 @@
         };
 
         // Variant and type specific styles
-        classes.AddRange(GetVariantClasses());
+        var disabled = Disabled || (Buttons != null && Buttons[index].Disabled);
+        classes.AddRange(GetVariantClasses(disabled));
 
         // Text transform
         classes.Add(GetTextTransformClass());
@@ -109,7 +111,7 @@
         classes.AddRange(GetPositionClasses(index));
 
         // Disabled state
-        if (Disabled || (Buttons != null && Buttons[index].Disabled))
+        if (disabled)
         {
             classes.Add("cursor-not-allowed");
             classes.Add("opacity-60");
@@ -132,7 +134,7 @@
         };
     }
 
-    private List<string> GetVariantClasses()
+    private List<string> GetVariantClasses(bool disabled)
     {
         var set = ThemeRoleClasses.For(ThemeColorScheme);
 
@@ -140,7 +142,7 @@
         {
             case ElementVariant.Outlined:
                 var outlined = new List<string> { "bg-transparent", set.Text, set.Border, "border" };
-                if (!Disabled)
+                if (!disabled)
                 {
                     outlined.Add(set.TonalHover);
                 }
@@ -149,7 +151,7 @@
 
             case ElementVariant.Text:
                 var text = new List<string> { "bg-transparent", set.Text, "border-0" };
-                if (!Disabled)
+                if (!disabled)
                 {
                     text.Add(set.TonalHover);
                 }
@@ -158,7 +160,7 @@
 
             default:
                 var filled = new List<string> { set.Fill, set.OnFill, "border-0" };
-                if (!Disabled)
+                if (!disabled)
                 {
                     filled.Add(set.FillHover);
                 }
@@ -175,7 +177,11 @@
         var isMiddle = !isFirst && !isLast;
 
         // Border radius based on position
-        if (isFirst)
+        if (isFirst && isLast)
+        {
+            classes.Add("rounded-md");
+        }
+        else if (isFirst)
         {
             classes.Add("rounded-l-md");
             if (ElementVariant != ElementVariant.Text)

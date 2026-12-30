@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviButtonBase
 
-<button id="@Id" class="@GetButtonClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" role="@Role" title="@Title" @attributes="AdditionalAttributes">
+<button id="@Id" class="@GetButtonClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" title="@Title" @attributes="AdditionalAttributes" aria-disabled="@AriaDisabled" @onclick:preventDefault="PreventsDefault">
     @if (IsLoading && ShowSpinner)
     {
         <div class="flex gap-1 items-center justify-center">
@@ -16,22 +16,32 @@
     {
         @if (!string.IsNullOrEmpty(StartIcon))
         {
-            <i class="@StartIcon"></i>
+            <i class="@StartIcon" aria-hidden="true"></i>
         }
 
-        @if (!string.IsNullOrEmpty(Title))
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else if (!string.IsNullOrEmpty(Title))
         {
             <span aria-label="@Title">@Title</span>
         }
 
         @if (!string.IsNullOrEmpty(EndIcon))
         {
-            <i class="@EndIcon"></i>
+            <i class="@EndIcon" aria-hidden="true"></i>
         }
     }
 </button>
 
 @code {
+
+    /// <summary>
+    ///     What the button shows between its icons, in place of <c>Title</c>, which then only is the tooltip.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
     public string Width { get; set; } = "min-w-16";
