@@ -74,10 +74,12 @@
     [Parameter]
     public EventCallback<bool> ExpandedChanged { get; set; }
 
-    /// <summary>Item position (set by parent helper in markup if you want rounded stack).</summary>
+    /// <summary>Has no effect.</summary>
     [Parameter]
+    [Obsolete("IsFirst has no effect; remove it. IsLast is what drops the divider.")]
     public bool IsFirst { get; set; }
 
+    /// <summary>Marks the last item, which gets no divider under it.</summary>
     [Parameter]
     public bool IsLast { get; set; }
 
@@ -105,7 +107,7 @@
     }
 
     private string ItemFrameClass
-        => Owner?.GetItemFrameClasses(IsFirst, IsLast) ?? "overflow-hidden";
+        => Owner?.GetItemFrameClasses(IsLast) ?? "overflow-hidden";
 
     private ThemeRoleClassSet RoleSet => Owner?.RoleSet ?? ThemeRoleClasses.For(ThemeColorScheme.Default);
 
@@ -154,22 +156,10 @@
             IsExpanded ? "rotate-180" : "rotate-0"
         });
 
-    // Smooth expand/collapse without JS: grid-rows trick.
-    private string DetailsContainerClass
-        => string.Join(" ", new[]
-        {
-            "grid",
-            "transition-[grid-template-rows] duration-200 ease-out",
-            IsExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-            "bg-(--theme-light-one)",
-            "border-t",
-            RoleSet.TonalBorder
-        });
-
     private string DetailsInnerClass
         => string.Join(" ", new[]
         {
-            "min-h-0 overflow-hidden", // required for grid row animation
+            "min-h-0 overflow-hidden",
             "px-4 py-3",
             "text-sm leading-6"
         });

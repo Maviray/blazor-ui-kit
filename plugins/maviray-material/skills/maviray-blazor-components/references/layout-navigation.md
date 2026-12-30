@@ -57,7 +57,8 @@ tonal color.
 | `Disabled` | `bool` | `false` | |
 | `DefaultExpanded` | `bool` | `false` | Start open. |
 | `ExpandedChanged` | `EventCallback<bool>` | — | Fires after toggle. |
-| `IsFirst` / `IsLast` | `bool` | `false` | Position hints for rounded-stack styling. |
+| `IsLast` | `bool` | `false` | Leaves out the divider under the item. Set it on the last one. |
+| `IsFirst` | `bool` | `false` | Obsolete, has no effect. |
 
 ```razor
 <MaviAccordion ColorScheme="ThemeColorScheme.Primary" AllowMultiple="false">
