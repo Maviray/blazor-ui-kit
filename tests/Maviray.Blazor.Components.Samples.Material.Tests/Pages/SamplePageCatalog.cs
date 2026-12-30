@@ -76,14 +76,6 @@ internal static class SamplePageCatalog
     /// </summary>
     public static IReadOnlySet<Type> Pending { get; } = new HashSet<Type>
     {
-        typeof(Home),
-        typeof(PageTypography),
-        typeof(PageCustomColors),
-        typeof(PageScreenSizes),
-        typeof(PageLineIcons),
-        typeof(PageMaviIcon),
-        typeof(PageMaviProgress),
-        typeof(PageMaviSpinners),
         typeof(PageMaviChip),
         typeof(PageMaviSkeleton),
         typeof(PageMaviToastr),

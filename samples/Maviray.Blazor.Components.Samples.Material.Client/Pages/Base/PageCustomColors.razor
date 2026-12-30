@@ -1,322 +1,117 @@
 ﻿@page "/PageCustomColors"
 @inherits SamplePageBase
 
-<PageTitle>Custom Theme Colors</PageTitle>
+<SamplePage Title="Theme Colors"
+            Intro="The kit's palette is a set of CSS variables in Tailwind's theme. Override them in your app's CSS to change the colors.">
+    <SampleSection Title="Use a color">
+        <SampleExample Description="Use a constant from `Tailwind.Theme.Colors`." Code="@CONSTANT_CODE"/>
+        <SampleExample Description="Or use the CSS variable in a Tailwind class." Code="@VARIABLE_CODE"/>
+    </SampleSection>
 
-<div class="w-full flex flex-col gap-8 p-6 max-w-7xl mx-auto">
+    <SampleSection Title="Primary colors" Description="Your brand's main color palette. Use these for primary actions, key UI elements, and brand identity.">
+        @Swatches("primary", "h-12", "px-4")
 
-@* Header Section *@
-<div class="flex flex-col gap-4">
-    <h1 class="@Tailwind.Theme.Typography.DISPLAY_MEDIUM">Custom Theme Colors</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-(--theme-dark-six) max-w-3xl")">
-        Custom palette defined in Tailwind @@theme configuration. These colors are customizable by overriding Tailwind configuration inside individual consumer project.
-    </p>
-</div>
-
-<div>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-        Use constants from Tailwind.Theme.Colors static classes
-    </p>
-    <pre class="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-        <code>  
-  &lt;div class="@@Tailwind.Theme.Colors.Background.THEME_PRIMARY_SEVEN_BG"&gt;
-        
-  &lt;/div&gt;
-        </code>
-     </pre>
-
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-        Or reference tailwind variables directly
-    </p>
-    <pre class="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-        <code>  
-  &lt;div class="text-(--theme-dark-six) bg-(--theme-default-one)"&gt;
-        
-  &lt;/div&gt;
-        </code>
-     </pre>
-</div>
-
-@* Primary Color Group *@
-<section class="flex flex-col gap-4">
-    <div class="flex flex-col gap-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Primary Colors</h2>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-            Your brand's main color palette. Use these for primary actions, key UI elements, and brand identity.
-        </p>
-    </div>
-
-    <div class="w-full flex flex-col gap-1">
-        @for (var i = 1; i <= 10; i++)
-        {
-            var bgClass = $"bg-(--theme-primary-{GetNumberWord(i)})";
-            var label = $"--theme-primary-{GetNumberWord(i)}";
-            <div class="@CssManager.Combine("h-12", bgClass, "flex items-center px-4")">
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
+        @* Use Case Example *@
+        <div class="border border-(--theme-default-three) rounded-lg p-4 bg-(--theme-default-one)">
+            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.TITLE_SMALL, "mb-3")">Use case example</h3>
+            <div class="flex gap-3">
+                <button class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_PRIMARY_SEVEN_BG, Tailwind.Theme.Colors.Background.Hover.THEME_PRIMARY_EIGHT_BG_HOVER, Tailwind.Theme.Typography.LABEL_LARGE, "px-4 py-2 rounded text-white transition-colors")">
+                    Primary Button
+                </button>
+                <button class="@CssManager.Combine(Tailwind.Theme.Colors.Border.THEME_PRIMARY_SEVEN_BORDER, Tailwind.Theme.Colors.Background.THEME_PRIMARY_TWO_BG, Tailwind.Theme.Colors.Background.Hover.THEME_PRIMARY_THREE_BG_HOVER, Tailwind.Theme.Typography.LABEL_LARGE, Tailwind.Theme.Typography.BODY_MEDIUM, "border-2 px-4 py-2 rounded transition-colors")">
+                    Outlined Button
+                </button>
             </div>
-        }
-    </div>
-
-    @* Use Case Example *@
-    <div class="border border-(--theme-default-three) rounded-lg p-4 bg-(--theme-default-one)">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.TITLE_SMALL, "mb-3")">Use Case Example</h3>
-        <div class="flex gap-3">
-            <button class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_PRIMARY_SEVEN_BG, Tailwind.Theme.Colors.Background.Hover.THEME_PRIMARY_EIGHT_BG_HOVER, Tailwind.Theme.Typography.LABEL_LARGE, "px-4 py-2 rounded text-white transition-colors")">
-                Primary Button
-            </button>
-            <button class="@CssManager.Combine(Tailwind.Theme.Colors.Border.THEME_PRIMARY_SEVEN_BORDER, Tailwind.Theme.Colors.Background.THEME_PRIMARY_TWO_BG, Tailwind.Theme.Colors.Background.Hover.THEME_PRIMARY_THREE_BG_HOVER, Tailwind.Theme.Typography.LABEL_LARGE, Tailwind.Theme.Typography.BODY_MEDIUM, "border-2 px-4 py-2 rounded transition-colors")">
-                Outlined Button
-            </button>
         </div>
-    </div>
-</section>
+    </SampleSection>
 
-@* Secondary Color Group *@
-<section class="flex flex-col gap-4">
-    <div class="flex flex-col gap-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Secondary Colors</h2>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-            Complementary colors for secondary actions and supporting UI elements.
-        </p>
-    </div>
+    <SampleSection Title="Secondary colors" Description="Complementary colors for secondary actions and supporting UI elements.">
+        @Swatches("secondary", "h-12", "px-4")
+    </SampleSection>
 
-    <div class="w-full flex flex-col gap-1">
-        @for (var i = 1; i <= 10; i++)
-        {
-            var bgClass = $"bg-(--theme-secondary-{GetNumberWord(i)})";
-            var label = $"--theme-secondary-{GetNumberWord(i)}";
-            <div class="@CssManager.Combine("h-12", bgClass, "flex items-center px-4")">
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-            </div>
-        }
-    </div>
-</section>
+    <SampleSection Title="Tertiary colors" Description="Additional accent colors for creating visual hierarchy and variety.">
+        @Swatches("tertiary", "h-12", "px-4")
+    </SampleSection>
 
-@* Tertiary Color Group *@
-<section class="flex flex-col gap-4">
-    <div class="flex flex-col gap-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Tertiary Colors</h2>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-            Additional accent colors for creating visual hierarchy and variety.
-        </p>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-8">
+        <SampleSection Title="Accent colors" Description="Eye-catching colors for highlights and special emphasis.">
+            @Swatches("accent", "h-10", "px-4")
+        </SampleSection>
+        <SampleSection Title="Highlight colors" Description="Vibrant colors for drawing attention to important elements.">
+            @Swatches("highlight", "h-10", "px-4")
+        </SampleSection>
     </div>
 
-    <div class="w-full flex flex-col gap-1">
-        @for (var i = 1; i <= 10; i++)
-        {
-            var bgClass = $"bg-(--theme-tertiary-{GetNumberWord(i)})";
-            var label = $"--theme-tertiary-{GetNumberWord(i)}";
-            <div class="@CssManager.Combine("h-12", bgClass, "flex items-center px-4")">
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-            </div>
-        }
-    </div>
-</section>
-
-@* Accent & Highlight Colors *@
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-    @* Accent *@
-    <section class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-            <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Accent Colors</h2>
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-                Eye-catching colors for highlights and special emphasis.
-            </p>
-        </div>
-
-        <div class="w-full flex flex-col gap-1">
-            @for (var i = 1; i <= 10; i++)
-            {
-                var bgClass = $"bg-(--theme-accent-{GetNumberWord(i)})";
-                var label = $"--theme-accent-{GetNumberWord(i)}";
-                <div class="@CssManager.Combine("h-10", bgClass, "flex items-center px-4")">
-                    <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                </div>
-            }
-        </div>
-    </section>
-
-    @* Highlight *@
-    <section class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-            <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Highlight Colors</h2>
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-                Vibrant colors for drawing attention to important elements.
-            </p>
-        </div>
-
-        <div class="w-full flex flex-col gap-1">
-            @for (var i = 1; i <= 10; i++)
-            {
-                var bgClass = $"bg-(--theme-highlight-{GetNumberWord(i)})";
-                var label = $"--theme-highlight-{GetNumberWord(i)}";
-                <div class="@CssManager.Combine("h-10", bgClass, "flex items-center px-4")">
-                    <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                </div>
-            }
-        </div>
-    </section>
-</div>
-
-@* Semantic Status Colors *@
-<section class="flex flex-col gap-4">
-    <div class="flex flex-col gap-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_LARGE">Semantic Status Colors</h2>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-(--theme-dark-six)")">
-            Colors that convey meaning and status in your application. These colors help users understand feedback, warnings, and confirmations.
-        </p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-        @* Alert *@
-        <div class="flex flex-col gap-3">
+    <SampleSection Title="Semantic status colors" Columns="2" Description="Colors that convey meaning and status in your application. These colors help users understand feedback, warnings, and confirmations.">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Alert</h3>
             <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-dark-six)")">Critical errors and destructive actions</p>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-alert-{GetNumberWord(i)})";
-                    var label = $"--theme-alert-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("alert", "h-8", "px-3")
 
-            @* Alert Example *@
             <div class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_ALERT_TWO_BG, Tailwind.Theme.Colors.Border.THEME_ALERT_SIX_BORDER, "border rounded-lg p-3")">
                 <p class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, Tailwind.Theme.Typography.BODY_MEDIUM)">⚠️ Error: Unable to save changes</p>
             </div>
         </div>
 
-        @* Warning *@
-        <div class="flex flex-col gap-3">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Warning</h3>
             <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-dark-six)")">Cautionary messages and important notices</p>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-warning-{GetNumberWord(i)})";
-                    var label = $"--theme-warning-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("warning", "h-8", "px-3")
 
-            @* Warning Example *@
             <div class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_WARNING_TWO_BG, Tailwind.Theme.Colors.Border.THEME_WARNING_SIX_BORDER, "border rounded-lg p-3")">
                 <p class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, Tailwind.Theme.Typography.BODY_MEDIUM)">⚡ Warning: This action cannot be undone</p>
             </div>
         </div>
 
-        @* Info *@
-        <div class="flex flex-col gap-3">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Info</h3>
             <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-dark-six)")">Informational messages and helpful tips</p>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-info-{GetNumberWord(i)})";
-                    var label = $"--theme-info-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("info", "h-8", "px-3")
 
-            @* Info Example *@
             <div class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_INFO_TWO_BG, Tailwind.Theme.Colors.Border.THEME_INFO_SIX_BORDER, "border rounded-lg p-3")">
                 <p class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, Tailwind.Theme.Typography.BODY_MEDIUM)">ℹ️ Info: New features available in settings</p>
             </div>
         </div>
 
-        @* Success *@
-        <div class="flex flex-col gap-3">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Success</h3>
             <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-dark-six)")">Confirmations and successful operations</p>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-success-{GetNumberWord(i)})";
-                    var label = $"--theme-success-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("success", "h-8", "px-3")
 
-            @* Success Example *@
             <div class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_SUCCESS_TWO_BG, Tailwind.Theme.Colors.Border.THEME_SUCCESS_SIX_BORDER, "border rounded-lg p-3")">
                 <p class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, Tailwind.Theme.Typography.BODY_MEDIUM)">✓ Success: Changes saved successfully</p>
             </div>
         </div>
-    </div>
-</section>
+    </SampleSection>
 
-@* Neutral Colors *@
-<section class="flex flex-col gap-4">
-    <div class="flex flex-col gap-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_LARGE">Neutral Colors</h2>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-(--theme-dark-six)")">
-            Foundation colors for backgrounds, borders, and text. Essential for creating depth and structure.
-        </p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-        @* Light *@
-        <div class="flex flex-col gap-3">
+    <SampleSection Title="Neutral colors" Columns="3" Description="Foundation colors for backgrounds, borders, and text. Essential for creating depth and structure.">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM">Light</h3>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-light-{GetNumberWord(i)})";
-                    var label = $"--theme-light-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3 border border-(--theme-default-three)")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("light", "h-8", "px-3 border border-(--theme-default-three)")
         </div>
 
-        @* Dark *@
-        <div class="flex flex-col gap-3">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM">Dark</h3>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-dark-{GetNumberWord(i)})";
-                    var label = $"--theme-dark-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("dark", "h-8", "px-3")
         </div>
 
-        @* Default *@
-        <div class="flex flex-col gap-3">
+        <div class="min-w-0 flex flex-col gap-3">
             <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM">Default</h3>
-            <div class="w-full flex flex-col gap-1">
-                @for (var i = 1; i <= 10; i++)
-                {
-                    var bgClass = $"bg-(--theme-default-{GetNumberWord(i)})";
-                    var label = $"--theme-default-{GetNumberWord(i)}";
-                    <div class="@CssManager.Combine("h-8", bgClass, "flex items-center px-3")">
-                        <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
-                    </div>
-                }
-            </div>
+            @Swatches("default", "h-8", "px-3")
         </div>
-    </div>
-</section>
-
-</div>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string CONSTANT_CODE = """
+        <div class="@Tailwind.Theme.Colors.Background.THEME_PRIMARY_SEVEN_BG">
+        </div>
+        """;
+
+    private const string VARIABLE_CODE = """
+        <div class="text-(--theme-dark-six) bg-(--theme-default-one)">
+        </div>
+        """;
 
     private string GetNumberWord(int number) => number switch
     {
@@ -334,4 +129,19 @@
     };
 
     private string EnlightenText(int iteration) => iteration > 6 ? "text-white" : string.Empty;
+
+    // The ten shades of a role, lightest first.
+    private RenderFragment Swatches(string role, string heightCss, string paddingCss) => __builder =>
+    {
+        <div class="w-full flex flex-col gap-1">
+            @for (var i = 1; i <= 10; i++)
+            {
+                var bgClass = $"bg-(--theme-{role}-{GetNumberWord(i)})";
+                var label = $"--theme-{role}-{GetNumberWord(i)}";
+                <div class="@CssManager.Combine(heightCss, bgClass, $"flex items-center {paddingCss}")">
+                    <span class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, EnlightenText(i))">@label</span>
+                </div>
+            }
+        </div>
+    };
 }

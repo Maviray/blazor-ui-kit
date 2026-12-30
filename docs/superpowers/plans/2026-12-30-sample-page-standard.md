@@ -376,6 +376,8 @@ Every page task follows these steps for each of its pages. The pilot pages (`Pag
 **Settled by the pilot:**
 - The same section has the same title on every page: "Sizes", "States", "Colors", "Icons and actions", "Reference". In
   "Reference", the tables are titled "Parameters" and "Methods"; with several types, each table is titled with its type.
+- The section on keys and screen readers is "Keyboard and accessibility", or "Accessibility" for a component that takes no
+  keyboard input.
 - A snippet defines every handler, field and `@ref` it names, except the model behind `_model`. Continuation lines are
   indented by 4 spaces, not aligned under the first attribute.
 - Methods tables use `SharedMethodRows` for their columns and for `SetError` and `ClearError`.
