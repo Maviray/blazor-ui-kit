@@ -173,6 +173,22 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         RowNames(cut).First().Should().Be("Apple 11");
     }
 
+    [Fact]
+    public async Task Refresh_WithoutFilterBoxesAnyMore_ShowsAllRows()
+    {
+        // The same collection comes back, so it still has the filter that the box set.
+        var collection = TableDataCollectionFactory.FromDataSource(_fruits);
+        var cut = RenderTable(() => collection);
+        Type(cut, NAME, "Cher");
+        _time.Advance(DELAY);
+        WaitForRows(cut, "Cherry");
+
+        cut.Render(p => p.Add(x => x.Parameters, new TableParameters { EnableFilters = false }));
+        await cut.InvokeAsync(cut.Instance.Refresh);
+
+        RowNames(cut).Should().Equal("Apple", "Apricot", "Cherry");
+    }
+
     protected abstract IEnumerable<string> RowNames(IRenderedComponent<TTable> cut);
 
     private IRenderedComponent<TTable> RenderTable(Func<TableDataCollection>? fetch = null) =>

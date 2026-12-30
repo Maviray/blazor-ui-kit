@@ -164,20 +164,13 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     // Filters the fetched collection by what the boxes say, so that rows and boxes agree.
     private void KeepFilters(TableDataCollection? previousCollection)
     {
-        // Without filter boxes there is nothing to agree with.
-        if (!EffectiveParameters.EnableFilters)
-        {
-            _filterTexts.Clear();
-            _pendingFilters.Clear();
-            return;
-        }
-
         if (Collection is null || Collection.Columns.Count == 0)
         {
             return;
         }
 
-        var columns = Collection.Columns.Where(c => c.Visible).ToList();
+        // The columns with a filter box.
+        var columns = EffectiveParameters.EnableFilters ? Collection.Columns.Where(c => c.Visible).ToList() : [];
         var texts = new Dictionary<string, string>();
 
         foreach (var column in columns)
