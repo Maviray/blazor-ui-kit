@@ -132,6 +132,16 @@ Read/write imperatively via `@ref` when you don't want to bind:
   externalize images if size matters.
 - **Requires the JS assets** (`maviWysiwygJsInterop.js` + `maviJsInterop.js`).
   Without JS runtime the surface renders but editing/toolbar commands are inert.
+- **Pasted and dropped HTML is sanitized before it is inserted**, with the same
+  sanitizer, so the editor shows only what it saves. What a style sheet in the
+  copied HTML says, as from a spreadsheet or a word processor, is first put on the
+  elements; rules inside `@media` and the like are left out, and so is the sheet.
+  Plain text and pasted picture files are inserted by the
+  browser. If the HTML can't be cleaned (over 10 MB, or the call fails), its
+  plain text is inserted. The HTML goes to .NET as a stream, so Blazor Server's
+  message size limit doesn't apply to the paste itself; it does apply to the
+  content read back on blur and Save, so raise
+  `HubOptions.MaximumReceiveMessageSize` if users write long documents there.
 - **HTML is sanitized in both directions** with
   [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer): `Content`,
   `SetContentAsync` and refresh/code-view HTML are cleaned before they reach the

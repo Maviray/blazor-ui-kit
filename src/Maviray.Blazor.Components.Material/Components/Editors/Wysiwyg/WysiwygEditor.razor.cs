@@ -39,6 +39,9 @@ public partial class WysiwygEditor : IAsyncDisposable
     private string? _html;
     private string? _lastContent;
 
+    // The most pasted or dropped HTML that is read, well above a long document with a few embedded pictures.
+    private const long MaxInsertedHtmlBytes = 10 * 1024 * 1024;
+
     private const int TableGridMax = 8;
     private int _tableHoverRows;
     private int _tableHoverCols;
@@ -362,6 +365,32 @@ public partial class WysiwygEditor : IAsyncDisposable
         if (ContentChanged.HasDelegate)
         {
             await ContentChanged.InvokeAsync(html);
+        }
+    }
+
+    /// <summary>
+    ///     Returns pasted or dropped HTML sanitized. The editor's script calls this before it inserts the HTML, so the
+    ///     editor never shows what it would not save.
+    /// </summary>
+    [JSInvokable]
+    public async Task<string> SanitizeInsertedHtmlAsync(IJSStreamReference html)
+    {
+        try
+        {
+            // A stream, because a Blazor Server message is too small for a large paste.
+            await using var stream = await html.OpenReadStreamAsync(MaxInsertedHtmlBytes);
+            using var reader = new StreamReader(stream);
+            return Sanitize(await reader.ReadToEndAsync()) ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            // The script inserts the plain text instead.
+            Logger?.Error(ex, "WysiwygEditor: failed to sanitize pasted or dropped HTML.");
+            throw;
+        }
+        finally
+        {
+            await html.DisposeAsync();
         }
     }
 
