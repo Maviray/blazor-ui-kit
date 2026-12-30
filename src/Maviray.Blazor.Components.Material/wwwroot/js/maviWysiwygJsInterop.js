@@ -29,7 +29,12 @@ export function initialize(surface, dotNetRef) {
 
     surface._onBlur = () => {
         saveSelection(surface);
-        dotNetRef?.invokeMethodAsync('OnEditorBlurAsync', surface.innerHTML);
+
+        // The surface also loses focus while Blazor applies a render, such as the one that disables the editor, and
+        // WebAssembly allows no call into .NET then. The HTML is read now and reported after the current task.
+        const html = surface.innerHTML;
+        clearTimeout(surface._blurReport);
+        surface._blurReport = setTimeout(() => dotNetRef.invokeMethodAsync('OnEditorBlurAsync', html), 0);
     };
     surface._onKeyUp = () => saveSelection(surface);
     surface._onMouseUp = () => saveSelection(surface);
@@ -154,6 +159,8 @@ export function getText(surface) {
 
 export function setHtml(surface, html) {
     if (surface) {
+        // A report still waiting holds the HTML this replaces, and would bring it back.
+        clearTimeout(surface._blurReport);
         surface.innerHTML = html ?? '';
         _savedRanges.delete(surface);
     }
@@ -181,6 +188,8 @@ export function dispose(surface) {
     delete surface._onBlur;
     delete surface._onKeyUp;
     delete surface._onMouseUp;
+    clearTimeout(surface._blurReport);
+    delete surface._blurReport;
     _savedRanges.delete(surface);
     delete surface._dotNetRef;
     if (_fullscreenOwner === surface) {
