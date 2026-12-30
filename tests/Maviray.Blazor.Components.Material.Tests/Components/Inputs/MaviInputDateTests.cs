@@ -476,6 +476,16 @@ public class MaviInputDateTests : ComponentTestBase
         editContext.GetValidationMessages().Should().BeEmpty();
     }
 
+    // Retyping the bound date in another format renders the same value, which must still replace the typed text.
+    [Fact]
+    public void TypedText_IsReplacedByTheDisplayFormatOnCommit()
+    {
+        var value = new DateTime(2026, 3, 15);
+        var cut = Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, value, v => value = v));
+
+        ValueBinding.ChangeUpdatesValue(Renderer, cut.FindComponent<MaviFieldShell<DateTime>>().ComponentId).Should().BeTrue();
+    }
+
     private sealed class RangedModel
     {
         [System.ComponentModel.DataAnnotations.Range(typeof(DateTime), "2000-01-10", "2010-12-31",

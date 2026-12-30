@@ -504,6 +504,37 @@ public class MaviInputNumberTests : ComponentTestBase
         value.Should().Be(0.00002);
     }
 
+    // Retyping the bound number without its separators renders the same value, which must still replace the typed text.
+    [Fact]
+    public void TypedText_IsReplacedByTheDisplayFormatOnCommit()
+    {
+        var cut = Render<MaviInputNumber<int>>(p => p
+            .Bind(x => x.Value, 1250, _ => { })
+            .Add(x => x.FormatMask, "N0")
+            .Add(x => x.ShowFormattedWhileFocused, true));
+
+        ValueBinding.ChangeUpdatesValue(Renderer, cut.FindComponent<MaviFieldShell<int>>().ComponentId).Should().BeTrue();
+    }
+
+    // The browser applies attributes in this order, and a number input drops a value with a separator, so the type
+    // has to turn to text before the grouped value is set.
+    [Fact]
+    public void MaskedInteger_AfterBlur_SetsTheTypeBeforeTheGroupedValue()
+    {
+        using var _ = new CultureScope("en-US", "en-US");
+        var cut = Render<MaviInputNumber<int>>(p => p
+            .Bind(x => x.Value, 12500, _ => { })
+            .Add(x => x.FormatMask, "N0"));
+
+        cut.Find("input").Focus();
+        cut.Find("input").Blur();
+
+        var input = cut.Find("input");
+        input.GetAttribute("value").Should().Be("12,500");
+        var attributes = input.Attributes.Select(a => a.Name).ToList();
+        attributes.IndexOf("type").Should().BeLessThan(attributes.IndexOf("value"));
+    }
+
     private FieldIdentifier IntField => FieldIdentifier.Create(() => _numbers.Int);
 
     private IRenderedComponent<MaviInputNumber<int>> RenderIntWithMaxTen(EditContext editContext, Action<int> onChanged, bool immediate = false) =>

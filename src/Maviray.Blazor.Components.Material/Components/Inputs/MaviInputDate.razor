@@ -9,9 +9,9 @@
     <MaviFieldShell Field="this" EndContent="@(ShowsCalendarButton ? CalendarButton : null)">
         <ChildContent>
             <input @ref="InputRef"
-                   value="@GetDisplayValue()"
+                   @bind:get="GetDisplayValue()"
+                   @bind:set="HandleTextCommit"
                    placeholder=" "
-                   @onchange="HandleChange"
                    type="text"
                    id="@Id"
                    disabled="@Disabled"
@@ -319,6 +319,10 @@
 
         return Task.CompletedTask;
     }
+
+    // Bound with @bind, which tells Blazor that the change event altered the input's text. Blazor then writes the
+    // display value back even when it renders the same as before, as when a date is retyped in another format.
+    private Task HandleTextCommit(string? text) => HandleChange(new ChangeEventArgs { Value = text });
 
     private void ClearValue()
     {
