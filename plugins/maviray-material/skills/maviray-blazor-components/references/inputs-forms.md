@@ -285,6 +285,11 @@ Deleting the text binds the default of `TItem` and validates the field. Other
 text that picks nothing is replaced by the value's text when the user leaves
 the field; with no value bound it stays, for a "create new" flow.
 
+Enter with no option highlighted submits an enclosing form only while the text is
+the value's, or the last search found nothing for it (a "create new" form reads it
+with `GetCurrentText()`). Other typed text is only searched, and a second Enter
+chooses the highlighted result.
+
 **Methods (via `@ref`):**
 - `string GetCurrentText()` — the raw typed text (for "create new" flows).
 - `TItem? GetSelectedItem()` — the item actually selected (null if free text).

@@ -996,6 +996,107 @@ public class MaviAutoCompleteTests : ComponentTestBase
         return (cut, () => notifications);
     }
 
+    // The script reads these at the moment Enter is pressed: it cancels Enter, so the form isn't submitted, while the
+    // text in the field is neither the text that stands for the value nor the text a search found nothing for.
+    [Fact]
+    public async Task TypedText_LeavesTheValuesTextForTheScript()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        ValueText(cut).Should().Be("Apple");
+
+        await Type(cut, "a");
+
+        ValueText(cut).Should().Be("Apple");
+        NoMatchText(cut).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(false, "Apple")]
+    [InlineData(true, "")]
+    public async Task ChosenOption_GivesTheTextTheFieldStandsAt(bool clearOnSelect, string expected)
+    {
+        var cut = RenderFruit(p => p.Add(x => x.ClearOnSelect, clearOnSelect));
+        await Type(cut, "Apple");
+
+        await Input(cut).KeyDownAsync(Key.Enter);
+
+        ValueText(cut).Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task EmptiedField_StandsAtNoText()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+
+        await Type(cut, "");
+
+        _value.Should().BeNull();
+        ValueText(cut).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void TextFromSetSelection_IsTheValuesText()
+    {
+        var cut = RenderFruit();
+
+        cut.InvokeAsync(() => cut.Instance.SetSelection(null, "Stored"));
+
+        ValueText(cut).Should().Be("Stored");
+    }
+
+    [Fact]
+    public async Task SearchWithoutResults_MarksItsText_UntilASearchFindsSomething()
+    {
+        var cut = RenderFruit();
+
+        await Type(cut, "zzz");
+        NoMatchText(cut).Should().Be("zzz");
+
+        await Type(cut, "a");
+        NoMatchText(cut).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task FailedSearch_MarksNoText()
+    {
+        var cut = RenderAutoComplete(_ => throw new InvalidOperationException("the search failed"));
+
+        await cut.Find("input").InputAsync(new() { Value = "zzz" });
+
+        cut.Find("input").HasAttribute("data-mavi-no-match").Should().BeFalse();
+    }
+
+    // Enter can't search a shorter text, so without a value to lose the form may submit it.
+    [Theory]
+    [InlineData(null, "3")]
+    [InlineData("Apple", null)]
+    public void ShortestSearch_IsGivenOnlyWithoutAValue(string? bound, string? expected)
+    {
+        _value = bound;
+
+        var cut = RenderFruit(p => p.Add(x => x.MinSearchLength, 3));
+
+        Input(cut).GetAttribute("data-mavi-min-search").Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void DisabledOrReadonlyField_LeavesEnterAlone(bool disabled, bool readOnly)
+    {
+        _value = "Apple";
+
+        var cut = RenderFruit(p => p.Add(x => x.Disabled, disabled).Add(x => x.Readonly, readOnly));
+
+        ValueText(cut).Should().BeNull();
+    }
+
+    private static string? ValueText(IRenderedComponent<MaviAutoComplete<string>> cut) => Input(cut).GetAttribute("data-mavi-value-text");
+
+    private static string? NoMatchText(IRenderedComponent<MaviAutoComplete<string>> cut) => Input(cut).GetAttribute("data-mavi-no-match");
+
     private IRenderedComponent<MaviAutoComplete<string>> RenderFruit(
         Action<ComponentParameterCollectionBuilder<MaviAutoComplete<string>>>? configure = null,
         int debounceDelay = 0) =>
