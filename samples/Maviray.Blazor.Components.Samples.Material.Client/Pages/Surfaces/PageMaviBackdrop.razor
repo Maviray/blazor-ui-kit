@@ -2,465 +2,225 @@
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
-
-<PageTitle>MaviBackdrop</PageTitle>
-
-<div class="p-6 max-w-7xl mx-auto">
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "mb-2")">MaviBackdrop Component</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-gray-600")">
-        A flexible backdrop overlay component for creating modal-like experiences with customizable opacity, positioning, and event handling.
-    </p>
-</div>
-
-<!-- Interactive Demo -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_LARGE, "mb-4")">Interactive Demo</h2>
-    <div class="bg-white shadow-md rounded-lg p-6">
-        <EditForm Model="@_demoModel" OnValidSubmit="OnValidFormSubmit">
-            <DataAnnotationsValidator/>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-                <div>
-
-                    <MaviDropdown TItem="BackdropOpacity" TValue="BackdropOpacity"
-                                  @bind-Value="_demoModel.BackdropOpacity"
-                                  Items="_backdropOpacities"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
+<SamplePage Title="MaviBackdrop"
+            Intro="`MaviBackdrop` lays a tint over its nearest positioned ancestor and shows your content on top, for example as a loading overlay, a notification or an image viewer. It doesn't move or keep focus, so use `MaviDialog` for a modal dialog.">
+    <SampleSection Title="Display and hide"
+                   Description="Choose the settings, then press Display Backdrop. The backdrop covers only the demo box, because the box is `relative`.">
+        <SampleExample Code="@DISPLAY_CODE">
+            <EditForm Model="@_demoModel" OnValidSubmit="OnValidFormSubmit">
+                <DataAnnotationsValidator/>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <MaviDropdown TItem="BackdropOpacity" TValue="BackdropOpacity"
+                                      @bind-Value="_demoModel.BackdropOpacity"
+                                      Items="_backdropOpacities"
+                                      ElementSize="ElementSize.Small"
+                                      Width="w-full"/>
+                    </div>
+                    <div>
+                        <MaviDropdown TItem="ZIndex" TValue="ZIndex"
+                                      @bind-Value="_demoModel.ZIndex"
+                                      Items="_zIndexes"
+                                      ElementSize="ElementSize.Small"
+                                      Width="w-full"/>
+                    </div>
+                    <div>
+                        <MaviDropdown TItem="bool" TValue="bool"
+                                      @bind-Value="_demoModel.CloseOnBackdropClick"
+                                      Items="_boolOptions"
+                                      ElementSize="ElementSize.Small"
+                                      Width="w-full"/>
+                    </div>
+                    <div>
+                        <MaviDropdown TItem="bool" TValue="bool"
+                                      @bind-Value="_demoModel.CenterContent"
+                                      Items="_boolOptions"
+                                      ElementSize="ElementSize.Small"
+                                      Width="w-full"/>
+                    </div>
                 </div>
-                <div>
 
-                    <MaviDropdown TItem="ZIndex" TValue="ZIndex"
-                                  @bind-Value="_demoModel.ZIndex"
-                                  Items="_zIndexes"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                                ElementSize="ElementSize.Regular"
+                                Title="Display Backdrop"
+                                ButtonRole="ButtonRole.Submit"
+                                ElementVariant="ElementVariant.Filled"
+                                TextTransform="TextTransform.Capitalize">
+                    </MaviButton>
+                    <MaviButton ThemeColorScheme="ThemeColorScheme.Secondary"
+                                ElementSize="ElementSize.Regular"
+                                Title="Hide Backdrop"
+                                ButtonRole="ButtonRole.Button"
+                                ElementVariant="ElementVariant.Outlined"
+                                TextTransform="TextTransform.Capitalize"
+                                OnClick="HideBackDrop">
+                    </MaviButton>
                 </div>
-                <div>
+            </EditForm>
 
-                    <MaviDropdown TItem="bool" TValue="bool"
-                                  @bind-Value="_demoModel.CloseOnBackdropClick"
-                                  Items="_boolOptions"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
+            <div class="relative h-96 w-full border-2 border-(--theme-table-border) rounded-md overflow-hidden flex items-center justify-center bg-(--theme-table-header)">
+                <div class="text-center p-4">
+                    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "mb-2")">Demo Container</p>
+                    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-default-text)")">
+                        Configure the backdrop settings above and click "Display Backdrop" to see the effect.
+                    </p>
+                    <SampleValue>Click count: @_backdropClickCount</SampleValue>
                 </div>
-                <div>
-
-                    <MaviDropdown TItem="bool" TValue="bool"
-                                  @bind-Value="_demoModel.CenterContent"
-                                  Items="_boolOptions"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
-                </div>
+                <MaviBackdrop @ref="_maviBackdrop"
+                              Opacity="_demoModel.BackdropOpacity"
+                              ZIndex="_demoModel.ZIndex"
+                              CloseOnBackdropClick="_demoModel.CloseOnBackdropClick"
+                              CenterContent="_demoModel.CenterContent"
+                              OnBackdropClick="HandleBackdropClick">
+                    <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Large"/>
+                </MaviBackdrop>
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div class="flex gap-2 mb-4">
-                <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                            ElementSize="ElementSize.Regular"
-                            Title="Display Backdrop"
-                            ButtonRole="ButtonRole.Submit"
-                            ElementVariant="ElementVariant.Filled"
-                            TextTransform="TextTransform.Capitalize">
-                </MaviButton>
-                <MaviButton ThemeColorScheme="ThemeColorScheme.Secondary"
-                            ElementSize="ElementSize.Regular"
-                            Title="Hide Backdrop"
-                            ButtonRole="ButtonRole.Button"
-                            ElementVariant="ElementVariant.Outlined"
-                            TextTransform="TextTransform.Capitalize"
-                            OnClick="HideBackDrop">
-                </MaviButton>
-            </div>
-        </EditForm>
+    <SampleSection Title="More examples">
+        <SampleExample Title="Tint and stacking order" Code="@TINT_CODE"/>
 
-        <div class="relative h-96 w-full border-2 border-gray-300 rounded-md overflow-hidden flex items-center justify-center bg-gray-50">
-            <div class="text-center p-4">
-                <p class="@Tailwind.Theme.Typography.BODY_LARGE mb-2">Demo Container</p>
-                <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-                    Configure the backdrop settings above and click "Display Backdrop" to see the effect.
-                </p>
-                <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-500 mt-2">
-                    Click count: @_backdropClickCount
-                </p>
-            </div>
+        <SampleExample Title="No tint, with positioned content" Code="@POSITION_CODE"/>
+
+        <SampleExample Title="Loading overlay"
+                       Description="With `CloseOnBackdropClick` off, the user can't dismiss it."
+                       Code="@LOADING_CODE"/>
+
+        <SampleExample Title="Class, Style and Id" Code="@ATTRIBUTES_CODE"/>
+    </SampleSection>
+
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviBackdrop)" Title="Parameters" Descriptions="BACKDROP_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="BACKDROP_METHODS"/>
+        <SampleTable Title="BackdropOpacity" Columns="@OPACITY_COLUMNS" Rows="OPACITY_VALUES"/>
+    </SampleSection>
+</SamplePage>
+
+@code {
+    private const string DISPLAY_CODE = """
+        <div class="relative h-96 w-full overflow-hidden">
             <MaviBackdrop @ref="_maviBackdrop"
-                          Opacity="_demoModel.BackdropOpacity"
-                          ZIndex="_demoModel.ZIndex"
-                          CloseOnBackdropClick="_demoModel.CloseOnBackdropClick"
-                          CenterContent="_demoModel.CenterContent"
-                          OnBackdropClick="HandleBackdropClick">
+                Opacity="_model.BackdropOpacity"
+                ZIndex="_model.ZIndex"
+                CloseOnBackdropClick="_model.CloseOnBackdropClick"
+                CenterContent="_model.CenterContent"
+                OnBackdropClick="HandleBackdropClick">
                 <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Large"/>
             </MaviBackdrop>
         </div>
-    </div>
-</div>
 
-<!-- Component Parameters Documentation -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_LARGE, "mb-4")">Component Parameters</h2>
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="bg-gray-50">
-            <tr>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Parameter
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Type
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Default
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Description
-                </th>
-            </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    ChildContent
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    RenderFragment?
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    null
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    The content to display above the backdrop overlay
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Opacity
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    BackdropOpacity
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    Darken
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    Backdrop overlay style: None (no overlay), Darken (black overlay), Lighten (white overlay)
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    CloseOnBackdropClick
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    false
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    If true, clicking on the backdrop (outside content) will hide the backdrop
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    OnBackdropClick
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    EventCallback
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    -
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    Event callback triggered when the backdrop is clicked
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    CenterContent
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    true
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    If true, content is centered. If false, content will stack normally
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    ZIndex
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    Enum
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    Default
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    Sets the z-index layering of the backdrop
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    InitiallyActive
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    false
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    Control initial state of backdrop - i.e. if it is visible or not
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+        @code {
+            private MaviBackdrop? _maviBackdrop;
+            private int _backdropClickCount;
 
-<!-- Public Methods Documentation -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_LARGE, "mb-4")">Public Methods</h2>
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="bg-gray-50">
-            <tr>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Method
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Return Type
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Description
-                </th>
-            </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Display()
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    Task
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    Shows the backdrop overlay
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Hide()
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-500">
-                    Task
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-900">
-                    Hides the backdrop overlay
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+            // The form's submit button calls this.
+            private async Task OnValidFormSubmit(EditContext context) => await _maviBackdrop!.Display();
 
-<!-- Code Examples -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_LARGE, "mb-4")">Code Examples</h2>
+            private async Task HideBackDrop(MouseClickEventArgs args) => await _maviBackdrop!.Hide();
 
-    <!-- Example 1: Basic Usage -->
-    <div class="mb-8">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">1. Basic Usage</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-green-400 @Tailwind.Theme.Typography.BODY_SMALL"><code>&lt;MaviBackdrop @@ref="_backdrop"&gt;
-    &lt;div class="bg-white p-8 rounded-lg"&gt;
-        &lt;h2&gt;Modal Content&lt;/h2&gt;
-        &lt;p&gt;Your content here&lt;/p&gt;
-    &lt;/div&gt;
-&lt;/MaviBackdrop&gt;
+            private void HandleBackdropClick() => _backdropClickCount++;
+        }
+        """;
 
-@@code {
-    private MaviBackdrop? _backdrop;
+    private const string TINT_CODE = """
+        <MaviBackdrop @ref="_backdrop"
+            Opacity="BackdropOpacity.Lighten"
+            ZIndex="ZIndex.Fifty">
+            <div class="content">Light overlay backdrop</div>
+        </MaviBackdrop>
 
-    private async Task ShowBackdrop()
+        @code {
+            private MaviBackdrop? _backdrop;
+
+            private Task ShowBackdrop() => _backdrop!.Display();
+        }
+        """;
+
+    private const string POSITION_CODE = """
+        <MaviBackdrop @ref="_backdrop"
+            Opacity="BackdropOpacity.None"
+            CenterContent="false">
+            <div class="absolute top-4 right-4">
+                Positioned content without overlay
+            </div>
+        </MaviBackdrop>
+
+        @code {
+            private MaviBackdrop? _backdrop;
+
+            private Task ShowBackdrop() => _backdrop!.Display();
+        }
+        """;
+
+    private const string LOADING_CODE = """
+        <MaviBackdrop @ref="_loadingBackdrop"
+            Opacity="BackdropOpacity.Darken"
+            ZIndex="ZIndex.Fifty"
+            CloseOnBackdropClick="false">
+            <div class="flex flex-col items-center gap-4">
+                <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Large"/>
+                <p class="text-white text-lg">Loading...</p>
+            </div>
+        </MaviBackdrop>
+
+        @code {
+            private MaviBackdrop? _loadingBackdrop;
+
+            private Task ShowLoading() => _loadingBackdrop!.Display();
+
+            private Task HideLoading() => _loadingBackdrop!.Hide();
+        }
+        """;
+
+    private const string ATTRIBUTES_CODE = """
+        <MaviBackdrop @ref="_backdrop"
+            Id="my-backdrop"
+            Class="custom-backdrop-class"
+            Style="min-height: 12rem">
+            <div class="modal-content">Content</div>
+        </MaviBackdrop>
+
+        @code {
+            private MaviBackdrop? _backdrop;
+
+            private Task ShowBackdrop() => _backdrop!.Display();
+        }
+        """;
+
+    private static readonly Dictionary<string, string> BACKDROP_DESCRIPTIONS = new()
     {
-        if (_backdrop != null)
-            await _backdrop.Display();
-    }
+        ["ChildContent"] = "The content on top of the tint. A click on it isn't a click on the backdrop.",
+        ["Opacity"] = "The tint: `Darken`, `Lighten` or `None`.",
+        ["CloseOnBackdropClick"] = "Hides the backdrop when the user clicks outside its content. It can't hide one that " +
+                                   "`Visible` shows.",
+        ["OnBackdropClick"] = "Runs on each click outside the content, before the backdrop hides. It runs with " +
+                              "`CloseOnBackdropClick` off too.",
+        ["CenterContent"] = "Centers the content. With `false`, the content starts at the top and takes the full width.",
+        ["ZIndex"] = "The stacking order of the backdrop.",
+        ["Visible"] = "Shows the backdrop while `true`. `Hide` and a click can't hide it then.",
+        ["InitiallyActive"] = "Shows the backdrop from the start. It applies again each time the parameters are set, so " +
+                              "a re-render of the parent can show a hidden backdrop again.",
+        ["Class"] = "Extra CSS classes for the backdrop, added while it shows.",
+        ["Title"] = SharedParameterDescriptions.NO_EFFECT
+    };
 
-    private async Task HideBackdrop()
-    {
-        if (_backdrop != null)
-            await _backdrop.Hide();
-    }
-}</code></pre>
-        </div>
-    </div>
+    private static readonly IReadOnlyList<string>[] BACKDROP_METHODS =
+    [
+        ["`Task Display()`", "Shows the backdrop."],
+        ["`Task Hide()`", "Hides a backdrop that `Display` or `InitiallyActive` showed. It doesn't change `Visible`."]
+    ];
 
-    <!-- Example 2: With Event Handling -->
-    <div class="mb-8">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">2. With Click Event Handling</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-green-400 @Tailwind.Theme.Typography.BODY_SMALL"><code>&lt;MaviBackdrop @@ref="_backdrop"
-              CloseOnBackdropClick="true"
-              OnBackdropClick="HandleBackdropClick"&gt;
-    &lt;div class="content"&gt;Modal Content&lt;/div&gt;
-&lt;/MaviBackdrop&gt;
+    private static readonly IReadOnlyList<string> OPACITY_COLUMNS = ["Value", "Description"];
 
-@@code {
-    private MaviBackdrop? _backdrop;
-    private int _clickCount = 0;
+    private static readonly IReadOnlyList<string>[] OPACITY_VALUES =
+    [
+        ["`None`", "No tint, only the content."],
+        ["`Lighten`", "White at 70%."],
+        ["`Darken`", "Black at 30%. The default of `MaviBackdrop`."]
+    ];
 
-    private async Task HandleBackdropClick()
-    {
-        _clickCount++;
-        Console.WriteLine($"Backdrop clicked {_clickCount} times");
-        await Task.CompletedTask;
-    }
-}</code></pre>
-        </div>
-    </div>
-
-    <!-- Example 3: Custom Opacity and Z-Index -->
-    <div class="mb-8">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">3. Custom Opacity and Z-Index</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-green-400 @Tailwind.Theme.Typography.BODY_SMALL"><code>&lt;MaviBackdrop @@ref="_backdrop"
-              Opacity="BackdropOpacity.Lighten"
-              ZIndex="ZIndex.Fifty"&gt;
-    &lt;div class="content"&gt;Light overlay backdrop&lt;/div&gt;
-&lt;/MaviBackdrop&gt;</code></pre>
-        </div>
-    </div>
-
-    <!-- Example 4: No Overlay with Custom Positioning -->
-    <div class="mb-8">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">4. No Overlay with Custom Positioning</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-green-400 @Tailwind.Theme.Typography.BODY_SMALL"><code>&lt;MaviBackdrop @@ref="_backdrop"
-              Opacity="BackdropOpacity.None"
-              CenterContent="false"&gt;
-    &lt;div class="absolute top-4 right-4"&gt;
-        Positioned content without overlay
-    &lt;/div&gt;
-&lt;/MaviBackdrop&gt;</code></pre>
-        </div>
-    </div>
-
-    <!-- Example 5: Loading Spinner -->
-    <div class="mb-8">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">5. Loading Spinner Backdrop</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-green-400 @Tailwind.Theme.Typography.BODY_SMALL"><code>&lt;MaviBackdrop @@ref="_loadingBackdrop"
-              Opacity="BackdropOpacity.Darken"
-              ZIndex="ZIndex.Fifty"
-              CloseOnBackdropClick="false"&gt;
-    &lt;div class="flex flex-col items-center gap-4"&gt;
-        &lt;MaviProgressCircular 
-            ThemeColorScheme="ThemeColorScheme.Primary" 
-            ElementSize="ElementSize.Large" /&gt;
-        &lt;p class="text-white text-lg"&gt;Loading...&lt;/p&gt;
-    &lt;/div&gt;
-&lt;/MaviBackdrop&gt;
-
-@@code {
-    private MaviBackdrop? _loadingBackdrop;
-
-    private async Task ShowLoading()
-    {
-        if (_loadingBackdrop != null)
-            await _loadingBackdrop.Display();
-    }
-
-    private async Task HideLoading()
-    {
-        if (_loadingBackdrop != null)
-            await _loadingBackdrop.Hide();
-    }
-}</code></pre>
-        </div>
-    </div>
-
-    <!-- Example 6: All Parameters -->
-    <div class="mb-8">
-        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">6. All Parameters Configured</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-green-400 @Tailwind.Theme.Typography.BODY_SMALL"><code>&lt;MaviBackdrop @@ref="_fullBackdrop"
-              Opacity="BackdropOpacity.Darken"
-              ZIndex="ZIndex.Forty"
-              CloseOnBackdropClick="true"
-              CenterContent="true"
-              OnBackdropClick="OnBackdropClicked"
-              Class="custom-backdrop-class"
-              Style="custom-style"
-              Id="my-backdrop"&gt;
-    &lt;ChildContent&gt;
-        &lt;div class="modal-content"&gt;
-            &lt;h2&gt;Fully Configured Backdrop&lt;/h2&gt;
-            &lt;p&gt;All parameters are set&lt;/p&gt;
-        &lt;/div&gt;
-    &lt;/ChildContent&gt;
-&lt;/MaviBackdrop&gt;</code></pre>
-        </div>
-    </div>
-</div>
-
-<!-- Backdrop Opacity Options -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_LARGE, "mb-4")">BackdropOpacity Enum Values</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white shadow-md rounded-lg p-4 border-2 border-gray-200">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-2 font-mono")">None</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-600">No overlay - content only</p>
-        </div>
-        <div class="bg-white shadow-md rounded-lg p-4 border-2 border-gray-200">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-2 font-mono")">Lighten</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-600">White overlay (bg-white/70)</p>
-        </div>
-        <div class="bg-white shadow-md rounded-lg p-4 border-2 border-gray-200">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-2 font-mono")">Darken</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-600">Black overlay (bg-black/30) - Default</p>
-        </div>
-    </div>
-</div>
-
-<!-- Use Cases -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_LARGE, "mb-4")">Common Use Cases</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-blue-500">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">🎯 Loading Overlays</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-700">
-                Display loading spinners with backdrop during async operations. Set CloseOnBackdropClick to false to prevent dismissal.
-            </p>
-        </div>
-        <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-green-500">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">📋 Modal Dialogs</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-700">
-                Create custom modal dialogs with centered content and backdrop overlay for focus.
-            </p>
-        </div>
-        <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-purple-500">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">🔔 Notifications</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-700">
-                Show notifications with optional backdrop. Use CenterContent=false for custom positioning.
-            </p>
-        </div>
-        <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-orange-500">
-            <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_SMALL, "mb-3")">📸 Image Viewers</h3>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-700">
-                Display full-screen image viewers with dark backdrop for better contrast.
-            </p>
-        </div>
-    </div>
-</div>
-</div>
-
-@code
-{
     private MaviBackdrop? _maviBackdrop;
     private readonly BackdropDemoModel _demoModel = new();
     private readonly IEnumerable<BackdropOpacity> _backdropOpacities = Enum.GetValues<BackdropOpacity>();

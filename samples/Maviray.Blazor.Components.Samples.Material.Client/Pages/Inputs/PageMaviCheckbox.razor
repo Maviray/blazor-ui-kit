@@ -1,121 +1,73 @@
 ﻿@page "/PageMaviCheckbox"
-@using Maviray.Blazor.Components.Core.Models
 @inherits SamplePageBase
 
-<PageTitle>MaviCheckbox - Complete Demo</PageTitle>
+<SamplePage Title="MaviCheckbox"
+            Intro="`MaviCheckbox` is a box that binds a `bool`, with a label, a helper text and an indeterminate look.">
+    <SampleSection Title="Sizes" Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`.">
+        <SampleExample Code="@SIZES_CODE">
+            <div class="flex flex-wrap items-center gap-6">
+                <MaviCheckbox @bind-Value="_sizeSmall"
+                              ElementSize="ElementSize.Small"
+                              Label="Small"/>
+                <MaviCheckbox @bind-Value="_sizeRegular"
+                              ElementSize="ElementSize.Regular"
+                              Label="Regular"/>
+                <MaviCheckbox @bind-Value="_sizeLarge"
+                              ElementSize="ElementSize.Large"
+                              Label="Large"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-<div class="flex flex-col gap-8 p-6">
-<!-- Header Section -->
-<div class="border-b border-gray-200 pb-4">
-    <h1 class="text-3xl font-bold text-gray-900">MaviCheckbox Component</h1>
-    <p class="mt-2 text-gray-600">A fully customizable checkbox component with support for theming, sizing, validation, and accessibility.</p>
-</div>
+    <SampleSection Title="Colors" Description="`ThemeColorScheme` sets the color of the box while it's checked or indeterminate. The default is `Primary`.">
+        <SampleExample Code="@COLORS_CODE">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <MaviCheckbox @bind-Value="_themeDefault"
+                              ThemeColorScheme="ThemeColorScheme.Default"
+                              Label="Default"/>
+                <MaviCheckbox @bind-Value="_themePrimary"
+                              ThemeColorScheme="ThemeColorScheme.Primary"
+                              Label="Primary"/>
+                <MaviCheckbox @bind-Value="_themeSecondary"
+                              ThemeColorScheme="ThemeColorScheme.Secondary"
+                              Label="Secondary"/>
+                <MaviCheckbox @bind-Value="_themeSuccess"
+                              ThemeColorScheme="ThemeColorScheme.Success"
+                              Label="Success"/>
+                <MaviCheckbox @bind-Value="_themeAlert"
+                              ThemeColorScheme="ThemeColorScheme.Alert"
+                              Label="Alert"/>
+                <MaviCheckbox @bind-Value="_themeWarning"
+                              ThemeColorScheme="ThemeColorScheme.Warning"
+                              Label="Warning"/>
+                <MaviCheckbox @bind-Value="_themeInfo"
+                              ThemeColorScheme="ThemeColorScheme.Info"
+                              Label="Info"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-<!-- Table of Contents -->
-<div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-    <h2 class="font-semibold text-blue-900 mb-2">Features Showcase</h2>
-    <ul class="list-disc list-inside text-sm text-blue-800 space-y-1">
-        <li>Element Sizes (Small, Regular, Large)</li>
-        <li>Theme Color Schemes (Primary, Secondary, Success, Alert, Warning, Info, Default)</li>
-        <li>States (Checked, Unchecked, Indeterminate, Disabled, Readonly)</li>
-        <li>Labels and Helper Text</li>
-        <li>Required Field Indicators</li>
-        <li>Event Callbacks</li>
-        <li>Accessibility Features</li>
-    </ul>
-</div>
-
-<!-- Section 1: Basic Sizes -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">1. Element Sizes</h2>
-    <p class="text-gray-600 mb-4">Three sizes available: Small, Regular (default), and Large.</p>
-
-    <div class="flex items-center gap-6 mb-4">
-        <MaviCheckbox @bind-Value="_sizeSmall"
-                      ElementSize="ElementSize.Small"
-                      Label="Small"/>
-        <MaviCheckbox @bind-Value="_sizeRegular"
-                      ElementSize="ElementSize.Regular"
-                      Label="Regular"/>
-        <MaviCheckbox @bind-Value="_sizeLarge"
-                      ElementSize="ElementSize.Large"
-                      Label="Large"/>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded mt-4">
-        <h3 class="font-mono text-sm font-semibold mb-2">Usage:</h3>
-        <pre class="text-xs overflow-x-auto"><code>&lt;MaviCheckbox @@bind-Value="_checked" ElementSize="ElementSize.Small" Label="Small" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" ElementSize="ElementSize.Regular" Label="Regular" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" ElementSize="ElementSize.Large" Label="Large" /&gt;</code></pre>
-    </div>
-</section>
-
-<!-- Section 2: Theme Color Schemes -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">2. Theme Color Schemes</h2>
-    <p class="text-gray-600 mb-4">Seven color schemes to match your design system.</p>
-
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-        <MaviCheckbox @bind-Value="_themeDefault"
-                      ThemeColorScheme="ThemeColorScheme.Default"
-                      Label="Default"/>
-        <MaviCheckbox @bind-Value="_themePrimary"
-                      ThemeColorScheme="ThemeColorScheme.Primary"
-                      Label="Primary"/>
-        <MaviCheckbox @bind-Value="_themeSecondary"
-                      ThemeColorScheme="ThemeColorScheme.Secondary"
-                      Label="Secondary"/>
-        <MaviCheckbox @bind-Value="_themeSuccess"
-                      ThemeColorScheme="ThemeColorScheme.Success"
-                      Label="Success"/>
-        <MaviCheckbox @bind-Value="_themeAlert"
-                      ThemeColorScheme="ThemeColorScheme.Alert"
-                      Label="Alert"/>
-        <MaviCheckbox @bind-Value="_themeWarning"
-                      ThemeColorScheme="ThemeColorScheme.Warning"
-                      Label="Warning"/>
-        <MaviCheckbox @bind-Value="_themeInfo"
-                      ThemeColorScheme="ThemeColorScheme.Info"
-                      Label="Info"/>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded mt-4">
-        <h3 class="font-mono text-sm font-semibold mb-2">Usage:</h3>
-        <pre class="text-xs overflow-x-auto"><code>&lt;MaviCheckbox @@bind-Value="_checked" ThemeColorScheme="ThemeColorScheme.Primary" Label="Primary" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" ThemeColorScheme="ThemeColorScheme.Success" Label="Success" /&gt;</code></pre>
-    </div>
-</section>
-
-<!-- Section 3: States -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">3. Component States</h2>
-
-    <div class="space-y-4">
-        <!-- Checked/Unchecked -->
-        <div>
-            <h3 class="font-semibold text-gray-700 mb-2">Checked & Unchecked</h3>
-            <div class="flex items-center gap-6">
+    <SampleSection Title="States" Columns="2">
+        <SampleExample Title="Checked and unchecked" Description="The bound value sets the state." Code="@CHECKED_CODE">
+            <div class="flex flex-wrap items-center gap-6">
                 <MaviCheckbox @bind-Value="_stateChecked"
                               Label="Checked"/>
                 <MaviCheckbox @bind-Value="_stateUnchecked"
                               Label="Unchecked"/>
             </div>
-        </div>
+        </SampleExample>
 
-        <!-- Indeterminate -->
-        <div>
-            <h3 class="font-semibold text-gray-700 mb-2">Indeterminate State</h3>
-            <p class="text-sm text-gray-600 mb-2">Useful for "select all" scenarios where some items are selected.</p>
+        <SampleExample Title="Indeterminate"
+                       Description="`Indeterminate` shows a dash whatever the value is. A click changes the value but leaves the dash."
+                       Code="@INDETERMINATE_CODE">
             <MaviCheckbox @bind-Value="_stateIndeterminate"
                           Indeterminate="true"
                           Label="Select all items"
                           ThemeColorScheme="ThemeColorScheme.Primary"/>
-        </div>
+        </SampleExample>
 
-        <!-- Disabled -->
-        <div>
-            <h3 class="font-semibold text-gray-700 mb-2">Disabled State</h3>
-            <div class="flex items-center gap-6">
+        <SampleExample Title="Disabled" Description="Dimmed, and the user can't use it." Code="@DISABLED_CODE">
+            <div class="flex flex-wrap items-center gap-6">
                 <MaviCheckbox @bind-Value="_stateDisabledChecked"
                               Disabled="true"
                               Label="Disabled (Checked)"/>
@@ -123,12 +75,10 @@
                               Disabled="true"
                               Label="Disabled (Unchecked)"/>
             </div>
-        </div>
+        </SampleExample>
 
-        <!-- Readonly -->
-        <div>
-            <h3 class="font-semibold text-gray-700 mb-2">Readonly State</h3>
-            <div class="flex items-center gap-6">
+        <SampleExample Title="Read-only" Description="Looks and takes focus as usual, but the user can't change it." Code="@READONLY_CODE">
+            <div class="flex flex-wrap items-center gap-6">
                 <MaviCheckbox @bind-Value="_stateReadonlyChecked"
                               Readonly="true"
                               Label="Readonly (Checked)"/>
@@ -136,349 +86,386 @@
                               Readonly="true"
                               Label="Readonly (Unchecked)"/>
             </div>
-        </div>
-    </div>
+        </SampleExample>
+    </SampleSection>
 
-    <div class="bg-gray-50 p-4 rounded mt-4">
-        <h3 class="font-mono text-sm font-semibold mb-2">Usage:</h3>
-        <pre class="text-xs overflow-x-auto"><code>&lt;MaviCheckbox @@bind-Value="_checked" Indeterminate="true" Label="Select all" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" Disabled="true" Label="Disabled" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" Readonly="true" Label="Readonly" /&gt;</code></pre>
-    </div>
-</section>
+    <SampleSection Title="Labels and helper text"
+                   Description="`Label` is the text beside the box. Without one, `Title` names the checkbox for screen readers. `Required` only marks the field: it doesn't check the value.">
+        <SampleExample Code="@LABELS_CODE">
+            <div class="flex flex-col items-start gap-4">
+                <MaviCheckbox @bind-Value="_labelBasic"
+                              Label="Basic label"/>
 
-<!-- Section 4: Labels and Helper Text -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">4. Labels and Helper Text</h2>
+                <MaviCheckbox @bind-Value="_labelWithHelper"
+                              Label="With helper text"
+                              HelperText="This is additional information to help the user"/>
 
-    <div class="space-y-4">
-        <MaviCheckbox @bind-Value="_labelBasic"
-                      Label="Basic label"/>
+                <MaviCheckbox @bind-Value="_labelRequired"
+                              Label="Required field"
+                              Required="true"
+                              HelperText="This field is required"
+                              ThemeColorScheme="ThemeColorScheme.Primary"/>
 
-        <MaviCheckbox @bind-Value="_labelWithHelper"
-                      Label="With helper text"
-                      HelperText="This is additional information to help the user"/>
-
-        <MaviCheckbox @bind-Value="_labelRequired"
-                      Label="Required field"
-                      Required="true"
-                      HelperText="This field is required"
-                      ThemeColorScheme="ThemeColorScheme.Primary"/>
-
-        <MaviCheckbox @bind-Value="_labelNoLabel"/>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded mt-4">
-        <h3 class="font-mono text-sm font-semibold mb-2">Usage:</h3>
-        <pre class="text-xs overflow-x-auto"><code>&lt;MaviCheckbox @@bind-Value="_checked" Label="Accept terms" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" 
-              Label="I agree"
-              Required="true"
-              HelperText="You must accept to continue" /&gt;</code></pre>
-    </div>
-</section>
-
-<!-- Section 5: Event Callbacks -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">5. Event Handling</h2>
-    <p class="text-gray-600 mb-4">Use the <code class="bg-gray-100 px-1 rounded">@@bind-Value:after</code> callback to react to changes.</p>
-
-    <div class="space-y-4">
-        <MaviCheckbox @bind-Value="_eventCheckbox"
-                      Label="Toggle me and check the log below"
-                      ThemeColorScheme="ThemeColorScheme.Primary"
-                      ElementSize="ElementSize.Large"
-                      @bind-Value:after="HandleCheckboxChange"/>
-
-        <div class="bg-gray-100 p-4 rounded">
-            <h3 class="font-semibold text-sm mb-2">Event Log:</h3>
-            <div class="text-sm font-mono space-y-1">
-                @if (_eventLog.Any())
-                {
-                    @foreach (var log in _eventLog.Take(5))
-                    {
-                        <div>@log</div>
-                    }
-                }
-                else
-                {
-                    <div class="text-gray-500">No events yet...</div>
-                }
+                <MaviCheckbox @bind-Value="_labelNoLabel"
+                              Title="Select this row"/>
             </div>
-        </div>
-    </div>
+        </SampleExample>
+    </SampleSection>
 
-    <div class="bg-gray-50 p-4 rounded mt-4">
-        <h3 class="font-mono text-sm font-semibold mb-2">Usage:</h3>
-        <pre class="text-xs overflow-x-auto"><code>&lt;MaviCheckbox @@bind-Value="_checked" 
-              Label="Toggle me"
-              @@bind-Value:after="HandleCheckboxChange" /&gt;
-
-@@code {
-    private bool _checked = false;
-
-    private Task HandleCheckboxChange()
-    {
-        Logger?.LogInformation("CheckBox changed: {Status}", _checked);
-        return Task.CompletedTask;
-    }
-}</code></pre>
-    </div>
-</section>
-
-<!-- Section 6: Width and Styling -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">6. Width and Custom Styling</h2>
-
-    <div class="space-y-4">
-        <MaviCheckbox @bind-Value="_widthAuto"
-                      Width="w-auto"
-                      Label="Auto width (default)"/>
-
-        <MaviCheckbox @bind-Value="_widthFull"
-                      Width="w-full"
-                      Label="Full width"/>
-
-        <MaviCheckbox @bind-Value="_widthCustom"
-                      Width="w-96"
-                      Label="Custom width (w-96)"/>
-
-        <MaviCheckbox @bind-Value="_styleCustom"
-                      Label="Custom styling"
-                      Style="border: 2px solid purple; padding: 8px;"/>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded mt-4">
-        <h3 class="font-mono text-sm font-semibold mb-2">Usage:</h3>
-        <pre class="text-xs overflow-x-auto"><code>&lt;MaviCheckbox @@bind-Value="_checked" Width="w-full" Label="Full width" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" Width="w-96" Label="Custom width" /&gt;
-&lt;MaviCheckbox @@bind-Value="_checked" Style="padding: 8px;" Label="Custom styling" /&gt;</code></pre>
-    </div>
-</section>
-
-<!-- Section 7: Real-World Examples -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">7. Real-World Examples</h2>
-
-    <!-- Terms and Conditions -->
-    <div class="mb-6">
-        <h3 class="font-semibold text-gray-700 mb-3">Terms and Conditions Form</h3>
-        <div class="space-y-3 border p-4 rounded">
-            <MaviCheckbox @bind-Value="_termsAccepted"
-                          Label="I accept the terms and conditions"
-                          Required="true"
-                          ThemeColorScheme="ThemeColorScheme.Primary"
-                          HelperText="Required to continue"
-                          @bind-Value:after="HandleTermsChange"/>
-
-            <MaviCheckbox @bind-Value="_privacyAccepted"
-                          Label="I accept the privacy policy"
-                          Required="true"
-                          ThemeColorScheme="ThemeColorScheme.Primary"
-                          HelperText="Required to continue"
-                          @bind-Value:after="HandlePrivacyChange"/>
-
-            <MaviCheckbox @bind-Value="_newsletterOptIn"
-                          Label="Subscribe to newsletter"
-                          HelperText="Optional - Stay updated with our latest news"/>
-
-            <div class="pt-2">
-                <button class="px-4 py-2 rounded @(_canSubmit ? "bg-blue-600 text-white" : "bg-gray-300 text-gray-500 cursor-not-allowed")"
-                        disabled="@(!_canSubmit)">
-                    Submit
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Select All Pattern -->
-    <div class="mb-6">
-        <h3 class="font-semibold text-gray-700 mb-3">Select All Pattern</h3>
-        <div class="space-y-2 border p-4 rounded">
-            <MaviCheckbox @bind-Value="_selectAll"
-                          Indeterminate="@_isIndeterminate"
-                          Label="Select all items"
+    <SampleSection Title="Event handling" Description="@("Run code after each change with `@bind-Value:after`.")">
+        <SampleExample Code="@EVENT_CODE">
+            <MaviCheckbox @bind-Value="_eventCheckbox"
+                          Label="Toggle me and check the log below"
                           ThemeColorScheme="ThemeColorScheme.Primary"
                           ElementSize="ElementSize.Large"
-                          @bind-Value:after="HandleSelectAllChange"/>
+                          @bind-Value:after="HandleCheckboxChange"/>
 
-            <hr class="my-2"/>
+            <SampleValue>
+                <div>Event log:</div>
+                @foreach (var entry in _eventLog.Take(5))
+                {
+                    <div>@entry</div>
+                }
+                @if (_eventLog.Count == 0)
+                {
+                    <div>No events yet.</div>
+                }
+            </SampleValue>
+        </SampleExample>
+    </SampleSection>
 
-            <MaviCheckbox @bind-Value="_item1"
-                          Label="Item 1"
-                          @bind-Value:after="HandleItemChange"/>
-            <MaviCheckbox @bind-Value="_item2"
-                          Label="Item 2"
-                          @bind-Value:after="HandleItemChange"/>
-            <MaviCheckbox @bind-Value="_item3"
-                          Label="Item 3"
-                          @bind-Value:after="HandleItemChange"/>
-            <MaviCheckbox @bind-Value="_item4"
-                          Label="Item 4"
-                          @bind-Value:after="HandleItemChange"/>
-        </div>
-    </div>
+    <SampleSection Title="Width" Description="`Width` takes CSS classes for the element around the checkbox and its text. The default is `w-auto`.">
+        <SampleExample Code="@WIDTH_CODE">
+            <div class="flex flex-col items-start gap-4 overflow-x-auto -m-4 p-4">
+                <MaviCheckbox @bind-Value="_widthAuto"
+                              Width="w-auto"
+                              Label="Auto width (default)"/>
 
-    <!-- Settings Panel -->
-    <div>
-        <h3 class="font-semibold text-gray-700 mb-3">Settings Panel</h3>
-        <div class="space-y-3 border p-4 rounded bg-gray-50">
-            <MaviCheckbox @bind-Value="_notificationsEnabled"
-                          Label="Enable notifications"
-                          ThemeColorScheme="ThemeColorScheme.Info"
-                          HelperText="Receive updates about your account"/>
+                <MaviCheckbox @bind-Value="_widthFull"
+                              Width="w-full"
+                              Label="Full width"/>
 
-            <MaviCheckbox @bind-Value="_emailNotifications"
-                          Label="Email notifications"
-                          Disabled="@(!_notificationsEnabled)"
-                          HelperText="Send notifications to your email"/>
+                <MaviCheckbox @bind-Value="_widthCustom"
+                              Width="w-96"
+                              Label="Custom width (w-96)"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-            <MaviCheckbox @bind-Value="_pushNotifications"
-                          Label="Push notifications"
-                          Disabled="@(!_notificationsEnabled)"
-                          HelperText="Show browser notifications"/>
+    <SampleSection Title="More examples" Columns="2">
+        <SampleExample Title="Terms and conditions" Description="The button is enabled once both required boxes are checked." Code="@TERMS_CODE">
+            <div class="flex flex-col items-start gap-3">
+                <MaviCheckbox @bind-Value="_termsAccepted"
+                              Label="I accept the terms and conditions"
+                              Required="true"
+                              ThemeColorScheme="ThemeColorScheme.Primary"
+                              HelperText="Required to continue"
+                              @bind-Value:after="HandleTermsChange"/>
 
-            <MaviCheckbox @bind-Value="_darkMode"
-                          Label="Dark mode"
-                          ThemeColorScheme="ThemeColorScheme.Secondary"
-                          HelperText="Use dark theme"/>
-        </div>
-    </div>
-</section>
+                <MaviCheckbox @bind-Value="_privacyAccepted"
+                              Label="I accept the privacy policy"
+                              Required="true"
+                              ThemeColorScheme="ThemeColorScheme.Primary"
+                              HelperText="Required to continue"
+                              @bind-Value:after="HandlePrivacyChange"/>
 
-<!-- Section 8: All Parameters Reference -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">8. Complete Parameter Reference</h2>
+                <MaviCheckbox @bind-Value="_newsletterOptIn"
+                              Label="Subscribe to newsletter"
+                              HelperText="Optional - Stay updated with our latest news"/>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50">
-            <tr>
-                <th class="px-4 py-2 text-left font-semibold">Parameter</th>
-                <th class="px-4 py-2 text-left font-semibold">Type</th>
-                <th class="px-4 py-2 text-left font-semibold">Default</th>
-                <th class="px-4 py-2 text-left font-semibold">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="px-4 py-2 font-mono">Value</td>
-                <td class="px-4 py-2">bool</td>
-                <td class="px-4 py-2">false</td>
-                <td class="px-4 py-2">The checkbox value (two-way binding)</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">Label</td>
-                <td class="px-4 py-2">string</td>
-                <td class="px-4 py-2">""</td>
-                <td class="px-4 py-2">Label text displayed next to checkbox</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">ElementSize</td>
-                <td class="px-4 py-2">ElementSize</td>
-                <td class="px-4 py-2">Regular</td>
-                <td class="px-4 py-2">Size: Small, Regular, or Large</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">ThemeColorScheme</td>
-                <td class="px-4 py-2">ThemeColorScheme</td>
-                <td class="px-4 py-2">Primary</td>
-                <td class="px-4 py-2">Color theme: Default, Primary, Secondary, Success, Alert, Warning, Info</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">Indeterminate</td>
-                <td class="px-4 py-2">bool</td>
-                <td class="px-4 py-2">false</td>
-                <td class="px-4 py-2">Show indeterminate state (dash icon)</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">Required</td>
-                <td class="px-4 py-2">bool</td>
-                <td class="px-4 py-2">false</td>
-                <td class="px-4 py-2">Mark as required field (shows asterisk)</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">Disabled</td>
-                <td class="px-4 py-2">bool</td>
-                <td class="px-4 py-2">false</td>
-                <td class="px-4 py-2">Disable the checkbox</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">Readonly</td>
-                <td class="px-4 py-2">bool</td>
-                <td class="px-4 py-2">false</td>
-                <td class="px-4 py-2">Make the checkbox read-only</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">HelperText</td>
-                <td class="px-4 py-2">string?</td>
-                <td class="px-4 py-2">null</td>
-                <td class="px-4 py-2">Helper text displayed below checkbox</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">Width</td>
-                <td class="px-4 py-2">string</td>
-                <td class="px-4 py-2">"w-auto"</td>
-                <td class="px-4 py-2">Tailwind width class (e.g., "w-full", "w-96")</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">Style</td>
-                <td class="px-4 py-2">string?</td>
-                <td class="px-4 py-2">null</td>
-                <td class="px-4 py-2">Inline CSS styles</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">Title</td>
-                <td class="px-4 py-2">string?</td>
-                <td class="px-4 py-2">null</td>
-                <td class="px-4 py-2">Tooltip/title text</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">Id</td>
-                <td class="px-4 py-2">string?</td>
-                <td class="px-4 py-2">Auto-generated</td>
-                <td class="px-4 py-2">Unique identifier for the checkbox</td>
-            </tr>
-            <tr class="bg-gray-50">
-                <td class="px-4 py-2 font-mono">Class</td>
-                <td class="px-4 py-2">string?</td>
-                <td class="px-4 py-2">null</td>
-                <td class="px-4 py-2">Additional CSS classes</td>
-            </tr>
-            <tr>
-                <td class="px-4 py-2 font-mono">ValueChanged</td>
-                <td class="px-4 py-2">EventCallback&lt;bool&gt;</td>
-                <td class="px-4 py-2">-</td>
-                <td class="px-4 py-2">Fired when the value changes; react with <code>@@bind-Value:after</code></td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+                <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                            Title="Submit"
+                            Disabled="@(!CanSubmit)"/>
+            </div>
+        </SampleExample>
 
-<!-- Section 9: Accessibility Features -->
-<section class="bg-white border rounded-lg p-6 shadow-sm">
-    <h2 class="text-xl font-semibold mb-4">9. Accessibility Features</h2>
-    <ul class="list-disc list-inside space-y-2 text-gray-700">
-        <li><code class="bg-gray-100 px-1 rounded">aria-label</code> - Automatically set from Label parameter</li>
-        <li><code class="bg-gray-100 px-1 rounded">aria-describedby</code> - Links to helper text when provided</li>
-        <li><code class="bg-gray-100 px-1 rounded">aria-invalid</code> - Set when validation errors exist</li>
-        <li><code class="bg-gray-100 px-1 rounded">aria-required</code> - Set when Required is true</li>
-        <li>Keyboard navigation support (Space to toggle)</li>
-        <li>Screen reader friendly with hidden native checkbox</li>
-        <li>Focus indicators for keyboard users</li>
-    </ul>
-</section>
-</div>
+        <SampleExample Title="Select all" Description="The top box is indeterminate while only some items are checked." Code="@SELECT_ALL_CODE">
+            <div class="flex flex-col items-start gap-2">
+                <MaviCheckbox @bind-Value="_selectAll"
+                              Indeterminate="_isIndeterminate"
+                              Label="Select all items"
+                              ThemeColorScheme="ThemeColorScheme.Primary"
+                              ElementSize="ElementSize.Large"
+                              @bind-Value:after="HandleSelectAllChange"/>
+
+                <hr class="w-full my-2 border-(--theme-table-border)"/>
+
+                <MaviCheckbox @bind-Value="_item1"
+                              Label="Item 1"
+                              @bind-Value:after="HandleItemChange"/>
+                <MaviCheckbox @bind-Value="_item2"
+                              Label="Item 2"
+                              @bind-Value:after="HandleItemChange"/>
+                <MaviCheckbox @bind-Value="_item3"
+                              Label="Item 3"
+                              @bind-Value:after="HandleItemChange"/>
+                <MaviCheckbox @bind-Value="_item4"
+                              Label="Item 4"
+                              @bind-Value:after="HandleItemChange"/>
+            </div>
+        </SampleExample>
+
+        <SampleExample Title="Settings panel" Description="The first box enables the two below it." Code="@SETTINGS_CODE">
+            <div class="flex flex-col items-start gap-3">
+                <MaviCheckbox @bind-Value="_notificationsEnabled"
+                              Label="Enable notifications"
+                              ThemeColorScheme="ThemeColorScheme.Info"
+                              HelperText="Receive updates about your account"/>
+
+                <MaviCheckbox @bind-Value="_emailNotifications"
+                              Label="Email notifications"
+                              Disabled="@(!_notificationsEnabled)"
+                              HelperText="Send notifications to your email"/>
+
+                <MaviCheckbox @bind-Value="_pushNotifications"
+                              Label="Push notifications"
+                              Disabled="@(!_notificationsEnabled)"
+                              HelperText="Show browser notifications"/>
+
+                <MaviCheckbox @bind-Value="_darkMode"
+                              Label="Dark mode"
+                              ThemeColorScheme="ThemeColorScheme.Secondary"
+                              HelperText="Use dark theme"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
+
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviCheckbox)" Title="Parameters" Descriptions="CHECKBOX_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SIZES_CODE = """
+        <MaviCheckbox @bind-Value="_model.Small" ElementSize="ElementSize.Small" Label="Small"/>
+        <MaviCheckbox @bind-Value="_model.Regular" ElementSize="ElementSize.Regular" Label="Regular"/>
+        <MaviCheckbox @bind-Value="_model.Large" ElementSize="ElementSize.Large" Label="Large"/>
+        """;
 
-    // Section 1: Sizes
+    private const string COLORS_CODE = """
+        <MaviCheckbox @bind-Value="_model.Default" ThemeColorScheme="ThemeColorScheme.Default" Label="Default"/>
+        <MaviCheckbox @bind-Value="_model.Primary" ThemeColorScheme="ThemeColorScheme.Primary" Label="Primary"/>
+        <MaviCheckbox @bind-Value="_model.Secondary" ThemeColorScheme="ThemeColorScheme.Secondary" Label="Secondary"/>
+        <MaviCheckbox @bind-Value="_model.Success" ThemeColorScheme="ThemeColorScheme.Success" Label="Success"/>
+        <MaviCheckbox @bind-Value="_model.Alert" ThemeColorScheme="ThemeColorScheme.Alert" Label="Alert"/>
+        <MaviCheckbox @bind-Value="_model.Warning" ThemeColorScheme="ThemeColorScheme.Warning" Label="Warning"/>
+        <MaviCheckbox @bind-Value="_model.Info" ThemeColorScheme="ThemeColorScheme.Info" Label="Info"/>
+        """;
+
+    private const string CHECKED_CODE = """
+        <MaviCheckbox @bind-Value="_model.Checked" Label="Checked"/>
+        <MaviCheckbox @bind-Value="_model.Unchecked" Label="Unchecked"/>
+        """;
+
+    private const string INDETERMINATE_CODE = """
+        <MaviCheckbox @bind-Value="_model.SelectAll"
+            Indeterminate="true"
+            Label="Select all items"
+            ThemeColorScheme="ThemeColorScheme.Primary"/>
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviCheckbox @bind-Value="_model.DisabledChecked" Disabled="true"
+            Label="Disabled (Checked)"/>
+        <MaviCheckbox @bind-Value="_model.DisabledUnchecked" Disabled="true"
+            Label="Disabled (Unchecked)"/>
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviCheckbox @bind-Value="_model.ReadonlyChecked" Readonly="true"
+            Label="Readonly (Checked)"/>
+        <MaviCheckbox @bind-Value="_model.ReadonlyUnchecked" Readonly="true"
+            Label="Readonly (Unchecked)"/>
+        """;
+
+    private const string LABELS_CODE = """
+        <MaviCheckbox @bind-Value="_model.Basic" Label="Basic label"/>
+
+        <MaviCheckbox @bind-Value="_model.WithHelper"
+            Label="With helper text"
+            HelperText="This is additional information to help the user"/>
+
+        <MaviCheckbox @bind-Value="_model.Agreed"
+            Label="Required field"
+            Required="true"
+            HelperText="This field is required"
+            ThemeColorScheme="ThemeColorScheme.Primary"/>
+
+        <MaviCheckbox @bind-Value="_model.Selected" Title="Select this row"/>
+        """;
+
+    private const string EVENT_CODE = """
+        <MaviCheckbox @bind-Value="_checked"
+            Label="Toggle me and check the log below"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Large"
+            @bind-Value:after="HandleCheckboxChange"/>
+
+        @foreach (var entry in _eventLog.Take(5))
+        {
+            <div>@entry</div>
+        }
+
+        @code {
+            private bool _checked;
+            private readonly List<string> _eventLog = [];
+
+            private void HandleCheckboxChange() =>
+                _eventLog.Insert(0, $"[{DateTime.Now:HH:mm:ss}] Value: {_checked}");
+        }
+        """;
+
+    private const string WIDTH_CODE = """
+        <MaviCheckbox @bind-Value="_model.Auto" Width="w-auto" Label="Auto width (default)"/>
+        <MaviCheckbox @bind-Value="_model.Full" Width="w-full" Label="Full width"/>
+        <MaviCheckbox @bind-Value="_model.Custom" Width="w-96" Label="Custom width (w-96)"/>
+        """;
+
+    private const string TERMS_CODE = """
+        <MaviCheckbox @bind-Value="_termsAccepted"
+            Label="I accept the terms and conditions"
+            Required="true"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            HelperText="Required to continue"
+            @bind-Value:after="HandleTermsChange"/>
+
+        <MaviCheckbox @bind-Value="_privacyAccepted"
+            Label="I accept the privacy policy"
+            Required="true"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            HelperText="Required to continue"
+            @bind-Value:after="HandlePrivacyChange"/>
+
+        <MaviCheckbox @bind-Value="_newsletterOptIn"
+            Label="Subscribe to newsletter"
+            HelperText="Optional - Stay updated with our latest news"/>
+
+        <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+            Title="Submit"
+            Disabled="@(!CanSubmit)"/>
+
+        @code {
+            private bool _termsAccepted;
+            private bool _privacyAccepted;
+            private bool _newsletterOptIn;
+
+            private bool CanSubmit => _termsAccepted && _privacyAccepted;
+
+            private void HandleTermsChange()
+            {
+                // React to the new value of _termsAccepted.
+            }
+
+            private void HandlePrivacyChange()
+            {
+                // React to the new value of _privacyAccepted.
+            }
+        }
+        """;
+
+    private const string SELECT_ALL_CODE = """
+        <MaviCheckbox @bind-Value="_selectAll"
+            Indeterminate="_isIndeterminate"
+            Label="Select all items"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Large"
+            @bind-Value:after="HandleSelectAllChange"/>
+
+        <MaviCheckbox @bind-Value="_item1" Label="Item 1"
+            @bind-Value:after="HandleItemChange"/>
+        <MaviCheckbox @bind-Value="_item2" Label="Item 2"
+            @bind-Value:after="HandleItemChange"/>
+        <MaviCheckbox @bind-Value="_item3" Label="Item 3"
+            @bind-Value:after="HandleItemChange"/>
+        <MaviCheckbox @bind-Value="_item4" Label="Item 4"
+            @bind-Value:after="HandleItemChange"/>
+
+        @code {
+            private bool _selectAll;
+            private bool _isIndeterminate;
+            private bool _item1;
+            private bool _item2;
+            private bool _item3;
+            private bool _item4;
+
+            private void HandleSelectAllChange()
+            {
+                _item1 = _item2 = _item3 = _item4 = _selectAll;
+                _isIndeterminate = false;
+            }
+
+            private void HandleItemChange()
+            {
+                var items = new[] { _item1, _item2, _item3, _item4 };
+                var checkedCount = items.Count(item => item);
+
+                _selectAll = checkedCount == 4;
+                _isIndeterminate = checkedCount is > 0 and < 4;
+            }
+        }
+        """;
+
+    private const string SETTINGS_CODE = """
+        <MaviCheckbox @bind-Value="_notificationsEnabled"
+            Label="Enable notifications"
+            ThemeColorScheme="ThemeColorScheme.Info"
+            HelperText="Receive updates about your account"/>
+
+        <MaviCheckbox @bind-Value="_model.Email"
+            Label="Email notifications"
+            Disabled="@(!_notificationsEnabled)"
+            HelperText="Send notifications to your email"/>
+
+        <MaviCheckbox @bind-Value="_model.Push"
+            Label="Push notifications"
+            Disabled="@(!_notificationsEnabled)"
+            HelperText="Show browser notifications"/>
+
+        <MaviCheckbox @bind-Value="_model.DarkMode"
+            Label="Dark mode"
+            ThemeColorScheme="ThemeColorScheme.Secondary"
+            HelperText="Use dark theme"/>
+
+        @code {
+            private bool _notificationsEnabled;
+        }
+        """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the checkbox, and Space checks or unchecks it. A disabled checkbox is skipped.",
+        "It's a native checkbox, visually hidden. The drawn box gets a focus outline for keyboard users.",
+        "`Label` names it. Without a `Label`, `Title` does, through `aria-label`. Give it one of the two.",
+        "The helper text, or the error messages that replace it, are linked with `aria-describedby`.",
+        "`aria-required` follows `Required`. `aria-invalid` is `true` while an enabled, editable checkbox in an `EditForm` has validation messages.",
+        "A read-only checkbox takes focus and is marked with `aria-readonly`.",
+        "Screen readers hear whether it's checked, not the `Indeterminate` dash."
+    ];
+
+    private static readonly Dictionary<string, string> CHECKBOX_DESCRIPTIONS = new()
+    {
+        ["@bind-Value"] = "Whether the box is checked, bound both ways.",
+        ["Indeterminate"] = "Shows a dash instead of the check mark. It changes only the look: a click still changes the value " +
+                            "and leaves the dash, and screen readers aren't told.",
+        ["Title"] = "The checkbox's accessible name when there's no `Label`. It isn't shown, not even as a tooltip.",
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Width"] = "CSS classes for the width of the element around the checkbox and its text.",
+        ["ThemeColorScheme"] = "The color of the box while it's checked or indeterminate.",
+        ["ElementSize"] = "The size of the box and its text: small, regular or large.",
+        ["Label"] = "The text beside the box, which the user can also click. It names the checkbox.",
+        ["Required"] = "Shows the required mark on a labelled checkbox that isn't disabled, and sets `aria-required`. It validates nothing by " +
+            "itself, and `[Required]` on the model accepts an unchecked box.",
+        ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to its visually hidden native checkbox."
+    };
+
     private bool _sizeSmall = true;
     private bool _sizeRegular = true;
     private bool _sizeLarge = true;
 
-    // Section 2: Themes
     private bool _themeDefault = true;
     private bool _themePrimary = true;
     private bool _themeSecondary = true;
@@ -487,7 +474,6 @@
     private bool _themeWarning = true;
     private bool _themeInfo = true;
 
-    // Section 3: States
     private bool _stateChecked = true;
     private bool _stateUnchecked;
     private bool _stateIndeterminate;
@@ -496,27 +482,21 @@
     private bool _stateReadonlyChecked = true;
     private bool _stateReadonlyUnchecked;
 
-    // Section 4: Labels
     private bool _labelBasic;
     private bool _labelWithHelper;
     private bool _labelRequired;
     private bool _labelNoLabel;
 
-    // Section 5: Events
     private bool _eventCheckbox;
-    private readonly List<string> _eventLog = new();
+    private readonly List<string> _eventLog = [];
 
-    // Section 6: Width
     private bool _widthAuto;
     private bool _widthFull;
     private bool _widthCustom;
-    private bool _styleCustom;
 
-    // Section 7: Real-world examples
     private bool _termsAccepted;
     private bool _privacyAccepted;
     private bool _newsletterOptIn;
-    private bool _canSubmit => _termsAccepted && _privacyAccepted;
 
     private bool _selectAll;
     private bool _item1;
@@ -530,54 +510,29 @@
     private bool _pushNotifications;
     private bool _darkMode;
 
-    private Task HandleCheckboxChange()
+    private bool CanSubmit => _termsAccepted && _privacyAccepted;
+
+    private void HandleCheckboxChange()
     {
-        var timestamp = DateTime.Now.ToString("HH:mm:ss");
-        _eventLog.Insert(0, $"[{timestamp}] Value: {_eventCheckbox}");
+        _eventLog.Insert(0, $"[{DateTime.Now:HH:mm:ss}] Value: {_eventCheckbox}");
         Logger?.LogInformation("CheckBox status: {Status}", _eventCheckbox);
-        return Task.CompletedTask;
     }
 
-    private Task HandleTermsChange()
-    {
-        Logger?.LogInformation("Terms accepted: {Status}", _termsAccepted);
-        return Task.CompletedTask;
-    }
+    private void HandleTermsChange() => Logger?.LogInformation("Terms accepted: {Status}", _termsAccepted);
 
-    private Task HandlePrivacyChange()
-    {
-        Logger?.LogInformation("Privacy accepted: {Status}", _privacyAccepted);
-        return Task.CompletedTask;
-    }
+    private void HandlePrivacyChange() => Logger?.LogInformation("Privacy accepted: {Status}", _privacyAccepted);
 
-    private Task HandleSelectAllChange()
+    private void HandleSelectAllChange()
     {
         _item1 = _item2 = _item3 = _item4 = _selectAll;
         _isIndeterminate = false;
-        return Task.CompletedTask;
     }
 
-    private Task HandleItemChange()
+    private void HandleItemChange()
     {
-        var checkedCount = new[] { _item1, _item2, _item3, _item4 }.Count(x => x);
+        var checkedCount = new[] { _item1, _item2, _item3, _item4 }.Count(item => item);
 
-        if (checkedCount == 0)
-        {
-            _selectAll = false;
-            _isIndeterminate = false;
-        }
-        else if (checkedCount == 4)
-        {
-            _selectAll = true;
-            _isIndeterminate = false;
-        }
-        else
-        {
-            _selectAll = false;
-            _isIndeterminate = true;
-        }
-
-        return Task.CompletedTask;
+        _selectAll = checkedCount == 4;
+        _isIndeterminate = checkedCount is > 0 and < 4;
     }
-
 }

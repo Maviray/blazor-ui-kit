@@ -1,0 +1,12 @@
+﻿@* Facts about a component, one per item, such as what its keys do. `Backticks` mark code, as in every text of a page. *@
+<ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 break-words text-(--theme-default-text)")">
+    @foreach (var item in Items)
+    {
+        <li><SampleText Text="@item"/></li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Items { get; set; } = [];
+}

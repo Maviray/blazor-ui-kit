@@ -2,220 +2,210 @@
 @using Maviray.Blazor.Components.Material.Components.DataDisplay
 @inherits SamplePageBase
 
-<PageTitle>MaviBadge</PageTitle>
-
-<div class="w-full p-4 flex flex-col gap-2">
-    <div class="flex gap-2">
-        <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Small"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Small"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Small"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Small"></MaviBadge>
-    </div>
-    <div class="flex gap-2">
-        <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Regular"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Regular"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Regular"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Regular"></MaviBadge>
-    </div>
-    <div class="flex gap-2">
-        <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Large"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large"></MaviBadge>
-    </div>
-    <div class="flex gap-2 items-center">
-        <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"></MaviBadge>
-    </div>
-    <div class="flex gap-2">
-        <MaviBadge Icon="lni lni-home-2" Text="1" Title="Default" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Default"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="2" Title="Primary" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Primary"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="3" Title="Tertiary" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Tertiary"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="4" Title="Accent" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Accent"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="5" Title="Highlight" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Highlight"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="6" Title="Success" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="7" Title="Warning" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Warning"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="8" Title="Alert" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Alert"></MaviBadge>
-        <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Large" Class="text-sky-600"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large" Class="text-orange-600"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large" Class="text-cyan-600"></MaviBadge>
-
-        <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large" Class="text-green-600"></MaviBadge>
-    </div>
-
-    <div class="flex gap-4">
-        <div class="flex flex-col">
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT, "text-[11px]")">text 4</div>
+<SamplePage Title="MaviBadge"
+            Intro="`MaviBadge` shows an icon with an optional count pill, such as the number of unread notifications. With `OnClick` it's a button.">
+    <SampleSection Title="Sizes" Columns="3" Description="`ElementSize` sets the size of the icon. The count pill keeps its size.">
+        <SampleExample Title="Small" Code="@SMALL_CODE">
+            <div class="flex flex-wrap gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Small"/>
+                <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Small"/>
+                <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Small"/>
+                <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Small"/>
             </div>
+        </SampleExample>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY, "text-[11px]")">text 4</div>
+        <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
+            <div class="flex flex-wrap gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Regular"/>
+                <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Regular"/>
+                <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Regular"/>
+                <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Regular"/>
             </div>
+        </SampleExample>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY, "text-[11px]")">text 4</div>
+        <SampleExample Title="Large" Code="@LARGE_CODE">
+            <div class="flex flex-wrap gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Large"/>
+                <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large"/>
+                <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large"/>
+                <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large"/>
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS, "text-[11px]")">text 4</div>
+    <SampleSection Title="Colors"
+                   Description="`ThemeColorScheme` sets the color of the count pill. `Title` names the badge for screen readers.">
+        <SampleExample Code="@COLOR_CODE">
+            <div class="flex flex-wrap gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="1" Title="Default" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Default"/>
+                <MaviBadge Icon="lni lni-home-2" Text="2" Title="Primary" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Primary"/>
+                <MaviBadge Icon="lni lni-home-2" Text="3" Title="Tertiary" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Tertiary"/>
+                <MaviBadge Icon="lni lni-home-2" Text="4" Title="Accent" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Accent"/>
+                <MaviBadge Icon="lni lni-home-2" Text="5" Title="Highlight" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Highlight"/>
+                <MaviBadge Icon="lni lni-home-2" Text="6" Title="Success" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success"/>
+                <MaviBadge Icon="lni lni-home-2" Text="7" Title="Warning" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Warning"/>
+                <MaviBadge Icon="lni lni-home-2" Text="8" Title="Alert" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Alert"/>
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT, "text-[11px]")">text 4</div>
+    <SampleSection Title="Custom color" Description="A `text-*` class in `Class` colors the icon. The count pill keeps its theme color.">
+        <SampleExample Code="@CUSTOM_COLOR_CODE">
+            <div class="flex flex-wrap gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Large" Class="text-sky-600"/>
+                <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large" Class="text-orange-600"/>
+                <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large" Class="text-cyan-600"/>
+                <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large" Class="text-green-600"/>
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING, "text-[11px]")">text 4</div>
+    <SampleSection Title="Clickable and static"
+                   Description="With `OnClick` the badge is a `button`; without it, it's a `span`. Click the first badge to count up.">
+        <SampleExample Code="@CLICKABLE_CODE">
+            <div class="flex flex-wrap items-center gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"/>
+                <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"/>
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO, "text-[11px]")">text 4</div>
-            </div>
+    <SampleSection Title="Badge styles without the component"
+                   Description="The `Tailwind.Theme.Badge` constants style a plain element as a badge. Each color has a tonal constant and a `_DARK` one with a solid fill, shown here on a dark surface.">
+        <SampleExample Code="@STYLE_CODE">
+            <div class="flex flex-wrap items-start gap-4">
+                @foreach (var (styles, surfaceCss) in BADGE_COLUMNS)
+                {
+                    <div class="@CssManager.Combine("flex flex-col items-start gap-1 rounded-lg p-2", surfaceCss)">
+                        @foreach (var style in styles)
+                        {
+                            <div class="flex flex-wrap gap-1">
+                                @foreach (var text in BADGE_TEXTS)
+                                {
+                                    <div class="@CssManager.Combine(style, "text-[11px]")">@text</div>
+                                }
+                            </div>
+                        }
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK, "text-[11px]")">text 4</div>
+                        <div class="flex flex-wrap items-center gap-1">
+                            @foreach (var (style, size) in BADGE_SIZES)
+                            {
+                                <div class="@CssManager.Combine(styles[style], size)">1</div>
+                            }
+                        </div>
+                    </div>
+                }
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT, "text-[8px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY, "text-[9px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY, "text-[10px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING, "text-[12px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO, "text-[13px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT, "text-[14px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK, "text-[15px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT, "text-[16px]")">1</div>
-            </div>
-        </div>
-
-        <div class="flex flex-col bg-(--theme-dark-eight) text-(--theme-light-two) p-2 rounded-lg">
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT_DARK, "text-[11px]")">28</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT_DARK, "text-[11px]")">311</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT_DARK, "text-[11px]")">text 4</div>
-            </div>
-
-            <div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DEFAULT_DARK, "text-[8px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY_DARK, "text-[9px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SECONDARY_DARK, "text-[10px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.SUCCESS_DARK, "text-[11px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.WARNING_DARK, "text-[12px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.INFO_DARK, "text-[13px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.ALERT_DARK, "text-[14px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.DARK_DARK, "text-[15px]")">1</div>
-                <div class="@CssManager.Combine(Tailwind.Theme.Badge.LIGHT_DARK, "text-[16px]")">1</div>
-            </div>
-        </div>
-    </div>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviBadge)" Title="Parameters" Descriptions="BADGE_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SMALL_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="11"
+            ElementSize="ElementSize.Small"/>
+        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab"
+            ElementSize="ElementSize.Small"/>
+        <MaviBadge Icon="lni lni-bike" Text="T"
+            ElementSize="ElementSize.Small"/>
+        <MaviBadge Icon="lni lni-books-2" Text="22,33"
+            ElementSize="ElementSize.Small"/>
+        """;
+
+    private const string REGULAR_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="11"
+            ElementSize="ElementSize.Regular"/>
+        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab"
+            ElementSize="ElementSize.Regular"/>
+        <MaviBadge Icon="lni lni-bike" Text="T"
+            ElementSize="ElementSize.Regular"/>
+        <MaviBadge Icon="lni lni-books-2" Text="22,33"
+            ElementSize="ElementSize.Regular"/>
+        """;
+
+    private const string LARGE_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="11"
+            ElementSize="ElementSize.Large"/>
+        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab"
+            ElementSize="ElementSize.Large"/>
+        <MaviBadge Icon="lni lni-bike" Text="T"
+            ElementSize="ElementSize.Large"/>
+        <MaviBadge Icon="lni lni-books-2" Text="22,33"
+            ElementSize="ElementSize.Large"/>
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="2" Title="Primary" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Primary"/>
+        """;
+
+    private const string CUSTOM_COLOR_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Large" Class="text-sky-600"/>
+        <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large" Class="text-orange-600"/>
+        <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large" Class="text-cyan-600"/>
+        <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large" Class="text-green-600"/>
+        """;
+
+    private const string CLICKABLE_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"/>
+        <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"/>
+
+        @code {
+            private int _clicks;
+
+            private void HandleBadgeClick() => _clicks++;
+        }
+        """;
+
+    private const string STYLE_CODE = """
+        <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY, "text-[11px]")">28</div>
+
+        <div class="@CssManager.Combine(Tailwind.Theme.Badge.PRIMARY_DARK, "text-[11px]")">28</div>
+        """;
+
+    private static readonly Dictionary<string, string> BADGE_DESCRIPTIONS = new()
+    {
+        ["Icon"] = "Icon font classes for the badge's icon.",
+        ["Text"] = "The text of the count pill at the top right. Without it, there's no pill.",
+        ["ThemeColorScheme"] = "The theme color of the count pill.",
+        ["ElementSize"] = "The size of the icon: small, regular or large. The count pill doesn't change.",
+        ["OnClick"] = "Turns the badge into a button and runs on each click.",
+        ["Title"] = "Text for screen readers only, read before the count. It isn't a tooltip."
+    };
+
+    private static readonly string[] BADGE_TEXTS = ["1", "28", "311", "text 4"];
+
+    private static readonly string[] TONAL_STYLES =
+    [
+        Tailwind.Theme.Badge.DEFAULT, Tailwind.Theme.Badge.PRIMARY, Tailwind.Theme.Badge.SECONDARY,
+        Tailwind.Theme.Badge.SUCCESS, Tailwind.Theme.Badge.ALERT, Tailwind.Theme.Badge.WARNING,
+        Tailwind.Theme.Badge.INFO, Tailwind.Theme.Badge.DARK, Tailwind.Theme.Badge.LIGHT
+    ];
+
+    private static readonly string[] SOLID_STYLES =
+    [
+        Tailwind.Theme.Badge.DEFAULT_DARK, Tailwind.Theme.Badge.PRIMARY_DARK, Tailwind.Theme.Badge.SECONDARY_DARK,
+        Tailwind.Theme.Badge.SUCCESS_DARK, Tailwind.Theme.Badge.ALERT_DARK, Tailwind.Theme.Badge.WARNING_DARK,
+        Tailwind.Theme.Badge.INFO_DARK, Tailwind.Theme.Badge.DARK_DARK, Tailwind.Theme.Badge.LIGHT_DARK
+    ];
+
+    private static readonly (string[] Styles, string SurfaceCss)[] BADGE_COLUMNS =
+    [
+        (TONAL_STYLES, string.Empty),
+        (SOLID_STYLES, "bg-(--theme-dark-eight) text-(--theme-light-two)")
+    ];
+
+    // The last row of a column: one badge per style, each a size larger. Alert comes after warning and info there.
+    private static readonly (int Style, string Size)[] BADGE_SIZES =
+    [
+        (0, "text-[8px]"), (1, "text-[9px]"), (2, "text-[10px]"), (3, "text-[11px]"), (5, "text-[12px]"),
+        (6, "text-[13px]"), (4, "text-[14px]"), (7, "text-[15px]"), (8, "text-[16px]")
+    ];
 
     private int _clicks;
 
     private void HandleBadgeClick() => _clicks++;
-
 }

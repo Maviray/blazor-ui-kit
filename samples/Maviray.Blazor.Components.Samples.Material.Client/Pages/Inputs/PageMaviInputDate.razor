@@ -2,792 +2,492 @@
 @using System.Globalization
 @inherits SamplePageBase
 
-<PageTitle>MaviInputDate</PageTitle>
+<SamplePage Title="MaviInputDate"
+            Intro="`MaviInputDate` is a field for a date, bound to a `DateTime` or a `DateTime?`. The user types the date or picks it in a calendar.">
+    <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
+        <DataAnnotationsValidator/>
 
-<div class="p-6 max-w-7xl mx-auto">
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "mb-2")">MaviInputDate Component</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-gray-600")">
-        Comprehensive showcase demonstrating all available parameters, use cases, and date formatting options for the MaviInputDate component, which binds both DateTime and DateTime? properties.
-        This component supports various date input types including date, datetime, time, month, and week with multiple format support.
-    </p>
-</div>
-
-<EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
-<DataAnnotationsValidator/>
-
-<!-- Section 1: Size Variants -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">1. Size Variants</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-2")">
-        Three size options: Small, Regular (default), and Large - optimized for date input
-    </p>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Keyboard: type a date, or Tab to the calendar button and press Enter. The calendar opens on the chosen day;
-        the arrows move a day or a week, Home and End go to the start and end of the week, Page Up and Page Down move a
-        month (with Shift, a year), Enter or Space picks the day, and Escape closes the calendar without a change.
-        Focus then goes back to the calendar button.
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Small -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Small</h3>
+        <SampleSection Title="Sizes" Columns="3"
+                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`.">
+            <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateOne"
                                ElementSize="ElementSize.Small"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Small"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Regular -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Regular (Default)</h3>
+            <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwo"
                                ElementSize="ElementSize.Regular"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Regular"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Large -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Large</h3>
+            <SampleExample Title="Large" Code="@LARGE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateThree"
                                ElementSize="ElementSize.Large"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Large"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 2: Input States -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">2. Input States</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Control input interactivity with Disabled and Readonly states
-    </p>
+        <SampleSection Title="Colors" Columns="2"
+                       Description="`ThemeColorScheme` sets the color of the field while it has focus. The calendar stays in the primary colors."
+                       Code="@COLOR_CODE">
+            <SampleExample Title="Primary">
+                <MaviInputDate @bind-Value="_formSampleModel.DateEighteen"
+                               ThemeColorScheme="ThemeColorScheme.Primary"
+                               StartIcon="lni lni-alarm-1"
+                               Width="w-full"/>
+            </SampleExample>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Disabled -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Disabled</h3>
+            <SampleExample Title="Secondary">
+                <MaviInputDate @bind-Value="_formSampleModel.DateNineteen"
+                               ThemeColorScheme="ThemeColorScheme.Secondary"
+                               StartIcon="lni lni-alarm-1"
+                               Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Success">
+                <MaviInputDate @bind-Value="_formSampleModel.DateTwenty"
+                               ThemeColorScheme="ThemeColorScheme.Success"
+                               StartIcon="lni lni-alarm-1"
+                               Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Alert">
+                <MaviInputDate @bind-Value="_formSampleModel.DateTwentyOne"
+                               ThemeColorScheme="ThemeColorScheme.Alert"
+                               StartIcon="lni lni-alarm-1"
+                               Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
+
+        <SampleSection Title="States" Columns="3"
+                       Description="`Disabled` and `Readonly` stop the user from changing the value, and the calendar can't be opened.">
+            <SampleExample Title="Disabled" Description="The user can't use a disabled input." Code="@DISABLED_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateFour"
                                ElementSize="ElementSize.Small"
                                Disabled="true"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    User cannot interact with disabled inputs
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    Disabled="true"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Readonly -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Readonly</h3>
+            <SampleExample Title="Read-only" Description="The value is visible but can't be edited." Code="@READONLY_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateFive"
                                ElementSize="ElementSize.Regular"
                                Readonly="true"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Value is visible but not editable
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    Readonly="true"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Normal (for comparison) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Normal (Enabled)</h3>
+            <SampleExample Title="Enabled" Description="A normal input, for comparison." Code="@ENABLED_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateSix"
                                ElementSize="ElementSize.Small"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Fully interactive input
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 3: Date Input Types -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">3. Date Input Types</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Different date input types supported by HTML5
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Date -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Date</h3>
+        <SampleSection Title="Input types" Columns="3"
+                       Description="`DateInputType` sets how the value shows and which text is read. The field is a text input for every type, and its calendar picks a day, not a time. While it's `Date`, a `[DataType]` attribute on the model property sets it instead, unless `InferFromModelAttributes` is off.">
+            <SampleExample Title="Date" Description="The short date." Code="@DATE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateSeven"
                                DateInputType="DateInputType.Date"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DateInputType="DateInputType.Date"
-                    StartIcon="lni lni-alarm-1" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- DateTime -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">DateTime</h3>
+            <SampleExample Title="DateTime" Description="The short date and time. Picking a day in the calendar sets the time to midnight." Code="@DATETIME_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateEight"
                                DateInputType="DateInputType.DateTime"
                                StartIcon="lni lni-timer"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DateInputType="DateInputType.DateTime"
-                    StartIcon="lni lni-timer" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Time -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Time</h3>
+            <SampleExample Title="Time" Description="The short time. A typed time gets today's date, and a day picked in the calendar gets midnight." Code="@TIME_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateNine"
                                DateInputType="DateInputType.Time"
                                StartIcon="lni lni-alarm-clock"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DateInputType="DateInputType.Time"
-                    StartIcon="lni lni-alarm-clock" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Month -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Month</h3>
+            <SampleExample Title="Month" Description="Month and year. A typed month is read as its first day; the calendar keeps the picked day." Code="@MONTH_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTen"
                                DateInputType="DateInputType.Month"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DateInputType="DateInputType.Month"
-                    StartIcon="lni lni-alarm-1" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Week -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Week</h3>
+            <SampleExample Title="Week" Description="Shows the year and the letters `Www`, not a week number, and doesn't read text such as `2026-W20`." Code="@WEEK_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateEleven"
                                DateInputType="DateInputType.Week"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DateInputType="DateInputType.Week"
-                    StartIcon="lni lni-alarm-1" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 4: Min/Max Date Range -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">4. Date Range Constraints</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Control allowed date ranges with Min and Max properties
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Future Dates Only -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Future Dates Only</h3>
+        <SampleSection Title="Date range" Columns="2"
+                       Description="`Min` and `Max` limit the days that can be picked in the calendar. A typed date isn't checked against them. A `[Range]` attribute on the model property can check it: inside an `EditForm` with a `DataAnnotationsValidator`, a date outside the range is still bound, and the field is marked invalid.">
+            <SampleExample Title="Future dates only" Description="The calendar offers today to a year ahead. A typed date outside that is accepted." Code="@FUTURE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwelve"
                                Min="@DateTime.Today"
                                Max="@DateTime.Today.AddYears(1)"
                                StartIcon="lni lni-alarm-1"
                                HelperText="@($"Select a date between {DateTime.Today:d} and {DateTime.Today.AddYears(1):d}")"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    Min="@@DateTime.Today"
-                    Max="@@DateTime.Today.AddYears(1)"
-                    StartIcon="lni lni-alarm-1" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Past Dates (Birth Date) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Birth Date (Past Only)</h3>
+            <SampleExample Title="Birth date (past only)" Description="The calendar offers ages 18 to 100. Every date, typed or picked, is also checked by the model's `[Range]`, whose limits are fixed: 1 January 1900 to 1 January 2007." Code="@BIRTH_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateThirteen"
                                Min="@DateTime.Today.AddYears(-100)"
                                Max="@DateTime.Today.AddYears(-18)"
                                StartIcon="lni lni-alarm-1"
                                HelperText="Must be at least 18 years old"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    Min="@@DateTime.Today.AddYears(-100)"
-                    Max="@@DateTime.Today.AddYears(-18)"
-                    HelperText="Must be at least 18 years old" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 5: Custom Display Formats -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">5. Custom Display Formats</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Customize how dates are displayed with DisplayFormat parameter
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- US Format -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">US Format (MM/dd/yyyy)</h3>
+        <SampleSection Title="Custom display formats" Columns="2"
+                       Description="`DisplayFormat` sets how the date shows and is tried first when typed text is read; other common formats are still read. `FormatCulture` sets the culture.">
+            <SampleExample Title="US format (MM/dd/yyyy)" Code="@US_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateFourteen"
                                DisplayFormat="MM/dd/yyyy"
                                FormatCulture="@(new CultureInfo("en-US"))"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DisplayFormat="MM/dd/yyyy"
-                    FormatCulture="en-US" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- European Format -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">European Format (dd.MM.yyyy)</h3>
+            <SampleExample Title="European format (dd.MM.yyyy)" Code="@EUROPEAN_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateFifteen"
                                DisplayFormat="dd.MM.yyyy"
                                FormatCulture="@(new CultureInfo("de-DE"))"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    DisplayFormat="dd.MM.yyyy"
-                    FormatCulture="de-DE" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 6: Icons and Actions -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">6. Icons and Actions</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Add icons and clickable actions to your date inputs. An end icon takes the calendar button's place, so a click
-        in the field opens the calendar instead. The calendar takes focus: to type a date, press Escape or click the
-        field again to close it. Tabbing into the field doesn't open it, so keyboard users can type straight away.
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- With End Icon Action -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Clear Button</h3>
+        <SampleSection Title="Icons and actions" Columns="2"
+                       Description="An end icon takes the calendar button's place, so a click in the field opens the calendar instead. The calendar takes focus: to type a date, press Escape or click the field again. Tabbing into the field doesn't open it.">
+            <SampleExample Title="End icon action" Description="The end icon runs your own action, here emptying the date." Code="@ACTION_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateSixteen"
                                StartIcon="lni lni-alarm-1"
                                EndIcon="lni lni-close"
                                OnEndIconClick="HandleClearDate"
                                ButtonLabel="Clear date"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    StartIcon="lni lni-alarm-1"
-                    EndIcon="lni lni-close"
-                    OnEndIconClick="HandleClearDate"
-                    ButtonLabel="Clear date" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- With Icon Toggle -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Icon Toggle</h3>
+            <SampleExample Title="End icon with alternative" Description="Each click switches between the two end icons. This one runs no action." Code="@TOGGLE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateSeventeen"
                                StartIcon="lni lni-alarm-1"
                                EndIcon="lni lni-check-circle"
                                EndIconAlternative="lni lni-circle-minus"
                                ButtonLabel="Toggle validation"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    StartIcon="lni lni-alarm-1"
-                    EndIcon="lni lni-check-circle"
-                    EndIconAlternative="lni lni-circle-minus" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 7: Theme Colors -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">7. Theme Color Schemes</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Apply different theme colors to match your design
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Primary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Primary</h3>
-                <MaviInputDate @bind-Value="_formSampleModel.DateEighteen"
-                               ThemeColorScheme="ThemeColorScheme.Primary"
-                               StartIcon="lni lni-alarm-1"
-                               Width="w-full"/>
-            </div>
-        </div>
-
-        <!-- Secondary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Secondary</h3>
-                <MaviInputDate @bind-Value="_formSampleModel.DateNineteen"
-                               ThemeColorScheme="ThemeColorScheme.Secondary"
-                               StartIcon="lni lni-alarm-1"
-                               Width="w-full"/>
-            </div>
-        </div>
-
-        <!-- Success -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Success</h3>
-                <MaviInputDate @bind-Value="_formSampleModel.DateTwenty"
-                               ThemeColorScheme="ThemeColorScheme.Success"
-                               StartIcon="lni lni-alarm-1"
-                               Width="w-full"/>
-            </div>
-        </div>
-
-        <!-- Alert -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Alert</h3>
-                <MaviInputDate @bind-Value="_formSampleModel.DateTwentyOne"
-                               ThemeColorScheme="ThemeColorScheme.Alert"
-                               StartIcon="lni lni-alarm-1"
-                               Width="w-full"/>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Section 8: No MaviDatePicker -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">8. Disable Date Picker overlay</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Use MaviInputDate without expanding date picker drop overlay
-    </p>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Small</h3>
+        <SampleSection Title="Without the calendar" Columns="3"
+                       Description="With `UseCalendarPicker` off there is no calendar button, and the user types the date.">
+            <SampleExample Title="Typed only" Code="@NO_CALENDAR_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateOne"
                                ElementSize="ElementSize.Small"
                                StartIcon="lni lni-alarm-1"
                                UseCalendarPicker="false"
                                Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Small"
-                    UseCalendarPicker="false"
-                    StartIcon="lni lni-alarm-1"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 9: Nullable dates -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">9. Nullable Dates (DateTime?)</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Bind a <code>DateTime?</code> property and the same MaviInputDate can be cleared and left empty, perfect for optional fields. A <code>DateTime</code> property has no clear button.
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- With Clear Button (Default) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Clear Button (Default)</h3>
+        <SampleSection Title="Nullable dates" Columns="3"
+                       Description="Bind a `DateTime?` and the field can be left empty. While an editable field has a value, it shows a clear button, unless `ShowClearButton` is off. A `DateTime` field has none, and emptying its text binds `default`, which shows as an empty field.">
+            <SampleExample Title="With clear button (default)" Description="The button shows once there is a date." Code="@CLEAR_BUTTON_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwentyTwo"
                                ShowClearButton="true"
                                StartIcon="lni lni-alarm-1"
                                HelperText="Click the X to clear the date"
                                Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Current Value: @(_formSampleModel.DateTwentyTwo?.ToString("d") ?? "null")
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                               ShowClearButton="true"
-                               StartIcon="lni lni-alarm-1" /&gt;
-                </code>
-            </div>
-        </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.DateTwentyTwo?.ToString("d") ?? "null")</code>
+                </SampleValue>
+            </SampleExample>
 
-        <!-- Without Clear Button -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Without Clear Button</h3>
+            <SampleExample Title="Without clear button" Description="Delete the text to empty the field." Code="@NO_CLEAR_BUTTON_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwentyThree"
                                ShowClearButton="false"
                                StartIcon="lni lni-alarm-1"
                                HelperText="No clear button available"
                                Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Current Value: @(_formSampleModel.DateTwentyThree?.ToString("d") ?? "null")
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputDate
-                    @@bind-Value="value"
-                               ShowClearButton="false" /&gt;
-                </code>
-            </div>
-        </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.DateTwentyThree?.ToString("d") ?? "null")</code>
+                </SampleValue>
+            </SampleExample>
 
-        <!-- Starts Empty/Null -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Starts Empty/Null</h3>
+            <SampleExample Title="Starts empty" Description="The model property is `null` at first." Code="@EMPTY_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwentyFour"
                                StartIcon="lni lni-alarm-1"
                                HelperText="This field started with null value"
                                Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Current Value: @(_formSampleModel.DateTwentyFour?.ToString("d") ?? "null")
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    // Model property initialized to null
-                    public DateTime? Date { get; set; } = null;
-                </code>
-            </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.DateTwentyFour?.ToString("d") ?? "null")</code>
+                </SampleValue>
+            </SampleExample>
+        </SampleSection>
+
+        <div class="mb-12">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Regular"
+                        Title="Submit Form"
+                        ButtonRole="ButtonRole.Submit"
+                        ElementVariant="ElementVariant.Outlined"
+                        TextTransform="TextTransform.Capitalize"
+                        StartIcon="lni lni-checkmark">
+            </MaviButton>
         </div>
-    </div>
-</div>
+    </EditForm>
 
-<!-- Section 10: API Reference -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">10. API Reference</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Complete list of all available parameters and their descriptions
-    </p>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
-    <div class="overflow-x-auto">
-        <table class="w-full border-collapse border @Tailwind.Theme.Colors.Border.THEME_LIGHT_ONE_BORDER">
-            <thead class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_TWO_BG">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_MEDIUM, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>@@bind-Value</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">DateTime</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">-</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Two-way binding for date value</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>DateInputType</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">DateInputType</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Date</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Type: Date, DateTime, Time, Month, Week</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Min</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">DateTime?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Minimum allowed date</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Max</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">DateTime?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Maximum allowed date</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>DisplayFormat</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Custom date display format</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>FormatCulture</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">CultureInfo?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">CurrentUICulture</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Culture for parsing and formatting</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Label</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">""</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Floating label text</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>HelperText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Guidance text below input</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>StartIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Icon class at start of input</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EndIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Clickable icon at end of input</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EndIconAlternative</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Alternative icon for toggle</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>OnEndIconClick</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">EventCallback</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">-</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Event handler for end icon click</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ElementSize</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ElementSize</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Regular</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Small, Regular, or Large</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ThemeColorScheme</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Primary</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Color theme for the input</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Required</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows required asterisk</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Disabled</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Disables user interaction</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Readonly</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Makes input read-only</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Width</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">w-96</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Tailwind width class</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ShowErrorText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows the validation messages below the field, in place of the helper text</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Submit Button -->
-<div class="flex justify-start">
-    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                ElementSize="ElementSize.Regular"
-                Title="Submit Form"
-                ButtonRole="ButtonRole.Submit"
-                ElementVariant="ElementVariant.Outlined"
-                TextTransform="TextTransform.Capitalize"
-                StartIcon="lni lni-checkmark">
-    </MaviButton>
-</div>
-</EditForm>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviInputDate<>)" Title="Parameters" Descriptions="INPUT_DATE_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="INPUT_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SMALL_CODE = """
+        <MaviInputDate @bind-Value="_model.DateOne"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string REGULAR_CODE = """
+        <MaviInputDate @bind-Value="_model.DateTwo"
+            ElementSize="ElementSize.Regular"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string LARGE_CODE = """
+        <MaviInputDate @bind-Value="_model.DateThree"
+            ElementSize="ElementSize.Large"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviInputDate @bind-Value="_model.DateEighteen"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviInputDate @bind-Value="_model.DateFour"
+            ElementSize="ElementSize.Small"
+            Disabled="true"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviInputDate @bind-Value="_model.DateFive"
+            ElementSize="ElementSize.Regular"
+            Readonly="true"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string ENABLED_CODE = """
+        <MaviInputDate @bind-Value="_model.DateSix"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string DATE_CODE = """
+        <MaviInputDate @bind-Value="_model.DateSeven"
+            DateInputType="DateInputType.Date"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string DATETIME_CODE = """
+        <MaviInputDate @bind-Value="_model.DateEight"
+            DateInputType="DateInputType.DateTime"
+            StartIcon="lni lni-timer"
+            Width="w-full"/>
+        """;
+
+    private const string TIME_CODE = """
+        <MaviInputDate @bind-Value="_model.DateNine"
+            DateInputType="DateInputType.Time"
+            StartIcon="lni lni-alarm-clock"
+            Width="w-full"/>
+        """;
+
+    private const string MONTH_CODE = """
+        <MaviInputDate @bind-Value="_model.DateTen"
+            DateInputType="DateInputType.Month"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string WEEK_CODE = """
+        <MaviInputDate @bind-Value="_model.DateEleven"
+            DateInputType="DateInputType.Week"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string FUTURE_CODE = """
+        <MaviInputDate @bind-Value="_model.DateTwelve"
+            Min="@DateTime.Today"
+            Max="@DateTime.Today.AddYears(1)"
+            StartIcon="lni lni-alarm-1"
+            HelperText="@($"Select a date between {DateTime.Today:d} and {DateTime.Today.AddYears(1):d}")"
+            Width="w-full"/>
+        """;
+
+    private const string BIRTH_CODE = """
+        <MaviInputDate @bind-Value="_model.DateThirteen"
+            Min="@DateTime.Today.AddYears(-100)"
+            Max="@DateTime.Today.AddYears(-18)"
+            StartIcon="lni lni-alarm-1"
+            HelperText="Must be at least 18 years old"
+            Width="w-full"/>
+        """;
+
+    private const string US_CODE = """
+        @using System.Globalization
+
+        <MaviInputDate @bind-Value="_model.DateFourteen"
+            DisplayFormat="MM/dd/yyyy"
+            FormatCulture="@(new CultureInfo("en-US"))"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string EUROPEAN_CODE = """
+        @using System.Globalization
+
+        <MaviInputDate @bind-Value="_model.DateFifteen"
+            DisplayFormat="dd.MM.yyyy"
+            FormatCulture="@(new CultureInfo("de-DE"))"
+            StartIcon="lni lni-alarm-1"
+            Width="w-full"/>
+        """;
+
+    private const string ACTION_CODE = """
+        <MaviInputDate @bind-Value="_model.DateSixteen"
+            StartIcon="lni lni-alarm-1"
+            EndIcon="lni lni-close"
+            OnEndIconClick="HandleClearDate"
+            ButtonLabel="Clear date"
+            Width="w-full"/>
+
+        @code {
+            private void HandleClearDate(MouseClickEventArgs args)
+            {
+                _model.DateSixteen = default;
+            }
+        }
+        """;
+
+    private const string TOGGLE_CODE = """
+        <MaviInputDate @bind-Value="_model.DateSeventeen"
+            StartIcon="lni lni-alarm-1"
+            EndIcon="lni lni-check-circle"
+            EndIconAlternative="lni lni-circle-minus"
+            ButtonLabel="Toggle validation"
+            Width="w-full"/>
+        """;
+
+    private const string NO_CALENDAR_CODE = """
+        <MaviInputDate @bind-Value="_model.DateOne"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-alarm-1"
+            UseCalendarPicker="false"
+            Width="w-full"/>
+        """;
+
+    private const string CLEAR_BUTTON_CODE = """
+        <MaviInputDate @bind-Value="_model.DateTwentyTwo"
+            ShowClearButton="true"
+            StartIcon="lni lni-alarm-1"
+            HelperText="Click the X to clear the date"
+            Width="w-full"/>
+        """;
+
+    private const string NO_CLEAR_BUTTON_CODE = """
+        <MaviInputDate @bind-Value="_model.DateTwentyThree"
+            ShowClearButton="false"
+            StartIcon="lni lni-alarm-1"
+            HelperText="No clear button available"
+            Width="w-full"/>
+        """;
+
+    private const string EMPTY_CODE = """
+        <MaviInputDate @bind-Value="_model.DateTwentyFour"
+            StartIcon="lni lni-alarm-1"
+            HelperText="This field started with null value"
+            Width="w-full"/>
+        """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves into the field, where you can type a date. That doesn't open the calendar.",
+        "On an editable field with a calendar button, the next Tab reaches that button, and Enter or Space opens the calendar on the chosen day, or on today. A day outside `Min` and `Max` is replaced by the nearest one inside.",
+        "The arrows move a day or a week, Home and End go to the start and end of the week, and Page Up and Page Down move a month, with Shift a year. Enter or Space picks the day.",
+        "Escape closes the calendar. After a pick, Escape or OK, focus returns to the calendar button, or to the field when there is none.",
+        "The calendar is a dialog named \"Choose date\", and Tab stays inside it while it is open.",
+        "With your own `EndIcon` there is no calendar button: only a click in the field opens the calendar, so keyboard users type the date.",
+        "Tab skips the clear button and the end icon. To empty a field from the keyboard, delete its text."
+    ];
+
+    private static readonly Dictionary<string, string> INPUT_DATE_DESCRIPTIONS = new()
+    {
+        ["@bind-Value"] = "The date, bound both ways. `TValue` is `DateTime` or `DateTime?`; any other type throws when the " +
+            "field renders. An emptied field binds `null`, or `default` for a `DateTime`, which shows as an empty " +
+            "field.",
+        ["ShowClearButton"] = "Shows a clear button while a `DateTime?` field has a value and can be edited. A `DateTime` field " +
+            "never shows it.",
+        ["DateInputType"] = "`Date`, `DateTime`, `Time`, `Month` or `Week`: how the value shows and which text is read. While " +
+            "it's `Date`, a `[DataType]` attribute on the model property sets `DateTime` or `Time`, unless " +
+            "`InferFromModelAttributes` is off.",
+        ["Min"] = "The first day that can be picked in the calendar. A typed date isn't checked against it.",
+        ["Max"] = "The last day that can be picked in the calendar. A typed date isn't checked against it.",
+        ["DisplayFormat"] = "A .NET date format that shows the value in place of the culture's pattern, and is tried first when " +
+            "typed text is read.",
+        ["FormatCulture"] = "The culture that formats and reads the date and names the calendar's days and months, the current " +
+            "culture when unset. Dates are in the Gregorian calendar.",
+        ["UseCalendarPicker"] = "Adds a calendar button that opens a date picker. With your own `EndIcon`, a click in the field opens " +
+            "it instead. When `false` there is no calendar.",
+        ["EndIcon"] = "Icon font classes for a clickable icon at the end of the field, in place of the calendar button.",
+        ["HelperText"] = "A hint shown below the input while it shows no error message. Without one, an editable field shows " +
+            "the format to type.",
+        ["DisplayHelperText"] = "Set to `false` to hide the helper text, or the format hint, without clearing `HelperText`.",
+        ["ThemeColorScheme"] = "The theme color of the field while it has focus. The calendar stays in the primary colors.",
+        ["Readonly"] = "Shows the value but stops the user from changing it. The calendar can't be opened.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[DataType]` sets `DateInputType` while it's `Date`. A `[Range]` doesn't set `Min` or `Max`.",
+        ["Immediate"] = "Updates the bound value while the user types, as soon as the text reads as a date. With the calendar " +
+            "on, the field then rewrites the text mid-typing, so use it with `UseCalendarPicker` off."
+    };
+
+    private static readonly IReadOnlyList<string>[] INPUT_METHODS =
+    [
+        [SharedMethodRows.SET_ERROR[0], $"{SharedMethodRows.SET_ERROR[1]} Picking in the calendar what the field already holds doesn't clear it."],
+        [
+            "`void ClearError()`",
+            "Removes the error that `SetError` set. It also discards text the field rejected, and that text's error, so the field " +
+            "shows the bound value again."
+        ]
+    ];
+
     private readonly SampleDateModel _formSampleModel = new();
 
     private void OnValidFormSubmit(EditContext context)
@@ -800,11 +500,9 @@
         Logger?.LogInformation("Form validation failed.");
     }
 
-    private async Task HandleClearDate(MouseClickEventArgs args)
+    private void HandleClearDate(MouseClickEventArgs args)
     {
         Logger?.LogInformation("Clearing date for input: {ButtonId}", args.ButtonId);
         _formSampleModel.DateSixteen = default;
-        await Task.CompletedTask;
     }
-
 }

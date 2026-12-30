@@ -1,380 +1,193 @@
 ﻿@page "/PageMaviInputString"
 @inherits SamplePageBase
 
-<PageTitle>MaviInputString</PageTitle>
+<SamplePage Title="MaviInputString"
+            Intro="`MaviInputString` is a single-line text field for plain text, passwords, email addresses, phone numbers, web addresses and searches.">
+    <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
+        <DataAnnotationsValidator/>
 
-<div class="p-6 max-w-7xl mx-auto">
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "mb-2")">MaviInputString Component</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-gray-600")">
-        Comprehensive showcase demonstrating all available parameters, use cases, and input types for the MaviInputString component.
-    </p>
-</div>
-
-<EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
-<DataAnnotationsValidator/>
-
-<!-- Section 1: Size Variants -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">1. Size Variants</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Three size options: Small, Regular (default), and Large
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Small -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Small</h3>
+        <SampleSection Title="Sizes" Columns="3" Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`.">
+            <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Username"
                                  ElementSize="ElementSize.Small"
                                  StartIcon="lni lni-android-old"
                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputString
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Small"
-                    StartIcon="lni lni-android-old"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Regular -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Regular (Default)</h3>
+            <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.FullName"
                                  ElementSize="ElementSize.Regular"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputString
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Regular"
-                    StartIcon="lni lni-angle-double-right"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Large -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Large</h3>
+            <SampleExample Title="Large" Code="@LARGE_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Biography"
                                  ElementSize="ElementSize.Large"
                                  StartIcon="lni lni-adobe"
                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputString
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Large"
-                    StartIcon="lni lni-adobe"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 2: Input States -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">2. Input States</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Control input interactivity with Disabled and Readonly states
-    </p>
+        <SampleSection Title="Colors" Columns="3"
+                       Description="`ThemeColorScheme` sets the color of the field while it has focus."
+                       Code="@COLOR_CODE">
+            <SampleExample Title="Primary">
+                <MaviInputString @bind-Value="_formSampleModel.Username"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Primary"
+                                 StartIcon="lni lni-android-old"
+                                 Width="w-full"/>
+            </SampleExample>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Disabled -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Disabled</h3>
+            <SampleExample Title="Secondary">
+                <MaviInputString @bind-Value="_formSampleModel.Email"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Secondary"
+                                 StartIcon="lni lni-angle-double-right"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Success">
+                <MaviInputString @bind-Value="_formSampleModel.PhoneNumber"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Success"
+                                 StartIcon="lni lni-adobe"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Alert">
+                <MaviInputString @bind-Value="_formSampleModel.Password"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Alert"
+                                 StartIcon="lni lni-euro"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Warning">
+                <MaviInputString @bind-Value="_formSampleModel.WebsiteUrl"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Warning"
+                                 StartIcon="lni lni-euro"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Info">
+                <MaviInputString @bind-Value="_formSampleModel.Notes"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Info"
+                                 StartIcon="lni lni-euro"
+                                 Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
+
+        <SampleSection Title="States" Columns="3" Description="`Disabled` and `Readonly` stop the user from changing the value.">
+            <SampleExample Title="Disabled" Description="The user can't use a disabled input." Code="@DISABLED_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.CompanyName"
                                  ElementSize="ElementSize.Small"
                                  Disabled="true"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    User cannot interact with disabled inputs
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputString
-                    @@bind-Value="value"
-                    Disabled="true"
-                    StartIcon="lni lni-angle-double-right"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Readonly -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Readonly</h3>
+            <SampleExample Title="Read-only" Description="The value is visible but can't be edited." Code="@READONLY_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.JobTitle"
                                  ElementSize="ElementSize.Regular"
                                  Readonly="true"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Value is visible but not editable
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputString
-                    @@bind-Value="value"
-                    Readonly="true"
-                    StartIcon="lni lni-angle-double-right"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Normal (for comparison) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Normal (Enabled)</h3>
+            <SampleExample Title="Enabled" Description="A normal input, for comparison." Code="@ENABLED_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Address"
                                  ElementSize="ElementSize.Small"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Fully interactive input
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviInputString
-                    @@bind-Value="value"
-                    StartIcon="lni lni-angle-double-right"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 3: String Input Types -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">3. String Input Types</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Different HTML5 input types with automatic DataType attribute inference
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Text -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Text Input</h3>
+        <SampleSection Title="Input types" Columns="3"
+                       Description="`StringInputType` sets the HTML input type. While it's `Text`, a `[DataType]` attribute on the model property sets it instead, unless `InferFromModelAttributes` is off.">
+            <SampleExample Title="Text" Description="Standard text input." Code="@TEXT_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.City"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Text"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Standard text input
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StringInputType="StringInputType.Text"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Password -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Password</h3>
+            <SampleExample Title="Password" Description="Masked input. The end icon shows or hides the text." Code="@PASSWORD_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Password"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Password"
                                  TogglePasswordOnClick="true"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  EndIcon="lni lni-power-button"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Masked password input
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StringInputType="StringInputType.Password"
-                    TogglePasswordOnClick="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Password with Toggle -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Password Toggle</h3>
+            <SampleExample Title="Password toggle" Description="The end icon also changes with each click." Code="@PASSWORD_TOGGLE_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.ConfirmPassword"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Password"
                                  TogglePasswordOnClick="true"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  EndIcon="lni lni-power-button"
                                  EndIconAlternative="lni lni-hourglass"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Toggle visibility with icon
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TogglePasswordOnClick="true"
-                    EndIcon="lni lni-power-button"
-                    EndIconAlternative="lni lni-hourglass"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Email -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Email</h3>
+            <SampleExample Title="Email" Description="The model's `[EmailAddress]` attribute checks the format." Code="@EMAIL_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Email"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Email"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Email format with validation
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StringInputType="StringInputType.Email"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Tel -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Phone Number</h3>
+            <SampleExample Title="Phone number" Description="Telephone number input." Code="@PHONE_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.PhoneNumber"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Tel"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Telephone number input
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StringInputType="StringInputType.Tel"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- URL -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Website URL</h3>
+            <SampleExample Title="Website URL" Description="The model's `[Url]` attribute checks the format." Code="@URL_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.WebsiteUrl"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Url"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    URL format with validation
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StringInputType="StringInputType.Url"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Search -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Search</h3>
+            <SampleExample Title="Search" Description="Search input. Some browsers add a clear button." Code="@SEARCH_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.SearchQuery"
                                  ElementSize="ElementSize.Small"
                                  StringInputType="StringInputType.Search"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Search input with clear button
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StringInputType="StringInputType.Search"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 4: Icons & Interactive Elements -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">4. Icons & Interactive Elements</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Add visual context and interaction through start icons, end icons, buttons, and event handlers
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Start Icon Only -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Start Icon</h3>
+        <SampleSection Title="Icons and actions" Columns="2"
+                       Description="A start icon adds context. An end icon is a button that can run your own code.">
+            <SampleExample Title="Start icon" Description="Icon at the start of the field." Code="@START_ICON_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.SecondaryEmail"
                                  ElementSize="ElementSize.Regular"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Icon positioned at input start
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StartIcon="lni lni lni-euro"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- End Icon & Alternative -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">End Icon with Alternative</h3>
+            <SampleExample Title="End icon with alternative" Description="Each click switches between the two end icons." Code="@END_ICON_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.MobileNumber"
                                  ElementSize="ElementSize.Regular"
                                  EndIcon="lni lni-power-button"
-                                 EndIconAlternative="lni lni lni-euro"
+                                 EndIconAlternative="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Switches between two end icons
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    EndIcon="lni lni-power-button"
-                    EndIconAlternative="lni lni lni-euro"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- With Button -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Action Button</h3>
+            <SampleExample Title="End icon action" Description="The end icon runs your own action." Code="@ACTION_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.PortfolioUrl"
                                  ElementSize="ElementSize.Regular"
                                  StringInputType="StringInputType.Url"
@@ -382,23 +195,9 @@
                                  EndIcon="lni lni-power-button"
                                  OnEndIconClick="ValidateUrl"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Button triggers custom action
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ButtonLabel="Validate"
-                    EndIcon="lni lni-power-button"
-                    OnEndIconClick="HandleClick"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Complete Example -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Complete: Icons + Button</h3>
+            <SampleExample Title="Icons and button" Description="Start icon, alternating end icon and action together." Code="@COMBINED_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Tags"
                                  ElementSize="ElementSize.Regular"
                                  StartIcon="lni lni-euro"
@@ -407,95 +206,38 @@
                                  ButtonLabel="Add Tag"
                                  OnEndIconClick="HandleTagAction"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    All icon and button features combined
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    StartIcon="lni lni-euro"
-                    EndIcon="lni lni-power-button"
-                    EndIconAlternative="lni lni-hourglass"
-                    ButtonLabel="Add Tag"
-                    OnEndIconClick="HandleClick"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 5: Advanced Features -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">5. Advanced Features</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Demonstrate helper text, max length, required fields, and attribute inference
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Helper Text -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Helper Text</h3>
+        <SampleSection Title="Advanced features" Columns="2"
+                       Description="Helper text, maximum length, required fields and settings taken from the model.">
+            <SampleExample Title="Helper text" Description="A hint below the input." Code="@HELPER_TEXT_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Notes"
                                  ElementSize="ElementSize.Regular"
                                  HelperText="Enter detailed notes (10-500 characters)"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Shows guidance below input
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    HelperText="Enter detailed notes"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Max Length -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Max Length</h3>
+            <SampleExample Title="Max length" Description="`MaxLength` limits how much the user can type." Code="@MAX_LENGTH_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Department"
                                  ElementSize="ElementSize.Regular"
                                  MaxLength="50"
                                  HelperText="Maximum 50 characters"
-                                 StartIcon="lni lni lni-euro"
+                                 StartIcon="lni lni-euro"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Limits input length
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    MaxLength="50"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Attribute Inference (Default) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Auto Attribute Inference</h3>
+            <SampleExample Title="Attribute inference"
+                           Description="The label, the required mark and the maximum length come from the model. This is on by default."
+                           Code="@INFERENCE_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Username"
                                  ElementSize="ElementSize.Regular"
                                  InferFromModelAttributes="true"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Label, Required, MaxLength auto-inferred from model
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    InferFromModelAttributes="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Manual Configuration -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Manual Configuration</h3>
+            <SampleExample Title="Manual configuration" Description="Everything is set on the component, with inference off." Code="@MANUAL_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.Username"
                                  ElementSize="ElementSize.Regular"
                                  Label="Custom Label"
@@ -504,393 +246,302 @@
                                  InferFromModelAttributes="false"
                                  HelperText="Custom helper text"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    All properties explicitly set
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Label="Custom Label"
-                    Required="true"
-                    MaxLength="30"
-                    InferFromModelAttributes="false"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 6: Theme Color Schemes -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">6. Theme Color Schemes</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Apply different color themes to match your design system
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Primary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Primary</h3>
-                <MaviInputString @bind-Value="_formSampleModel.Username"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Primary"
-                                 StartIcon="lni lni-android-old"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Primary"
-                </code>
-            </div>
-        </div>
-
-        <!-- Secondary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Secondary</h3>
-                <MaviInputString @bind-Value="_formSampleModel.Email"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Secondary"
+        <SampleSection Title="Empty text as null" Columns="2"
+                       Description="By default an emptied field binds an empty string. With `ConvertEmptyToNull`, empty or whitespace-only text binds `null`, for `string?` properties that mean &quot;not set&quot;.">
+            <SampleExample Title="Optional field" Description="The value starts as `null`." Code="@OPTIONAL_CODE">
+                <MaviInputString ConvertEmptyToNull="true" @bind-Value="_formSampleModel.OptionalField1"
+                                 ElementSize="ElementSize.Regular"
+                                 Label="Optional Field"
+                                 HelperText="This field can be null or empty"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Secondary"
-                </code>
-            </div>
-        </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.OptionalField1 == null ? "null" : $"\"{_formSampleModel.OptionalField1}\"")</code>
+                </SampleValue>
+            </SampleExample>
 
-        <!-- Success -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Success</h3>
-                <MaviInputString @bind-Value="_formSampleModel.PhoneNumber"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Success"
-                                 StartIcon="lni lni-adobe"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Success"
-                </code>
-            </div>
-        </div>
-
-        <!-- Alert -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Alert</h3>
-                <MaviInputString @bind-Value="_formSampleModel.Password"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Alert"
-                                 StartIcon="lni lni lni-euro"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Alert"
-                </code>
-            </div>
-        </div>
-
-        <!-- Warning -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Warning</h3>
-                <MaviInputString @bind-Value="_formSampleModel.WebsiteUrl"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Warning"
-                                 StartIcon="lni lni lni-euro"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Warning"
-                </code>
-            </div>
-        </div>
-
-        <!-- Info -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Info</h3>
-                <MaviInputString @bind-Value="_formSampleModel.Notes"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Info"
-                                 StartIcon="lni lni lni-euro"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Info"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Section 7: ConvertEmptyToNull -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">7. ConvertEmptyToNull</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        By default an emptied field binds an empty string. With ConvertEmptyToNull, empty or whitespace-only text binds null, for string? properties that mean "not set".
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Null Value -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Null Value (Optional Field)</h3>
-                <MaviInputString ConvertEmptyToNull="true" @bind-Value="_formSampleModel.OptionalField1"
-                           ElementSize="ElementSize.Regular"
-                           Label="Optional Field"
-                           HelperText="This field can be null or empty"
-                           StartIcon="lni lni-angle-double-right"
-                           Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "mt-2")">
-                    Current value: <code class="bg-gray-100 px-2 py-1 rounded">@(_formSampleModel.OptionalField1 == null ? "null" : $"\"{_formSampleModel.OptionalField1}\"")</code>
-                </div>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ConvertEmptyToNull="true"
-                    @@bind-Value="nullableStringProperty"
-                </code>
-            </div>
-        </div>
-
-        <!-- Clearing to Null -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Clears to Null</h3>
+            <SampleExample Title="Clears to null" Description="Delete all the text to set the value to `null`." Code="@CLEARS_CODE">
                 <MaviInputString ConvertEmptyToNull="true" @bind-Value="_formSampleModel.OptionalField2"
-                           ElementSize="ElementSize.Regular"
-                           Label="Clear Me"
-                           HelperText="Delete all text to set value to null"
-                           StartIcon="lni lni-angle-double-right"
-                           Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "mt-2")">
-                    Current value: <code class="bg-gray-100 px-2 py-1 rounded">@(_formSampleModel.OptionalField2 == null ? "null" : $"\"{_formSampleModel.OptionalField2}\"")</code>
-                </div>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Empty/whitespace input → null value
-                </code>
-            </div>
+                                 ElementSize="ElementSize.Regular"
+                                 Label="Clear Me"
+                                 HelperText="Delete all text to set value to null"
+                                 StartIcon="lni lni-angle-double-right"
+                                 Width="w-full"/>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.OptionalField2 == null ? "null" : $"\"{_formSampleModel.OptionalField2}\"")</code>
+                </SampleValue>
+            </SampleExample>
+        </SampleSection>
+
+        <div class="mb-12">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Regular"
+                        Title="Submit Form"
+                        ButtonRole="ButtonRole.Submit"
+                        ElementVariant="ElementVariant.Outlined"
+                        TextTransform="TextTransform.Capitalize"
+                        StartIcon="lni lni-checkmark">
+            </MaviButton>
         </div>
-    </div>
-</div>
+    </EditForm>
 
-<!-- Section 8: Complete Parameter Reference -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">8. Complete Parameter Reference</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        All available parameters for MaviInputString component
-    </p>
-
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>@@bind-Value</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Two-way bound string value</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ElementSize</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ElementSize</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Regular</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Size variant: Small, Regular, Large</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ThemeColorScheme</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Primary</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Color scheme for borders and labels</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Label</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">""</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Floating label text</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>StartIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Icon class for input start position</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EndIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Clickable icon at input end position</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EndIconAlternative</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Alternative end icon for toggle states</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>StringInputType</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">StringInputType</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Text</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">HTML5 input type (Text, Password, Email, Tel, Url, Search)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>TogglePasswordOnClick</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Auto-toggle password visibility with end icon</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MaxLength</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">524288</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Maximum character length</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Width</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">w-96</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Tailwind width class</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Disabled</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Disables user interaction</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Readonly</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Makes input read-only</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Required</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows required asterisk (*)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>HelperText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Helper text displayed below input</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>InferFromModelAttributes</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Auto-infer properties from model attributes</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ButtonLabel</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Action</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Aria label for end icon button</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EndIconDisabled</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Disables end icon button independently</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>OnEndIconClick</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">EventCallback</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Event handler for end icon click</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ConvertEmptyToNull</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Binds null instead of an empty string when the text is empty or whitespace</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ShowErrorText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows the validation messages below the field, in place of the helper text</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Submit Button -->
-<div class="flex justify-start">
-    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                ElementSize="ElementSize.Regular"
-                Title="Submit Form"
-                ButtonRole="ButtonRole.Submit"
-                ElementVariant="ElementVariant.Outlined"
-                TextTransform="TextTransform.Capitalize"
-                StartIcon="lni lni-checkmark">
-    </MaviButton>
-</div>
-</EditForm>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviInputString)" Title="Parameters" Descriptions="INPUT_STRING_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="INPUT_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SMALL_CODE = """
+        <MaviInputString @bind-Value="_model.Username"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-android-old"
+            Width="w-full"/>
+        """;
+
+    private const string REGULAR_CODE = """
+        <MaviInputString @bind-Value="_model.FullName"
+            ElementSize="ElementSize.Regular"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private const string LARGE_CODE = """
+        <MaviInputString @bind-Value="_model.Biography"
+            ElementSize="ElementSize.Large"
+            StartIcon="lni lni-adobe"
+            Width="w-full"/>
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviInputString @bind-Value="_model.Username"
+            ElementSize="ElementSize.Small"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            StartIcon="lni lni-android-old"
+            Width="w-full"/>
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviInputString @bind-Value="_model.CompanyName"
+            ElementSize="ElementSize.Small"
+            Disabled="true"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviInputString @bind-Value="_model.JobTitle"
+            ElementSize="ElementSize.Regular"
+            Readonly="true"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private const string ENABLED_CODE = """
+        <MaviInputString @bind-Value="_model.Address"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private const string TEXT_CODE = """
+        <MaviInputString @bind-Value="_model.City"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Text"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private const string PASSWORD_CODE = """
+        <MaviInputString @bind-Value="_model.Password"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Password"
+            TogglePasswordOnClick="true"
+            StartIcon="lni lni-euro"
+            EndIcon="lni lni-power-button"
+            Width="w-full"/>
+        """;
+
+    private const string PASSWORD_TOGGLE_CODE = """
+        <MaviInputString @bind-Value="_model.ConfirmPassword"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Password"
+            TogglePasswordOnClick="true"
+            StartIcon="lni lni-euro"
+            EndIcon="lni lni-power-button"
+            EndIconAlternative="lni lni-hourglass"
+            Width="w-full"/>
+        """;
+
+    private const string EMAIL_CODE = """
+        <MaviInputString @bind-Value="_model.Email"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Email"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string PHONE_CODE = """
+        <MaviInputString @bind-Value="_model.PhoneNumber"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Tel"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string URL_CODE = """
+        <MaviInputString @bind-Value="_model.WebsiteUrl"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Url"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string SEARCH_CODE = """
+        <MaviInputString @bind-Value="_model.SearchQuery"
+            ElementSize="ElementSize.Small"
+            StringInputType="StringInputType.Search"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string START_ICON_CODE = """
+        <MaviInputString @bind-Value="_model.SecondaryEmail"
+            ElementSize="ElementSize.Regular"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string END_ICON_CODE = """
+        <MaviInputString @bind-Value="_model.MobileNumber"
+            ElementSize="ElementSize.Regular"
+            EndIcon="lni lni-power-button"
+            EndIconAlternative="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string ACTION_CODE = """
+        <MaviInputString @bind-Value="_model.PortfolioUrl"
+            ElementSize="ElementSize.Regular"
+            StringInputType="StringInputType.Url"
+            ButtonLabel="Validate"
+            EndIcon="lni lni-power-button"
+            OnEndIconClick="ValidateUrl"
+            Width="w-full"/>
+
+        @code {
+            private async Task ValidateUrl(MouseClickEventArgs args)
+            {
+                // Your own action.
+            }
+        }
+        """;
+
+    private const string COMBINED_CODE = """
+        <MaviInputString @bind-Value="_model.Tags"
+            ElementSize="ElementSize.Regular"
+            StartIcon="lni lni-euro"
+            EndIcon="lni lni-power-button"
+            EndIconAlternative="lni lni-hourglass"
+            ButtonLabel="Add Tag"
+            OnEndIconClick="HandleTagAction"
+            Width="w-full"/>
+
+        @code {
+            private async Task HandleTagAction(MouseClickEventArgs args)
+            {
+                // Your own action.
+            }
+        }
+        """;
+
+    private const string HELPER_TEXT_CODE = """
+        <MaviInputString @bind-Value="_model.Notes"
+            ElementSize="ElementSize.Regular"
+            HelperText="Enter detailed notes (10-500 characters)"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string MAX_LENGTH_CODE = """
+        <MaviInputString @bind-Value="_model.Department"
+            ElementSize="ElementSize.Regular"
+            MaxLength="50"
+            HelperText="Maximum 50 characters"
+            StartIcon="lni lni-euro"
+            Width="w-full"/>
+        """;
+
+    private const string INFERENCE_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
+        <MaviInputString @bind-Value="_model.Username"
+            ElementSize="ElementSize.Regular"
+            InferFromModelAttributes="true"
+            Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Required]
+                [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 50 characters")]
+                [Display(Name = "Username", Description = "Enter your username", Prompt = "Choose a unique username")]
+                public string? Username { get; set; }
+            }
+        }
+        """;
+
+    private const string MANUAL_CODE = """
+        <MaviInputString @bind-Value="_model.Username"
+            ElementSize="ElementSize.Regular"
+            Label="Custom Label"
+            Required="true"
+            MaxLength="30"
+            InferFromModelAttributes="false"
+            HelperText="Custom helper text"
+            Width="w-full"/>
+        """;
+
+    private const string OPTIONAL_CODE = """
+        <MaviInputString ConvertEmptyToNull="true" @bind-Value="_model.OptionalField1"
+            ElementSize="ElementSize.Regular"
+            Label="Optional Field"
+            HelperText="This field can be null or empty"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private const string CLEARS_CODE = """
+        <MaviInputString ConvertEmptyToNull="true" @bind-Value="_model.OptionalField2"
+            ElementSize="ElementSize.Regular"
+            Label="Clear Me"
+            HelperText="Delete all text to set value to null"
+            StartIcon="lni lni-angle-double-right"
+            Width="w-full"/>
+        """;
+
+    private static readonly Dictionary<string, string> INPUT_STRING_DESCRIPTIONS = new()
+    {
+        ["MaxLength"] = "The most characters the user can type. While it keeps its default, a `[MaxLength]` or `[StringLength]` " +
+                        "attribute on the model property sets it, unless `InferFromModelAttributes` is off.",
+        ["StringInputType"] = "The HTML input type: `Text`, `Password`, `Email`, `Tel`, `Url` or `Search`. While it's `Text`, a " +
+                              "`[DataType]` attribute on the model property sets it, unless `InferFromModelAttributes` is off.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[MaxLength]`, or else `[StringLength]`, sets `MaxLength` while it keeps its default. `[DataType]`, " +
+            "`[EmailAddress]`, `[Phone]` or `[Url]` sets `StringInputType` while it's `Text`.",
+        ["TogglePasswordOnClick"] = "On a password input, a click on the end icon shows or hides the text. Set `EndIcon` to get the button.",
+        ["ConvertEmptyToNull"] = "Binds `null` instead of an empty string when the text is empty or only whitespace.",
+        ["Immediate"] = "Updates the bound value on each keystroke instead of when the user leaves the field or presses Enter. " +
+                        "Validation still waits for that."
+    };
+
+    private static readonly IReadOnlyList<string>[] INPUT_METHODS = [SharedMethodRows.SET_ERROR, SharedMethodRows.CLEAR_ERROR];
+
     private readonly SampleStringModel _formSampleModel = new();
 
     private void OnValidFormSubmit(EditContext context)
@@ -916,5 +567,4 @@
         await Task.Delay(500);
         Logger?.LogInformation("Tag action completed for input: {ButtonId}", args.ButtonId);
     }
-
 }

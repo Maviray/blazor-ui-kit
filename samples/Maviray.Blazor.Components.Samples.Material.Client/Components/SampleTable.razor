@@ -1,0 +1,53 @@
+﻿<div class="mb-6">
+    @if (Title is not null)
+    {
+        <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">@Title</h3>
+    }
+
+    <div class="overflow-x-auto rounded-lg border border-(--theme-table-border)">
+        <table class="min-w-full border-collapse text-left" aria-label="@Title">
+            <thead class="bg-(--theme-table-header) text-(--theme-on-table-header)">
+            <tr>
+                @foreach (var column in Columns)
+                {
+                    <th scope="col" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider leading-5 font-ui">
+                        <SampleText Text="@column"/>
+                    </th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Rows)
+            {
+                <tr class="border-t border-(--theme-table-border)">
+                    @for (var i = 0; i < row.Count; i++)
+                    {
+                        @* The last column holds the longest text, which would shrink to a sliver on a phone. *@
+                        var isLast = i == row.Count - 1;
+                        var widthCss = isLast ? "min-w-64" : KeepCellsOnOneLine ? "whitespace-nowrap" : string.Empty;
+
+                        <td class="@CssManager.Combine("px-4 py-2 align-top", widthCss, Tailwind.Theme.Typography.BODY_SMALL)">
+                            <SampleText Text="@row[i]"/>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Columns { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IReadOnlyList<string>> Rows { get; set; } = [];
+
+    /// <summary>For short cells, such as type names. The last column still wraps, and the table scrolls when it is too wide.</summary>
+    [Parameter]
+    public bool KeepCellsOnOneLine { get; set; }
+}

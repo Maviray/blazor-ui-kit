@@ -2,219 +2,175 @@
 @using Maviray.Blazor.Components.Material.Components
 @inherits SamplePageBase
 
-<PageTitle>MaviSwitch - Component Showcase</PageTitle>
+<SamplePage Title="MaviSwitch"
+            Intro="`MaviSwitch` is an on/off toggle that binds a `bool`, with theme colors and three sizes.">
+    <SampleSection Title="Basic use" Description="Bind the value and give the switch a `Label`.">
+        <SampleExample Code="@BASIC_CODE">
+            <MaviSwitch @bind-Value="_isEnabled"
+                        Label="Enable Feature"
+                        ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Regular"/>
+        </SampleExample>
+    </SampleSection>
 
-<div class="w-full mx-auto p-6 space-y-8">
-
-<!-- Header Section -->
-<div class="border-b pb-4">
-    <h1 class="text-4xl font-bold mb-2">MaviSwitch Component</h1>
-    <p class="text-gray-600 text-lg">
-        A versatile toggle switch component for Blazor applications with customizable themes, sizes, and states.
-    </p>
-</div>
-
-<!-- Quick Start Section -->
-<section class="bg-gray-50 p-6 rounded-lg">
-    <h2 class="text-2xl font-semibold mb-4">Quick Start</h2>
-    <div class="bg-white p-4 rounded border border-neutral-300">
-        <pre class="text-sm"><code>&lt;MaviSwitch @@bind-Value="_isEnabled"
-            Label="Enable Feature"
-            ThemeColorScheme="ThemeColorScheme.Primary"
-            ElementSize="ElementSize.Regular" /&gt;</code></pre>
-    </div>
-</section>
-
-<!-- Size Variants Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Size Variants</h2>
-    <p class="text-gray-600 mb-4">
-        MaviSwitch supports three size options: <code>Small</code>, <code>Regular</code>, and <code>Large</code>.
-    </p>
-    <div class="bg-white p-6 rounded-lg border border-neutral-300">
-        <div class="flex items-center gap-8">
-            <div class="flex flex-col items-center gap-2">
+    <SampleSection Title="Sizes" Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`.">
+        <SampleExample Code="@SIZES_CODE">
+            <div class="flex flex-wrap items-center gap-8">
                 <MaviSwitch @bind-Value="_sizeSmall"
                             Label="Small"
                             ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Small"/>
-                <span class="text-xs text-gray-500">ElementSize.Small</span>
-            </div>
-            <div class="flex flex-col items-center gap-2">
                 <MaviSwitch @bind-Value="_sizeRegular"
                             Label="Regular"
                             ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs text-gray-500">ElementSize.Regular</span>
-            </div>
-
-            <div class="flex flex-col items-center gap-2">
                 <MaviSwitch @bind-Value="_sizeLarge"
                             Label="Large"
                             ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Large"/>
-                <span class="text-xs text-gray-500">ElementSize.Large</span>
             </div>
-        </div>
-    </div>
-</section>
+        </SampleExample>
+    </SampleSection>
 
-<!-- Color Themes Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Theme Color Schemes</h2>
-    <p class="text-gray-600 mb-4">
-        Choose from multiple theme colors to match your application's design system.
-    </p>
-    <div class="bg-white p-6 rounded-lg border border-neutral-300">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themePrimary"
-                            Title="Primary Theme"
+    <SampleSection Title="Colors" Description="`ThemeColorScheme` sets the color of the switch while it's on. The default is `Primary`.">
+        <SampleExample Code="@COLORS_CODE">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themePrimary"
+                                Title="Primary Theme"
+                                ThemeColorScheme="ThemeColorScheme.Primary"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Primary</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeSecondary"
+                                Title="Secondary Theme"
+                                ThemeColorScheme="ThemeColorScheme.Secondary"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Secondary</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeSuccess"
+                                Title="Success Theme"
+                                ThemeColorScheme="ThemeColorScheme.Success"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Success</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeAlert"
+                                Title="Alert Theme"
+                                ThemeColorScheme="ThemeColorScheme.Alert"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Alert</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeWarning"
+                                Title="Warning Theme"
+                                ThemeColorScheme="ThemeColorScheme.Warning"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Warning</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeInfo"
+                                Title="Info Theme"
+                                ThemeColorScheme="ThemeColorScheme.Info"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Info</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeDark"
+                                Title="Dark Theme"
+                                ThemeColorScheme="ThemeColorScheme.Dark"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Dark</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <MaviSwitch @bind-Value="_themeLight"
+                                Title="Light Theme"
+                                ThemeColorScheme="ThemeColorScheme.Light"
+                                ElementSize="ElementSize.Regular"/>
+                    <span class="@CAPTION_CLASS">Light</span>
+                </div>
+            </div>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="States" Columns="2">
+        <SampleExample Title="Disabled" Description="Grey, and the user can't use it." Code="@DISABLED_CODE">
+            <div class="flex flex-wrap gap-4">
+                <MaviSwitch @bind-Value="_disabledOff"
+                            Label="Disabled (Off)"
+                            Disabled="true"
                             ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-blue-600">Primary</span>
-            </div>
 
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeSecondary"
-                            Title="Secondary Theme"
-                            ThemeColorScheme="ThemeColorScheme.Secondary"
+                <MaviSwitch @bind-Value="_disabledOn"
+                            Label="Disabled (On)"
+                            Disabled="true"
+                            ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-purple-600">Secondary</span>
             </div>
+        </SampleExample>
 
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeSuccess"
-                            Title="Success Theme"
+        <SampleExample Title="Read-only" Description="Shows the state and takes focus, but the user can't change it." Code="@READONLY_CODE">
+            <div class="flex flex-wrap gap-4">
+                <MaviSwitch @bind-Value="_readonlyOff"
+                            Label="Readonly (Off)"
+                            Readonly="true"
                             ThemeColorScheme="ThemeColorScheme.Success"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-green-600">Success</span>
-            </div>
 
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeAlert"
-                            Title="Alert Theme"
-                            ThemeColorScheme="ThemeColorScheme.Alert"
+                <MaviSwitch @bind-Value="_readonlyOn"
+                            Label="Readonly (On)"
+                            Readonly="true"
+                            ThemeColorScheme="ThemeColorScheme.Success"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-red-600">Alert</span>
             </div>
+        </SampleExample>
+    </SampleSection>
 
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeWarning"
-                            Title="Warning Theme"
-                            ThemeColorScheme="ThemeColorScheme.Warning"
-                            ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-yellow-600">Warning</span>
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeInfo"
-                            Title="Info Theme"
-                            ThemeColorScheme="ThemeColorScheme.Info"
-                            ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-cyan-600">Info</span>
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeDark"
-                            Title="Dark Theme"
-                            ThemeColorScheme="ThemeColorScheme.Dark"
-                            ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-gray-800">Dark</span>
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <MaviSwitch @bind-Value="_themeLight"
-                            Title="Light Theme"
-                            ThemeColorScheme="ThemeColorScheme.Light"
-                            ElementSize="ElementSize.Regular"/>
-                <span class="text-xs font-semibold text-gray-400">Light</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Label vs Title Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Label vs Title</h2>
-    <p class="text-gray-600 mb-4">
-        Use <code>Label</code> for visible text labels or <code>Title</code> for accessibility and tooltips.
-    </p>
-    <div class="bg-white p-6 rounded-lg border border-neutral-300">
-        <div class="flex gap-8">
-            <div class="flex flex-col gap-2">
+    <SampleSection Title="Label and title"
+                   Description="`Label` is visible text. `Title` is a tooltip, and without a `Label` it's also the name that screen readers announce.">
+        <SampleExample Code="@LABEL_TITLE_CODE">
+            <div class="flex flex-wrap gap-8">
                 <MaviSwitch @bind-Value="_withLabel"
                             Label="With Label"
                             ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs text-gray-500">Uses Label property</span>
-            </div>
-
-            <div class="flex flex-col gap-2">
                 <MaviSwitch @bind-Value="_withTitle"
                             Title="Hover for title tooltip"
                             ThemeColorScheme="ThemeColorScheme.Secondary"
                             ElementSize="ElementSize.Regular"/>
-                <span class="text-xs text-gray-500">Uses Title property (hover me)</span>
             </div>
-        </div>
-    </div>
-</section>
+        </SampleExample>
+    </SampleSection>
 
-<!-- States Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Component States</h2>
-    <p class="text-gray-600 mb-4">
-        MaviSwitch supports disabled and readonly states for different interaction scenarios.
-    </p>
-    <div class="bg-white p-6 rounded-lg border border-neutral-300">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-4">
-                <h3 class="font-semibold text-lg">Disabled State</h3>
-                <p class="text-sm text-gray-600">Prevents user interaction completely.</p>
-                <div class="flex gap-4">
-                    <MaviSwitch @bind-Value="_disabledOff"
-                                Label="Disabled (Off)"
-                                Disabled="true"
-                                ThemeColorScheme="ThemeColorScheme.Primary"
-                                ElementSize="ElementSize.Regular"/>
+    <SampleSection Title="Event handling"
+                   Description="@("Run code after each change with `@bind-Value:after`. `ValueChanged` is the switch's only change callback, and `@bind-Value` already uses it.")">
+        <SampleExample Code="@EVENT_CODE">
+            <MaviSwitch @bind-Value="_eventDemo"
+                        @bind-Value:after="HandleEventDemo"
+                        Label="Toggle me to see events"
+                        ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Large"/>
 
-                    <MaviSwitch @bind-Value="_disabledOn"
-                                Label="Disabled (On)"
-                                Disabled="true"
-                                ThemeColorScheme="ThemeColorScheme.Primary"
-                                ElementSize="ElementSize.Regular"/>
-                </div>
-            </div>
+            @if (!string.IsNullOrEmpty(_lastEvent))
+            {
+                <SampleValue>@_lastEvent</SampleValue>
+            }
+        </SampleExample>
+    </SampleSection>
 
-            <div class="space-y-4">
-                <h3 class="font-semibold text-lg">Readonly State</h3>
-                <p class="text-sm text-gray-600">Shows state but prevents changes.</p>
-                <div class="flex gap-4">
-                    <MaviSwitch @bind-Value="_readonlyOff"
-                                Label="Readonly (Off)"
-                                Readonly="true"
-                                ThemeColorScheme="ThemeColorScheme.Success"
-                                ElementSize="ElementSize.Regular"/>
-
-                    <MaviSwitch @bind-Value="_readonlyOn"
-                                Label="Readonly (On)"
-                                Readonly="true"
-                                ThemeColorScheme="ThemeColorScheme.Success"
-                                ElementSize="ElementSize.Regular"/>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Use Cases Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Common Use Cases</h2>
-    <div class="bg-white p-6 rounded-lg border space-y-6">
-        <div class="border-b pb-4">
-            <h3 class="font-semibold mb-3">Settings Panel</h3>
-            <div class="space-y-3">
+    <SampleSection Title="More examples" Columns="3">
+        <SampleExample Title="Settings panel" Code="@SETTINGS_CODE">
+            <div class="flex flex-col items-start gap-3">
                 <MaviSwitch @bind-Value="_settingDarkMode"
                             Label="Enable dark mode"
                             ThemeColorScheme="ThemeColorScheme.Dark"
@@ -230,11 +186,10 @@
                             ThemeColorScheme="ThemeColorScheme.Success"
                             ElementSize="ElementSize.Regular"/>
             </div>
-        </div>
+        </SampleExample>
 
-        <div class="border-b pb-4">
-            <h3 class="font-semibold mb-3">Feature Toggles</h3>
-            <div class="space-y-3">
+        <SampleExample Title="Feature toggles" Code="@FEATURES_CODE">
+            <div class="flex flex-col items-start gap-3">
                 <MaviSwitch @bind-Value="_featureBeta"
                             Label="Enable beta features"
                             ThemeColorScheme="ThemeColorScheme.Warning"
@@ -245,11 +200,10 @@
                             ThemeColorScheme="ThemeColorScheme.Secondary"
                             ElementSize="ElementSize.Regular"/>
             </div>
-        </div>
+        </SampleExample>
 
-        <div>
-            <h3 class="font-semibold mb-3">Form Agreements</h3>
-            <div class="space-y-3">
+        <SampleExample Title="Form agreements" Code="@AGREEMENTS_CODE">
+            <div class="flex flex-col items-start gap-3">
                 <MaviSwitch @bind-Value="_agreeTerms"
                             Label="I agree to the terms and conditions"
                             ThemeColorScheme="ThemeColorScheme.Primary"
@@ -260,173 +214,183 @@
                             ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Regular"/>
             </div>
-        </div>
-    </div>
-</section>
+        </SampleExample>
+    </SampleSection>
 
-<!-- Parameters Documentation -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Component Parameters</h2>
-    <div class="bg-white rounded-lg border overflow-hidden">
-        <table class="w-full text-sm">
-            <thead class="bg-gray-50">
-            <tr>
-                <th class="text-left p-4 font-semibold">Parameter</th>
-                <th class="text-left p-4 font-semibold">Type</th>
-                <th class="text-left p-4 font-semibold">Default</th>
-                <th class="text-left p-4 font-semibold">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y">
-            <tr>
-                <td class="p-4 font-mono text-xs">Value</td>
-                <td class="p-4 font-mono text-xs">bool</td>
-                <td class="p-4 font-mono text-xs">false</td>
-                <td class="p-4">The switch state (on/off). Use with @@bind-Value for two-way binding.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">Label</td>
-                <td class="p-4 font-mono text-xs">string?</td>
-                <td class="p-4 font-mono text-xs">null</td>
-                <td class="p-4">Visible text label displayed next to the switch.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">Title</td>
-                <td class="p-4 font-mono text-xs">string?</td>
-                <td class="p-4 font-mono text-xs">null</td>
-                <td class="p-4">HTML title attribute for accessibility and tooltips.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">ThemeColorScheme</td>
-                <td class="p-4 font-mono text-xs">ThemeColorScheme</td>
-                <td class="p-4 font-mono text-xs">Primary</td>
-                <td class="p-4">Color theme: Primary, Secondary, Success, Alert, Warning, Info, Dark, Light.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">ElementSize</td>
-                <td class="p-4 font-mono text-xs">ElementSize</td>
-                <td class="p-4 font-mono text-xs">Regular</td>
-                <td class="p-4">Size variant: Small, Regular, or Large.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">Disabled</td>
-                <td class="p-4 font-mono text-xs">bool</td>
-                <td class="p-4 font-mono text-xs">false</td>
-                <td class="p-4">When true, prevents all user interaction with the switch.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">Readonly</td>
-                <td class="p-4 font-mono text-xs">bool</td>
-                <td class="p-4 font-mono text-xs">false</td>
-                <td class="p-4">When true, displays the switch state but prevents changes.</td>
-            </tr>
-            <tr>
-                <td class="p-4 font-mono text-xs">ValueChanged</td>
-                <td class="p-4 font-mono text-xs">EventCallback&lt;bool&gt;</td>
-                <td class="p-4 font-mono text-xs">-</td>
-                <td class="p-4">Raised with the new state when the user changes the switch. <code>@@bind-Value</code> uses it.</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
-<!-- Event Handling Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Event Handling</h2>
-    <p class="text-gray-600 mb-4">
-        Run code after each change with <code>@@bind-Value:after</code>. <code>ValueChanged</code> is the switch's
-        only change callback, and <code>@@bind-Value</code> already uses it.
-    </p>
-    <div class="bg-white p-6 rounded-lg border border-neutral-300">
-        <div class="space-y-4">
-            <MaviSwitch @bind-Value="_eventDemo"
-                        @bind-Value:after="HandleEventDemo"
-                        Label="Toggle me to see events"
-                        ThemeColorScheme="ThemeColorScheme.Primary"
-                        ElementSize="ElementSize.Large"/>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviSwitch)" Title="Parameters" Descriptions="SWITCH_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
-            @if (!string.IsNullOrEmpty(_lastEvent))
-            {
-                <div class="bg-blue-50 border border-blue-200 rounded p-4">
-                    <p class="text-sm font-mono">@_lastEvent</p>
-                </div>
-            }
+@code {
+    private const string BASIC_CODE = """
+        <MaviSwitch @bind-Value="_model.IsEnabled"
+            Label="Enable Feature"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Regular"/>
+        """;
 
-            <div class="bg-gray-50 p-4 rounded">
-                <pre class="text-xs"><code>&lt;MaviSwitch @@bind-Value="_eventDemo"
-            @@bind-Value:after="HandleEventDemo"
-            Label="Toggle me to see events" /&gt;
+    private const string SIZES_CODE = """
+        <MaviSwitch @bind-Value="_model.Small" Label="Small"
+            ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Small"/>
+        <MaviSwitch @bind-Value="_model.Regular" Label="Regular"
+            ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Large" Label="Large"
+            ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Large"/>
+        """;
 
-private Task HandleEventDemo()
-{
-    _lastEvent = $"Event fired at {DateTime.Now:HH:mm:ss} - New Value: {_eventDemo}";
-    Logger?.LogInformation("Event Demo - Value: {Value}", _eventDemo);
-    return Task.CompletedTask;
-}</code></pre>
-            </div>
-        </div>
-    </div>
-</section>
+    private const string COLORS_CODE = """
+        <MaviSwitch @bind-Value="_model.Primary" Title="Primary Theme"
+            ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Secondary" Title="Secondary Theme"
+            ThemeColorScheme="ThemeColorScheme.Secondary" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Success" Title="Success Theme"
+            ThemeColorScheme="ThemeColorScheme.Success" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Alert" Title="Alert Theme"
+            ThemeColorScheme="ThemeColorScheme.Alert" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Warning" Title="Warning Theme"
+            ThemeColorScheme="ThemeColorScheme.Warning" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Info" Title="Info Theme"
+            ThemeColorScheme="ThemeColorScheme.Info" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Dark" Title="Dark Theme"
+            ThemeColorScheme="ThemeColorScheme.Dark" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.Light" Title="Light Theme"
+            ThemeColorScheme="ThemeColorScheme.Light" ElementSize="ElementSize.Regular"/>
+        """;
 
-<!-- Code Examples Section -->
-<section>
-    <h2 class="text-2xl font-semibold mb-4">Code Examples</h2>
-    <div class="space-y-4">
-        <div class="bg-white p-6 rounded-lg border border-neutral-300">
-            <h3 class="font-semibold mb-3">Basic Usage</h3>
-            <pre class="bg-gray-50 p-4 rounded text-xs overflow-x-auto"><code>&lt;MaviSwitch @@bind-Value="_isEnabled" 
-            Label="Enable Feature" /&gt;
+    private const string LABEL_TITLE_CODE = """
+        <MaviSwitch @bind-Value="_model.WithLabel" Label="With Label"
+            ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Regular"/>
+        <MaviSwitch @bind-Value="_model.WithTitle" Title="Hover for title tooltip"
+            ThemeColorScheme="ThemeColorScheme.Secondary" ElementSize="ElementSize.Regular"/>
+        """;
 
-@@code {
-    private bool _isEnabled = false;
-}</code></pre>
-        </div>
+    private const string DISABLED_CODE = """
+        <MaviSwitch @bind-Value="_model.Off"
+            Label="Disabled (Off)"
+            Disabled="true"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Regular"/>
 
-        <div class="bg-white p-6 rounded-lg border border-neutral-300">
-            <h3 class="font-semibold mb-3">With Theme and Size</h3>
-            <pre class="bg-gray-50 p-4 rounded text-xs overflow-x-auto"><code>&lt;MaviSwitch @@bind-Value="_darkMode"
-            Label="Dark Mode"
+        <MaviSwitch @bind-Value="_model.On"
+            Label="Disabled (On)"
+            Disabled="true"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Regular"/>
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviSwitch @bind-Value="_model.Off"
+            Label="Readonly (Off)"
+            Readonly="true"
+            ThemeColorScheme="ThemeColorScheme.Success"
+            ElementSize="ElementSize.Regular"/>
+
+        <MaviSwitch @bind-Value="_model.On"
+            Label="Readonly (On)"
+            Readonly="true"
+            ThemeColorScheme="ThemeColorScheme.Success"
+            ElementSize="ElementSize.Regular"/>
+        """;
+
+    private const string EVENT_CODE = """
+        <MaviSwitch @bind-Value="_eventDemo"
+            @bind-Value:after="HandleEventDemo"
+            Label="Toggle me to see events"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Large"/>
+
+        <div>@_lastEvent</div>
+
+        @code {
+            private bool _eventDemo;
+            private string _lastEvent = string.Empty;
+
+            private void HandleEventDemo() =>
+                _lastEvent = $"Event fired at {DateTime.Now:HH:mm:ss} - New Value: {_eventDemo}";
+        }
+        """;
+
+    private const string SETTINGS_CODE = """
+        <MaviSwitch @bind-Value="_model.DarkMode"
+            Label="Enable dark mode"
             ThemeColorScheme="ThemeColorScheme.Dark"
-            ElementSize="ElementSize.Large" /&gt;</code></pre>
-        </div>
+            ElementSize="ElementSize.Regular"/>
 
-        <div class="bg-white p-6 rounded-lg border border-neutral-300">
-            <h3 class="font-semibold mb-3">With Event Handler</h3>
-            <pre class="bg-gray-50 p-4 rounded text-xs overflow-x-auto"><code>&lt;MaviSwitch @@bind-Value="_notifications"
-            Label="Push Notifications"
+        <MaviSwitch @bind-Value="_model.Notifications"
+            Label="Push notifications"
             ThemeColorScheme="ThemeColorScheme.Info"
-            @@bind-Value:after="HandleNotificationChange" /&gt;
+            ElementSize="ElementSize.Regular"/>
 
-@@code {
-    private bool _notifications = false;
+        <MaviSwitch @bind-Value="_model.AutoSave"
+            Label="Auto-save changes"
+            ThemeColorScheme="ThemeColorScheme.Success"
+            ElementSize="ElementSize.Regular"/>
+        """;
 
-    private async Task HandleNotificationChange()
+    private const string FEATURES_CODE = """
+        <MaviSwitch @bind-Value="_model.Beta"
+            Label="Enable beta features"
+            ThemeColorScheme="ThemeColorScheme.Warning"
+            ElementSize="ElementSize.Regular"/>
+
+        <MaviSwitch @bind-Value="_model.Analytics"
+            Label="Analytics tracking"
+            ThemeColorScheme="ThemeColorScheme.Secondary"
+            ElementSize="ElementSize.Regular"/>
+        """;
+
+    private const string AGREEMENTS_CODE = """
+        <MaviSwitch @bind-Value="_model.Terms"
+            Label="I agree to the terms and conditions"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Large"/>
+
+        <MaviSwitch @bind-Value="_model.Marketing"
+            Label="I consent to receive marketing emails"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Regular"/>
+        """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the switch, and Space turns it on or off. A disabled switch is skipped.",
+        "It's a native checkbox with the `switch` role, so screen readers announce it as on or off. The drawn track gets a focus outline for keyboard users.",
+        "`Label` names it. Without a `Label`, `Title` does, through `aria-label`. Give it one of the two.",
+        "The helper text, or the error messages that replace it, are linked with `aria-describedby`.",
+        "`aria-invalid` is `true` while an enabled, editable switch in an `EditForm` has validation messages.",
+        "A read-only switch takes focus and is marked with `aria-readonly`."
+    ];
+
+    private static readonly Dictionary<string, string> SWITCH_DESCRIPTIONS = new()
     {
-        if (_notifications)
-        {
-            await EnableNotifications();
-        }
-        else
-        {
-            await DisableNotifications();
-        }
-    }
-}</code></pre>
-        </div>
-    </div>
-</section>
+        ["@bind-Value"] = "Whether the switch is on, bound both ways.",
+        ["Class"] = "Extra CSS classes for the element around the switch and its text.",
+        ["Style"] = "Inline CSS for the element around the switch and its text.",
+        ["Width"] = "CSS classes for the width of the element around the switch and its text.",
+        ["Title"] = "The tooltip. Without a `Label`, it's also the switch's accessible name.",
+        ["ThemeColorScheme"] = "The color of the switch while it's on. A disabled switch stays grey.",
+        ["ElementSize"] = "The size of the switch and its text: small, regular or large.",
+        ["Label"] = "The text beside the switch, which the user can also click. It names the switch.",
+        ["Required"] = "Shows the required mark on a labelled switch and sets the browser's `required`. Unless the form has `novalidate`, " +
+            "the browser then blocks submitting it while an enabled switch is off. It doesn't validate the model, and `[Required]` " +
+            "there accepts a switch that is off.",
+        ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to its visually hidden native checkbox."
+    };
 
-</div>
+    private static readonly string CAPTION_CLASS =
+        CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-default-text)");
 
-@code
-{
-    // Size variants
+    private bool _isEnabled;
+
     private bool _sizeSmall = true;
     private bool _sizeRegular = true;
     private bool _sizeLarge = true;
 
-    // Theme colors
     private bool _themePrimary = true;
     private bool _themeSecondary = true;
     private bool _themeSuccess = true;
@@ -436,37 +400,30 @@ private Task HandleEventDemo()
     private bool _themeDark = true;
     private bool _themeLight = true;
 
-    // Label vs Title
     private bool _withLabel;
     private bool _withTitle;
 
-    // States
     private bool _disabledOff;
     private bool _disabledOn = true;
     private bool _readonlyOff;
     private bool _readonlyOn = true;
 
-    // Use cases - Settings
     private bool _settingDarkMode;
     private bool _settingNotifications = true;
     private bool _settingAutoSave = true;
 
-    // Use cases - Features
     private bool _featureBeta;
     private bool _featureAnalytics = true;
 
-    // Use cases - Agreements
     private bool _agreeTerms;
     private bool _agreeMarketing;
 
-    // Event demo
     private bool _eventDemo;
     private string _lastEvent = string.Empty;
 
-    private Task HandleEventDemo()
+    private void HandleEventDemo()
     {
         _lastEvent = $"Event fired at {DateTime.Now:HH:mm:ss} - New Value: {_eventDemo}";
         Logger?.LogInformation("Event Demo - Value: {Value}", _eventDemo);
-        return Task.CompletedTask;
     }
 }

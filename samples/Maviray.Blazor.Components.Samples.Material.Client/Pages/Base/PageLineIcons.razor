@@ -1,14 +1,23 @@
 ﻿@page "/PageLineIcons"
 @inherits SamplePageBase
 
-<PageTitle>Line Icons</PageTitle>
-
-<div class="p-2 flex gap-2">
-    <i class="lni lni-bar-chart-4 !text-xl"></i>
-    <i class="lni lni-bar-chart-4 !text-2xl"></i>
-    <i class="lni lni-bar-chart-4 !text-[28px]"></i>
-</div>
+<SamplePage Title="Line Icons"
+            Intro="Line icons come from the Lineicons icon font, which the kit doesn't ship: your app loads its stylesheet. Components such as `MaviBadge` take its classes, such as `lni lni-home-2`, as their `Icon`.">
+    <SampleSection Title="Sizes" Description="The icon is a glyph of the font, so a text size class sets its size.">
+        <SampleExample Code="@SIZES_CODE">
+            <div class="p-2 flex gap-2">
+                <i class="lni lni-bar-chart-4 !text-xl"></i>
+                <i class="lni lni-bar-chart-4 !text-2xl"></i>
+                <i class="lni lni-bar-chart-4 !text-[28px]"></i>
+            </div>
+        </SampleExample>
+    </SampleSection>
+</SamplePage>
 
 @code {
-
+    private const string SIZES_CODE = """
+        <i class="lni lni-bar-chart-4 !text-xl"></i>
+        <i class="lni lni-bar-chart-4 !text-2xl"></i>
+        <i class="lni lni-bar-chart-4 !text-[28px]"></i>
+        """;
 }

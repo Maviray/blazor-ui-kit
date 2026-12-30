@@ -1,0 +1,52 @@
+﻿@* The section spaces itself: pages with an EditForm nest sections in a form, out of reach of the page's spacing. *@
+<section class="mb-12">
+    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, Description is null ? "mb-4" : "mb-2")">@Title</h2>
+
+    @if (Description is not null)
+    {
+        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "break-words text-(--theme-default-text) mb-4")">
+            <SampleText Text="@Description"/>
+        </p>
+    }
+
+    @if (ChildContent is not null)
+    {
+        <div class="@CssManager.Combine("grid grid-cols-1 gap-6", ColumnsClass)">
+            @ChildContent
+        </div>
+    }
+
+    @if (Code is not null)
+    {
+        <div class="mt-4">
+            <SampleCode Code="@Code"/>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public int Columns { get; set; } = 1;
+
+    /// <summary>
+    ///     One snippet for the whole section, for a section that repeats one example across many values.
+    /// </summary>
+    [Parameter]
+    public string? Code { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string ColumnsClass => Columns switch
+    {
+        2 => "md:grid-cols-2",
+        3 => "md:grid-cols-3",
+        _ => string.Empty
+    };
+}

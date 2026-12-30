@@ -3,39 +3,176 @@
 @using Maviray.Blazor.Components.Material.Components.Menus
 @inherits SamplePageBase
 
-<PageTitle>MaviMenuVertical</PageTitle>
+<SamplePage Title="MaviMenuVertical"
+            Intro="`MaviMenuVertical` is a navigation menu with icons, badges and groups that open and close. It needs an `ICircuitStateService` registered beside `AddMaviComponents()`, which doesn't register one. Core's `CircuitStateService` implements it. When your app reports `ElementConstants.Button.TOGGLE_SIDE_NAV_BAR` to it with `ReportClick`, every menu collapses to its icons, and opens again at the next report. In this app, the menu button in the header does that.">
+    <div class="mb-12">
+        <SampleCode Code="@SERVICE_CODE"/>
+    </div>
 
-
-<div class="max-w-7xl mx-auto p-4 flex flex-col gap-4">
-    <div class="flex gap-2">
-        <div class="basis-1/3">
+    <SampleSection Title="Sizes" Columns="3" Description="`ElementSize` sets the size of the icons and titles. A click on an item shows below the menus." Code="@SIZES_CODE">
+        <SampleExample Title="Small">
             <MaviMenuVertical AriaLabel="Small menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Small" ItemClicked="ItemClicked"/>
-        </div>
-        <div class="basis-1/3">
+        </SampleExample>
+        <SampleExample Title="Regular (default)">
             <MaviMenuVertical AriaLabel="Regular menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Regular" ItemClicked="ItemClicked"/>
-        </div>
-        <div class="basis-1/3">
+        </SampleExample>
+        <SampleExample Title="Large">
             <MaviMenuVertical AriaLabel="Large menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Large" ItemClicked="ItemClicked"/>
-        </div>
-    </div>
-    <div class="flex gap-2">
-        <div class="basis-1/3">
-            <MaviMenuVertical AriaLabel="Small dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Small" ItemClicked="ItemClicked" DarkMode="true"/>
-        </div>
-        <div class="basis-1/3">
-            <MaviMenuVertical AriaLabel="Regular dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Regular" ItemClicked="ItemClicked" DarkMode="true"/>
-        </div>
-        <div class="basis-1/3">
-            <MaviMenuVertical AriaLabel="Large dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Large" ItemClicked="ItemClicked" DarkMode="true"/>
-        </div>
-    </div>
-    <div>
-        @_message
-    </div>
-</div>
+        </SampleExample>
+    </SampleSection>
 
-@code
-{
+    <SampleSection Title="Dark mode" Columns="3" Description="`DarkMode` draws the menu on a dark background." Code="@DARK_CODE">
+        <SampleExample Title="Small">
+            <MaviMenuVertical AriaLabel="Small dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Small" ItemClicked="ItemClicked" DarkMode="true"/>
+        </SampleExample>
+        <SampleExample Title="Regular (default)">
+            <MaviMenuVertical AriaLabel="Regular dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Regular" ItemClicked="ItemClicked" DarkMode="true"/>
+        </SampleExample>
+        <SampleExample Title="Large">
+            <MaviMenuVertical AriaLabel="Large dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Large" ItemClicked="ItemClicked" DarkMode="true"/>
+        </SampleExample>
+    </SampleSection>
+
+    <div class="mb-12">
+        <SampleValue>@_message</SampleValue>
+    </div>
+
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
+
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviMenuVertical)" Title="MaviMenuVertical" Descriptions="MENU_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MenuItem)" Title="MenuItem" Descriptions="ITEM_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MenuItemGroup)" Title="MenuItemGroup" Descriptions="GROUP_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="MENU_METHODS"/>
+    </SampleSection>
+</SamplePage>
+
+@code {
+    private const string SERVICE_CODE = """
+        // Program.cs, in the server project and in the client project
+        builder.Services.AddMaviComponents();
+        builder.Services.AddScoped<ICircuitStateService, CircuitStateService>();
+        """;
+
+    private const string SIZES_CODE = """
+        <MaviMenuVertical AriaLabel="Small menu"
+            PullMenuItems="GetMenuItems"
+            ElementSize="ElementSize.Small"
+            ItemClicked="ItemClicked"/>
+
+        @* The other sizes: ElementSize.Regular (default) and ElementSize.Large *@
+
+        @code {
+            private readonly List<IMenuItem> _menuItems =
+            [
+                new MenuItem
+                {
+                    Title = "Home",
+                    Icon = "lni lni-home-2",
+                    NavigateTo = "PageMaviMenuVertical",
+                    BadgeColor = ThemeColorScheme.Primary,
+                    BadgeText = "3"
+                },
+                new MenuItemGroup
+                {
+                    Title = "Support",
+                    Icon = "lni lni-hand-taking-user",
+                    BadgeColor = ThemeColorScheme.Alert,
+                    BadgeText = "A",
+                    Items =
+                    [
+                        new() { Title = "Sub Item 1", Icon = "lni lni-hand-taking-user" }
+                    ]
+                }
+            ];
+
+            private Task<IEnumerable<IMenuItem>> GetMenuItems() => Task.FromResult(_menuItems.AsEnumerable());
+
+            private Task ItemClicked(IMenuItem item) => Task.CompletedTask;
+        }
+        """;
+
+    private const string DARK_CODE = """
+        <MaviMenuVertical AriaLabel="Small dark menu"
+            PullMenuItems="GetMenuItems"
+            ElementSize="ElementSize.Small"
+            ItemClicked="ItemClicked"
+            DarkMode="true"/>
+
+        @* The other sizes: ElementSize.Regular (default) and ElementSize.Large *@
+
+        @code {
+            private readonly List<IMenuItem> _menuItems =
+            [
+                new MenuItem { Title = "Profile", Icon = "lni lni-user-4" }
+            ];
+
+            private Task<IEnumerable<IMenuItem>> GetMenuItems() => Task.FromResult(_menuItems.AsEnumerable());
+
+            private Task ItemClicked(IMenuItem item) => Task.CompletedTask;
+        }
+        """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "The menu is a `nav` named by `AriaLabel`.",
+        "Each item is a link or a button, reached with Tab.",
+        "Enter follows a link, and Enter or Space presses a button.",
+        "A group's button reports whether it is open.",
+        "The link to the current page is marked as such for screen readers while no item or group is selected.",
+        "A collapsed menu keeps each title for screen readers and as a tooltip."
+    ];
+
+    private static readonly IReadOnlyDictionary<string, string> MENU_DESCRIPTIONS = new Dictionary<string, string>
+    {
+        ["PullMenuItems"] = "Returns the items. The menu calls it when it's created and on `Refresh`.",
+        ["ElementSize"] = "The size of the icons and titles: small, regular or large.",
+        ["DarkMode"] = "Draws the menu on a dark background, with light text and filled badges.",
+        ["AriaLabel"] = "The accessible name of the menu's `nav`.",
+        ["ItemClicked"] = "Runs when the user clicks a `MenuItem`, links and items with `Disabled` included. A click on a group doesn't run it.",
+        ["HighLightColorHex"] = "A hex color, such as `#e03131`, for the icon and title of an item with `Selected`, and for the edge of an open group.",
+        ["Class"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Title"] = SharedParameterDescriptions.NO_EFFECT
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> ITEM_DESCRIPTIONS = new Dictionary<string, string>
+    {
+        ["Hidden"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Key"] = "Your own name for the item. The menu doesn't read it; `ItemClicked` gives you the item.",
+        ["Title"] = "The item's text and tooltip.",
+        ["Icon"] = "Icon font classes for the icon before the title. A collapsed menu shows only the icon.",
+        ["Disabled"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Selected"] = "Shows the item as the current one. A click on an item without `NavigateTo` sets it and clears it on the others, and a click on a group clears it. While any item or group has it, no link is marked by its address.",
+        ["NavigateTo"] = "An address. The item is then a link, marked as current while the browser is at its path and no item or group is `Selected`.",
+        ["RequireFullPageReload"] = "With `NavigateTo`, the link loads the whole page.",
+        ["BadgeText"] = "The text of a pill after the title.",
+        ["BadgeColor"] = "The theme color of the `BadgeText` pill."
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> GROUP_DESCRIPTIONS = new Dictionary<string, string>
+    {
+        ["Expanded"] = "Whether the group shows its items. A click on the group switches it. A click on another group, or on an item without `NavigateTo` outside it, closes it.",
+        ["Items"] = "The group's items. Groups don't nest.",
+        ["Hidden"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Key"] = "Your own name for the group. The menu doesn't read it.",
+        ["Title"] = "The group's text and tooltip.",
+        ["Icon"] = "Icon font classes for the icon before the title. A collapsed menu shows only the icon.",
+        ["Disabled"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Selected"] = "Shows the group as the current one. A click on the group or on one of its items without `NavigateTo` sets it.",
+        ["NavigateTo"] = SharedParameterDescriptions.NO_EFFECT,
+        ["RequireFullPageReload"] = SharedParameterDescriptions.NO_EFFECT,
+        ["BadgeText"] = "The text of a pill after the title.",
+        ["BadgeColor"] = "The theme color of the `BadgeText` pill."
+    };
+
+    private static readonly IReadOnlyList<IReadOnlyList<string>> MENU_METHODS =
+    [
+        ["`Task Refresh()`", "Calls `PullMenuItems` again and shows the items it returns. The menu keeps which groups are open on the items themselves, so new instances start closed."]
+    ];
+
     private string _message = string.Empty;
 
     readonly List<IMenuItem> _menuItems =

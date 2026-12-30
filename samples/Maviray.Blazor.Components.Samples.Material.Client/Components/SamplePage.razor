@@ -1,0 +1,28 @@
+﻿<PageTitle>@Title</PageTitle>
+
+<div class="max-w-7xl mx-auto p-6">
+    <header class="mb-10">
+        @* The router focuses the h1 after each navigation, hence no outline. A long class name has to wrap on a phone. *@
+        <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "break-words focus:outline-none")">@Title</h1>
+
+        @if (Intro is not null)
+        {
+            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "break-words text-(--theme-default-text) max-w-3xl mt-3")">
+                <SampleText Text="@Intro"/>
+            </p>
+        }
+    </header>
+
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Intro { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

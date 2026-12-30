@@ -2,79 +2,161 @@
 @using Maviray.Blazor.Components.Material.Components.Surfaces
 @inherits SamplePageBase
 
-<PageTitle>MaviAccordion</PageTitle>
+<SamplePage Title="MaviAccordion"
+            Intro="`MaviAccordion` stacks headers that open and close the content under them. It holds `MaviAccordionItem`s, and by default at most one of them is open at a time.">
+    <SampleSection Title="Colors" Description="`ColorScheme` colors the headers, the border and the dividers." Code="@COLOR_CODE">
+        <SampleExample>
+            <div class="flex flex-col gap-4">
+                @foreach (var colorScheme in Enum.GetValues<ThemeColorScheme>())
+                {
+                    <MaviAccordion ColorScheme="colorScheme" AllowMultiple="false" Dividers="true">
+                        <MaviAccordionItem Title="General" SubTitle="This is a subtitle.">
+                            Content 1
+                        </MaviAccordionItem>
 
+                        <MaviAccordionItem Title="Security" SubTitle="This is a subtitle.">
+                            Content 2
+                        </MaviAccordionItem>
 
-<div class="p-4 flex flex-col gap-4">
+                        <MaviAccordionItem Title="Advanced" SubTitle="This is a subtitle." IsLast="true">
+                            Content 3
+                        </MaviAccordionItem>
+                    </MaviAccordion>
+                }
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-    <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-2 rounded-md")">
-        <code class="text-xs whitespace-pre">
-            &lt;MaviAccordion ColorScheme="colorScheme" AllowMultiple="false" Dividers="true"&gt;
-            &lt;MaviAccordionItem Title="General" SubTitle="This is a subtitle." IsFirst="true"&gt;
-            Content 1
-            &lt;/MaviAccordionItem&gt;
+    <SampleSection Title="Custom summary">
+        <SampleExample Description="`Summary` puts your own content in the header, in place of `Title` and `SubTitle`." Code="@SUMMARY_CODE">
+            <MaviAccordion ColorScheme="ThemeColorScheme.Default" AllowMultiple="false" Dividers="true">
+                <MaviAccordionItem>
+                    <Summary>
+                        <div class="flex items-center gap-3">
+                            using summary instead of item title and subtitle
+                        </div>
+                    </Summary>
+                    <ChildContent>
+                        Content 1
+                    </ChildContent>
+                </MaviAccordionItem>
 
-            &lt;MaviAccordionItem Title="Security" SubTitle="This is a subtitle."&gt;
-            Content 2
-            &lt;/MaviAccordionItem&gt;
+                <MaviAccordionItem>
+                    <Summary>
+                        <div class="flex items-center gap-3">
+                            using summary instead of item title and subtitle
+                        </div>
+                    </Summary>
+                    <ChildContent>
+                        Content 2
+                    </ChildContent>
+                </MaviAccordionItem>
 
-            &lt;MaviAccordionItem Title="Advanced" SubTitle="This is a subtitle." IsLast="true"&gt;
-            Content 3
-            &lt;/MaviAccordionItem & gt;
-            &lt;/MaviAccordion&gt;
-        </code>
-    </div>
+                <MaviAccordionItem IsLast="true">
+                    <Summary>
+                        <div class="flex items-center gap-3">
+                            using summary instead of item title and subtitle
+                        </div>
+                    </Summary>
+                    <ChildContent>
+                        Content 3
+                    </ChildContent>
+                </MaviAccordionItem>
+            </MaviAccordion>
+        </SampleExample>
+    </SampleSection>
 
-    @foreach (var colorScheme in Enum.GetValues<ThemeColorScheme>())
-    {
-        <MaviAccordion ColorScheme="colorScheme" AllowMultiple="false" Dividers="true">
-            <MaviAccordionItem Title="General" SubTitle="This is a subtitle." IsFirst="true">
-                Content 1
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviAccordion)" Title="MaviAccordion" Descriptions="ACCORDION_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MaviAccordionItem)" Title="MaviAccordionItem" Descriptions="ITEM_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
+
+@code {
+    private const string COLOR_CODE = """
+        @foreach (var colorScheme in Enum.GetValues<ThemeColorScheme>())
+        {
+            <MaviAccordion ColorScheme="colorScheme" AllowMultiple="false" Dividers="true">
+                <MaviAccordionItem Title="General" SubTitle="This is a subtitle.">
+                    Content 1
+                </MaviAccordionItem>
+
+                <MaviAccordionItem Title="Security" SubTitle="This is a subtitle.">
+                    Content 2
+                </MaviAccordionItem>
+
+                <MaviAccordionItem Title="Advanced" SubTitle="This is a subtitle." IsLast="true">
+                    Content 3
+                </MaviAccordionItem>
+            </MaviAccordion>
+        }
+        """;
+
+    private const string SUMMARY_CODE = """
+        <MaviAccordion ColorScheme="ThemeColorScheme.Default" AllowMultiple="false" Dividers="true">
+            <MaviAccordionItem>
+                <Summary>
+                    <div class="flex items-center gap-3">
+                        using summary instead of item title and subtitle
+                    </div>
+                </Summary>
+                <ChildContent>
+                    Content 1
+                </ChildContent>
             </MaviAccordionItem>
 
-            <MaviAccordionItem Title="Security" SubTitle="This is a subtitle.">
-                Content 2
+            <MaviAccordionItem>
+                <Summary>
+                    <div class="flex items-center gap-3">
+                        using summary instead of item title and subtitle
+                    </div>
+                </Summary>
+                <ChildContent>
+                    Content 2
+                </ChildContent>
             </MaviAccordionItem>
 
-            <MaviAccordionItem Title="Advanced" SubTitle="This is a subtitle." IsLast="true">
-                Content 3
+            <MaviAccordionItem IsLast="true">
+                <Summary>
+                    <div class="flex items-center gap-3">
+                        using summary instead of item title and subtitle
+                    </div>
+                </Summary>
+                <ChildContent>
+                    Content 3
+                </ChildContent>
             </MaviAccordionItem>
         </MaviAccordion>
-    }
+        """;
 
-    <MaviAccordion ColorScheme="ThemeColorScheme.Default" AllowMultiple="false" Dividers="true">
-        <MaviAccordionItem Title="General" SubTitle="This is a subtitle." IsFirst="true">
-            <Summary>
-                <div class="flex items-center gap-3">
-                    using summary instead of item title and subtitle
-                </div>
-            </Summary>
-            <ChildContent>
-                Content 1
-            </ChildContent>
-        </MaviAccordionItem>
+    private static readonly Dictionary<string, string> ACCORDION_DESCRIPTIONS = new()
+    {
+        ["ChildContent"] = "The `MaviAccordionItem`s.",
+        ["AllowMultiple"] = "Lets several items be open at once. With `false`, opening one closes the others.",
+        ["Dividers"] = "Draws a line under each item, except one with `IsLast`.",
+        ["ColorScheme"] = "The theme color of the headers, the border and the dividers.",
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Title"] = SharedParameterDescriptions.NO_EFFECT
+    };
 
-        <MaviAccordionItem Title="Security" SubTitle="This is a subtitle.">
-            <Summary>
-                <div class="flex items-center gap-3">
-                    using summary instead of item title and subtitle
-                </div>
-            </Summary>
-            <ChildContent>
-                Content 2
-            </ChildContent>
-        </MaviAccordionItem>
-
-        <MaviAccordionItem Title="Advanced" SubTitle="This is a subtitle." IsLast="true">
-            <Summary>
-                <div class="flex items-center gap-3">
-                    using summary instead of item title and subtitle
-                </div>
-            </Summary>
-            <ChildContent>
-                Content 3
-            </ChildContent>
-        </MaviAccordionItem>
-    </MaviAccordion>
-
-</div>
+    private static readonly Dictionary<string, string> ITEM_DESCRIPTIONS = new()
+    {
+        ["SubTitle"] = "A second line in the header, under `Title`. `Summary` replaces both.",
+        ["Summary"] = "Your own header content, in place of `Title` and `SubTitle`. It is inside the header's button, so " +
+                      "don't put controls in it.",
+        ["ChildContent"] = "The content of the open item. It is rendered only while the item is open, so state held in it " +
+                           "is lost when the item closes.",
+        ["Disabled"] = "Stops the user from opening or closing the item, and fades its header.",
+        ["DefaultExpanded"] = "Opens the item when it is first rendered, and later changes do nothing. Each item that sets " +
+                              "it starts open, also with `AllowMultiple` off.",
+        ["ExpandedChanged"] = "Runs after the user opens or closes this item, with `true` when it is now open. An item " +
+                              "that closes because another one opened doesn't call it.",
+        ["IsFirst"] = SharedParameterDescriptions.NO_EFFECT,
+        ["IsLast"] = "Leaves out the line under the item. Set it on the last one.",
+        ["Id"] = "The id of the item, also used in the ids of its header and content. A unique one is generated when you " +
+                 "don't set it. Items with the same id open and close together.",
+        ["Class"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Title"] = "The first line of the header."
+    };
+}

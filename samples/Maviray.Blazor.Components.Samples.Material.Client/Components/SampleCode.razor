@@ -1,0 +1,24 @@
+﻿<pre class="@CssManager.Combine("overflow-x-auto p-4 text-xs bg-(--theme-table-header)",
+                Attached ? "rounded-b-lg" : "rounded-lg border border-(--theme-table-border)")"><code>@_code</code></pre>
+
+@code {
+    private string _code = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Code { get; set; } = string.Empty;
+
+    /// <summary>
+    ///     The block closes a box that draws the border around it.
+    /// </summary>
+    [Parameter]
+    public bool Attached { get; set; }
+
+    // The sources are checked out with CRLF on Windows and LF elsewhere, and raw string literals keep either.
+    protected override void OnParametersSet() =>
+        _code = string.Join('\n', Code.ReplaceLineEndings("\n")
+            .Split('\n')
+            .SkipWhile(string.IsNullOrWhiteSpace)
+            .Reverse()
+            .SkipWhile(string.IsNullOrWhiteSpace)
+            .Reverse());
+}

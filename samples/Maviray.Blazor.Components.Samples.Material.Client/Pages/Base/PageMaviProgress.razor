@@ -2,64 +2,77 @@
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
-<PageTitle>Progress</PageTitle>
+<SamplePage Title="Progress"
+            Intro="A circular and a linear progress indicator. Leave `Value` unset while the wait has no known length, or set it from 0 to 100.">
+    <SampleSection Title="MaviProgressCircular" Description="A ring. `ElementSize` makes it 20px, 32px or 48px wide.">
+        <SampleExample Code="@CIRCULAR_CODE">
+            <div class="flex flex-wrap items-center gap-6">
+                <MaviProgressCircular ElementSize="ElementSize.Small"/>
+                <MaviProgressCircular/>
+                <MaviProgressCircular ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success"/>
+                <MaviProgressCircular Value="25" ThemeColorScheme="ThemeColorScheme.Info"/>
+                <MaviProgressCircular Value="75" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Alert" Label="Uploading"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-<div class="flex flex-col gap-8 p-6 max-w-7xl mx-auto">
+    <SampleSection Title="MaviProgressLinear"
+                   Description="A horizontal bar with the same parameters, as wide as its container. `ElementSize` makes it 4px, 6px or 8px high.">
+        <SampleExample Code="@LINEAR_CODE">
+            <div class="flex flex-col gap-4 max-w-md">
+                <MaviProgressLinear ElementSize="ElementSize.Small"/>
+                <MaviProgressLinear ThemeColorScheme="ThemeColorScheme.Secondary"/>
+                <MaviProgressLinear ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Warning"/>
+                <MaviProgressLinear Value="40"/>
+                <MaviProgressLinear Value="80" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success" Label="Uploading"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-    <section class="space-y-4">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_SMALL">MaviProgressCircular</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">
-            A circular progress indicator. Leave <code>Value</code> unset while the wait has no known length, or set it from 0 to 100.
-            Both indicators have <code>role="progressbar"</code> and an accessible name from <code>Label</code>.
-            The indeterminate animation keeps moving under reduced motion, only slower.
-        </p>
+    <SampleSection Title="Accessibility"
+                   Description="Both indicators have the `progressbar` role and take their accessible name from `Label`. With a `Value`, they also report it, from 0 to 100. Under reduced motion the indeterminate animation keeps moving, only slower."/>
 
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead>
-            <tr>
-                <th class="px-4 py-2 text-left">Parameter</th>
-                <th class="px-4 py-2 text-left">Type</th>
-                <th class="px-4 py-2 text-left">Default</th>
-                <th class="px-4 py-2 text-left">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr><td class="px-4 py-2 font-mono">ElementSize</td><td class="px-4 py-2">ElementSize</td><td class="px-4 py-2">Regular</td><td class="px-4 py-2">Small (size-5), Regular (size-8) or Large (size-12)</td></tr>
-            <tr><td class="px-4 py-2 font-mono">ThemeColorScheme</td><td class="px-4 py-2">ThemeColorScheme</td><td class="px-4 py-2">Primary</td><td class="px-4 py-2">The color role of the arc</td></tr>
-            <tr><td class="px-4 py-2 font-mono">Label</td><td class="px-4 py-2">string</td><td class="px-4 py-2">Loading</td><td class="px-4 py-2">The accessible name</td></tr>
-            <tr><td class="px-4 py-2 font-mono">Value</td><td class="px-4 py-2">double?</td><td class="px-4 py-2">null</td><td class="px-4 py-2">Progress from 0 to 100; null is indeterminate</td></tr>
-            </tbody>
-        </table>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviProgressCircular)" Title="MaviProgressCircular" Descriptions="CIRCULAR_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MaviProgressLinear)" Title="MaviProgressLinear" Descriptions="LINEAR_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
-        <div class="flex items-center gap-6">
-            <MaviProgressCircular ElementSize="ElementSize.Small"/>
-            <MaviProgressCircular/>
-            <MaviProgressCircular ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success"/>
-            <MaviProgressCircular Value="25" ThemeColorScheme="ThemeColorScheme.Info"/>
-            <MaviProgressCircular Value="75" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Alert" Label="Uploading"/>
-        </div>
+@code {
+    private const string CIRCULAR_CODE = """
+        <MaviProgressCircular ElementSize="ElementSize.Small"/>
+        <MaviProgressCircular/>
+        <MaviProgressCircular ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success"/>
+        <MaviProgressCircular Value="25" ThemeColorScheme="ThemeColorScheme.Info"/>
+        <MaviProgressCircular Value="75" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Alert" Label="Uploading"/>
+        """;
 
-        <pre class="bg-gray-900 text-green-400 rounded-lg p-4 overflow-x-auto"><code>&lt;MaviProgressCircular /&gt;
-&lt;MaviProgressCircular ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success" /&gt;
-&lt;MaviProgressCircular Value="75" Label="Uploading" /&gt;</code></pre>
-    </section>
+    private const string LINEAR_CODE = """
+        <MaviProgressLinear ElementSize="ElementSize.Small"/>
+        <MaviProgressLinear ThemeColorScheme="ThemeColorScheme.Secondary"/>
+        <MaviProgressLinear ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Warning"/>
+        <MaviProgressLinear Value="40"/>
+        <MaviProgressLinear Value="80" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success" Label="Uploading"/>
+        """;
 
-    <section class="space-y-4">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_SMALL">MaviProgressLinear</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">
-            A horizontal progress bar with the same parameters. ElementSize sets its height: Small h-1, Regular h-1.5, Large h-2.
-        </p>
+    private const string LABEL_DESCRIPTION = "The accessible name. It isn't shown on screen.";
 
-        <div class="flex flex-col gap-4 max-w-md">
-            <MaviProgressLinear ElementSize="ElementSize.Small"/>
-            <MaviProgressLinear ThemeColorScheme="ThemeColorScheme.Secondary"/>
-            <MaviProgressLinear ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Warning"/>
-            <MaviProgressLinear Value="40"/>
-            <MaviProgressLinear Value="80" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Success" Label="Uploading"/>
-        </div>
+    private const string VALUE_DESCRIPTION =
+        "Progress from 0 to 100; a value outside that range counts as the nearer end. Unset, the indicator is indeterminate.";
 
-        <pre class="bg-gray-900 text-green-400 rounded-lg p-4 overflow-x-auto"><code>&lt;MaviProgressLinear /&gt;
-&lt;MaviProgressLinear Value="80" Label="Uploading" /&gt;</code></pre>
-    </section>
+    private static readonly Dictionary<string, string> CIRCULAR_DESCRIPTIONS = new()
+    {
+        ["ElementSize"] = "The width and height of the ring: small, regular or large.",
+        ["ThemeColorScheme"] = "The theme color of the arc.",
+        ["Label"] = LABEL_DESCRIPTION,
+        ["Value"] = VALUE_DESCRIPTION
+    };
 
-</div>
+    private static readonly Dictionary<string, string> LINEAR_DESCRIPTIONS = new()
+    {
+        ["ElementSize"] = "The height of the bar: small, regular or large.",
+        ["ThemeColorScheme"] = "The theme color of the filled part.",
+        ["Label"] = LABEL_DESCRIPTION,
+        ["Value"] = VALUE_DESCRIPTION
+    };
+}

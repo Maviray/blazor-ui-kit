@@ -2,16 +2,73 @@
 @using Maviray.Blazor.Components.Material.Components.Surfaces
 @inherits SamplePageBase
 
-<PageTitle>MaviCard</PageTitle>
+<SamplePage Title="MaviCard"
+            Intro="`MaviCard` is a box with a heading band and your content below it, for information that belongs together.">
+    <SampleSection Title="Colors"
+                   Description="`ElementVariant` chooses a filled, outlined or text card, and `ThemeColorScheme` its color. A filled card has the color as its background; the others have colored text, and an outlined card a colored border."
+                   Columns="3"
+                   Code="@COLOR_CODE">
+        <SampleExample Title="Filled (default)">
+            <div class="flex flex-col gap-2">
+                @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
+                {
+                    <MaviCard Title="Card Title" ElementVariant="ElementVariant.Filled" ThemeColorScheme="theme" Width="w-full">
+                        <div>
+                            <div>Title</div>
+                            <div>
+                                this is sample content of a card
+                            </div>
+                        </div>
+                    </MaviCard>
+                }
+            </div>
+        </SampleExample>
 
+        <SampleExample Title="Outlined">
+            <div class="flex flex-col gap-2">
+                @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
+                {
+                    <MaviCard Title="Card Title" ElementVariant="ElementVariant.Outlined" ThemeColorScheme="theme" Width="w-full">
+                        <div>
+                            <div>Title</div>
+                            <div>
+                                this is sample content of a card
+                            </div>
+                        </div>
+                    </MaviCard>
+                }
+            </div>
+        </SampleExample>
 
-<div class="w-full flex gap-2 p-4">
-    <div class="basis-1/3 flex flex-col gap-2">
+        <SampleExample Title="Text">
+            <div class="flex flex-col gap-2">
+                @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
+                {
+                    <MaviCard Title="Card Title" ElementVariant="ElementVariant.Text" ThemeColorScheme="theme" Width="w-full">
+                        <div>
+                            <div>Title</div>
+                            <div>
+                                this is sample content of a card
+                            </div>
+                        </div>
+                    </MaviCard>
+                }
+            </div>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviCard)" Title="Parameters" Descriptions="CARD_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
+
+@code {
+    private const string COLOR_CODE = """
         @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
         {
-            <MaviCard Title="Card Title" ElementVariant="ElementVariant.Filled" ThemeColorScheme="theme">
+            <MaviCard Title="Card Title" ElementVariant="ElementVariant.Filled" ThemeColorScheme="theme" Width="w-full">
                 <div>
-                    <h2>Title</h2>
+                    <div>Title</div>
                     <div>
                         this is sample content of a card
                     </div>
@@ -19,31 +76,18 @@
             </MaviCard>
         }
 
-    </div>
-    <div class="basis-1/3 flex flex-col gap-2">
-        @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
-        {
-            <MaviCard Title="Card Title" ElementVariant="ElementVariant.Outlined" ThemeColorScheme="theme">
-                <div>
-                    <h2>Title</h2>
-                    <div>
-                        this is sample content of a card
-                    </div>
-                </div>
-            </MaviCard>
-        }
-    </div>
-    <div class="basis-1/3 flex flex-col gap-2">
-        @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
-        {
-            <MaviCard Title="Card Title" ElementVariant="ElementVariant.Text" ThemeColorScheme="theme">
-                <div>
-                    <h2>Title</h2>
-                    <div>
-                        this is sample content of a card
-                    </div>
-                </div>
-            </MaviCard>
-        }
-    </div>
-</div>
+        @* The other columns use ElementVariant.Outlined and ElementVariant.Text. *@
+        """;
+
+    private static readonly Dictionary<string, string> CARD_DESCRIPTIONS = new()
+    {
+        ["Width"] = "CSS classes for the card's width; `w-full` fills the space. The default is 24rem wide, which doesn't " +
+                    "fit a narrow screen. Changes after the first render do nothing.",
+        ["ElementVariant"] = "`Filled`, `Outlined` or `Text`. Changes after the first render do nothing.",
+        ["ThemeColorScheme"] = "The theme color of the card. Changes after the first render do nothing.",
+        ["ChildContent"] = "The content below the heading band.",
+        ["Class"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Title"] = "The heading in the band at the top. Without it, the band is empty."
+    };
+}
