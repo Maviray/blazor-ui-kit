@@ -25,4 +25,14 @@ public class MaviCardTests : ComponentTestBase
         card.ClassList.Should().NotContain("w-64");
         card.FirstElementChild!.ClassList.Should().Contain("border-b");
     }
+
+    [Fact]
+    public void Card_IsNeverWiderThanItsContainer()
+    {
+        var byDefault = Render<MaviCard>();
+        var custom = Render<MaviCard>(p => p.Add(x => x.Width, "w-2xl"));
+
+        byDefault.Find("div").ClassList.Should().Contain(["w-96", "max-w-full"]);
+        custom.Find("div").ClassList.Should().Contain(["w-2xl", "max-w-full"]);
+    }
 }

@@ -14,7 +14,7 @@ Titled container card.
 |-----------|------|---------|---------|
 | `Title` | `string?` | — | Header text (base `Title`). |
 | `ChildContent` | `RenderFragment?` | — | Body (padded). |
-| `Width` | `string?` | `"w-96"` | Width class. |
+| `Width` | `string?` | `"w-96"` | Width class. The card is never wider than its container. |
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled` (the role's fill with its on color, a darker title band), `Outlined` (light body, the role's tonal border and text token), `Text` (bordered light). |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color role (any of the twelve). |
 
