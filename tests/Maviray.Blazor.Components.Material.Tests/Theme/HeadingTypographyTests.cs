@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
+using System.Text.RegularExpressions;
 using Maviray.Blazor.Components.Material.Constants;
+using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 
 namespace Maviray.Blazor.Components.Material.Tests.Theme;
 
@@ -23,6 +25,17 @@ public class HeadingTypographyTests
 
         phone.Should().NotBeNull();
         (fromSmUp ?? phone).Should().BeGreaterThanOrEqualTo(phone!.Value);
+    }
+
+    [Theory]
+    [MemberData(nameof(Headings))]
+    public void TextColor_IsAThemeColorThatReadsOnWhite(string heading)
+    {
+        var classes = Classes(heading);
+
+        classes.Should().NotContain(c => Regex.IsMatch(c, @"^text-[a-z]+-\\d+$"), "stock colors ignore the theme");
+        ContrastRatio.Between(ThemeVariables.ResolveHex(ThemeVariables.InClass(classes, "text")), "#FFFFFF")
+            .Should().BeGreaterThanOrEqualTo(4.5);
     }
 
     private static string[] Classes(string heading) =>
