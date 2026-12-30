@@ -49,7 +49,8 @@ Context-menu models below.
 | `OnRowClick` | `EventCallback<TableClickData>` | Fires when a cell/row is clicked; payload has `.Row` and `.Column`. |
 | `OnMainContextMenuClick` | `EventCallback<MaviTableContextMenuItem>` | Fires when a toolbar menu action is chosen. |
 | `OnRowContextMenuClick` | `EventCallback<MaviTableRowContextMenuItem>` | Fires when a per-row action is chosen. |
-| `Class`, `Style`, `Id` | | As base. |
+| `Class`, `Style`, `Id` | | As base: on the `table` element of `MaviInMemoryTable`, on the root of `MaviCssGridTable`. |
+| `Title` | `string?` | No tooltip. `MaviCssGridTable` names its scrolling region with it (default "Table"); `MaviInMemoryTable` ignores it. |
 
 ## Method
 

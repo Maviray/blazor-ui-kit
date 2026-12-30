@@ -210,7 +210,7 @@ else
     private bool IsPaused(string id) => _timers.TryGetValue(id, out var timer) && timer.Paused;
 
     // The toasts' container: rendered in place, or given to the top dialog's section.
-    private RenderFragment ToastContainer => @<div id="@Id" class="@ContainerClass" role="region" aria-label="@AriaLabel" aria-live="polite" aria-relevant="additions removals">
+    private RenderFragment ToastContainer => @<div id="@Id" class="@CssManager.Combine(ContainerClass, Class)" style="@Style" role="region" aria-label="@AriaLabel" aria-live="polite" aria-relevant="additions removals">
         @foreach (var toast in VisibleToasts)
         {
             var colors = GetColorClasses(toast.ThemeColorScheme, toast.ElementVariant);

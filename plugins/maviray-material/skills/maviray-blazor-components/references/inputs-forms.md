@@ -180,6 +180,8 @@ the role's fill.
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Cascaded. |
 | `Width`, `HelperText`, `DisplayHelperText` | | | Layout/helper. |
 | `ChildContent` | `RenderFragment?` | | The `MaviRadioGroupItem`s. |
+| `Class`, `Style`, `Id` | | | On the group's element. |
+| `Title` | | | Has no effect. |
 
 The group's element has `role="radiogroup"` and takes unmatched attributes;
 an `aria-label` or `aria-labelledby` names it instead of `Label`. The shown
@@ -189,7 +191,8 @@ selection.
 
 **`MaviRadioGroupItem<TValue>`**: `Label`, `OptionValue` (the item's value),
 plus standalone `Value`/`ValueChanged`/`Disabled`/`ElementSize`/`ThemeColorScheme`
-when used outside a group.
+when used outside a group. `Class`, `Style` and `Title` (its tooltip) go on the
+item's `label`, `Id` on its radio button.
 
 ```razor
 <MaviRadioGroup TValue="string" Label="Plan" @bind-Value="_model.Plan" ThemeColorScheme="ThemeColorScheme.Primary">
@@ -385,7 +388,8 @@ the script, the calendar opens below, inside its container.
 Range slider (a native `<input type="range">` with a drawn track and thumb),
 themed by color: the inactive track is default-seven (default-five for Default and Dark), the active track and
 thumb the role's fill. Unmatched attributes (`name`, `aria-describedby`, …) are
-passed to the range input.
+passed to the range input, and so are `Id`, `Class` and `Title`; `Style` goes on
+the element around the track and the input, which `Label` sits outside.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|

@@ -46,6 +46,8 @@ tonal color.
 | `Dividers` | `bool` | `true` | Thin dividers between items. |
 | `ColorScheme` | `ThemeColorScheme` | `Default` | Header/detail tones (note: named `ColorScheme`, not `ThemeColorScheme`). |
 
+The accordion's `Title` has no effect.
+
 **`MaviAccordionItem`** (`MaviComponentBase`):
 
 | Parameter | Type | Default | Purpose |
@@ -90,7 +92,8 @@ tabs don't fit. Element ids: the tab button is `{NavBarId}-tab-{Id}` and the
 panel `{NavBarId}-panel-{Id}`; the tab's `Id` stays its key.
 
 The tab bar's `Id`, `Class` and `Style` go on the tab list, `Class` after the
-bar's own classes, so `Class` spaces or restyles the bar. The tabs sit in a
+bar's own classes, so `Class` spaces or restyles the bar. The `Title` of
+`MaviTabNavBar` and of `MaviTabContent` has no effect. The tabs sit in a
 `div` inside the tab list that draws the bar's line, so a CSS rule for the tabs
 selects `[role="tablist"] [role="tab"]`, not `[role="tablist"] > [role="tab"]`.
 
@@ -156,7 +159,8 @@ Collapsible vertical sidebar menu. Items are pulled from a delegate and may be
 flat items or expandable groups. Collapses/expands in response to a
 `CircuitStateService` button event (`ElementConstants.Button.TOGGLE_SIDE_NAV_BAR`).
 
-It is navigation: a `<nav id="{Id}" aria-label="{AriaLabel}">` holding a list.
+It is navigation: a `<nav id="{Id}" aria-label="{AriaLabel}">` holding a list;
+`Class` and `Style` go on the `nav`, and the menu's `Title` has no effect.
 An item with `NavigateTo` is a real link (`<a href>`) that navigates by itself;
 any other item is a `<button type="button">`, and a group is a button with
 `aria-expanded` and `aria-controls` naming its sub-list. The active link
@@ -267,6 +271,7 @@ visible on it.
 |-----------|------|---------|
 | `LeftContent` / `CenterContent` / `RightContent` | `RenderFragment?` | The three regions (space-between layout). |
 | `Class`, `Style`, `Id` | | As base. |
+| `Title` | | Has no effect. |
 
 ```razor
 <TopNavBar Class="h-14 px-4 bg-(--theme-dark-nine) text-(--theme-light-one) [--mavi-focus-color:var(--theme-light-one)]">

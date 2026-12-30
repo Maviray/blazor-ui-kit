@@ -8,7 +8,7 @@
 @using Microsoft.AspNetCore.Components.Routing
 @inject NavigationManager NavigationManager
 
-<nav id="@Id" aria-label="@AriaLabel" class="@GetRootContainerCss()">
+<nav id="@Id" aria-label="@AriaLabel" class="@GetRootContainerCss()" style="@Style">
     @{ _anySelected = AnySelected(); }
     <ul class="m-0 flex list-none flex-col p-0">
         @* A group's list id keeps its place in all the items, so hiding one doesn't rename the lists after it. *@
@@ -248,7 +248,7 @@
     {
         var width = Expanded ? "w-full" : "w-[54px]";
 
-        return DarkMode ? $"{ROOT_CONTAINER_BACKGROUND_COLOR} {width}" : width;
+        return CssManager.Combine(DarkMode ? ROOT_CONTAINER_BACKGROUND_COLOR : null, width, Class);
     }
 
     private string GetItemContainerCss(IMenuItem item) => IsOpen(item) ? GetBorderCss() : string.Empty;

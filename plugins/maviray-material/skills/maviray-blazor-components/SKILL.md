@@ -223,6 +223,11 @@ All components derive from **`MaviComponentBase`**, which provides:
 | `Style` | `string?` | Inline style. |
 | `Title` | `string?` | Tooltip / accessible title (some components also render it as visible text — see `MaviButton`). |
 
+On a container (radio group, vertical menu, accordion, toastr, backdrop, dialog,
+drawer, button group, the tables, tab content, tab bar, top bar) `Title` shows no
+tooltip, since one would cover everything inside; `MaviCssGridTable` names its
+scrolling region with it.
+
 Components deriving from **`MaviAttributesComponent`** (buttons, button group)
 additionally capture unmatched attributes into `AdditionalAttributes`
 (`@attributes` splat) so you can pass arbitrary HTML attributes.

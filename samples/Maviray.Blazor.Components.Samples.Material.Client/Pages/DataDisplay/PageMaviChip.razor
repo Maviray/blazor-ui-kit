@@ -167,15 +167,13 @@
 
     private static readonly Dictionary<string, string> CHIP_DESCRIPTIONS = new()
     {
-        ["Text"] = "The chip's text, also shown as its tooltip.",
+        ["Text"] = "The chip's text, also its tooltip while `Title` is empty.",
         ["StartIcon"] = "Icon font classes for an icon before the text.",
         ["EndIcon"] = "Icon font classes for an icon after the text.",
         ["ElementSize"] = "The size of the chip: small, regular or large.",
         ["ElementVariant"] = "`Filled` or `Outlined`. With `Text`, the chip gets no background, border or theme color.",
         ["ThemeColorScheme"] = "The theme color of the chip.",
-        ["CssClass"] = "Extra CSS classes for the chip. Use it instead of `Class`, which has no effect.",
-        ["Class"] = SharedParameterDescriptions.NO_EFFECT + " Use `CssClass`.",
-        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Title"] = SharedParameterDescriptions.NO_EFFECT
+        ["CssClass"] = "Extra CSS classes for the chip, added before those in `Class`.",
+        ["Title"] = "The chip's tooltip. Without it, the tooltip shows `Text`."
     };
 }

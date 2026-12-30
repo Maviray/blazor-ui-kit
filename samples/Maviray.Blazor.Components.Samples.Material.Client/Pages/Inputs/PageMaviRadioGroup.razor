@@ -384,8 +384,6 @@
         ["Label"] = "Visible text above the items, which also names the group.",
         ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to the group's element. An `aria-label` or " +
                                    "`aria-labelledby` names the group instead of `Label`.",
-        ["Class"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
         ["Title"] = SharedParameterDescriptions.NO_EFFECT
     };
 
@@ -400,9 +398,9 @@
         ["ElementSize"] = "The size of an item outside a group. Inside one, the group's `ElementSize` applies.",
         ["ThemeColorScheme"] = "The color of an item outside a group. Inside one, the group's `ThemeColorScheme` applies.",
         ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to its radio button.",
-        ["Class"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Title"] = SharedParameterDescriptions.NO_EFFECT
+        ["Class"] = "Extra CSS classes for the item's `label`.",
+        ["Style"] = "Inline CSS for the item's `label`.",
+        ["Title"] = "The item's tooltip."
     };
 
     private static readonly string CAPTION_CLASS = CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, "mb-2");

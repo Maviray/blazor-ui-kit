@@ -95,7 +95,8 @@ Inherits `MaviAttributesComponent`. Heights and label sizes match `MaviButton`
 `EndIcon`, `Disabled`, `ButtonRole` (`Button, Submit, Reset` → HTML `type`).
 Icons are hidden from screen readers, so set `AriaLabel` on a button with only an
 icon. The group styles every button: the model's `ButtonType`, `ElementSize`,
-`TextTransform`, `ElementVariant` and `Width` are obsolete and do nothing.
+`TextTransform`, `ElementVariant` and `Width` are obsolete and do nothing. The
+group's own `Title` has no effect.
 
 ```razor
 <MaviButtonGroup ElementVariant="ElementVariant.Outlined"

@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviComponentBase
 
-<div id="@Id" class="@ItemFrameClass">
+<div id="@Id" class="@ItemFrameClass" style="@Style">
     <h3 class="m-0">
         <button type="button"
                 class="@SummaryButtonClass"
@@ -107,7 +107,7 @@
     }
 
     private string ItemFrameClass
-        => Owner?.GetItemFrameClasses(IsLast) ?? "overflow-hidden";
+        => CssManager.Combine(Owner?.GetItemFrameClasses(IsLast) ?? "overflow-hidden", Class);
 
     private ThemeRoleClassSet RoleSet => Owner?.RoleSet ?? ThemeRoleClasses.For(ThemeColorScheme.Default);
 

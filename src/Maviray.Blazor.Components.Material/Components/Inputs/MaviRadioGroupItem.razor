@@ -2,7 +2,7 @@
 @using Maviray.Blazor.Components.Material.Constants
 @typeparam TValue
 
-<label class="@GetLabelContainerClass()" for="@Id">
+<label class="@GetLabelContainerClass()" style="@Style" title="@Title" for="@Id">
     <input type="radio"
            id="@Id"
            name="@ElementId"
@@ -131,6 +131,11 @@
         if (EffectiveDisabled)
         {
             classes.Add("opacity-40");
+        }
+
+        if (!string.IsNullOrWhiteSpace(Class))
+        {
+            classes.Add(Class);
         }
 
         return string.Join(" ", classes);
