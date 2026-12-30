@@ -242,7 +242,7 @@
                                   Width="w-full"/>
             </SampleExample>
 
-            <SampleExample Title="Clear on select" Description="With a bound value, as here, a pick that changes the value brings its text back at once. Picking the value it already has leaves the field empty." Code="@CLEAR_CODE">
+            <SampleExample Title="Clear on select" Description="A pick binds the value and leaves the field empty." Code="@CLEAR_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.ClearOnSelect"
                                   Label="Tags"
@@ -825,9 +825,9 @@
     private static readonly Dictionary<string, string> AUTO_COMPLETE_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "The picked item. Typing or deleting the text doesn't change it: it stays until the user picks " +
-                            "another option or clears the field with the end button or Escape. The field shows a value set in " +
-                            "code only while its text is empty, and after the user deletes the text, the next render of the " +
-                            "parent brings it back.",
+                            "another option or clears the field with the end button or Escape. The field's text follows a value " +
+                            "set in code, `null` included. A change is told by the item's text, so a new object with the same " +
+                            "text leaves what the user typed.",
         ["OnSearch"] = "Returns the options for the typed text. It runs after a pause in typing, and at once on Enter while " +
                             "the list is closed and the text isn't blank. Both need at least `MinSearchLength` characters. " +
                             "Results for text that has since changed are dropped. When it throws, the error is logged and the " +
@@ -843,8 +843,7 @@
         ["DebounceDelay"] = "Milliseconds without typing before a search runs. `0` or less searches on each keystroke.",
         ["MaxLength"] = "The most characters the user can type. While it keeps its default, a `[MaxLength]` or " +
                             "`[StringLength]` attribute on the model property sets it, unless `InferFromModelAttributes` is off.",
-        ["ClearOnSelect"] = "Empties the text after a pick. The next render of the parent puts the picked text back. With " +
-                            "`@bind-Value`, a pick that changes the value does that at once.",
+        ["ClearOnSelect"] = "Empties the text after a pick. The value stays bound, and a value set in code shows its text.",
         ["MaxDisplayItems"] = "The most results the list shows, taken from the start. `0` or less shows all of them.",
         ["EndIcon"] = "Icon font classes for the end button while there is no text to clear, instead of the search icon. " +
                             "While there is text, the button shows a clear icon.",
@@ -871,14 +870,14 @@
         ],
         [
             "`TItem? GetSelectedItem()`",
-            "The item the user picked, `SetSelection` set or the field started with. Typing drops it, also when the text matches " +
+            "The item the user picked, `SetSelection` set or the bound value brought. Typing drops it, also when the text matches " +
             "an item: it's then the default of `TItem`, such as `null`, while the bound value keeps the old item."
         ],
         [
             "`void SetSelection(TItem? item, string? displayText = null)`",
             "Selects the item and shows `displayText`, or the item's text without one. It leaves the bound value and an error " +
-            "as they are, runs no events, and works while the input is disabled or read-only. A `null` item without text " +
-            "empties the field only until the parent renders again, which brings back the bound value's text."
+            "as they are, runs no events, and works while the input is disabled or read-only. The text stays until the bound " +
+            "value's text changes, except that the text set for an item stays when that item becomes the value."
         ],
         [
             "`void Reset()`",

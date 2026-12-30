@@ -135,6 +135,12 @@
     private bool _isKeyboardNavigating;
     private string? _searchText;
     private TItem? _selectedItem;
+
+    // The text of the bound value as the component last saw it: when it differs, the value has changed.
+    private string _boundText = string.Empty;
+
+    // Whether SetSelection put the text in the field.
+    private bool _isTextFromSetSelection;
     private bool _isEndIconLoading;
     private CancellationTokenSource? _debounceTokenSource;
 
@@ -247,12 +253,7 @@
             _isDropdownOpen = false;
         }
 
-        // Initialize search text from current value if available
-        if (CurrentValue != null && string.IsNullOrEmpty(_searchText))
-        {
-            _searchText = GetItemText(CurrentValue);
-            _selectedItem = CurrentValue;
-        }
+        FollowValue();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -331,6 +332,7 @@
 
         var inputValue = e.Value?.ToString();
         _searchText = inputValue;
+        _isTextFromSetSelection = false;
         _selectedItem = default;
 
         // Automatically trigger search after user stops typing (debounced)
@@ -381,6 +383,41 @@
     #endregion
 
     #region AutoComplete-Specific Methods
+
+    // The field shows the bound value's text whenever that text changes: a value set in code, or one whose name the
+    // app has only now loaded. Comparing texts keeps what the user typed while the parent passes an equal value on
+    // each render, such as a new copy of the same item.
+    private void FollowValue()
+    {
+        var text = GetItemText(CurrentValue!);
+        var isNewValue = ValueChangedFromOutside();
+
+        if (text == _boundText)
+        {
+            if (isNewValue && text == _searchText)
+            {
+                _selectedItem = CurrentValue;
+            }
+
+            return;
+        }
+
+        _boundText = text;
+
+        // What SetSelection shows for this very item stays.
+        if (_isTextFromSetSelection && !string.IsNullOrEmpty(_searchText) && EqualityComparer<TItem>.Default.Equals(_selectedItem, CurrentValue))
+            return;
+
+        // A search for the replaced text must not open the list.
+        CancelPendingSearch();
+        _isDropdownOpen = false;
+        Navigator.Reset(0, -1);
+        _status = string.Empty;
+
+        _searchText = text;
+        _selectedItem = CurrentValue;
+        _isTextFromSetSelection = false;
+    }
 
     // The keys of the APG editable combobox with list autocomplete. Typing stays in the input, and Home and End
     // stay with its caret. A disabled or read-only field ignores them.
@@ -568,10 +605,14 @@
         CancelPendingSearch();
         _selectedItem = option;
         _searchText = ClearOnSelect ? string.Empty : GetItemText(option);
+        _isTextFromSetSelection = false;
         _isDropdownOpen = false;
         Navigator.Reset(0, -1);
 
+        // Before the value is assigned: the parent can render during the assignment, which must change nothing here.
+        _boundText = GetItemText(option);
         CurrentValue = option;
+        RememberValue();
 
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         EditContext?.NotifyFieldChanged(FieldIdentifier);
@@ -664,6 +705,7 @@
     {
         CancelPendingSearch();
         _selectedItem = item;
+        _isTextFromSetSelection = true;
         _searchText = !string.IsNullOrEmpty(displayText)
             ? displayText
             : item != null
@@ -689,8 +731,11 @@
         _isDropdownOpen = false;
         Navigator.Reset(0, -1);
         _status = string.Empty;
+        _isTextFromSetSelection = false;
 
+        _boundText = GetItemText(default!);
         CurrentValue = default;
+        RememberValue();
 
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         EditContext?.NotifyFieldChanged(FieldIdentifier);

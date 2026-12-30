@@ -256,8 +256,12 @@ visually hidden `role="status"` region announces "{n} results", "1 result" or
 | `EmptyText` | `string` | `"No results"` | Row the open list shows when a search finds nothing; not selectable. |
 | `DebounceDelay` | `int` | 300 | Debounce (ms). |
 | `MaxLength` | `int` | 3000 | Input max length. |
-| `ClearOnSelect` | `bool` | `false` | Clear the box after selecting. |
+| `ClearOnSelect` | `bool` | `false` | Clear the box after selecting; the value stays bound. |
 | `MaxDisplayItems` | `int` | 0 | Cap options shown (0 = all). |
+
+The text follows a bound value set in code, `null` included. A change is told
+by the item's text (`ItemTextSelector`, else `ToString()`), so a parent that
+passes a new copy of the same item on each render doesn't overwrite typing.
 
 **Methods (via `@ref`):**
 - `string GetCurrentText()` — the raw typed text (for "create new" flows).
