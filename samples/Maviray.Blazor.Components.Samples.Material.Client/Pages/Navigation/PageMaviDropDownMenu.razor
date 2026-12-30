@@ -17,6 +17,27 @@
                               IconCss="lni lni-menu-kebab-1 text-xl"/>
         </SampleExample>
 
+        <SampleExample Title="Beside icon buttons" Description="`ElementSize`, `ElementVariant` and `ThemeColorScheme` give the round button the look of a `MaviButtonIcon`, and `Width` fits the menu's box to it." Code="@ROW_CODE">
+            <div class="flex">
+                <MaviButtonIcon Title="Move up"
+                                Icon="lni lni-arrow-upward"
+                                ElementSize="ElementSize.Small"
+                                ElementVariant="ElementVariant.Text"/>
+                <MaviButtonIcon Title="Move down"
+                                Icon="lni lni-arrow-downward"
+                                ElementSize="ElementSize.Small"
+                                ElementVariant="ElementVariant.Text"/>
+                <MaviDropDownMenu MenuItems="_menuItems"
+                                  ItemClicked="OnItemClicked"
+                                  Title="More actions"
+                                  Width="w-fit"
+                                  ShowIconAsTitle="true"
+                                  IconCss="lni lni-menu-kebab-1"
+                                  ElementSize="ElementSize.Small"
+                                  ElementVariant="ElementVariant.Text"/>
+            </div>
+        </SampleExample>
+
         <div class="md:col-span-2">
             <SampleValue>Last click: @_action</SampleValue>
         </div>
@@ -89,6 +110,37 @@
         }
         """;
 
+    private const string ROW_CODE = """
+        <div class="flex">
+            <MaviButtonIcon Title="Move up"
+                Icon="lni lni-arrow-upward"
+                ElementSize="ElementSize.Small"
+                ElementVariant="ElementVariant.Text"/>
+            <MaviButtonIcon Title="Move down"
+                Icon="lni lni-arrow-downward"
+                ElementSize="ElementSize.Small"
+                ElementVariant="ElementVariant.Text"/>
+            <MaviDropDownMenu MenuItems="_menuItems"
+                ItemClicked="OnItemClicked"
+                Title="More actions"
+                Width="w-fit"
+                ShowIconAsTitle="true"
+                IconCss="lni lni-menu-kebab-1"
+                ElementSize="ElementSize.Small"
+                ElementVariant="ElementVariant.Text"/>
+        </div>
+
+        @code {
+            private readonly IEnumerable<MenuItem> _menuItems =
+            [
+                new() { Key = "Option One", Title = "Option One" },
+                new() { Key = "Option Two", Title = "Option Two" }
+            ];
+
+            private Task OnItemClicked(MenuItem item) => Task.CompletedTask;
+        }
+        """;
+
     private static readonly string[] KEYBOARD_NOTES =
     [
         "Tab moves to the menu button.",
@@ -112,6 +164,9 @@
         ["TrimToLength"] = "The longest item title that shows in full. A longer one is cut to this length and ends in `...`.",
         ["IconCss"] = "With `ShowIconAsTitle`, the icon font classes of the button's icon.",
         ["ShowIconAsTitle"] = "Shows a round button with the `IconCss` icon instead of the title text.",
+        ["ElementSize"] = "With `ShowIconAsTitle`, the size of the round button, the same as a `MaviButtonIcon`'s. Without it the button is 36px.",
+        ["ElementVariant"] = "With `ShowIconAsTitle`, the look of the round button, the same as a `MaviButtonIcon`'s. Without it the button has a grey fill.",
+        ["ThemeColorScheme"] = "The theme color of an `ElementVariant`. The grey button has none.",
         ["DropDownHorizontalAlightment"] = "Lines the menu up with the button's left edge, center or right edge.",
         ["ItemClicked"] = "Runs with the item the user chose, links included. A disabled item is never chosen.",
         ["Title"] = "The button's text and tooltip. With `ShowIconAsTitle`, its accessible name and tooltip.",
