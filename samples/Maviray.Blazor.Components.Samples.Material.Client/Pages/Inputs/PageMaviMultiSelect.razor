@@ -143,7 +143,7 @@
         </SampleSection>
 
         <SampleSection Title="Enum binding" Columns="3"
-                       Description="Without a `TextSelector`, an enum shows its member name, not its `[Display]` name.">
+                       Description="Without a `TextSelector`, an enum member shows its `[Display]` name when it has one.">
             <SampleExample Title="Skill levels" Code="@SKILL_LEVELS_CODE">
                 <MaviMultiSelect TItem="SkillLevel" TValue="SkillLevel"
                                  @bind-Value="_formSampleModel.SkillLevels"
@@ -593,8 +593,8 @@
         ["ValueSelector"] = "Gets an item's value. Without it, the item is the value when `TItem` and `TValue` are the same type." +
                             " Otherwise the item is converted with `Convert.ChangeType`, and the value is the default of `TValue`" +
                             " when that fails, as from an enum to a nullable enum.",
-        ["TextSelector"] = "Gets an item's text. Without it, an item shows its `ToString()`; an enum shows its member name, not " +
-                            "its `[Display]` name.",
+        ["TextSelector"] = "Gets an item's text. Without it, an enum member shows its `[Display]` name, and any other item its " +
+                            "`ToString()`.",
         ["ShowSelectAllOption"] = "Shows Select All above a list that has items, with Clear All while something is selected, and lets " +
                             "Ctrl+A or Cmd+A on the open list do the same.",
         ["EmptyText"] = "The text the open list shows when there are no items. It can't be selected.",

@@ -219,6 +219,7 @@ trigger `div`, so input-only attributes (`name`, `placeholder`) have no effect.
 Multi-select combobox with chips + Select-All/Clear-All (`aria-multiselectable`
 on the listbox). Same `Items`/`ValueSelector`/`TextSelector`/`EmptyText`/
 `DropdownIcon`/`MaxDropdownHeight` as dropdown, plus the parameters below.
+Enum members show their `[Display]` names, as in the dropdown.
 Each change the user makes binds a new list (`ValueChanged` runs once) and
 leaves the bound one as it was. A `null` value stays `null` until the user
 chooses, and an emptied selection binds `null` again, so `[Required]` fails on

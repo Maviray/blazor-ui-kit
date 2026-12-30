@@ -1,6 +1,5 @@
 ﻿@typeparam TItem
 @typeparam TValue
-@using System.ComponentModel.DataAnnotations
 @using System.Diagnostics.CodeAnalysis
 @using System.Reflection
 @using Maviray.Blazor.Components.Core.Models
@@ -741,36 +740,7 @@
         }
     }
 
-    private string GetItemText(TItem item)
-    {
-        if (item == null)
-            return string.Empty;
-
-        if (TextSelector != null)
-        {
-            return TextSelector(item) ?? string.Empty;
-        }
-
-        // For enum items, prefer the [Display] name when the member is decorated with it.
-        if (item is Enum enumItem)
-        {
-            var displayName = GetEnumDisplayName(enumItem);
-            if (!string.IsNullOrEmpty(displayName))
-            {
-                return displayName;
-            }
-        }
-
-        return item.ToString() ?? string.Empty;
-    }
-
-    private static string? GetEnumDisplayName(Enum enumValue)
-    {
-        var name = enumValue.ToString();
-        var field = enumValue.GetType().GetField(name);
-
-        return field?.GetCustomAttribute<DisplayAttribute>()?.GetName();
-    }
+    private string GetItemText(TItem item) => SelectionItem.Text(item, TextSelector);
 
     #endregion
 

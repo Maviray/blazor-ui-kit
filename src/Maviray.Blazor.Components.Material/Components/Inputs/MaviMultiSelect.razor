@@ -206,7 +206,7 @@
 
     /// <summary>
     ///     Expression to extract the display text from each item.
-    ///     If not provided, ToString() is called on the item.
+    ///     If not provided, an enum member shows its [Display] name, and any other item its ToString().
     /// </summary>
     [Parameter]
     public Func<TItem, string>? TextSelector { get; set; }
@@ -857,18 +857,7 @@
         }
     }
 
-    private string GetItemText(TItem item)
-    {
-        if (item == null)
-            return string.Empty;
-
-        if (TextSelector != null)
-        {
-            return TextSelector(item) ?? string.Empty;
-        }
-
-        return item.ToString() ?? string.Empty;
-    }
+    private string GetItemText(TItem item) => SelectionItem.Text(item, TextSelector);
 
     #endregion
 

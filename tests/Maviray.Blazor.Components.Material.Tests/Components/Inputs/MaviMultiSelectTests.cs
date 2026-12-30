@@ -175,6 +175,28 @@ public class MaviMultiSelectTests : ComponentTestBase
         model.Fruits.Should().NotBeNull().And.BeEmpty();
     }
 
+    [Fact]
+    public async Task EnumOptionsAndChips_ShowTheirDisplayNames()
+    {
+        List<Shade> value = [Shade.DeepRed];
+        var cut = Render<MaviMultiSelect<Shade, Shade>>(p => p
+            .Add(x => x.Id, ID)
+            .Add(x => x.Value, value)
+            .Add(x => x.ValueExpression, () => value)
+            .Add(x => x.Items, Enum.GetValues<Shade>()));
+
+        cut.Find($"#{ID} button").GetAttribute("aria-label").Should().Be("Remove Deep red");
+        await cut.Find($"#{ID}").ClickAsync(new());
+
+        cut.FindAll("[role=option]").Select(o => o.TextContent.Trim()).Should().Equal("Deep red", "Blue");
+    }
+
+    private enum Shade
+    {
+        [Display(Name = "Deep red")] DeepRed,
+        Blue
+    }
+
     private int _changes;
 
     private IRenderedComponent<MaviMultiSelect<string, string>> RenderBasket(
