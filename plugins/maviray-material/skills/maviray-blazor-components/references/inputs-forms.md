@@ -129,6 +129,9 @@ text (`{Id}-error`), and `aria-describedby` names whichever is shown.
 |-----------|------|---------|---------|
 | `Indeterminate` | `bool` | `false` | Show the indeterminate dash state. |
 
+A small script sets the input's `indeterminate` property, so screen readers
+announce the checkbox as partly checked; without it, only the dash shows.
+
 Unchecked: a 2px default-eight border. Checked: the role's fill with its on
 color for the check mark and the dash, or dark grey (dark-seven) for Warning,
 Accent and Light, whose on color is near-black.
@@ -164,18 +167,25 @@ the role's fill.
 |-----------|------|---------|---------|
 | `Value` / `@bind-Value` | `TValue?` | — | Selected value. The group never writes it: it shows the clicked item, and follows `Value` again only when the parent passes a different one. |
 | `ValueChanged` | `EventCallback<TValue?>` | — | The new value; `@bind-Value` uses it (`@bind-Value:after` to run code after a change). |
+| `Label` | `string?` | — | Visible text above the items; names the group. |
 | `Disabled`, `Readonly` | `bool` | | Group state (cascaded). |
 | `ElementSize` | `ElementSize` | `Regular` | Cascaded. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Cascaded. |
 | `Width`, `HelperText`, `DisplayHelperText` | | | Layout/helper. |
 | `ChildContent` | `RenderFragment?` | | The `MaviRadioGroupItem`s. |
 
+The group's element has `role="radiogroup"` and takes unmatched attributes;
+an `aria-label` or `aria-labelledby` names it instead of `Label`. The shown
+helper text is linked with `aria-describedby`. A `Readonly` group stays
+focusable and is marked with `aria-readonly`; clicks and keys don't change its
+selection.
+
 **`MaviRadioGroupItem<TValue>`**: `Label`, `OptionValue` (the item's value),
 plus standalone `Value`/`ValueChanged`/`Disabled`/`ElementSize`/`ThemeColorScheme`
 when used outside a group.
 
 ```razor
-<MaviRadioGroup TValue="string" @bind-Value="_model.Plan" ThemeColorScheme="ThemeColorScheme.Primary">
+<MaviRadioGroup TValue="string" Label="Plan" @bind-Value="_model.Plan" ThemeColorScheme="ThemeColorScheme.Primary">
     <MaviRadioGroupItem TValue="string" OptionValue="@("free")" Label="Free" />
     <MaviRadioGroupItem TValue="string" OptionValue="@("pro")"  Label="Pro" />
 </MaviRadioGroup>
@@ -375,7 +385,7 @@ passed to the range input.
 | `Label` | `string?` | — | Visible label and accessible name (a `<label for>`). |
 | `ValueText` | `Func<double, string>?` | — | Sets `aria-valuetext`, e.g. `v => $"{v} %"`. |
 | `Disabled` | `bool` | `false` | |
-| `ValueChanged` | `EventCallback<double>` | — | The only change callback; `@bind-Value` uses it. |
+| `ValueChanged` | `EventCallback<double>` | — | The only change callback; `@bind-Value` uses it. Called once for each new value, also while dragging. |
 
 > Note: `MaviSlider` is **not** an `EditForm` input — it binds via `@bind-Value` only.
 

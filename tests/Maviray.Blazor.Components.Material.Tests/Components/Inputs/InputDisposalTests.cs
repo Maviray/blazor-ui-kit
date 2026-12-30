@@ -122,6 +122,22 @@ public class InputDisposalTests : ComponentTestBase
         AssertNoEditContextHandlers();
     }
 
+    // A component with DisposeAsync is no longer disposed through IDisposable, which detaches it from the form.
+    [Fact]
+    public async Task Checkbox_DetachesFromEditContext_WhenDisposed()
+    {
+        Render<MaviCheckbox>(p => p
+            .AddCascadingValue(_editContext)
+            .Add(x => x.Indeterminate, true)
+            .Add(x => x.Value, _model.Accepted)
+            .Add(x => x.ValueExpression, () => _model.Accepted));
+
+        await DisposeComponentsAsync();
+
+        AssertNoEditContextHandlers();
+        Renderer.UnhandledException.IsCompleted.Should().BeFalse();
+    }
+
     private void AssertNoEditContextHandlers()
     {
         EventSubscriptions.Count(_editContext, nameof(EditContext.OnValidationStateChanged)).Should().Be(0);
@@ -133,5 +149,6 @@ public class InputDisposalTests : ComponentTestBase
         public string Name { get; } = string.Empty;
         public DateTime Date { get; }
         public int Count { get; }
+        public bool Accepted { get; }
     }
 }

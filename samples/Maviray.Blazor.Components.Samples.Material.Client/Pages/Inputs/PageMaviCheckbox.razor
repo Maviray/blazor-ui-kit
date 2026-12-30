@@ -443,7 +443,7 @@
         "The helper text, or the error messages that replace it, are linked with `aria-describedby`.",
         "`aria-required` follows `Required`. `aria-invalid` is `true` while an enabled, editable checkbox in an `EditForm` has validation messages.",
         "A read-only checkbox takes focus and is marked with `aria-readonly`.",
-        "Screen readers hear whether it's checked, not the `Indeterminate` dash."
+        "Screen readers announce an `Indeterminate` checkbox as partly checked, whatever its value."
     ];
 
     private static readonly Dictionary<string, string> CHECKBOX_DESCRIPTIONS = new()
@@ -457,7 +457,7 @@
         ["ThemeColorScheme"] = "The color of the box while it's checked or indeterminate.",
         ["ElementSize"] = "The size of the box and its text: small, regular or large.",
         ["Label"] = "The text beside the box, which the user can also click. It names the checkbox.",
-        ["Required"] = "Shows the required mark on a labelled checkbox that isn't disabled, and sets `aria-required`. It validates nothing by " +
+        ["Required"] = "Shows the required mark on a labelled checkbox that is neither disabled nor read-only, and sets `aria-required`. It validates nothing by " +
             "itself, and `[Required]` on the model accepts an unchecked box.",
         ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to its visually hidden native checkbox."
     };

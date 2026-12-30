@@ -8,7 +8,8 @@
            name="@ElementId"
            checked="@IsChecked"
            @onchange="HandleChange"
-           disabled="@IsDisabled"
+           disabled="@EffectiveDisabled"
+           @onclick:preventDefault="@EffectiveReadonly"
            class="sr-only peer"
            aria-label="@Label"
            @attributes="AdditionalAttributes"/>
@@ -84,14 +85,15 @@
     private ThemeColorScheme EffectiveScheme => Group?.ThemeColorScheme ?? ThemeColorScheme;
     private TValue? EffectiveValue => Group != null ? Group.GetValue() : _standaloneValue;
 
-    private bool IsDisabled => EffectiveDisabled || EffectiveReadonly;
+    // A read-only radio takes focus like any other, but looks and acts as one that can't be changed.
+    private bool IsLocked => EffectiveDisabled || EffectiveReadonly;
 
     private bool IsChecked =>
         EqualityComparer<TValue?>.Default.Equals(EffectiveValue, OptionValue);
 
     private async Task HandleChange(ChangeEventArgs _)
     {
-        if (IsDisabled) return;
+        if (IsLocked) return;
 
         if (Group != null)
         {
@@ -121,7 +123,7 @@
             "select-none"
         };
 
-        if (IsDisabled)
+        if (IsLocked)
         {
             classes.Add("cursor-not-allowed");
         }
@@ -162,7 +164,7 @@
         {
             baseClasses.Add("border-(--theme-default-eight)");
 
-            if (!IsDisabled)
+            if (!IsLocked)
             {
                 baseClasses.Add("hover:bg-(--theme-default-one)");
             }
