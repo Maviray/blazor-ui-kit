@@ -5,7 +5,7 @@
     @if (!string.IsNullOrEmpty(Icon))
     {
         @* Flex lets the icon font's ::before glyph size the box; as a plain block it sits on the text baseline, above center *@
-        <i class="@Icon inline-flex items-center justify-center"></i>
+        <i class="@Icon inline-flex items-center justify-center" aria-hidden="true"></i>
     }
     else if (Name.HasValue)
     {

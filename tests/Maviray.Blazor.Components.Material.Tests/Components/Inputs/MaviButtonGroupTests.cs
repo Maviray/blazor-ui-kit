@@ -1,0 +1,38 @@
+﻿using Maviray.Blazor.Components.Core.Models.Buttons;
+
+namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
+
+/// <summary>
+///     Tests for the MaviButtonGroup component.
+/// </summary>
+public class MaviButtonGroupTests : ComponentTestBase
+{
+    [Fact]
+    public void IconFontGlyphs_AreHiddenFromAssistiveTechnology()
+    {
+        var cut = Render<MaviButtonGroup>(parameters => parameters
+            .Add(p => p.Buttons,
+            [
+                new ButtonModel { Title = "Back", StartIcon = "lni lni-chevron-left", EndIcon = "lni lni-check-square-2" }
+            ]));
+
+        cut.FindAll("button > i").Should().HaveCount(2)
+            .And.OnlyContain(icon => icon.GetAttribute("aria-hidden") == "true");
+    }
+
+    [Fact]
+    public void AriaLabel_NamesItsButton()
+    {
+        var cut = Render<MaviButtonGroup>(parameters => parameters
+            .Add(p => p.Buttons,
+            [
+                new ButtonModel { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
+                new ButtonModel { Title = "Next" }
+            ]));
+
+        var buttons = cut.FindAll("button");
+
+        buttons[0].GetAttribute("aria-label").Should().Be("Previous");
+        buttons[1].HasAttribute("aria-label").Should().BeFalse();
+    }
+}

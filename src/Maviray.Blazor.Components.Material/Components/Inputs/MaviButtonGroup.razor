@@ -10,13 +10,14 @@
             <button id="@button.Id"
                     type="button"
                     display="@button.Title"
+                    aria-label="@button.AriaLabel"
                     class="@GetButtonClasses(index)"
                     disabled="@(Disabled || button.Disabled)"
                     @onclick="async e => { await HandleButtonClick(e, button.Id); }">
 
                 @if (!string.IsNullOrEmpty(button.StartIcon))
                 {
-                    <i class="@GetIconClasses(button.StartIcon)"></i>
+                    <i class="@GetIconClasses(button.StartIcon)" aria-hidden="true"></i>
                 }
 
                 <span class="@GetTextClasses()">
@@ -25,7 +26,7 @@
 
                 @if (!string.IsNullOrEmpty(button.EndIcon))
                 {
-                    <i class="@GetIconClasses(button.EndIcon)"></i>
+                    <i class="@GetIconClasses(button.EndIcon)" aria-hidden="true"></i>
                 }
             </button>
         }

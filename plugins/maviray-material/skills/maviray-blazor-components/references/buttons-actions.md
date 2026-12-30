@@ -25,7 +25,7 @@ hover.
 | `TextTransform` | `TextTransform` | `Normal` | Casing (`Normal, UpperCase, LowerCase, Capitalize`). `Normal` shows the label as typed. |
 | `ButtonRole` | `ButtonRole` | `Button` | `Button, Submit, Reset` → HTML `type`/`role`. |
 | `Disabled` | `bool` | `false` | |
-| `StartIcon` / `EndIcon` | `string?` | — | Icon CSS classes flanking the label. |
+| `StartIcon` / `EndIcon` | `string?` | — | Icon CSS classes flanking the label. The icons are hidden from screen readers: with no `Title`, set `aria-label`. |
 | `ShowSpinner` | `bool` | `false` | Show a spinner while the async `OnClick` runs. |
 | `SpinnerText` | `string?` | — | Text shown beside the spinner. |
 | `Width` | `string` | `"min-w-16"` | Width utility class. |
@@ -80,7 +80,7 @@ Inherits `MaviAttributesComponent`. Heights and label sizes match `MaviButton`
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
-| `Buttons` | `List<ButtonModel>?` | — | Data-driven buttons (id, title, start/end icon, disabled). |
+| `Buttons` | `List<ButtonModel>?` | — | Data-driven buttons (id, title, aria label, start/end icon, disabled). |
 | `ChildContent` | `RenderFragment?` | — | Alternative to `Buttons`. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Shared color. |
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled, Outlined, Text`; controls joined-corner styling. |
@@ -89,8 +89,9 @@ Inherits `MaviAttributesComponent`. Heights and label sizes match `MaviButton`
 | `Disabled` | `bool` | `false` | Disables the whole group. |
 | `OnClick` | `EventCallback<MouseGroupClickEventArgs>` | — | Fires with the group id + clicked button id. |
 
-`ButtonModel` (`…Core.Models.Buttons`): `Id`, `Title`, `StartIcon`, `EndIcon`,
-`Disabled`.
+`ButtonModel` (`…Core.Models.Buttons`): `Id`, `Title`, `AriaLabel`, `StartIcon`,
+`EndIcon`, `Disabled`. Icons are hidden from screen readers, so set `AriaLabel`
+on a button with only an icon.
 
 ```razor
 <MaviButtonGroup ElementVariant="ElementVariant.Outlined"

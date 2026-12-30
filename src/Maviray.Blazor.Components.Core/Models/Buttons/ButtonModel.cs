@@ -8,6 +8,12 @@ public class ButtonModel
 
     public string? Title { get; set; }
 
+    /// <summary>
+    ///     The button's accessible name, for a button whose <see cref="Title" /> doesn't say what it does, such as one
+    ///     with only an icon. It takes the place of <see cref="Title" /> for screen readers.
+    /// </summary>
+    public string? AriaLabel { get; set; }
+
     public ButtonRole ButtonRole { get; set; }
 
     public ThemeColorScheme ButtonType { get; set; }

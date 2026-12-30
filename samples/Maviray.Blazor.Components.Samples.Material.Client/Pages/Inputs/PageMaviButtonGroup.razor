@@ -134,7 +134,7 @@
     </SampleSection>
 
     <SampleSection Title="Icons"
-                   Description="`StartIcon` and `EndIcon` take icon font classes. A button without a `Title` has no readable name for screen readers.">
+                   Description="`StartIcon` and `EndIcon` take icon font classes, which screen readers skip. Give a button without a `Title` an `AriaLabel`, or it has no name for them.">
         <SampleExample Code="@ICON_CODE">
             <div class="flex flex-wrap gap-4">
                 <MaviButtonGroup ElementVariant="ElementVariant.Filled"
@@ -273,9 +273,9 @@
         @code {
             private static List<ButtonModel> GenerateIconButtonGroup() =>
             [
-                new() { StartIcon = "lni lni-chevron-left" },
-                new() { StartIcon = "lni lni-shield-2-check" },
-                new() { EndIcon = "lni lni-check-square-2" }
+                new() { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
+                new() { StartIcon = "lni lni-shield-2-check", AriaLabel = "Protect" },
+                new() { EndIcon = "lni lni-check-square-2", AriaLabel = "Done" }
             ];
 
             private Task OnButtonGroupClick(MouseGroupClickEventArgs args) => Task.CompletedTask;
@@ -302,6 +302,7 @@
     {
         ["Id"] = "The button's HTML id, and `ButtonId` in `OnClick`. Set your own to know which button was clicked.",
         ["Title"] = "The button's text. It isn't shown as a tooltip.",
+        ["AriaLabel"] = "The button's accessible name, in place of `Title`. Set it on a button that has only an icon.",
         ["ButtonRole"] = SharedParameterDescriptions.NO_EFFECT,
         ["ButtonType"] = SharedParameterDescriptions.NO_EFFECT,
         ["ElementSize"] = SharedParameterDescriptions.NO_EFFECT,
@@ -332,9 +333,9 @@
 
     private static List<ButtonModel> GenerateIconButtonGroup() =>
     [
-        new() { StartIcon = "lni lni-chevron-left" },
-        new() { StartIcon = "lni lni-shield-2-check" },
-        new() { EndIcon = "lni lni-check-square-2" }
+        new() { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
+        new() { StartIcon = "lni lni-shield-2-check", AriaLabel = "Protect" },
+        new() { EndIcon = "lni lni-check-square-2", AriaLabel = "Done" }
     ];
 
     private static List<ButtonModel> GeneratePartiallyDisabledButtonGroup() =>
