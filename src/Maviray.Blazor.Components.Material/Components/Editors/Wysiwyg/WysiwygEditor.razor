@@ -250,11 +250,11 @@
 
     @if (_codeView)
     {
-        <textarea class="w-full border border-(--theme-light-six) focus:border-(--theme-light-six) focus:ring-0 bg-(--theme-dark-nine) p-4 font-mono text-sm text-(--theme-light-two)"
+        <textarea @key="_codeAreaKey"
+                  class="w-full border border-(--theme-light-six) focus:border-(--theme-light-six) focus:ring-0 bg-(--theme-dark-nine) p-4 font-mono text-sm text-(--theme-light-two)"
                   style="min-height:@MinHeight"
-                  value="@_codeHtml"
+                  value="@_appliedCodeHtml"
                   disabled="@Disabled"
-                  @oninput="e => _codeHtml = e.Value?.ToString() ?? string.Empty"
                   data-mavi-wysiwyg-codearea></textarea>
     }
     <div @ref="_surfaceRef"

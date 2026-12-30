@@ -7,8 +7,8 @@ Namespace `Maviray.Blazor.Components.Material.Components.Editors.Wysiwyg`.
 A rich-text (WYSIWYG) HTML editor: a `contenteditable` surface plus a formatting
 toolbar. The editing behavior is backed by a JS module
 (`_content/Maviray.Blazor.Components.Material/js/maviWysiwygJsInterop.js`, lazy-
-loaded on first render) that runs the rich-text commands and returns the updated
-HTML; the component also uses the shared outside-click listener
+loaded on first render) that runs the rich-text commands and sends back the
+updated HTML; the component also uses the shared outside-click listener
 (`maviJsInterop.js`) to close its toolbar popovers. Ensure both scripts are
 available in the host.
 
@@ -139,10 +139,13 @@ Read/write imperatively via `@ref` when you don't want to bind:
   elements; rules inside `@media` and the like are left out, and so is the sheet.
   Plain text and pasted picture files are inserted by the
   browser. If the HTML can't be cleaned (over 10 MB, or the call fails), its
-  plain text is inserted. The HTML goes to .NET as a stream, so Blazor Server's
-  message size limit doesn't apply to the paste itself; it does apply to the
-  content read back on blur and Save, so raise
-  `HubOptions.MaximumReceiveMessageSize` if users write long documents there.
+  plain text is inserted.
+- **Long documents work on Blazor Server** with the default
+  `HubOptions.MaximumReceiveMessageSize` (32 KB): the script sends the content in
+  parts below that, and .NET has all of it before it handles the user's next
+  click. The most the editor reads is 64 MB. Over that, blur and toolbar commands
+  log an error and keep the bound value, and `GetContentAsync()` and
+  `GetTextAsync()` throw `InvalidOperationException`.
 - **HTML is sanitized in both directions** with
   [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer): `Content`,
   `SetContentAsync` and refresh/code-view HTML are cleaned before they reach the

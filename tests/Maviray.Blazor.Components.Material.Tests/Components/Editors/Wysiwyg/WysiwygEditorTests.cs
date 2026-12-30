@@ -1,5 +1,6 @@
 using Bunit;
 using Maviray.Blazor.Components.Material.Components.Editors.Wysiwyg;
+using Maviray.Blazor.Components.Material.Components.Interop;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
@@ -33,13 +34,84 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task GetContentAsync_ReturnsHtml_FromModule()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>hello</p>");
+        JSInterop.SetupText("getHtml", "<p>hello</p>").SetVoidResult();
 
         var cut = Render<WysiwygEditor>();
         var html = await cut.Instance.GetContentAsync();
 
         html.Should().Be("<p>hello</p>");
     }
+
+    // Blazor Server closes the connection on a message over 32 KB, so the script sends what it reads in parts.
+    private static readonly string LARGE_HTML = $"<p>{new string('a', 100_000)}</p>";
+
+    [Fact]
+    public async Task GetContentAsync_ReturnsHtml_LargerThanOneMessage()
+    {
+        JSInterop.SetupText("getHtml", LARGE_HTML).SetVoidResult();
+        var cut = Render<WysiwygEditor>();
+
+        (await cut.Instance.GetContentAsync()).Should().Be(LARGE_HTML);
+    }
+
+    [Fact]
+    public async Task GetTextAsync_ReturnsText_LargerThanOneMessage()
+    {
+        var text = new string('a', 100_000);
+        JSInterop.SetupText("getText", text).SetVoidResult();
+        var cut = Render<WysiwygEditor>();
+
+        (await cut.Instance.GetTextAsync()).Should().Be(text);
+    }
+
+    [Fact]
+    public async Task ToolbarCommand_RaisesContentChanged_WithHtml_LargerThanOneMessage()
+    {
+        JSInterop.SetupText("exec", LARGE_HTML).SetVoidResult();
+        var changes = new List<string?>();
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+
+        await cut.Find("[data-mavi-cmd='bold']").ClickAsync(new());
+
+        changes.Should().Equal(LARGE_HTML);
+    }
+
+    [Fact]
+    public async Task Blur_RaisesContentChanged_WithHtml_LargerThanOneMessage()
+    {
+        var changes = new List<string?>();
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+
+        await ReportContentAsync(cut, LARGE_HTML);
+
+        changes.Should().Equal(LARGE_HTML);
+    }
+
+    // Nothing may look saved that isn't: the value stays as it was, and reading it fails.
+    [Fact]
+    public async Task ContentOverTheLimit_IsLogged_AndKeepsTheBoundValue()
+    {
+        var logs = new CapturingLoggerProvider();
+        Services.AddLogging(logging => logging.AddProvider(logs));
+        var tooLarge = new string('a', TextReceiver.MaxBytes + 1);
+        JSInterop.SetupText("getHtml", tooLarge).SetVoidResult();
+        var changes = new List<string?>();
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
+
+        await ReportContentAsync(cut, tooLarge);
+        var read = () => cut.Instance.GetContentAsync();
+
+        changes.Should().BeEmpty();
+        logs.Entries.Should().ContainSingle(entry => entry.Level == LogLevel.Error);
+        await read.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    // The browser's script reports the content when focus leaves; the first receiver it is given takes it.
+    private Task ReportContentAsync(IRenderedComponent<WysiwygEditor> cut, string html) =>
+        cut.InvokeAsync(() => ScriptText.SendAsync(JSInterop.Invocations["initialize"].Last().Arguments[2], html));
 
     [Fact]
     public async Task SetContentAsync_CallsModule_And_RaisesContentChanged()
@@ -59,7 +131,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task Save_Invokes_OnSave_WithCurrentHtml()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>saved</p>");
+        JSInterop.SetupText("getHtml", "<p>saved</p>").SetVoidResult();
         string? saved = null;
 
         var cut = Render<WysiwygEditor>(p => p
@@ -103,7 +175,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task BoldButton_Invokes_Exec_Bold()
     {
-        JSInterop.Setup<string>("exec", _ => true).SetResult("<b>x</b>");
+        JSInterop.SetupText("exec", "<b>x</b>").SetVoidResult();
 
         var cut = Render<WysiwygEditor>();
 
@@ -144,7 +216,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [InlineData("insertOrderedList")]
     public async Task ListButtons_Invoke_Exec(string command)
     {
-        JSInterop.Setup<string>("exec", _ => true).SetResult("<ul></ul>");
+        JSInterop.SetupText("exec", "<ul></ul>").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find($"[data-mavi-cmd='{command}']").ClickAsync(new());
@@ -155,7 +227,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task AlignCenter_Invokes_Exec_justifyCenter()
     {
-        JSInterop.Setup<string>("exec", _ => true).SetResult("");
+        JSInterop.SetupText("exec", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='paragraph']").ClickAsync(new());
@@ -167,7 +239,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task FontFamily_Selection_Invokes_setFontName()
     {
-        JSInterop.Setup<string>("setFontName", _ => true).SetResult("");
+        JSInterop.SetupText("setFontName", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='font']").ClickAsync(new());
@@ -179,7 +251,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task ForeColor_Selection_Invokes_setForeColor()
     {
-        JSInterop.Setup<string>("setForeColor", _ => true).SetResult("");
+        JSInterop.SetupText("setForeColor", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='color']").ClickAsync(new());
@@ -191,7 +263,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task LinkDialog_Insert_Invokes_insertLink()
     {
-        JSInterop.Setup<string>("insertLink", _ => true).SetResult("");
+        JSInterop.SetupText("insertLink", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
@@ -213,7 +285,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [InlineData("data:text/html,<script>alert(1)</script>")]
     public async Task LinkDialog_RefusesScriptUrls(string url)
     {
-        JSInterop.Setup<string>("insertLink", _ => true).SetResult("");
+        JSInterop.SetupText("insertLink", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
@@ -230,7 +302,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [InlineData("#section")]
     public async Task LinkDialog_InsertsSafeUrls(string url)
     {
-        JSInterop.Setup<string>("insertLink", _ => true).SetResult("");
+        JSInterop.SetupText("insertLink", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
@@ -243,7 +315,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task PickingImage_Embeds_Base64_Via_insertImage()
     {
-        JSInterop.Setup<string>("insertImage", _ => true).SetResult("");
+        JSInterop.SetupText("insertImage", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         var file = InputFileContent.CreateFromText("PNGDATA", "pic.png", contentType: "image/png");
@@ -258,7 +330,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task TableGrid_Insert_Invokes_insertTable_WithDimensions()
     {
-        JSInterop.Setup<string>("insertTable", _ => true).SetResult("");
+        JSInterop.SetupText("insertTable", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='table']").ClickAsync(new());
@@ -272,7 +344,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task CodeView_Toggle_Shows_RawHtml_Textarea()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>raw</p>");
+        JSInterop.SetupText("getHtml", "<p>raw</p>").SetVoidResult();
         JSInterop.SetupVoid("setHtml", _ => true).SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
@@ -309,7 +381,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task Disabled_Prevents_Exec()
     {
-        JSInterop.Setup<string>("exec", _ => true).SetResult("");
+        JSInterop.SetupText("exec", "").SetVoidResult();
         var cut = Render<WysiwygEditor>(p => p.Add(x => x.Disabled, true));
 
         // When Disabled the toolbar still renders (only ReadOnly hides it), but every
@@ -322,7 +394,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task Disabled_Prevents_Save()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>x</p>");
+        JSInterop.SetupText("getHtml", "<p>x</p>").SetVoidResult();
         var saved = false;
 
         var cut = Render<WysiwygEditor>(p => p
@@ -346,7 +418,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task FontSize_Selection_Invokes_setFontSize()
     {
-        JSInterop.Setup<string>("setFontSize", _ => true).SetResult("");
+        JSInterop.SetupText("setFontSize", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='fontsize']").ClickAsync(new());
@@ -378,7 +450,7 @@ public class WysiwygEditorTests : ComponentTestBase
     public async Task GetContentAsync_WhileEditorStarts_ReturnsContent()
     {
         JSInterop.SetupVoid("initialize", _ => true);
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult(string.Empty);
+        JSInterop.SetupText("getHtml", string.Empty).SetVoidResult();
 
         var cut = Render<WysiwygEditor>(p => p.Add(x => x.Content, STORED_HTML));
 
@@ -389,7 +461,7 @@ public class WysiwygEditorTests : ComponentTestBase
     public async Task Save_WhileEditorStarts_SavesContent_AndKeepsTheBoundValue()
     {
         JSInterop.SetupVoid("initialize", _ => true);
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult(string.Empty);
+        JSInterop.SetupText("getHtml", string.Empty).SetVoidResult();
         string? saved = null;
         var changes = new List<string?>();
 
@@ -409,7 +481,7 @@ public class WysiwygEditorTests : ComponentTestBase
     public async Task CodeView_WhileEditorStarts_ShowsContent_AndSwitchingBackKeepsIt()
     {
         JSInterop.SetupVoid("initialize", _ => true);
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult(string.Empty);
+        JSInterop.SetupText("getHtml", string.Empty).SetVoidResult();
         var changes = new List<string?>();
 
         var cut = Render<WysiwygEditor>(p => p
@@ -429,7 +501,7 @@ public class WysiwygEditorTests : ComponentTestBase
     public async Task GetContentAsync_ReadsTheSurface_OnceStartupHasWrittenContent()
     {
         var writeStored = JSInterop.SetupVoid("setHtml", _ => true);
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>typed</p>");
+        JSInterop.SetupText("getHtml", "<p>typed</p>").SetVoidResult();
 
         var cut = Render<WysiwygEditor>(p => p.Add(x => x.Content, STORED_HTML));
 
@@ -488,7 +560,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task CodeView_TextareaUsesFieldBorderTokens()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>raw</p>");
+        JSInterop.SetupText("getHtml", "<p>raw</p>").SetVoidResult();
         JSInterop.SetupVoid("setHtml", _ => true);
         var cut = Render<WysiwygEditor>();
 
@@ -700,16 +772,20 @@ public class WysiwygEditorTests : ComponentTestBase
         cut.FindAll("[data-mavi-popover]").Should().BeEmpty();
     }
 
+    // The browser's script reports what is typed into the source; the second receiver it is given takes it.
+    private Task TypeSourceAsync(IRenderedComponent<WysiwygEditor> cut, string html) =>
+        cut.InvokeAsync(() => ScriptText.SendAsync(JSInterop.Invocations["initialize"].Last().Arguments[3], html));
+
     // Opens the code view on stored content and types other HTML into it, without leaving it.
     private async Task<IRenderedComponent<WysiwygEditor>> RenderWithEditedCodeView(List<string?> changes)
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult(STORED_HTML);
+        JSInterop.SetupText("getHtml", STORED_HTML).SetVoidResult();
         var cut = Render<WysiwygEditor>(p => p
             .Add(x => x.Content, STORED_HTML)
             .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add)));
 
         await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
-        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>edited</p>");
+        await TypeSourceAsync(cut, "<p>edited</p>");
 
         return cut;
     }
@@ -719,7 +795,7 @@ public class WysiwygEditorTests : ComponentTestBase
     {
         var changes = new List<string?>();
         var cut = await RenderWithEditedCodeView(changes);
-        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>typed</p><script>alert(1)</script>");
+        await TypeSourceAsync(cut, "<p>typed</p><script>alert(1)</script>");
 
         cut.Render(p => p.Add(x => x.ReadOnly, true));
 
@@ -738,7 +814,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task CodeView_ReadOnly_WithUnchangedSource_RaisesNothing()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>rewritten by the browser</p>");
+        JSInterop.SetupText("getHtml", "<p>rewritten by the browser</p>").SetVoidResult();
         var changes = new List<string?>();
         var cut = Render<WysiwygEditor>(p => p
             .Add(x => x.Content, STORED_HTML)
@@ -767,7 +843,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task CodeView_ReadOnly_WhenTheParentRendersAgainOnTheChange_RaisesOnce()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult(STORED_HTML);
+        JSInterop.SetupText("getHtml", STORED_HTML).SetVoidResult();
         var changes = new List<string?>();
         IRenderedComponent<WysiwygEditor>? cut = null;
         cut = Render<WysiwygEditor>(p => p
@@ -778,7 +854,7 @@ public class WysiwygEditorTests : ComponentTestBase
                 cut!.Render(again => again.Add(x => x.Content, value).Add(x => x.ReadOnly, true));
             })));
         await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
-        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>edited</p>");
+        await TypeSourceAsync(cut, "<p>edited</p>");
 
         cut.Render(p => p.Add(x => x.ReadOnly, true));
 
@@ -799,18 +875,18 @@ public class WysiwygEditorTests : ComponentTestBase
 
         var textarea = cut.Find("[data-mavi-wysiwyg-codearea]");
         textarea.HasAttribute("disabled").Should().BeFalse();
-        textarea.GetAttribute("value").Should().Be("<p>edited</p>");
+        (await cut.Instance.GetContentAsync()).Should().Be("<p>edited</p>");
     }
 
     [Fact]
     public async Task CodeView_ReadOnlySwitchedOnWhileItOpens_StaysClosed()
     {
-        var read = JSInterop.Setup<string>("getHtml", _ => true);
+        var read = JSInterop.SetupText("getHtml", STORED_HTML);
         var cut = Render<WysiwygEditor>();
         var opening = cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
 
         cut.Render(p => p.Add(x => x.ReadOnly, true));
-        read.SetResult(STORED_HTML);
+        read.SetVoidResult();
         await opening;
 
         cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
@@ -824,7 +900,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task CodeView_Save_SavesTheEditedHtml_Sanitized()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult(STORED_HTML);
+        JSInterop.SetupText("getHtml", STORED_HTML).SetVoidResult();
         string? saved = null;
         var changes = new List<string?>();
         var cut = Render<WysiwygEditor>(p => p
@@ -833,7 +909,7 @@ public class WysiwygEditorTests : ComponentTestBase
             .Add(x => x.ShowSaveButton, true)
             .Add(x => x.OnSave, EventCallback.Factory.Create<string>(this, v => saved = v)));
         await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
-        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>edited</p><script>alert(1)</script>");
+        await TypeSourceAsync(cut, "<p>edited</p><script>alert(1)</script>");
 
         await cut.Find("[data-mavi-wysiwyg-save]").ClickAsync(new());
 
@@ -843,12 +919,26 @@ public class WysiwygEditorTests : ComponentTestBase
         JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>edited</p>");
     }
 
+    // The script reports a long source only when the user pauses, so reading it asks for what is still missing.
+    [Fact]
+    public async Task CodeView_GetContentAsync_IncludesTypingNotReportedYet()
+    {
+        var cut = await RenderWithEditedCodeView([]);
+        JSInterop.SetupVoid("reportSource", _ =>
+        {
+            TypeSourceAsync(cut, "<p>edited further</p>").GetAwaiter().GetResult();
+            return true;
+        }).SetVoidResult();
+
+        (await cut.Instance.GetContentAsync()).Should().Be("<p>edited further</p>");
+    }
+
     [Fact]
     public async Task CodeView_GetContentAsync_ReturnsTheEditedHtml_Sanitized()
     {
         var changes = new List<string?>();
         var cut = await RenderWithEditedCodeView(changes);
-        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p onclick=\"alert(1)\">typed</p>");
+        await TypeSourceAsync(cut, "<p onclick=\"alert(1)\">typed</p>");
         string? html = null;
 
         await cut.InvokeAsync(async () => html = await cut.Instance.GetContentAsync());

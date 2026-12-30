@@ -24,6 +24,10 @@ public partial class WysiwygEditor : IAsyncDisposable
     private IJSObjectReference? _importedModule;
     private bool _disposed;
     private DotNetObjectReference<WysiwygEditor>? _dotNetRef;
+
+    // What the script reports without being asked: the content when focus leaves it, and the source as it is typed.
+    private DotNetObjectReference<TextReceiver>? _contentReceiver;
+    private DotNetObjectReference<TextReceiver>? _sourceReceiver;
     private readonly OutsideClickListener _outsideClick = new();
     private IHtmlSanitizer _sanitizer = WysiwygHtmlSanitizer.Default;
     private static readonly ThemeRoleClassSet _primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
@@ -79,8 +83,10 @@ public partial class WysiwygEditor : IAsyncDisposable
     private bool _fullscreen;
     private string _codeHtml = string.Empty;
 
-    // The source as the surface holds it, to tell whether the user has typed anything that is not applied yet.
+    // The source as the surface holds it, to tell whether the user has typed anything that is not applied yet. Only
+    // this one is rendered: what is typed is on the page already, and may be ahead of what .NET has heard of.
     private string _appliedCodeHtml = string.Empty;
+    private int _codeAreaKey;
 
     #endregion
 
@@ -169,8 +175,7 @@ public partial class WysiwygEditor : IAsyncDisposable
         _html = Sanitize(Content);
 
         // An open code view shows the new content, so leaving it doesn't bring the old source back.
-        _codeHtml = _html ?? string.Empty;
-        _appliedCodeHtml = _codeHtml;
+        ShowSource(_html ?? string.Empty);
 
         // Before start-up completes, the start-up loop writes _html.
         if (_jsModule is not null)
@@ -232,7 +237,9 @@ public partial class WysiwygEditor : IAsyncDisposable
 
         _importedModule = module;
         _dotNetRef = DotNetObjectReference.Create(this);
-        await module.InvokeVoidAsync("initialize", _surfaceRef, _dotNetRef);
+        _contentReceiver = DotNetObjectReference.Create(new TextReceiver(ReceiveContentAsync));
+        _sourceReceiver = DotNetObjectReference.Create(new TextReceiver(ReceiveSourceAsync));
+        await module.InvokeVoidAsync("initialize", _surfaceRef, _dotNetRef, _contentReceiver, _sourceReceiver);
 
         // SetContentAsync or the parent can change the HTML while a call is in flight, so write until the surface holds the latest.
         var written = string.Empty;
@@ -309,23 +316,31 @@ public partial class WysiwygEditor : IAsyncDisposable
     public async Task<string> GetContentAsync()
     {
         // The surface gets the source only when the code view is left.
-        if (_codeView) return Sanitize(_codeHtml) ?? string.Empty;
+        if (_codeView)
+        {
+            if (_jsModule is not null)
+            {
+                await _jsModule.InvokeVoidAsync("reportSource", _surfaceRef);
+            }
+
+            return Sanitize(_codeHtml) ?? string.Empty;
+        }
+
         if (_jsModule is null) return _html ?? string.Empty;
-        return Sanitize(await _jsModule.InvokeAsync<string>("getHtml", _surfaceRef)) ?? string.Empty;
+        return Sanitize(await ReadAsync(_jsModule, "getHtml")) ?? throw new InvalidOperationException(ContentTooLarge);
     }
 
     public async Task<string> GetTextAsync()
     {
         if (_jsModule is null) return string.Empty;
-        return await _jsModule.InvokeAsync<string>("getText", _surfaceRef);
+        return await ReadAsync(_jsModule, "getText") ?? throw new InvalidOperationException(ContentTooLarge);
     }
 
     /// <summary>Replaces the editor's content. The HTML is sanitized before it reaches the page.</summary>
     public async Task SetContentAsync(string? html)
     {
         var safeHtml = Sanitize(html) ?? string.Empty;
-        _codeHtml = safeHtml;
-        _appliedCodeHtml = safeHtml;
+        ShowSource(safeHtml);
 
         // A call from code renders nothing by itself, and the source on screen is part of this component's render.
         if (_codeView)
@@ -363,8 +378,70 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     #region Internal helpers
 
-    // Content read back from the page is sanitized too, so the app never receives unsafe HTML to store.
-    private Task UpdateContentAsync(string? html) => RaiseContentChangedAsync(Sanitize(html));
+    private static readonly string ContentTooLarge =
+        $"WysiwygEditor: the content is over {TextReceiver.MaxBytes / (1024 * 1024)} MB and can't be read.";
+
+    /// <summary>
+    ///     Calls a function of the script that sends a text to the receiver it is given as its last argument. Returns
+    ///     that text, or null for one that is too large.
+    /// </summary>
+    private async Task<string?> ReadAsync(IJSObjectReference module, string identifier, params object?[] args)
+    {
+        string? text = string.Empty;
+        using var receiver = DotNetObjectReference.Create(new TextReceiver(received =>
+        {
+            text = received;
+            return Task.CompletedTask;
+        }));
+
+        await module.InvokeVoidAsync(identifier, [_surfaceRef, .. args, receiver]);
+        return text;
+    }
+
+    // Runs a toolbar command on the surface and takes over the content it leaves.
+    private async Task RunCommandAsync(string identifier, params object?[] args)
+    {
+        if (_jsModule is null || !IsInteractive) return;
+        await ReceiveContentAsync(await ReadAsync(_jsModule, identifier, args));
+    }
+
+    private async Task ReceiveContentAsync(string? html)
+    {
+        if (html is null)
+        {
+            Logger?.Error(ContentTooLarge);
+            return;
+        }
+
+        await OnEditorBlurAsync(html);
+    }
+
+    private Task ReceiveSourceAsync(string? html)
+    {
+        if (html is null)
+        {
+            Logger?.Error(ContentTooLarge);
+        }
+        else if (_codeView)
+        {
+            _codeHtml = html;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // Puts HTML into the code view, in place of what the user has typed there.
+    private void ShowSource(string html)
+    {
+        // Rendering the same source again changes nothing on the page, so a typed one is replaced with its textarea.
+        if (html == _appliedCodeHtml && html != _codeHtml)
+        {
+            _codeAreaKey++;
+        }
+
+        _codeHtml = html;
+        _appliedCodeHtml = html;
+    }
 
     private string? Sanitize(string? html) => string.IsNullOrEmpty(html) ? html : _sanitizer.Sanitize(html);
 
@@ -408,7 +485,7 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
     }
 
-    [JSInvokable]
+    /// <summary>Takes over HTML read from the surface, such as when focus leaves it, and raises <see cref="ContentChanged" />.</summary>
     public async Task OnEditorBlurAsync(string html)
     {
         // Until start-up has written the HTML, the surface is empty and does not hold the content.
@@ -417,7 +494,8 @@ public partial class WysiwygEditor : IAsyncDisposable
             return;
         }
 
-        await UpdateContentAsync(html);
+        // Content read back from the page is sanitized too, so the app never receives unsafe HTML to store.
+        await RaiseContentChangedAsync(Sanitize(html));
     }
 
     private async Task HandleSaveClickAsync()
@@ -462,8 +540,7 @@ public partial class WysiwygEditor : IAsyncDisposable
 
         if (!_codeView)
         {
-            _codeHtml = await GetContentAsync();
-            _appliedCodeHtml = _codeHtml;
+            ShowSource(await GetContentAsync());
 
             // ReadOnly can be switched on while the surface is read.
             _codeView = !ReadOnly;
@@ -486,67 +563,51 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
     }
 
-    private async Task ExecAsync(string command, string? value = null)
-    {
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("exec", _surfaceRef, command, value);
-        await UpdateContentAsync(html);
-    }
+    private Task ExecAsync(string command) => RunCommandAsync("exec", command);
 
-    private async Task ApplyBlockStyleAsync(string tag)
+    private Task ApplyBlockStyleAsync(string tag)
     {
         _openPopover = null;
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("formatBlock", _surfaceRef, tag);
-        await UpdateContentAsync(html);
+        return RunCommandAsync("formatBlock", tag);
     }
 
-    private async Task ExecFromPopoverAsync(string command)
+    private Task ExecFromPopoverAsync(string command)
     {
         _openPopover = null;
-        await ExecAsync(command);
+        return ExecAsync(command);
     }
 
-    private async Task ApplyFontAsync(string font)
+    private Task ApplyFontAsync(string font)
     {
         _openPopover = null;
         _currentFont = font;
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("setFontName", _surfaceRef, font);
-        await UpdateContentAsync(html);
+        return RunCommandAsync("setFontName", font);
     }
 
-    private async Task ApplyFontSizeAsync(int px)
+    private Task ApplyFontSizeAsync(int px)
     {
         _openPopover = null;
         _currentFontSize = px;
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("setFontSize", _surfaceRef, $"{px}px");
-        await UpdateContentAsync(html);
+        return RunCommandAsync("setFontSize", $"{px}px");
     }
 
-    private async Task ApplyForeColorAsync(string color)
+    private Task ApplyForeColorAsync(string color)
     {
         _openPopover = null;
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("setForeColor", _surfaceRef, color);
-        await UpdateContentAsync(html);
+        return RunCommandAsync("setForeColor", color);
     }
 
-    private async Task ApplyBackColorAsync(string color)
+    private Task ApplyBackColorAsync(string color)
     {
         _openPopover = null;
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("setBackColor", _surfaceRef, color);
-        await UpdateContentAsync(html);
+        return RunCommandAsync("setBackColor", color);
     }
 
     private async Task InsertLinkAsync()
     {
         _openPopover = null;
         if (_jsModule is null || !IsInteractive || string.IsNullOrWhiteSpace(_linkUrl) || !IsSafeLinkUrl(_linkUrl)) return;
-        var html = await _jsModule.InvokeAsync<string>("insertLink", _surfaceRef, _linkUrl, _linkText);
-        await UpdateContentAsync(html);
+        await RunCommandAsync("insertLink", _linkUrl, _linkText);
         _linkUrl = string.Empty;
         _linkText = string.Empty;
     }
@@ -585,12 +646,10 @@ public partial class WysiwygEditor : IAsyncDisposable
         _tableHoverCols = cols;
     }
 
-    private async Task InsertTableAsync(int rows, int cols)
+    private Task InsertTableAsync(int rows, int cols)
     {
         _openPopover = null;
-        if (_jsModule is null || !IsInteractive) return;
-        var html = await _jsModule.InvokeAsync<string>("insertTable", _surfaceRef, rows, cols);
-        await UpdateContentAsync(html);
+        return RunCommandAsync("insertTable", rows, cols);
     }
 
     private async Task HandleImageSelectedAsync(InputFileChangeEventArgs e)
@@ -607,8 +666,7 @@ public partial class WysiwygEditor : IAsyncDisposable
             var base64 = Convert.ToBase64String(ms.ToArray());
             var dataUrl = $"data:{file.ContentType};base64,{base64}";
 
-            var html = await _jsModule.InvokeAsync<string>("insertImage", _surfaceRef, dataUrl);
-            await UpdateContentAsync(html);
+            await RunCommandAsync("insertImage", dataUrl);
         }
         catch (IOException ex)
         {
@@ -643,5 +701,7 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
 
         _dotNetRef?.Dispose();
+        _contentReceiver?.Dispose();
+        _sourceReceiver?.Dispose();
     }
 }
