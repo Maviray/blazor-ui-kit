@@ -585,8 +585,8 @@
     {
         ["@bind-Value"] = "The selected values. Each change the user makes binds a new list and runs `ValueChanged` and " +
                             "`@bind-Value:after` once; the list that was bound stays as it was. A `null` property " +
-                            "gets an empty list at the start, which a form validates as a change, so start with an empty list " +
-                            "when you use `[MinLength]`.",
+                            "stays `null` until the user chooses, and is `null` again when the selection empties; a list " +
+                            "stays a list, empty then.",
         ["Items"] = "The options, in order. When it isn't set and `TValue` is an enum or a nullable enum, the enum's " +
                             "values are listed. That needs `InferFromModelAttributes` on, a model property as the binding, and " +
                             "`TItem` the same type as `TValue`.",
@@ -603,13 +603,14 @@
                             "in your CSS build.",
         ["MaxVisibleChips"] = "The most chips the field draws; a \"+N\" badge counts the other selections. `0` or less draws them all.",
         ["OnSelectionChanged"] = "Runs after each change the user makes: an option, a chip's remove button, Select All or Clear All. " +
-                            "It gets the input's id and the list. It runs after `ValueChanged`, and not when your code changes the list.",
+                            "It gets the input's id and the selection, an empty list also when `null` is bound. It runs after `ValueChanged`, and not when your code changes the list.",
         ["ThemeColorScheme"] = "The color of the chips, of the field while it has focus or its list is open, and of the list's " +
                             "border, highlighted option, check boxes and buttons.",
         ["Title"] = "Has no visible effect: it's the tooltip of the label, which ignores the pointer.",
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
         ["Required"] = "Shows the required mark on a labelled field that is neither disabled nor read-only, and sets `aria-required`. It " +
-            "validates nothing by itself, and `[Required]` on the model accepts an empty list: use `[MinLength(1)]` there.",
+            "validates nothing by itself. `[Required]` on the model accepts an empty list: for at least one choice, start " +
+            "with a `null` property, or add `[MinLength(1)]`.",
         ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
             " For an enum, its values are listed when `Items` isn't set.",
         ["EndIcon"] = SharedParameterDescriptions.NO_EFFECT,

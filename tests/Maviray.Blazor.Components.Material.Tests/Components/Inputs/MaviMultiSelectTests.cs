@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Material.Tests.TestUtilities;
+﻿using System.ComponentModel.DataAnnotations;
+using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
@@ -88,8 +89,108 @@ public class MaviMultiSelectTests : ComponentTestBase
         await target.ClickAsync(new());
     }
 
+    [Fact]
+    public void NullValue_StaysNull_AndTheFieldUnmodified()
+    {
+        var model = new Basket();
+        var editContext = new EditContext(model);
+
+        var cut = RenderBasket(model, editContext);
+
+        model.Fruits.Should().BeNull();
+        _changes.Should().Be(0);
+        editContext.IsModified().Should().BeFalse();
+        cut.FindAll("[aria-label^=Remove]").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task RequiredList_NeverTouched_FailsValidation()
+    {
+        var model = new Basket();
+        var editContext = new EditContext(model);
+        editContext.EnableDataAnnotationsValidation(Services);
+        var cut = RenderBasket(model, editContext);
+
+        var valid = true;
+        await cut.InvokeAsync(() => valid = editContext.Validate());
+
+        valid.Should().BeFalse();
+    }
+
+    // Removing the last choice gives the app's property back what it held before the first one.
+    [Theory]
+    [InlineData(true, "option")]
+    [InlineData(true, "chip")]
+    [InlineData(true, "clear all")]
+    [InlineData(false, "option")]
+    [InlineData(false, "chip")]
+    [InlineData(false, "clear all")]
+    public async Task EmptiedSelection_IsNullOnlyWhenTheValueStartedNull(bool startsNull, string action)
+    {
+        var model = new Basket { Fruits = startsNull ? null : [] };
+        List<string>? reported = null;
+        var cut = RenderBasket(model, new EditContext(model), args => reported = args);
+        await cut.Find($"#{ID}").ClickAsync(new());
+        await cut.Find($"#{ID}-option-0").ClickAsync(new());
+
+        switch (action)
+        {
+            case "option":
+                await cut.Find($"#{ID}-option-0").ClickAsync(new());
+                break;
+            case "chip":
+                await cut.Find("button[aria-label='Remove Apple']").ClickAsync(new());
+                break;
+            default:
+                await cut.FindAll("button").Single(b => b.TextContent.Trim() == "Clear All").ClickAsync(new());
+                break;
+        }
+
+        if (startsNull)
+        {
+            model.Fruits.Should().BeNull();
+        }
+        else
+        {
+            model.Fruits.Should().NotBeNull().And.BeEmpty();
+        }
+
+        _changes.Should().Be(2);
+        reported.Should().NotBeNull().And.BeEmpty("the callback reports the selection, which is empty");
+    }
+
+    [Fact]
+    public async Task EmptiedSelection_FollowsAnEmptyListTheAppSetLater()
+    {
+        var model = new Basket();
+        var cut = RenderBasket(model, new EditContext(model));
+        await cut.Find($"#{ID}").ClickAsync(new());
+        await cut.Find($"#{ID}-option-0").ClickAsync(new());
+
+        model.Fruits = [];
+        cut.Render(p => p.Add(x => x.Value, model.Fruits));
+        await cut.Find($"#{ID}-option-1").ClickAsync(new());
+        await cut.Find($"#{ID}-option-1").ClickAsync(new());
+
+        model.Fruits.Should().NotBeNull().And.BeEmpty();
+    }
+
+    private int _changes;
+
+    private IRenderedComponent<MaviMultiSelect<string, string>> RenderBasket(
+        Basket model,
+        EditContext editContext,
+        Action<List<string>?>? selectionChanged = null) =>
+        Render<MaviMultiSelect<string, string>>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.Id, ID)
+            .Bind(x => x.Value, model.Fruits, v => { model.Fruits = v; _changes++; }, () => model.Fruits!)
+            .Add(x => x.OnSelectionChanged, args => selectionChanged?.Invoke(args.Value))
+            .Add(x => x.Items, Fruits));
+
     private sealed class Basket
     {
+        [Required]
         public List<string>? Fruits { get; set; }
     }
 

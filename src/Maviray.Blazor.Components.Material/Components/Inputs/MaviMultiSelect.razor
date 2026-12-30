@@ -184,6 +184,11 @@
     // An enum TValue's values, listed while Items is unset. The component never writes Items.
     private List<TItem>? _enumItems;
 
+    // A copy of what the last choice bound, and whether an empty selection binds null: a property that was null
+    // before the first choice goes back to null, so [Required] sees that nothing is selected.
+    private List<TValue>? _boundSelection;
+    private bool _emptiesToNull;
+
     #region MultiSelect-Specific Parameters
 
     /// <summary>
@@ -373,18 +378,6 @@
 
         await module.InvokeVoidAsync("disposeDropdown", _containerRef);
     }
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-
-        // Initialize CurrentValue as empty list if null
-        if (CurrentValue == null)
-        {
-            CurrentValue = new();
-        }
-    }
-
 
     #endregion
 
@@ -654,13 +647,22 @@
 
     private async Task ChangeSelectionAsync(List<TValue> selection)
     {
+        // A value the app has set since the last choice says anew what an empty selection binds.
+        if (CurrentValue is null || _boundSelection is null || !CurrentValue.SequenceEqual(_boundSelection))
+        {
+            _emptiesToNull = CurrentValue is null;
+        }
+
+        var value = selection.Count == 0 && _emptiesToNull ? null : selection;
+        _boundSelection = value is null ? null : [.. value];
+
         // Also raises ValueChanged and validates the field.
-        CurrentValue = selection;
+        CurrentValue = value;
 
         // Invoke custom callback
         if (OnSelectionChanged.HasDelegate)
         {
-            await OnSelectionChanged.InvokeAsync(new() { ElementId = Id, Value = CurrentValue });
+            await OnSelectionChanged.InvokeAsync(new() { ElementId = Id, Value = value ?? selection });
         }
 
         StateHasChanged();

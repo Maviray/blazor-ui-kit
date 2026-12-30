@@ -220,7 +220,10 @@ Multi-select combobox with chips + Select-All/Clear-All (`aria-multiselectable`
 on the listbox). Same `Items`/`ValueSelector`/`TextSelector`/`EmptyText`/
 `DropdownIcon`/`MaxDropdownHeight` as dropdown, plus the parameters below.
 Each change the user makes binds a new list (`ValueChanged` runs once) and
-leaves the bound one as it was.
+leaves the bound one as it was. A `null` value stays `null` until the user
+chooses, and an emptied selection binds `null` again, so `[Required]` fails on
+it. A value that was a list gets an empty one, which `[Required]` accepts: add
+`[MinLength(1)]` for "at least one".
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
