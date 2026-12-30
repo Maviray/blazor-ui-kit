@@ -126,7 +126,7 @@ focus outline.
 | `ElementSize` | `ElementSize` | `Regular` | |
 | `Badge` | `string?` | — | `data-badge` attribute, a styling hook only: the component draws nothing for it. |
 | `Width` | `string` | `"min-w-16"` | |
-| `Disabled` | `bool` | `false` | Prevents navigation and `OnClick`, and sets `aria-disabled="true"`. |
+| `Disabled` | `bool` | `false` | Renders the link without its `href`, so nothing can open it, and with `aria-disabled="true"`. `OnClick` doesn't run. |
 | `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler. |
 | `Title`, `Class`, `Style`, `Id` | | | As base. |
 

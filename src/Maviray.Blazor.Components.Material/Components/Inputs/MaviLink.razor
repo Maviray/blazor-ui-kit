@@ -3,10 +3,11 @@
 @using Microsoft.Extensions.Logging
 @inherits NavLink
 
-@* A middle click raises auxclick, not click. Blazor has no @onauxclick, so its preventDefault is written by name. *@
-<a @attributes="AdditionalAttributes"
+@* A disabled link has no address, so nothing can open it: a click, a middle click, the context menu. *@
+<a role="@(Disabled ? "link" : null)"
+   @attributes="AdditionalAttributes"
    id="@Id"
-   href="@Href"
+   href="@(Disabled ? null : Href)"
    title="@Title"
    class="@GetCssClass()"
    style="@Style"
@@ -14,9 +15,7 @@
    aria-current="@GetAriaCurrent()"
    aria-disabled="@(Disabled ? "true" : null)"
    tabindex="@(Disabled ? -1 : 0)"
-   @onclick="HandleClick"
-   @onclick:preventDefault="Disabled"
-   __internal_preventDefault_onauxclick="@Disabled">
+   @onclick="HandleClick">
     @if (LeftIcon != null)
     {
         <span class="@Tailwind.Theme.NavLink.ICON_CONTAINER">

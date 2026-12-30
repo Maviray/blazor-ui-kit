@@ -133,18 +133,18 @@ public class MaviLinkTests : ComponentTestBase
         classes.Should().NotContain(name => name.StartsWith("hover:", StringComparison.Ordinal));
     }
 
-    // A middle click opens a new tab without raising click.
+    // Without an address there is nothing to open: not by a click, a middle click, dragging or the context menu.
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void DisabledLink_PreventsEveryKindOfClick(bool disabled)
+    [InlineData(true, null, "link")]
+    [InlineData(false, "reports", null)]
+    public void DisabledLink_HasNoAddress_ButStaysALink(bool disabled, string? href, string? role)
     {
         var link = Render<MaviLink>(parameters => parameters
             .Add(p => p.Href, "reports")
             .Add(p => p.Disabled, disabled)).Find("a");
 
-        link.HasAttribute("blazor:onclick:preventdefault").Should().Be(disabled);
-        link.HasAttribute("blazor:onauxclick:preventdefault").Should().Be(disabled);
+        link.GetAttribute("href").Should().Be(href);
+        link.GetAttribute("role").Should().Be(role);
     }
 
     [Fact]
