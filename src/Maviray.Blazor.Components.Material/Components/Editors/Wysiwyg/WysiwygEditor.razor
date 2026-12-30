@@ -4,7 +4,10 @@
 
 <div id="@Id" class="@GetRootCss()" style="@Style" title="@Title" data-context-menu-id="@Id" data-mavi-wysiwyg-root>
 
-    <div class="flex flex-wrap items-center gap-1 border-b border-(--theme-light-six) bg-(--theme-light-two) px-2 py-1.5"
+    @* The toolbar, the surface and the code area have backgrounds, which are painted over the editor's border. They
+       inherit its rounded corners, square in fullscreen, so they don't cut them. Clipping the editor instead would
+       cut the toolbar's popovers. *@
+    <div class="flex flex-wrap items-center gap-1 rounded-t-[inherit] border-b border-(--theme-light-six) bg-(--theme-light-two) px-2 py-1.5"
          data-mavi-wysiwyg-toolbar
          role="toolbar"
          aria-label="Editor toolbar"
@@ -256,14 +259,14 @@
     @if (_codeView)
     {
         <textarea @key="_codeAreaKey"
-                  class="w-full border border-(--theme-light-six) focus:border-(--theme-light-six) focus:ring-0 bg-(--theme-dark-nine) p-4 font-mono text-sm text-(--theme-light-two)"
+                  class="block w-full rounded-b-[inherit] border-0 focus:ring-0 bg-(--theme-dark-nine) p-4 font-mono text-sm text-(--theme-light-two)"
                   style="min-height:@MinHeight"
                   value="@_appliedCodeHtml"
                   disabled="@Disabled"
                   data-mavi-wysiwyg-codearea></textarea>
     }
     <div @ref="_surfaceRef"
-         class="w-full overflow-auto bg-white px-4 py-3 text-(--theme-dark-nine) resize-y @(_codeView ? "hidden" : "")"
+         class="w-full overflow-auto @(ReadOnly ? "rounded-[inherit]" : "rounded-b-[inherit]") bg-white px-4 py-3 text-(--theme-dark-nine) resize-y @(_codeView ? "hidden" : "")"
          style="min-height:@MinHeight"
          contenteditable="@IsInteractive.ToString().ToLowerInvariant()"
          role="textbox"
