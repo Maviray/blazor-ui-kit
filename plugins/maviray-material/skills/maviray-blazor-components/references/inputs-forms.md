@@ -6,8 +6,13 @@ base surface documented in `SKILL.md` (`Label`, `HelperText`, `DisplayHelperText
 `Required`, `Disabled`, `Readonly`, `ThemeColorScheme`, `ElementSize`, `Width`,
 `StartIcon`, `EndIcon`, `EndIconAlternative`, `OnEndIconClick`, `EndIconDisabled`,
 `ButtonLabel`, `ShowErrorText`, `InferFromModelAttributes`, `Immediate`, `Class`,
-`Style`, `Title`, `Id`), the `SetError`/`ClearError` methods, and `@bind-Value` +
+`Style`, `Title`, `Id`, `DisplayName`), the `SetError`/`ClearError` methods, and `@bind-Value` +
 `EditForm` validation. Only the **component-specific** additions are listed below.
+`MaviTextArea` ignores `StartIcon`, and it, `MaviDropdown` and `MaviMultiSelect`
+ignore `EndIcon`, `EndIconAlternative`, `EndIconDisabled`, `OnEndIconClick` and
+`ButtonLabel`. A parse message (number, date, checkbox) names the field by
+`DisplayName`, else by its label.
+
 `Class` goes on the field's outer element, the one `Width` sizes, so it places
 and spaces the field; `Style` goes on the control (on `MaviCheckbox` the drawn
 box, on `MaviSwitch` the outer element).
@@ -24,7 +29,7 @@ sends no server call per keystroke. Validation also runs once per commit. For
 live updates (search-as-you-type, previews), set `Immediate="true"`; each
 keystroke is then a server call in Blazor Server, still without validating.
 `MaviTextArea` updates live while `ShowCharacterCount` is on. `MaviAutoComplete`
-always searches as the user types. Dropdowns, multi-selects, checkboxes and
+always searches as the user types and ignores `Immediate`. Dropdowns, multi-selects, checkboxes and
 other click-driven inputs update on selection and ignore `Immediate`.
 
 All render a Material floating-label outlined text field, drawn by the shared

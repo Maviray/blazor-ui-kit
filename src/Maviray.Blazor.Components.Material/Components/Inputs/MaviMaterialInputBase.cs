@@ -221,29 +221,36 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     #region Common Parameters
 
+    /// <summary>
+    ///     Icon displayed at the start (left side) of the input field. <c>MaviTextArea</c> ignores it.
+    /// </summary>
     [Parameter]
     public string? StartIcon { get; set; }
 
     /// <summary>
     ///     Icon displayed at the end (right side) of the input field. This icon is clickable.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public string? EndIcon { get; set; }
 
     /// <summary>
     ///     Icon displayed at the end (right side) of the input field. This icon is toggled on-click.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public string? EndIconAlternative { get; set; }
 
     /// <summary>
     ///     Callback invoked when the end icon is clicked.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public EventCallback<MouseClickEventArgs> OnEndIconClick { get; set; }
 
     /// <summary>
     ///     Disables the end icon button independently of the input field.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public bool EndIconDisabled { get; set; }
@@ -251,6 +258,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     /// <summary>
     ///     Aria label for the end icon button for accessibility. When unset the button is labelled
     ///     "Action", or "Search" in <c>MaviAutoComplete</c>.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public string? ButtonLabel { get; set; }
@@ -266,7 +274,8 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     ///     For text, number, date and textarea inputs: when true, the bound value updates on every keystroke
     ///     instead of when the user commits it (leaves the field, or presses Enter in a single-line input).
     ///     Each keystroke is then a server call in Blazor Server. Validation still waits for the commit.
-    ///     Default is false. Selection-driven inputs (dropdowns, multi-selects) ignore it.
+    ///     Default is false. Selection-driven inputs (dropdowns, multi-selects) ignore it, and so does
+    ///     <c>MaviAutoComplete</c>, which searches as the user types.
     /// </summary>
     [Parameter]
     public bool Immediate { get; set; }

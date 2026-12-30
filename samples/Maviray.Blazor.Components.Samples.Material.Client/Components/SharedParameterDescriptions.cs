@@ -84,7 +84,9 @@ public static class SharedParameterDescriptions
         [(typeof(InputBase<>), "@bind-Value")] = "The input's value, bound both ways.",
         [(typeof(InputBase<>), "AdditionalAttributes")] =
             "Any other HTML attributes you set on the input, which it adds to its control.",
-        [(typeof(InputBase<>), "DisplayName")] = NO_EFFECT
+        [(typeof(InputBase<>), "DisplayName")] =
+            "Names the field in its parse messages, in place of the label. The number, date and checkbox inputs have " +
+            "such messages; on the others it has no effect."
     };
 
     public static string? Find(Type declaringType, string rowName)

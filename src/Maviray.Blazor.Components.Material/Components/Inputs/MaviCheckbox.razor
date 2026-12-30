@@ -289,7 +289,10 @@
         }
 
         result = false;
-        validationErrorMessage = $"The {FieldIdentifier.FieldName} field must be a valid boolean.";
+        var name = !string.IsNullOrEmpty(DisplayName) ? DisplayName
+            : !string.IsNullOrEmpty(Label) ? Label
+            : FieldIdentifier.FieldName;
+        validationErrorMessage = $"The {name} field must be a valid boolean.";
         return false;
     }
 

@@ -37,11 +37,6 @@ public class SharedParameterDescriptionsTests
         }
     }
 
-    [Theory]
-    [InlineData(typeof(InputBase<>), "DisplayName")]
-    public void ParameterNoInputUses_SaysSo(Type declaringType, string rowName) =>
-        SharedParameterDescriptions.Find(declaringType, rowName).Should().Be(SharedParameterDescriptions.NO_EFFECT);
-
     [Fact]
     public void ConstructedGenericType_FindsTheSameText() =>
         SharedParameterDescriptions.Find(typeof(MaviInputBase<string>), "Label")

@@ -175,7 +175,11 @@
                 ? _rawInputValue ?? FormatPlain(CurrentValue, null) ?? string.Empty
                 : FormatValueAsString(CurrentValue) ?? string.Empty;
 
-    private string FieldName => string.IsNullOrEmpty(EffectiveLabel) ? FieldIdentifier.FieldName : EffectiveLabel;
+    // What the messages call the field.
+    private string FieldName =>
+        !string.IsNullOrEmpty(DisplayName) ? DisplayName
+        : !string.IsNullOrEmpty(EffectiveLabel) ? EffectiveLabel
+        : FieldIdentifier.FieldName;
 
     protected override bool HasValue => CurrentValue is not null || !string.IsNullOrWhiteSpace(_rawInputValue);
 
