@@ -91,7 +91,10 @@ and `decimal`, and their nullables. Any other `TValue` throws
 **Field type.** The integer types render a native number field
 (`type="number"`) unless `FormatMask` needs text; the browser shows and sends
 that value culture-invariant (`-12`, no grouping), so a negative number
-displays in every culture. `float`, `double` and `decimal` are text fields that
+displays in every culture. Text the browser can't read there (`1-2`, `1e`) is
+rejected like any other text that isn't a number; a small script, loaded when
+the field first gets focus, reports it (a number input only says it is empty).
+Without the script such text counts as an empty field. `float`, `double` and `decimal` are text fields that
 parse and format with `FormatCulture` (e.g. `1 234,5` in `sv-SE`).
 
 **Values and validation.** A non-nullable number shows `0` for 0; a nullable
