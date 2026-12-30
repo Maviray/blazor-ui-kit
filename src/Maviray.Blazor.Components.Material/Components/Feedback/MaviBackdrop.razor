@@ -42,6 +42,7 @@
     [Parameter]
     public bool Visible { get; set; }
 
+    /// <summary>Shows the backdrop from the start. Read only when it is first rendered.</summary>
     [Parameter]
     public bool InitiallyActive { get; set; }
 
@@ -60,9 +61,10 @@
     // Keep content above overlay
     private string ContentClass => "relative";
 
-    protected override void OnParametersSet()
+    // Only the starting state: setting it again would bring back a backdrop that was hidden since.
+    protected override void OnInitialized()
     {
-        base.OnParametersSet();
+        base.OnInitialized();
 
         if (InitiallyActive)
         {
