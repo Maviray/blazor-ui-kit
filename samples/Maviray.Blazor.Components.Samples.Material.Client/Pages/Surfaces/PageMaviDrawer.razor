@@ -2,8 +2,6 @@
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
-<PageTitle>MaviDrawer</PageTitle>
-
 @* The page's own toastr: while a drawer or a dialog is open, its toasts show inside it. *@
 <MaviToastr Notifications="_toasts" AutoDismiss="true" OnClose="RemoveToast"/>
 
@@ -126,7 +124,7 @@
     <nav class="flex flex-col gap-1">
         @foreach (var link in _links)
         {
-            <MaviLink Href="@($"#{link.ToLowerInvariant()}")" Label="@link" ElementVariant="ElementVariant.Text" OnClick="() => _leftDrawer!.Hide()"/>
+            <MaviLink Href="@($"PageMaviDrawer#{link.ToLowerInvariant()}")" Label="@link" ElementVariant="ElementVariant.Text" OnClick="() => _leftDrawer!.Hide()"/>
         }
     </nav>
 </MaviDrawer>
@@ -151,98 +149,41 @@
     </FooterContent>
 </MaviDrawer>
 
-<div class="h-full w-full">
-<div class="mx-auto max-w-7xl flex flex-col p-4 h-full space-y-8">
+<SamplePage Title="MaviDrawer"
+            Intro="`MaviDrawer` is a modal panel that slides in from the right or the left edge, with a heading, a body that scrolls and an optional footer.">
+    <SampleSection Title="Open a drawer">
+        <SampleExample Title="Settings"
+                       Description="Grouped fields with actions in the footer. With unsaved changes, `CanClose` asks in a dialog before the drawer closes."
+                       Code="@SETTINGS_CODE">
+            <MaviButton Id="open-settings" Title="Settings" ThemeColorScheme="ThemeColorScheme.Primary" OnClick="OpenSettings"/>
+            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-default-text) mt-3")">
+                Saved settings: @_saved.Name, @_saved.Language, visible to @_saved.Visibility.ToLowerInvariant().
+            </p>
+        </SampleExample>
 
-<div class="space-y-2">
-    <h1 class="@Tailwind.Theme.Typography.DISPLAY_MEDIUM">MaviDrawer Component</h1>
-    <p class="@Tailwind.Theme.Typography.BODY_LARGE text-gray-600">
-        A modal side panel that slides in from the right or the left, with a fixed header and footer.
-    </p>
-    <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-        Like MaviDialog it is a native &lt;dialog&gt; opened as a modal dialog: Tab stays inside it, the page behind it
-        can't be used, and focus returns to the control that opened it. The ×, Escape and, when it is on, a click beside
-        the panel ask to close; CanClose can say no.
-    </p>
-</div>
+        <SampleExample Title="Left side"
+                       Description="A menu on the left, which also closes on a click beside it."
+                       Code="@LEFT_CODE">
+            <MaviButton Id="open-left" Title="Left drawer" ElementVariant="ElementVariant.Outlined" OnClick="() => _leftDrawer!.Display()"/>
+        </SampleExample>
 
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Demo</h2>
-    <div class="flex flex-wrap gap-3 p-6 bg-white rounded-lg shadow-md">
-        <MaviButton Id="open-settings" Title="Settings" ThemeColorScheme="ThemeColorScheme.Primary" OnClick="OpenSettings"/>
-        <MaviButton Id="open-left" Title="Left drawer" ElementVariant="ElementVariant.Outlined" OnClick="() => _leftDrawer!.Display()"/>
-        <MaviButton Id="open-shadow" Title="Drawer with a shadow" ElementVariant="ElementVariant.Outlined" OnClick="() => _shadowDrawer!.Display()"/>
-    </div>
-    <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-        Saved settings: @_saved.Name, @_saved.Language, visible to @_saved.Visibility.ToLowerInvariant().
-    </p>
-</section>
+        <SampleExample Title="With a shadow"
+                       Description="`Class` adds a shadow to the panel, and the long body scrolls."
+                       Code="@SHADOW_CODE">
+            <MaviButton Id="open-shadow" Title="Drawer with a shadow" ElementVariant="ElementVariant.Outlined" OnClick="() => _shadowDrawer!.Display()"/>
+        </SampleExample>
+    </SampleSection>
 
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Component Parameters</h2>
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            @foreach (var parameter in _parameters)
-            {
-                <tr>
-                    <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">@parameter.Name</td>
-                    <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">@parameter.Type</td>
-                    <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">@parameter.Default</td>
-                    <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">@parameter.Description</td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
-    <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-        Id goes on the &lt;dialog&gt;; Class and Style go on the panel. Display() opens the drawer and Hide() closes it,
-        without asking CanClose.
-    </p>
-</section>
+    <SampleSection Title="Keyboard and accessibility"
+                   Description="The drawer is a native `<dialog>` opened as a modal dialog: focus moves into it, Tab stays inside, and the page behind it can't be used or scrolled. The ×, Escape and, with `CloseOnBackdropClick`, a click beside the panel ask to close. `CanClose` can refuse, and a busy drawer ignores them. `Hide` closes without asking. When the drawer closes, focus returns to the control that opened it. `Heading` names the drawer for screen readers, and `Description` describes it. For a user who asks for reduced motion, the panel doesn't slide."/>
 
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Usage</h2>
-    <div class="bg-gray-50 p-6 rounded-lg">
-        <pre class="bg-white p-4 rounded border overflow-x-auto"><code>&lt;MaviDrawer @@ref="_drawer" Heading="Group settings" CanClose="ConfirmDiscardAsync"&gt;
-    &lt;ChildContent&gt;
-        @@* the fields; a MaviDialog here opens above the drawer *@@
-    &lt;/ChildContent&gt;
-    &lt;FooterContent&gt;
-        &lt;MaviButton Title="Save" OnClick="SaveAsync" /&gt;
-    &lt;/FooterContent&gt;
-&lt;/MaviDrawer&gt;
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviDrawer)" Title="Parameters" Descriptions="DRAWER_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="DRAWER_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
-@@code {
-    private MaviDrawer? _drawer;
-
-    private Task OpenAsync() =&gt; _drawer!.Display();
-
-    // Hide doesn't ask CanClose.
-    private async Task SaveAsync()
-    {
-        await SaveSettingsAsync();
-        await _drawer!.Hide();
-    }
-
-    // The ×, Escape and a click beside the panel ask; false keeps the drawer open.
-    private Task&lt;bool&gt; ConfirmDiscardAsync() =&gt; Task.FromResult(!_isDirty);
-}</code></pre>
-    </div>
-</section>
-</div>
-</div>
-
-@code
-{
+@code {
     private static readonly string[] _languages = ["English", "Deutsch", "Français", "Español"];
     private static readonly string[] _visibilities = ["Everyone", "Members", "Admins", "Only me"];
 
@@ -260,22 +201,188 @@
     ];
     private static readonly string[] _links = ["Overview", "Members", "Projects", "Billing", "Settings"];
 
-    private static readonly (string Name, string Type, string Default, string Description)[] _parameters =
+    private const string SETTINGS_CODE = """
+        <MaviDrawer @ref="_settingsDrawer"
+            Id="settings-drawer"
+            Heading="Group settings"
+            Description="Changes apply to everyone in the group."
+            Busy="_settingsBusy"
+            CloseOnBackdropClick="true"
+            CanClose="ConfirmDiscardAsync">
+            <ChildContent>
+                <EditForm FormName="DrawerGroupSettings" Model="_settings">
+                    @* The fields, bound to _settings. *@
+                </EditForm>
+
+                @* A MaviDialog here opens above the drawer. *@
+                <MaviDialog @ref="_discardDialog">
+                    <p>The changes you made to the group settings will be lost.</p>
+                </MaviDialog>
+            </ChildContent>
+            <FooterContent>
+                <MaviButton Title="Cancel"
+                    ElementVariant="ElementVariant.Outlined"
+                    ElementSize="ElementSize.Regular"
+                    OnClick="CancelSettings"/>
+                <MaviButton Title="Save"
+                    ThemeColorScheme="ThemeColorScheme.Primary"
+                    ElementSize="ElementSize.Regular"
+                    OnClick="SaveSettings"/>
+            </FooterContent>
+        </MaviDrawer>
+
+        <MaviButton Id="open-settings" Title="Settings" ThemeColorScheme="ThemeColorScheme.Primary" OnClick="OpenSettings"/>
+
+        @code {
+            private MaviDrawer? _settingsDrawer;
+            private MaviDialog? _discardDialog;
+            private bool _settingsBusy;
+
+            private GroupSettings _saved = new();
+            private GroupSettings _settings = new();
+
+            private Task OpenSettings()
+            {
+                _settings = _saved with { };
+                return _settingsDrawer!.Display();
+            }
+
+            // Hide doesn't ask CanClose.
+            private Task SaveSettings()
+            {
+                _saved = _settings with { };
+                return _settingsDrawer!.Hide();
+            }
+
+            private async Task CancelSettings()
+            {
+                if (await ConfirmDiscardAsync())
+                {
+                    await _settingsDrawer!.Hide();
+                }
+            }
+
+            // The ×, Escape and a click beside the panel ask; false keeps the drawer open.
+            private Task<bool> ConfirmDiscardAsync()
+            {
+                if (_settings == _saved)
+                    return Task.FromResult(true);
+
+                var answer = new TaskCompletionSource<bool>();
+                var question = new MaviDialogBaseParameters
+                {
+                    Title = "Discard your changes?",
+                    ConfirmButtonTitle = "Discard",
+                    CancelButtonTitle = "Keep editing",
+                    Width = Tailwind.Theme.Dialog.WIDTH_SMALL_FLUID
+                };
+
+                _ = _discardDialog!.Display(question, clicked =>
+                {
+                    answer.TrySetResult(clicked == DialogButtonClick.Confirm);
+                    return Task.CompletedTask;
+                });
+
+                return answer.Task;
+            }
+
+            // A button among the fields runs this. While Busy, the drawer shows a spinner and ignores requests to close.
+            private async Task WorkForTwoSeconds()
+            {
+                _settingsBusy = true;
+                StateHasChanged();
+                await Task.Delay(TimeSpan.FromSeconds(2));
+                _settingsBusy = false;
+            }
+
+            private sealed record GroupSettings
+            {
+                public string? Name { get; set; }
+                // One property for each other field.
+            }
+        }
+        """;
+
+    private const string LEFT_CODE = """
+        <MaviDrawer @ref="_leftDrawer"
+            Id="left-drawer"
+            Heading="Navigation"
+            Side="DrawerSide.Left"
+            Width="max-w-xs"
+            BackdropOpacity="BackdropOpacity.Darken"
+            CloseOnBackdropClick="true">
+            <nav class="flex flex-col gap-1">
+                @foreach (var link in _links)
+                {
+                    <MaviLink Href="@($"PageMaviDrawer#{link.ToLowerInvariant()}")" Label="@link" ElementVariant="ElementVariant.Text" OnClick="() => _leftDrawer!.Hide()"/>
+                }
+            </nav>
+        </MaviDrawer>
+
+        <MaviButton Id="open-left" Title="Left drawer" ElementVariant="ElementVariant.Outlined" OnClick="() => _leftDrawer!.Display()"/>
+
+        @code {
+            private static readonly string[] _links = ["Overview", "Members", "Projects", "Billing", "Settings"];
+
+            private MaviDrawer? _leftDrawer;
+        }
+        """;
+
+    private const string SHADOW_CODE = """
+        <MaviDrawer @ref="_shadowDrawer"
+            Id="shadow-drawer"
+            Heading="Release notes"
+            Description="A long body scrolls between the header and the footer."
+            Width="max-w-lg"
+            Class="shadow-xl">
+            <ChildContent>
+                <div class="space-y-4">
+                    @for (var note = 1; note <= 20; note++)
+                    {
+                        <p>Note @note</p>
+                    }
+                </div>
+            </ChildContent>
+            <FooterContent>
+                <MaviButton Title="Done" ElementSize="ElementSize.Regular" OnClick="() => _shadowDrawer!.Hide()"/>
+            </FooterContent>
+        </MaviDrawer>
+
+        <MaviButton Id="open-shadow" Title="Drawer with a shadow" ElementVariant="ElementVariant.Outlined" OnClick="() => _shadowDrawer!.Display()"/>
+
+        @code {
+            private MaviDrawer? _shadowDrawer;
+        }
+        """;
+
+    private static readonly Dictionary<string, string> DRAWER_DESCRIPTIONS = new()
+    {
+        ["Heading"] = "The heading. It names the drawer for screen readers.",
+        ["Description"] = "A line under the heading, which describes the drawer.",
+        ["Side"] = "The edge the drawer is pinned to and slides in from.",
+        ["Width"] = "A max-width class for the panel. The panel is full width up to it, so it fills narrow screens.",
+        ["BackgroundColor"] = "The background class of the panel.",
+        ["BackdropOpacity"] = "The tint beside the panel: `None`, `Lighten` or `Darken`.",
+        ["CloseOnBackdropClick"] = "A click beside the panel asks to close.",
+        ["ZIndex"] = "The stacking order when the drawer's script can't load. An open modal dialog is above the whole page anyway.",
+        ["CloseButtonTitle"] = "The tooltip and accessible name of the × button.",
+        ["Busy"] = "Shows a spinner over the body, and ignores requests to close. The footer's buttons and `Hide` still work.",
+        ["CanClose"] = "Answers a request to close from the ×, Escape or the backdrop: `false` keeps the drawer open, as " +
+                       "does an exception. Without it, every request closes.",
+        ["OnClosed"] = "Runs once each time the drawer closes, whatever closed it. It doesn't run when an open drawer " +
+                       "leaves the page.",
+        ["ChildContent"] = "The body. It scrolls on its own.",
+        ["FooterContent"] = "The footer, below the body. Without it there is no footer.",
+        ["Id"] = "The id of the `<dialog>` element. A unique one is generated when you don't set it.",
+        ["Class"] = "Extra CSS classes for the panel.",
+        ["Style"] = "Inline CSS for the panel.",
+        ["Title"] = SharedParameterDescriptions.NO_EFFECT
+    };
+
+    private static readonly IReadOnlyList<string>[] DRAWER_METHODS =
     [
-        ("Heading", "string", "(required)", "The heading. It names the drawer for screen readers."),
-        ("Description", "string?", "null", "A line under the heading, which describes the drawer."),
-        ("Side", "DrawerSide", "Right", "The edge the drawer is pinned to and slides in from: Right or Left."),
-        ("Width", "string", "\"max-w-md\"", "A Tailwind max-width class. The panel is full width up to it, so it fills narrow screens."),
-        ("BackgroundColor", "string", "\"bg-white\"", "The panel's background class."),
-        ("BackdropOpacity", "BackdropOpacity", "None", "The tint beside the panel: None, Lighten or Darken."),
-        ("CloseOnBackdropClick", "bool", "false", "A click beside the panel asks to close."),
-        ("ZIndex", "ZIndex", "Forty", "The stacking order without the script; an open modal dialog is in the top layer."),
-        ("CloseButtonTitle", "string", "\"Close\"", "The ×'s title and accessible name."),
-        ("Busy", "bool", "false", "Shows a spinner over the body, and ignores close requests."),
-        ("CanClose", "Func<Task<bool>>?", "null", "Answers a close request; false keeps the drawer open. Without it, every request closes."),
-        ("OnClosed", "EventCallback", "-", "Raised once each time the drawer closes, whatever closed it."),
-        ("ChildContent", "RenderFragment?", "null", "The body. It scrolls on its own."),
-        ("FooterContent", "RenderFragment?", "null", "The footer. Without it there is no footer.")
+        ["`Task Display()`", "Opens the drawer. Does nothing when it is open."],
+        ["`Task Hide()`", "Closes the drawer without asking `CanClose`. Does nothing when it is closed."]
     ];
 
     private readonly MaviDialogBaseParameters _infoParameters = new()

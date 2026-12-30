@@ -2,450 +2,371 @@
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
-
-<PageTitle>MaviDialog</PageTitle>
-
-<div class="h-full w-full">
-
-<div class="mx-auto max-w-7xl flex flex-col p-4 h-full space-y-8">
-<!-- Page Header -->
-<div class="space-y-2">
-    <h1 class="@Tailwind.Theme.Typography.DISPLAY_MEDIUM">MaviDialog Component</h1>
-    <p class="@Tailwind.Theme.Typography.BODY_LARGE text-gray-600">
-        Modal dialog component with customizable appearance, positioning, and button actions.
-    </p>
-    <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-        It is a native &lt;dialog&gt; opened as a modal dialog: Tab stays inside it, the page behind it can't be used or
-        scrolled, Escape acts like the close button (except while the dialog is busy), and focus returns to the control
-        that opened it.
-    </p>
-</div>
-
-<!-- Interactive Demo -->
-<section class="space-y-4">
-    <MaviDialog @ref="_dialog" DialogButtonClick="ReactToDialogButtonClick" MaviDialogBaseParameters="_dialogParameters">
-        <div class="space-y-4">
-            <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">This is sample dialog content.</p>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-600">You can configure various parameters using the form below.</p>
-            <p class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                While the dialog is busy it shows a spinner and ignores Escape. The page behind the dialog can't be
-                used while it is open, so the busy state is tried from here.
-            </p>
-            <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
-                        ElementSize="ElementSize.Regular"
-                        Title="Work for 3 seconds"
-                        ButtonRole="ButtonRole.Button"
-                        ElementVariant="ElementVariant.Filled"
-                        OnClick="SimulateWork">
-            </MaviButton>
-            <MaviDropdown TItem="string" TValue="string"
-                          Id="dialog-priority"
-                          @bind-Value="_priority"
-                          Items="_priorities"
-                          Label="Priority"
-                          ElementSize="ElementSize.Small"
-                          Width="w-full"/>
-        </div>
-    </MaviDialog>
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Interactive Demo</h2>
-    <EditForm FormName="DemoMaviDialog" Model="@_dialogParameters" OnValidSubmit="DisplayDialog">
-        <DataAnnotationsValidator/>
-        <div class="flex flex-col gap-4 p-6 bg-white rounded-lg shadow-md">
-            <div>
-                <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.Title"
-                                         ElementSize="ElementSize.Small"
-                                         Width="w-full"
-                                         Placeholder="Enter dialog title"/>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <MaviCheckbox @bind-Value="_dialogParameters.DisplayConfirmButton"
-                              ElementSize="ElementSize.Regular"
-                              Label="Display Confirm Button"/>
-                <MaviCheckbox @bind-Value="_dialogParameters.DisplayCancelButton"
-                              ElementSize="ElementSize.Regular"
-                              Label="Display Cancel Button"/>
-                <MaviCheckbox @bind-Value="_dialogParameters.DisplayCloseButton"
-                              ElementSize="ElementSize.Regular"
-                              Label="Display Close Button"/>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.ConfirmButtonTitle"
-                                             ElementSize="ElementSize.Small"
-                                             Width="w-full"/>
-                </div>
-                <div>
-                    <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.CancelButtonTitle"
-                                             ElementSize="ElementSize.Small"
-                                             Width="w-full"/>
-                </div>
-                <div>
-                    <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.CloseButtonTitle"
-                                             ElementSize="ElementSize.Small"
-                                             Width="w-full"/>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <MaviDropdown TItem="ThemeColorScheme" TValue="ThemeColorScheme"
-                                  @bind-Value="_dialogParameters.ThemeColorScheme"
-                                  Items="_colorSchemes"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
-                </div>
-                <div>
-                    <MaviDropdown TItem="BackdropOpacity" TValue="BackdropOpacity"
-                                  @bind-Value="_dialogParameters.BackdropOpacity"
-                                  Items="_opacityOptions"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
-                </div>
-                <div>
+<SamplePage Title="MaviDialog"
+            Intro="`MaviDialog` shows your content in a modal window with a heading, a close button, and Confirm and Cancel buttons. Call `Display` to open it; its settings are in a `MaviDialogBaseParameters` object.">
+    <SampleSection Title="Display a dialog" Description="Set the dialog's parameters in the form, then press Display Dialog.">
+        <SampleExample Code="@DISPLAY_CODE">
+            <MaviDialog @ref="_dialog" DialogButtonClick="ReactToDialogButtonClick" MaviDialogBaseParameters="_dialogParameters">
+                <div class="space-y-4">
+                    <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">This is sample dialog content.</p>
+                    <p class="@Tailwind.Theme.Typography.BODY_SMALL text-(--theme-default-text)">You can configure various parameters using the form below.</p>
+                    <p class="@Tailwind.Theme.Typography.BODY_SMALL text-(--theme-default-text)">
+                        While the dialog is busy it shows a spinner and ignores Escape. The page behind the dialog can't be
+                        used while it is open, so the busy state is tried from here.
+                    </p>
+                    <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
+                                ElementSize="ElementSize.Regular"
+                                Title="Work for 3 seconds"
+                                ButtonRole="ButtonRole.Button"
+                                ElementVariant="ElementVariant.Filled"
+                                OnClick="SimulateWork">
+                    </MaviButton>
                     <MaviDropdown TItem="string" TValue="string"
-                                  @bind-Value="_dialogParameters.Width"
-                                  Items="@_sizes"
+                                  Id="dialog-priority"
+                                  @bind-Value="_priority"
+                                  Items="_priorities"
+                                  Label="Priority"
                                   ElementSize="ElementSize.Small"
                                   Width="w-full"/>
                 </div>
-            </div>
+            </MaviDialog>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <MaviDropdown TItem="ComponentRelativePosition" TValue="ComponentRelativePosition"
-                                  @bind-Value="_dialogParameters.ComponentRelativePosition"
-                                  Items="_relativePosition"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
+            <EditForm FormName="DemoMaviDialog" Model="@_dialogParameters" OnValidSubmit="DisplayDialog">
+                <DataAnnotationsValidator/>
+                <div class="flex flex-col gap-4">
+                    <div>
+                        <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.Title"
+                                                 ElementSize="ElementSize.Small"
+                                                 Width="w-full"
+                                                 Placeholder="Enter dialog title"/>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <MaviCheckbox @bind-Value="_dialogParameters.DisplayConfirmButton"
+                                      ElementSize="ElementSize.Regular"
+                                      Label="Display Confirm Button"/>
+                        <MaviCheckbox @bind-Value="_dialogParameters.DisplayCancelButton"
+                                      ElementSize="ElementSize.Regular"
+                                      Label="Display Cancel Button"/>
+                        <MaviCheckbox @bind-Value="_dialogParameters.DisplayCloseButton"
+                                      ElementSize="ElementSize.Regular"
+                                      Label="Display Close Button"/>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.ConfirmButtonTitle"
+                                                     ElementSize="ElementSize.Small"
+                                                     Width="w-full"/>
+                        </div>
+                        <div>
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.CancelButtonTitle"
+                                                     ElementSize="ElementSize.Small"
+                                                     Width="w-full"/>
+                        </div>
+                        <div>
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_dialogParameters.CloseButtonTitle"
+                                                     ElementSize="ElementSize.Small"
+                                                     Width="w-full"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <MaviDropdown TItem="ThemeColorScheme" TValue="ThemeColorScheme"
+                                          @bind-Value="_dialogParameters.ThemeColorScheme"
+                                          Items="_colorSchemes"
+                                          ElementSize="ElementSize.Small"
+                                          Width="w-full"/>
+                        </div>
+                        <div>
+                            <MaviDropdown TItem="BackdropOpacity" TValue="BackdropOpacity"
+                                          @bind-Value="_dialogParameters.BackdropOpacity"
+                                          Items="_opacityOptions"
+                                          ElementSize="ElementSize.Small"
+                                          Width="w-full"/>
+                        </div>
+                        <div>
+                            <MaviDropdown TItem="string" TValue="string"
+                                          @bind-Value="_dialogParameters.Width"
+                                          Items="@_sizes"
+                                          ElementSize="ElementSize.Small"
+                                          Width="w-full"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <MaviDropdown TItem="ComponentRelativePosition" TValue="ComponentRelativePosition"
+                                          @bind-Value="_dialogParameters.ComponentRelativePosition"
+                                          Items="_relativePosition"
+                                          ElementSize="ElementSize.Small"
+                                          Width="w-full"/>
+                        </div>
+                        <div>
+                            <MaviDropdown TItem="ZIndex" TValue="ZIndex"
+                                          @bind-Value="_dialogParameters.ZIndex"
+                                          Items="_zIndexes"
+                                          ElementSize="ElementSize.Small"
+                                          Width="w-full"/>
+                        </div>
+                    </div>
+
+                    <div>
+                        <MaviCheckbox @bind-Value="_dialogParameters.CloseOnBackdropClick"
+                                      ElementSize="ElementSize.Regular"
+                                      Label="Close on Backdrop Click"/>
+                    </div>
+
+                    <div>
+                        <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                                    ElementSize="ElementSize.Regular"
+                                    Title="Display Dialog"
+                                    ButtonRole="ButtonRole.Submit"
+                                    ElementVariant="ElementVariant.Filled"
+                                    TextTransform="TextTransform.Capitalize">
+                        </MaviButton>
+                    </div>
                 </div>
-                <div>
-                    <MaviDropdown TItem="ZIndex" TValue="ZIndex"
-                                  @bind-Value="_dialogParameters.ZIndex"
-                                  Items="_zIndexes"
-                                  ElementSize="ElementSize.Small"
-                                  Width="w-full"/>
-                </div>
-            </div>
+            </EditForm>
+        </SampleExample>
+    </SampleSection>
 
-            <div>
-                <MaviCheckbox @bind-Value="_dialogParameters.CloseOnBackdropClick"
-                              ElementSize="ElementSize.Regular"
-                              Label="Close on Backdrop Click"/>
-            </div>
+    <SampleSection Title="More examples">
+        <SampleExample Title="Basic dialog" Code="@BASIC_CODE"/>
 
-            <div>
-                <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                            ElementSize="ElementSize.Regular"
-                            Title="Display Dialog"
-                            ButtonRole="ButtonRole.Submit"
-                            ElementVariant="ElementVariant.Filled"
-                            TextTransform="TextTransform.Capitalize">
-                </MaviButton>
-                        
-            </div>
-        </div>
-    </EditForm>
-</section>
-<!-- Component Parameters Documentation -->
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Component Parameters</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        All available parameters for MaviDialog component
-    </p>
+        <SampleExample Title="Custom parameters" Code="@PARAMETERS_CODE"/>
 
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">MaviDialogBaseParameters</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">MaviDialogBaseParameters</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">new()</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Object containing all dialog configuration parameters</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">DialogButtonClick</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">EventCallback&lt;DialogButtonClickEventArgs&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">-</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Event callback triggered when any dialog button is clicked</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">ChildContent</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">RenderFragment</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Content displayed in the dialog body</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+        <SampleExample Title="Close on backdrop click"
+                       Description="With `CloseOnBackdropClick`, a click outside the box closes the dialog as Escape does, and a busy dialog ignores it. The press and the release must both be outside the box, so selecting text and letting go over the backdrop keeps the dialog open. It is off by default."
+                       Code="@BACKDROP_CODE"/>
 
-<!-- MaviDialogBaseParameters Properties Documentation -->
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">MaviDialogBaseParameters Properties</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Configuration properties available in MaviDialogBaseParameters object
-    </p>
+        <SampleExample Title="Shared dialog with a callback per call"
+                       Description="Put one dialog in your layout and use it from any page. A callback passed to `Display` runs once, on the user's next button, and a later one replaces it, so each call stands alone."
+                       Code="@SHARED_CODE"/>
+    </SampleSection>
 
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Property</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Title</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Dialog title displayed in the header</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Default</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Color scheme applied to buttons and borders (Primary, Secondary, Success, Alert, Warning, Info, Dark, Light)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">ZIndex</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">ZIndex</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Forty</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Z-index of the dialog when its script can't load. An open modal dialog sits in the browser's top layer, above the whole page.</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">BackdropOpacity</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">BackdropOpacity</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Lighten</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Tint of the backdrop (the dialog's ::backdrop) that covers the page: Lighten (white at 70%), Darken (black at 30%) or None</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">ComponentRelativePosition</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">ComponentRelativePosition</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Center</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Position of the dialog in the viewport (Center, Top, Bottom, Left, Right, etc.)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">CloseOnBackdropClick</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Whether clicking the backdrop closes the dialog. The press and the release must both land on the backdrop, so a text selection dragged out of the box keeps it open.</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">DisplayConfirmButton</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Show or hide the confirm button</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">DisplayCancelButton</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Show or hide the cancel button</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">DisplayCloseButton</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Show or hide the close icon button in header</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">ConfirmButtonTitle</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">"Confirm"</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Text displayed on the confirm button</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">CancelButtonTitle</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">"Cancel"</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Text displayed on the cancel button</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">CloseButtonTitle</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">"Close"</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Tooltip text for the close icon button</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Width</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">"w-full"</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Tailwind CSS width class for dialog (e.g., "w-96", "w-1/2", "max-w-md")</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+    <SampleSection Title="Keyboard and accessibility"
+                   Description="The dialog is a native `<dialog>` opened as a modal dialog: focus moves into it, Tab stays inside, and the page behind it can't be used or scrolled. Escape acts like the close button, also when that button is hidden, and is ignored while the dialog is busy. When the dialog closes, focus returns to the control that opened it. `MaviDialogBaseParameters.Title` names the dialog for screen readers, so set it."/>
 
-<!-- Public Methods Documentation -->
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Public Methods</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Available methods for controlling the dialog programmatically
-    </p>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviDialog)" Title="MaviDialog" Descriptions="DIALOG_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MaviDialogBaseParameters)" Title="MaviDialogBaseParameters" Descriptions="PARAMETERS_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="DIALOG_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Method</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameters</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Display()</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">None</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Shows the dialog with current parameters</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Display(string title)</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">title: string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Shows the dialog and sets the title</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Display(MaviDialogBaseParameters)</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">parameters: MaviDialogBaseParameters</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Shows the dialog with new parameters object</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Display(Func&lt;DialogButtonClick, Task&gt;)</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">onButtonClick: Func&lt;DialogButtonClick, Task&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Shows the dialog and registers a per-call callback invoked when the user clicks a button. Replaces any previously registered callback (latest wins); the callback's lifetime ends as soon as the user reacts or the dialog otherwise closes. Ideal for a single shared dialog reused across pages.</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Display(string, Func&lt;DialogButtonClick, Task&gt;)</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">title: string, onButtonClick: Func&lt;DialogButtonClick, Task&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Sets the title, shows the dialog, and registers a per-call callback (latest wins)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Display(MaviDialogBaseParameters, Func&lt;DialogButtonClick, Task&gt;)</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">parameters: MaviDialogBaseParameters, onButtonClick: Func&lt;DialogButtonClick, Task&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Shows the dialog with new parameters and registers a per-call callback (latest wins)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">Hide()</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">None</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Hides the dialog; focus returns to the control that opened it</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4 font-mono text-sm")">SetBusy() / SetIdle()</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">None</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "px-6 py-4")">Shows or hides the busy spinner over the dialog's content. While busy, Escape is ignored and the dialog stays open</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+@code {
+    private const string DISPLAY_CODE = """
+        <MaviDialog @ref="_dialog" DialogButtonClick="ReactToDialogButtonClick" MaviDialogBaseParameters="_dialogParameters">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
+                ElementSize="ElementSize.Regular"
+                Title="Work for 3 seconds"
+                ButtonRole="ButtonRole.Button"
+                ElementVariant="ElementVariant.Filled"
+                OnClick="SimulateWork"/>
+            <MaviDropdown TItem="string" TValue="string"
+                Id="dialog-priority"
+                @bind-Value="_priority"
+                Items="_priorities"
+                Label="Priority"
+                ElementSize="ElementSize.Small"
+                Width="w-full"/>
+        </MaviDialog>
 
-<!-- Usage Examples -->
-<section class="space-y-4">
-    <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Usage Examples</h2>
+        @code {
+            private MaviDialog? _dialog;
+            private string _priority = "Normal";
+            private readonly IEnumerable<string> _priorities = ["Low", "Normal", "High", "Urgent"];
 
-    <div class="bg-gray-50 p-6 rounded-lg">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM mb-4">Basic Dialog</h3>
-        <pre class="bg-white p-4 rounded border overflow-x-auto"><code>&lt;MaviDialog @@ref="_dialog"&gt;
-    &lt;p&gt;Dialog content goes here&lt;/p&gt;
-&lt;/MaviDialog&gt;
+            // The form of this demo changes these.
+            private readonly MaviDialogBaseParameters _dialogParameters = new()
+            {
+                Title = "Sample Dialog",
+                Width = Tailwind.Theme.Dialog.WIDTH_SMALL_FLUID,
+                CloseOnBackdropClick = true,
+                BackdropOpacity = BackdropOpacity.Lighten
+            };
 
-@@code {
-    private MaviDialog? _dialog;
-    
-    private async Task ShowDialog()
-    {
-        await _dialog!.Display("My Dialog Title");
-    }
-}</code></pre>
-    </div>
+            // The form's submit button calls this.
+            private async Task DisplayDialog(EditContext context) => await _dialog!.Display();
 
-    <div class="bg-gray-50 p-6 rounded-lg">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM mb-4">Dialog with Custom Parameters</h3>
-        <pre class="bg-white p-4 rounded border overflow-x-auto"><code>&lt;MaviDialog @@ref="_dialog" 
+            // The dialog is busy while this runs, and closes afterwards.
+            private async Task ReactToDialogButtonClick(DialogButtonClickEventArgs args) => await Task.Delay(3000);
+
+            private async Task SimulateWork(MouseClickEventArgs args)
+            {
+                await _dialog!.SetBusy();
+                await Task.Delay(3000);
+                await _dialog.SetIdle();
+            }
+        }
+        """;
+
+    private const string BASIC_CODE = """
+        <MaviDialog @ref="_dialog">
+            <p>Dialog content goes here</p>
+        </MaviDialog>
+
+        @code {
+            private MaviDialog? _dialog;
+
+            private async Task ShowDialog() => await _dialog!.Display("My Dialog Title");
+        }
+        """;
+
+    private const string PARAMETERS_CODE = """
+        <MaviDialog @ref="_dialog"
             MaviDialogBaseParameters="_params"
-            DialogButtonClick="HandleButtonClick"&gt;
-    &lt;p&gt;Custom dialog content&lt;/p&gt;
-&lt;/MaviDialog&gt;
+            DialogButtonClick="HandleButtonClick">
+            <p>Custom dialog content</p>
+        </MaviDialog>
 
-@@code {
-    private MaviDialog? _dialog;
-    private MaviDialogBaseParameters _params = new()
+        @code {
+            private MaviDialog? _dialog;
+
+            private readonly MaviDialogBaseParameters _params = new()
+            {
+                Title = "Confirmation",
+                ThemeColorScheme = ThemeColorScheme.Primary,
+                Width = "max-w-md",
+                DisplayCancelButton = true,
+                CloseOnBackdropClick = true
+            };
+
+            private Task ShowDialog() => _dialog!.Display();
+
+            private void HandleButtonClick(DialogButtonClickEventArgs args)
+            {
+                if (args.ButtonClicked == DialogButtonClick.Confirm)
+                {
+                    // Save, delete and so on.
+                }
+            }
+        }
+        """;
+
+    private const string BACKDROP_CODE = """
+        <MaviDialog @ref="_dialog">
+            <p>Dialog content</p>
+        </MaviDialog>
+
+        @code {
+            private MaviDialog? _dialog;
+
+            private Task ShowDialog() => _dialog!.Display(new MaviDialogBaseParameters
+            {
+                Title = "Click outside to close",
+                CloseOnBackdropClick = true
+            });
+        }
+        """;
+
+    private const string SHARED_CODE = """
+        @* MainLayout.razor: one dialog, used everywhere *@
+        @inherits LayoutComponentBase
+
+        <CascadingValue Value="this" IsFixed="true">
+            @Body
+        </CascadingValue>
+
+        <MaviDialog @ref="_dialog"/>
+
+        @code {
+            private MaviDialog? _dialog;
+
+            public Task ConfirmAsync(string title, Func<DialogButtonClick, Task> onResult) =>
+                _dialog!.Display(title, onResult);
+        }
+
+        @* Any page: a new callback each time *@
+        @code {
+            [CascadingParameter]
+            private MainLayout Layout { get; set; } = default!;
+
+            private Task AskToDelete() => Layout.ConfirmAsync("Delete item?", async clicked =>
+            {
+                if (clicked == DialogButtonClick.Confirm)
+                {
+                    await DeleteItemAsync();
+                }
+                // Cancel and Close need nothing: the callback is dropped.
+            });
+
+            private Task DeleteItemAsync() => Task.CompletedTask;
+        }
+        """;
+
+    private static readonly Dictionary<string, string> DIALOG_DESCRIPTIONS = new()
     {
-        Title = "Confirmation",
-        ThemeColorScheme = ThemeColorScheme.Primary,
-        Width = "max-w-md",
-        DisplayCancelButton = true,
-        CloseOnBackdropClick = true
+        ["ChildContent"] = "The dialog's body, between the heading and the buttons.",
+        ["MaviDialogBaseParameters"] = "The dialog's settings. `Display` with a title or with parameters writes into this object.",
+        ["DialogButtonClick"] = "Runs when the user presses Confirm, Cancel or the close button. Escape and a backdrop " +
+                                "click count as the close button. The dialog is busy until it finishes, and stays open if it throws.",
+        ["Id"] = "The id of the `<dialog>` element. A unique one is generated when you don't set it.",
+        ["Class"] = "Extra CSS classes for the `<dialog>` element, which covers the screen around the box. " +
+                    "For the box, set `DialogBoxCss`.",
+        ["Style"] = "Inline CSS for the dialog's box.",
+        ["Title"] = SharedParameterDescriptions.NO_EFFECT
     };
-    
-    private async Task HandleButtonClick(DialogButtonClickEventArgs args)
+
+    private static readonly Dictionary<string, string> PARAMETERS_DESCRIPTIONS = new()
     {
-        // Handle button clicks
-        Logger?.LogInformation($"Button clicked: {args.ButtonClicked}");
-    }
-}</code></pre>
-    </div>
+        ["Title"] = "The heading, which also names the dialog for screen readers.",
+        ["ThemeColorScheme"] = "The theme color of the box's border and dividers, the buttons and the spinner.",
+        ["ZIndex"] = "The stacking order when the dialog's script can't load. An open modal dialog is above the whole page anyway.",
+        ["BackdropOpacity"] = "The tint around the box, and behind the busy spinner: `Lighten`, `Darken` or `None`.",
+        ["ComponentRelativePosition"] = "Where the box sits on the screen, such as `Center` or `TopRight`.",
+        ["ProgressSize"] = "The size of the busy spinner.",
+        ["CloseOnBackdropClick"] = "A click outside the box closes the dialog as the close button does, except while it is " +
+                                   "busy. The press and the release must both be outside the box.",
+        ["CloseOnUserAction"] = "Closes the dialog after Confirm or Cancel. With `false`, call `Hide` yourself. The close " +
+                                "button and Escape still close it.",
+        ["DisplayConfirmButton"] = "Shows the Confirm button.",
+        ["DisplayCancelButton"] = "Shows the Cancel button.",
+        ["DisplayCloseButton"] = "Shows the close button at the top. Escape closes the dialog without it too.",
+        ["HideOverflow"] = "Cuts off what reaches past the box. `Display` with parameters doesn't copy it.",
+        ["ConfirmButtonTitle"] = "The text of the Confirm button.",
+        ["CancelButtonTitle"] = "The text of the Cancel button.",
+        ["CloseButtonTitle"] = "The tooltip and accessible name of the close button.",
+        ["Width"] = "CSS classes for the box's width, such as `max-w-md`.",
+        ["BackgroundColor"] = "The background class of the box.",
+        ["DialogBoxCss"] = "Extra CSS classes for the box.",
+        ["ContainerOverrideCss"] = "CSS classes for the `<dialog>` element, in place of `fixed inset-0`. `Display` with " +
+                                   "parameters doesn't copy it."
+    };
 
-    <div class="bg-gray-50 p-6 rounded-lg">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM mb-4">Close on Backdrop Click</h3>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-4")">
-            With <code>CloseOnBackdropClick</code> a click on the backdrop closes the dialog as Escape does, and a busy
-            dialog ignores it. The press and the release must both land outside the dialog box, so selecting text and
-            letting go over the backdrop keeps the dialog open. It is off by default.
-        </p>
-        <pre class="bg-white p-4 rounded border overflow-x-auto"><code>await _dialog!.Display(new MaviDialogBaseParameters
-{
-    Title = "Click outside to close",
-    CloseOnBackdropClick = true
-});</code></pre>
-    </div>
+    private static readonly IReadOnlyList<string>[] DIALOG_METHODS =
+    [
+        ["`Task Display()`", "Opens the dialog with its current parameters. Does nothing when it is open."],
+        ["`Task Display(string title)`", "Sets `Title` in the dialog's parameters, where it stays, and opens the dialog."],
+        [
+            "`Task Display(MaviDialogBaseParameters parameters)`",
+            "Copies the parameters into the dialog's own object, except `HideOverflow` and `ContainerOverrideCss`, and " +
+            "opens the dialog."
+        ],
+        [
+            "`Task Display(Func<DialogButtonClick, Task> onButtonClick)`",
+            "Opens the dialog and runs `onButtonClick` once, on the user's next button, after `DialogButtonClick`. A later " +
+            "`Display` with a callback replaces it, and `Hide` drops it."
+        ],
+        [
+            "`Task Display(string title, Func<DialogButtonClick, Task> onButtonClick)`",
+            "Sets the title, opens the dialog and runs `onButtonClick` in the same way."
+        ],
+        [
+            "`Task Display(MaviDialogBaseParameters parameters, Func<DialogButtonClick, Task> onButtonClick)`",
+            "Copies the parameters as above, opens the dialog and runs `onButtonClick` in the same way."
+        ],
+        ["`Task Hide()`", "Closes the dialog without running `DialogButtonClick` or the callback."],
+        [
+            "`Task SetBusy()`",
+            "Shows a spinner over the body, and ignores Escape and backdrop clicks. The heading's and footer's buttons " +
+            "still work, and the busy state ends once a press on one is handled."
+        ],
+        ["`Task SetIdle()`", "Removes the spinner."]
+    ];
 
-    <div class="bg-gray-50 p-6 rounded-lg">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_MEDIUM mb-4">Shared Dialog with Per-Call Callback</h3>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-4")">
-            Place a single dialog in your app layout and reuse it from any page. Pass a callback to
-            <code>Display</code> and only that latest callback is processed. Its lifetime ends as soon as the user
-            clicks a button (or the dialog is otherwise closed), so each call is fully self-contained.
-        </p>
-        <pre class="bg-white p-4 rounded border overflow-x-auto"><code>@@* MainLayout.razor — one instance, reused everywhere *@@
-&lt;MaviDialog @@ref="_dialog" /&gt;
-
-@@code {
-    private MaviDialog? _dialog;
-
-    // Expose the shared instance (e.g. via a CascadingValue or a scoped service)
-    public Task ConfirmAsync(string title, Func&lt;DialogButtonClick, Task&gt; onResult)
-        =&gt; _dialog!.Display(title, onResult);
-}</code></pre>
-        <pre class="bg-white p-4 rounded border overflow-x-auto mt-4"><code>@@* Any page / any code path — provide a fresh callback each time *@@
-await Layout.ConfirmAsync("Delete item?", async clicked =&gt;
-{
-    if (clicked == DialogButtonClick.Confirm)
-    {
-        await DeleteItemAsync();
-    }
-    // Cancel / Close: nothing to do — the callback is discarded automatically
-});</code></pre>
-    </div>
-</section>
-</div>
-</div>
-
-@code
-{
     private readonly MaviDialogBaseParameters _dialogParameters = new()
     {
         Title = "Sample Dialog",
