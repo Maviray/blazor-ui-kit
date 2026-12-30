@@ -1,0 +1,87 @@
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
+
+/// <summary>
+///     Tests for the MaviLink component.
+/// </summary>
+public class MaviLinkTests : ComponentTestBase
+{
+    private NavigationManager Navigation => Services.GetRequiredService<NavigationManager>();
+
+    [Fact]
+    public void LinkToTheCurrentPage_IsMarkedAsActive()
+    {
+        Navigation.NavigateTo("reports");
+
+        var link = Render<MaviLink>(parameters => parameters.Add(p => p.Href, "reports")).Find("a");
+
+        link.ClassList.Should().Contain("active");
+        link.GetAttribute("aria-current").Should().Be("page");
+    }
+
+    [Fact]
+    public void LinkToAnotherPage_IsNotMarked()
+    {
+        Navigation.NavigateTo("reports");
+
+        var link = Render<MaviLink>(parameters => parameters.Add(p => p.Href, "settings")).Find("a");
+
+        link.ClassList.Should().NotContain("active");
+        link.HasAttribute("aria-current").Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(NavLinkMatch.Prefix, true)]
+    [InlineData(NavLinkMatch.All, false)]
+    public void ActiveClassAndMatch_AreUsed(NavLinkMatch match, bool active)
+    {
+        Navigation.NavigateTo("reports/monthly");
+
+        var link = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "reports")
+            .Add(p => p.ActiveClass, "is-here")
+            .Add(p => p.Match, match)).Find("a");
+
+        link.ClassList.Contains("is-here").Should().Be(active);
+        link.HasAttribute("aria-current").Should().Be(active);
+    }
+
+    [Fact]
+    public void Mark_FollowsNavigation()
+    {
+        var cut = Render<MaviLink>(parameters => parameters.Add(p => p.Href, "reports"));
+
+        Navigation.NavigateTo("reports");
+
+        cut.WaitForAssertion(() => cut.Find("a").GetAttribute("aria-current").Should().Be("page"));
+
+        Navigation.NavigateTo("settings");
+
+        cut.WaitForAssertion(() => cut.Find("a").HasAttribute("aria-current").Should().BeFalse());
+    }
+
+    [Fact]
+    public void OwnAriaCurrent_StaysOnALinkThatIsNotActive()
+    {
+        var link = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "step-2")
+            .AddUnmatched("aria-current", "step")).Find("a");
+
+        link.GetAttribute("aria-current").Should().Be("step");
+    }
+
+    [Fact]
+    public void ChildContent_FollowsTheLabel()
+    {
+        var link = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "reports")
+            .Add(p => p.Label, "Reports")
+            .AddChildContent("<em>new</em>")).Find("a");
+
+        link.TextContent.Should().ContainAll("Reports", "new");
+        link.Children.Select(child => child.LocalName).Should().Equal("span", "em");
+    }
+}

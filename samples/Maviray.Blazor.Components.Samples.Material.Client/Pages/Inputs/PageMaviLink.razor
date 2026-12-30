@@ -2,7 +2,7 @@
 @inherits SamplePageBase
 
 <SamplePage Title="MaviLink"
-            Intro="`MaviLink` is a link in a theme color, with optional icons. It renders an `a` element that goes to `Href`.">
+            Intro="`MaviLink` is a link in a theme color, with optional icons. It renders an `a` element that goes to `Href`. A link to the current page gets the `active` class and `aria-current=page`, as every example here does.">
     <SampleSection Title="Variants"
                    Description="`ElementVariant` sets how the link reacts to the pointer. No variant has a solid fill or an outline. `ElementSize` sets the text size.">
         <SampleExample Title="Outlined" Description="Padding around the text, and a line under it on hover." Code="@OUTLINED_CODE">
@@ -392,9 +392,10 @@
         ["Disabled"] = "Dims the link and keeps the pointer and the Tab key off it. Screen readers aren't told that it's disabled.",
         ["OnClick"] = "Runs on each click, and the link navigates. A `Disabled` link doesn't navigate, but `OnClick` still runs if " +
                       "something activates the link, such as a screen reader.",
-        ["ActiveClass"] = SharedParameterDescriptions.NO_EFFECT,
-        ["ChildContent"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Match"] = SharedParameterDescriptions.NO_EFFECT,
+        ["ActiveClass"] = "The class the link gets while it leads to the current page, `active` when you don't set it.",
+        ["ChildContent"] = "Content after the label.",
+        ["Match"] = "`Prefix` also marks the link on the pages below `Href`, and `All` only on `Href` itself. Use `All` for a " +
+                    "link to the home page.",
         ["AdditionalAttributes"] = "Any other HTML attributes, such as `target`, added to the link. The component's own " +
                                    "`tabindex` and `aria-disabled` replace yours."
     };

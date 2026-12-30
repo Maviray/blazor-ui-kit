@@ -105,20 +105,24 @@ icon. The group styles every button: the model's `ButtonType`, `ElementSize`,
 
 ## MaviLink
 
-A themed navigation link — inherits Blazor's `NavLink` (so active-route matching
-works) and styles it like a button/link. Every variant takes its text color
-from the role's text token (`Filled` adds button padding and a tonal hover); it
-shows the shared focus outline.
+A themed navigation link — inherits Blazor's `NavLink` and styles it like a
+button/link. A link to the current page gets `ActiveClass` and
+`aria-current="page"`. Every variant takes its text color from the role's text
+token (`Filled` adds button padding and a tonal hover); it shows the shared
+focus outline.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `Href` | `string` | `""` | Target URL. |
 | `Label` | `string?` | — | Link text. |
+| `ChildContent` | `RenderFragment?` | — | Content after the label. |
+| `ActiveClass` | `string?` | `"active"` | Class added while the link leads to the current page. |
+| `Match` | `NavLinkMatch` | `Prefix` | `All` marks the link on `Href` only; use it for a home link. |
 | `LeftIcon` / `RightIcon` | `RenderFragment?` | — | Icon slots. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color. |
 | `ElementVariant` | `ElementVariant` | `Text` (default branch) | `Filled` = button-like; `Outlined` = underlined link; `Text` = plain colored link. |
 | `ElementSize` | `ElementSize` | `Regular` | |
-| `Badge` | `string?` | — | `data-badge` value (badge decoration). |
+| `Badge` | `string?` | — | `data-badge` attribute, a styling hook only: the component draws nothing for it. |
 | `Width` | `string` | `"min-w-16"` | |
 | `Disabled` | `bool` | `false` | Prevents navigation. |
 | `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler. |

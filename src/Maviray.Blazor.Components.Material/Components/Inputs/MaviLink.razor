@@ -10,6 +10,7 @@
    class="@GetCssClass()"
    style="@Style"
    data-badge="@Badge"
+   aria-current="@GetAriaCurrent()"
    aria-disabled="@Disabled"
    tabindex="@(Disabled ? -1 : 0)"
    @onclick="HandleClick"
@@ -24,6 +25,7 @@
     {
         <span>@Label</span>
     }
+    @ChildContent
     @if (RightIcon != null)
     {
         <span class="@Tailwind.Theme.NavLink.ICON_CONTAINER">
@@ -67,6 +69,9 @@
     [Parameter]
     public string? Style { get; set; }
 
+    /// <summary>
+    ///     Put on the link as <c>data-badge</c>, a hook for the app's own styles. The component draws nothing for it.
+    /// </summary>
     [Parameter]
     public string? Badge { get; set; }
 
@@ -101,13 +106,39 @@
         }
     }
 
+    protected override void OnParametersSet()
+    {
+        // NavLink looks for the address among the unmatched attributes, where Href never lands.
+        var attributes = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, value) in AdditionalAttributes ?? new Dictionary<string, object>())
+        {
+            attributes[name] = value;
+        }
+
+        if (Href is null)
+        {
+            attributes.Remove("href");
+        }
+        else
+        {
+            attributes["href"] = Href;
+        }
+
+        AdditionalAttributes = attributes;
+
+        base.OnParametersSet();
+    }
+
+    // NavLink's CssClass holds the active class and nothing else, as "class" is taken by the Class parameter.
+    private object? GetAriaCurrent() => CssClass is not null ? "page" : AdditionalAttributes?.GetValueOrDefault("aria-current");
+
     private string GetCssClass()
     {
         var variantClass = GetVariantCssClass();
 
         var disabledClass = Disabled ? Tailwind.Theme.NavLink.DISABLED : string.Empty;
 
-        return CssManager.Combine(Tailwind.Theme.NavLink.BASE, variantClass, Width, disabledClass, Class);
+        return CssManager.Combine(Tailwind.Theme.NavLink.BASE, variantClass, Width, disabledClass, Class, CssClass);
     }
 
     private string GetVariantCssClass()
