@@ -5,7 +5,7 @@
 /// </summary>
 internal static class LibraryStylesheet
 {
-    private const string ESCAPED_CHARACTERS = ":()[]/.%#,='";
+    private const string ESCAPED_CHARACTERS = ":()[]/.%#,='*";
 
     /// <summary>The built <c>maviray.material.min.css</c>.</summary>
     public static string Minified() => Read("maviray.material.min.css");

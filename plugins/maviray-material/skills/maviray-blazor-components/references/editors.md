@@ -7,8 +7,8 @@ Namespace `Maviray.Blazor.Components.Material.Components.Editors.Wysiwyg`.
 A rich-text (WYSIWYG) HTML editor: a `contenteditable` surface plus a formatting
 toolbar. The editing behavior is backed by a JS module
 (`_content/Maviray.Blazor.Components.Material/js/maviWysiwygJsInterop.js`, lazy-
-loaded on first render) that runs the rich-text commands and returns the updated
-HTML; the component also uses the shared outside-click listener
+loaded on first render) that runs the rich-text commands and sends back the
+updated HTML; the component also uses the shared outside-click listener
 (`maviJsInterop.js`) to close its toolbar popovers. Ensure both scripts are
 available in the host.
 
@@ -31,6 +31,8 @@ available in the host.
 - Optional **Refresh**, **Save**, **Code view** (edit raw HTML), and
   **Fullscreen** buttons. While the code view is open, Save and
   `GetContentAsync()` use the HTML in it, and content set from code shows there.
+  The formatting controls work on the formatted text, so they are disabled until
+  it is left.
 
 A toolbar popover that would run past the window's right edge is shifted left to
 stay inside it.
@@ -50,15 +52,15 @@ table", and the link popover's Text and URL labels point at their inputs.
 | `Content` / `@bind-Content` | `string?` | — | The editor HTML. Two-way bindable; the model is pushed back on **blur** and after each toolbar command (not on every keystroke). |
 | `ContentChanged` | `EventCallback<string?>` | — | Change callback (enables `@bind-Content`). |
 | `Placeholder` | `string?` | — | Placeholder shown when empty. |
-| `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). Closes the code view and applies HTML typed there, as leaving it does, unless `Content` changes at the same time. |
-| `Disabled` | `bool` | `false` | Dimmed, ignores the pointer, content not editable, toolbar controls and the code view disabled, open popovers closed. |
+| `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). Closes the code view and applies HTML typed there, as leaving it does, unless `Content` changes at the same time. Leaves fullscreen. |
+| `Disabled` | `bool` | `false` | Dimmed, ignores the pointer, content not editable, toolbar controls and the code view disabled, open popovers closed. In fullscreen it stays there, and its Fullscreen button still works, so the user can leave. |
 | `MinHeight` | `string` | `"240px"` | Min height of the editing surface / code view. |
 | `ShowSaveButton` | `bool` | `false` | Show the Save toolbar button. |
 | `OnSave` | `EventCallback<string>` | — | Fires with the current HTML when Save is clicked. |
 | `ShowRefreshButton` | `bool` | `false` | Show the Refresh toolbar button. |
 | `RefreshContentProvider` | `Func<Task<string?>>?` | — | Supplies HTML when Refresh is clicked (or `RefreshAsync()` is called); result replaces the content. |
 | `ShowCodeViewButton` | `bool` | `true` | Allow toggling a raw-HTML `<textarea>` code view. |
-| `ShowFullscreenButton` | `bool` | `true` | Allow toggling fullscreen. |
+| `ShowFullscreenButton` | `bool` | `true` | Allow toggling fullscreen. Switched off in fullscreen, it leaves it. |
 | `FontFamilies` | `IEnumerable<string>?` | `WysiwygDefaults.Fonts` | Font list for the font popover. |
 | `FontSizes` | `IEnumerable<int>?` | `WysiwygDefaults.Sizes` | Sizes (px) for the size popover. |
 | `ColorPalette` | `IEnumerable<string>?` | `WysiwygDefaults.Colors` | Colors for text/highlight popovers. |
@@ -139,10 +141,13 @@ Read/write imperatively via `@ref` when you don't want to bind:
   elements; rules inside `@media` and the like are left out, and so is the sheet.
   Plain text and pasted picture files are inserted by the
   browser. If the HTML can't be cleaned (over 10 MB, or the call fails), its
-  plain text is inserted. The HTML goes to .NET as a stream, so Blazor Server's
-  message size limit doesn't apply to the paste itself; it does apply to the
-  content read back on blur and Save, so raise
-  `HubOptions.MaximumReceiveMessageSize` if users write long documents there.
+  plain text is inserted.
+- **Long documents work on Blazor Server** with the default
+  `HubOptions.MaximumReceiveMessageSize` (32 KB): the script sends the content in
+  parts below that, and .NET has all of it before it handles the user's next
+  click. The most the editor reads is 64 MB. Over that, blur and toolbar commands
+  log an error and keep the bound value, and `GetContentAsync()` and
+  `GetTextAsync()` throw `InvalidOperationException`.
 - **HTML is sanitized in both directions** with
   [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer): `Content`,
   `SetContentAsync` and refresh/code-view HTML are cleaned before they reach the

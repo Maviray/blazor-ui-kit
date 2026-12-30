@@ -1,3 +1,19 @@
+// Blazor Server closes the connection on a message over 32 KB, the default, so a text goes to .NET in parts. They are all
+// sent at once, and messages keep their order: .NET has the whole text before it handles what the user does next, such
+// as a click on the form's submit button.
+const PART_BYTES = 24 * 1024;
+
+function send(receiver, text) {
+    const bytes = new TextEncoder().encode(text);
+    let start = 0;
+
+    do {
+        const end = start + PART_BYTES;
+        receiver.invokeMethodAsync('ReceiveAsync', bytes.slice(start, end), end >= bytes.length);
+        start = end;
+    } while (start < bytes.length);
+}
+
 // Per-surface saved selection range, keyed via a WeakMap.
 const _savedRanges = new WeakMap();
 let _fullscreenOwner = null;
@@ -200,7 +216,7 @@ function insertAt(surface, job, safeHtml, text) {
         range.collapse(true);
         end = range.cloneRange();
         _savedRanges.set(surface, end.cloneRange());
-        surface._dotNetRef.invokeMethodAsync('OnEditorBlurAsync', surface.innerHTML);
+        send(surface._contentReceiver, surface.innerHTML);
     }
 
     followers.forEach((other) => { other.range = end.cloneRange(); });
@@ -262,19 +278,68 @@ function takeHtml(surface, event, data) {
     return html;
 }
 
-export function initialize(surface, dotNetRef) {
+const USER_EVENTS = ['pointerup', 'mouseup', 'click', 'keydown', 'submit'];
+
+// Runs a report once the current task is over, or before the next user event, whichever comes first. A focus change can
+// come from Blazor applying a render, such as the one that disables the editor, and WebAssembly allows no call into .NET
+// then. It can also be the start of a tap, whose click follows before any timer runs, and that click may submit the form.
+// Returns a function that cancels the report.
+function reportSoon(report) {
+    const cancel = () => {
+        clearTimeout(timer);
+        USER_EVENTS.forEach((type) => window.removeEventListener(type, run, true));
+    };
+    const run = () => {
+        cancel();
+        report();
+    };
+    const timer = setTimeout(run, 0);
+    USER_EVENTS.forEach((type) => window.addEventListener(type, run, true));
+
+    return cancel;
+}
+
+const SOURCE = '[data-mavi-wysiwyg-codearea]';
+
+// How long the user has to pause in a source that takes more than one part, so that not every key press sends it all.
+const LONG_SOURCE_PAUSE = 300;
+
+const afterPause = (report) => {
+    const timer = setTimeout(report, LONG_SOURCE_PAUSE);
+    return () => clearTimeout(timer);
+};
+
+// Has the source that is being typed reported when `wait` says so, in place of a report still waiting.
+function scheduleSource(surface, area, wait) {
+    surface._sourceReport?.cancel();
+    surface._sourceReport = { area, cancel: wait(() => reportSource(surface)) };
+}
+
+export function initialize(surface, dotNetRef, contentReceiver, sourceReceiver) {
     if (!surface || !dotNetRef) return;
     if (surface._onBlur) { dispose(surface); }
     surface._dotNetRef = dotNetRef;
+    surface._contentReceiver = contentReceiver;
+    surface._sourceReceiver = sourceReceiver;
 
     surface._onBlur = () => {
         saveSelection(surface);
 
-        // The surface also loses focus while Blazor applies a render, such as the one that disables the editor, and
-        // WebAssembly allows no call into .NET then. The HTML is read now and reported after the current task.
         const html = surface.innerHTML;
-        clearTimeout(surface._blurReport);
-        surface._blurReport = setTimeout(() => dotNetRef.invokeMethodAsync('OnEditorBlurAsync', html), 0);
+        surface._cancelReport?.();
+        surface._cancelReport = reportSoon(() => send(contentReceiver, html));
+    };
+
+    // The code view comes and goes, so its events are heard on the editor's root.
+    surface._root = surface.closest('[data-mavi-wysiwyg-root]');
+    surface._onSourceInput = ({ target }) => {
+        if (!target.matches(SOURCE)) return;
+
+        scheduleSource(surface, target, afterPause);
+        if (target.value.length <= PART_BYTES) reportSource(surface);
+    };
+    surface._onSourceLeft = ({ target }) => {
+        if (surface._sourceReport?.area === target) scheduleSource(surface, target, reportSoon);
     };
     // Stands for the content now on the surface; a paste still being sanitized when it is replaced is dropped.
     surface._content = {};
@@ -325,28 +390,51 @@ export function initialize(surface, dotNetRef) {
     surface.addEventListener('paste', surface._onPaste);
     surface.addEventListener('dragstart', surface._onDragStart);
     surface.addEventListener('drop', surface._onDrop);
+    surface._root?.addEventListener('input', surface._onSourceInput);
+    surface._root?.addEventListener('focusout', surface._onSourceLeft);
+}
+
+// Sends a source that is waiting for a pause.
+export function reportSource(surface) {
+    const report = surface?._sourceReport;
+    if (!report) return;
+
+    report.cancel();
+    delete surface._sourceReport;
+    // The code view may have been closed, or its text replaced, meanwhile.
+    if (report.area.isConnected) send(surface._sourceReceiver, report.area.value);
 }
 
 // NOTE for callers: toolbar controls that call exec()/format*()/insert*()/set*Color()
 // MUST call preventDefault() on their mousedown, so clicking a button does not move
 // focus out of the editable surface and collapse the selection before the command
 // runs. In Blazor, add @onmousedown:preventDefault to each toolbar button.
-export function exec(surface, command, value) {
+//
+// Each of them sends the surface's HTML to the receiver it is given.
+function run(surface, receiver, command, value) {
     restoreSelection(surface);
     document.execCommand(command, false, value ?? null);
+    finish(surface, receiver);
+}
+
+function finish(surface, receiver) {
     saveSelection(surface);
-    return surface.innerHTML;
+    send(receiver, surface.innerHTML);
 }
 
-export function formatBlock(surface, tag) {
-    return exec(surface, 'formatBlock', '<' + tag + '>');
+export function exec(surface, command, receiver) {
+    run(surface, receiver, command);
 }
 
-export function setFontName(surface, name) {
-    return exec(surface, 'fontName', name);
+export function formatBlock(surface, tag, receiver) {
+    run(surface, receiver, 'formatBlock', '<' + tag + '>');
 }
 
-export function setFontSize(surface, size) {
+export function setFontName(surface, name, receiver) {
+    run(surface, receiver, 'fontName', name);
+}
+
+export function setFontSize(surface, size, receiver) {
     // execCommand('fontSize') only accepts the legacy 1-7 scale, so mark the
     // selection with size 7 (styleWithCSS off guarantees a <font size="7">
     // element), then rewrite those to the exact CSS size the caller asked for.
@@ -357,25 +445,24 @@ export function setFontSize(surface, size) {
         el.removeAttribute('size');
         el.style.fontSize = size;
     });
-    saveSelection(surface);
-    return surface.innerHTML;
+    finish(surface, receiver);
 }
 
-export function setForeColor(surface, color) {
-    return exec(surface, 'foreColor', color);
+export function setForeColor(surface, color, receiver) {
+    run(surface, receiver, 'foreColor', color);
 }
 
-export function setBackColor(surface, color) {
+export function setBackColor(surface, color, receiver) {
     // styleWithCSS makes hiliteColor produce inline style spans reliably.
     document.execCommand('styleWithCSS', false, true);
     try {
-        return exec(surface, 'hiliteColor', color);
+        run(surface, receiver, 'hiliteColor', color);
     } finally {
         document.execCommand('styleWithCSS', false, false);
     }
 }
 
-export function insertLink(surface, url, text) {
+export function insertLink(surface, url, text, receiver) {
     restoreSelection(surface);
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) {
@@ -395,15 +482,14 @@ export function insertLink(surface, url, text) {
         if (range) { range.insertNode(anchor); }
         else { surface.appendChild(anchor); }
     }
-    saveSelection(surface);
-    return surface.innerHTML;
+    finish(surface, receiver);
 }
 
-export function insertImage(surface, dataUrl) {
-    return exec(surface, 'insertImage', dataUrl);
+export function insertImage(surface, dataUrl, receiver) {
+    run(surface, receiver, 'insertImage', dataUrl);
 }
 
-export function insertTable(surface, rows, cols) {
+export function insertTable(surface, rows, cols, receiver) {
     rows = Math.max(1, Math.min(50, rows | 0));
     cols = Math.max(1, Math.min(50, cols | 0));
     let html = '<table style="border-collapse:collapse;width:100%">';
@@ -415,7 +501,7 @@ export function insertTable(surface, rows, cols) {
         html += '</tr>';
     }
     html += '</table><p>&#8203;</p>';
-    return exec(surface, 'insertHTML', html);
+    run(surface, receiver, 'insertHTML', html);
 }
 
 // Shifts an open toolbar popover left by what runs past the window's right edge, never past its left edge.
@@ -433,19 +519,19 @@ export function keepPopoverInWindow(surface) {
 }
 
 // Waits for pastes still being sanitized, so that a Save made right after one includes it.
-export async function getHtml(surface) {
+export async function getHtml(surface, receiver) {
     await surface?._inserts;
-    return surface ? surface.innerHTML : '';
+    send(receiver, surface ? surface.innerHTML : '');
 }
 
-export function getText(surface) {
-    return surface ? surface.innerText : '';
+export function getText(surface, receiver) {
+    send(receiver, surface ? surface.innerText : '');
 }
 
 export function setHtml(surface, html) {
     if (surface) {
         // A report still waiting holds the HTML this replaces, and would bring it back.
-        clearTimeout(surface._blurReport);
+        surface._cancelReport?.();
         surface._content = {};
         surface.innerHTML = html ?? '';
         _savedRanges.delete(surface);
@@ -474,6 +560,8 @@ export function dispose(surface) {
     surface.removeEventListener('paste', surface._onPaste);
     surface.removeEventListener('dragstart', surface._onDragStart);
     surface.removeEventListener('drop', surface._onDrop);
+    surface._root?.removeEventListener('input', surface._onSourceInput);
+    surface._root?.removeEventListener('focusout', surface._onSourceLeft);
     delete surface._onBlur;
     delete surface._onKeyUp;
     delete surface._onMouseUp;
@@ -481,10 +569,17 @@ export function dispose(surface) {
     delete surface._onDragStart;
     delete surface._onDrop;
     delete surface._content;
-    clearTimeout(surface._blurReport);
-    delete surface._blurReport;
+    surface._cancelReport?.();
+    delete surface._cancelReport;
+    surface._sourceReport?.cancel();
+    delete surface._sourceReport;
+    delete surface._onSourceInput;
+    delete surface._onSourceLeft;
+    delete surface._root;
     _savedRanges.delete(surface);
     delete surface._dotNetRef;
+    delete surface._contentReceiver;
+    delete surface._sourceReceiver;
     if (_fullscreenOwner === surface) {
         _fullscreenOwner = null;
         document.body.style.overflow = '';

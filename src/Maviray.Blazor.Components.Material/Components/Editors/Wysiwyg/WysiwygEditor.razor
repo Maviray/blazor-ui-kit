@@ -9,9 +9,10 @@
          role="toolbar"
          aria-label="Editor toolbar"
          hidden="@ReadOnly">
-        @* A disabled fieldset takes every control of the toolbar and its popovers out of the tab order and tells
-           screen readers they are unavailable. "contents" leaves the toolbar's layout to the element around it. *@
-        <fieldset class="contents" disabled="@Disabled">
+        @* A disabled fieldset takes the toolbar's controls and their popovers out of the tab order and tells
+           screen readers they are unavailable. "contents" leaves the toolbar's layout to the element around it.
+           The formatting controls have one of their own: they work on the surface, which the code view hides. *@
+        <fieldset class="contents @(_codeView ? "*:opacity-40 *:pointer-events-none" : "")" disabled="@(!CanFormat)">
             <div class="relative pr-1">
                 <button type="button" class="@ToolbarButtonCss()" title="Style"
                         data-mavi-popover-toggle="style" @onmousedown:preventDefault="true" @onclick='() => TogglePopover("style")'>
@@ -211,6 +212,8 @@
                     </div>
                 }
             </div>
+        </fieldset>
+        <fieldset class="contents" disabled="@Disabled">
             @if (ShowRefreshButton)
             {
                 <button type="button"
@@ -238,23 +241,25 @@
                     @((MarkupString)WysiwygIcons.Code)
                 </button>
             }
-            @if (ShowFullscreenButton)
-            {
-                <button type="button" class="@ToolbarButtonCss()" title="Fullscreen"
-                        data-mavi-wysiwyg-fullscreen @onclick="ToggleFullscreenAsync">
-                    @((MarkupString)WysiwygIcons.Fullscreen)
-                </button>
-            }
         </fieldset>
+        @* Outside the fieldset, because it still works while a disabled editor is in fullscreen. *@
+        @if (ShowFullscreenButton)
+        {
+            <button type="button" class="@ToolbarButtonCss() @(Disabled && _fullscreen ? "pointer-events-auto" : "")" title="Fullscreen"
+                    disabled="@(Disabled && !_fullscreen)"
+                    data-mavi-wysiwyg-fullscreen @onclick="ToggleFullscreen">
+                @((MarkupString)WysiwygIcons.Fullscreen)
+            </button>
+        }
     </div>
 
     @if (_codeView)
     {
-        <textarea class="w-full border border-(--theme-light-six) focus:border-(--theme-light-six) focus:ring-0 bg-(--theme-dark-nine) p-4 font-mono text-sm text-(--theme-light-two)"
+        <textarea @key="_codeAreaKey"
+                  class="w-full border border-(--theme-light-six) focus:border-(--theme-light-six) focus:ring-0 bg-(--theme-dark-nine) p-4 font-mono text-sm text-(--theme-light-two)"
                   style="min-height:@MinHeight"
-                  value="@_codeHtml"
+                  value="@_appliedCodeHtml"
                   disabled="@Disabled"
-                  @oninput="e => _codeHtml = e.Value?.ToString() ?? string.Empty"
                   data-mavi-wysiwyg-codearea></textarea>
     }
     <div @ref="_surfaceRef"
