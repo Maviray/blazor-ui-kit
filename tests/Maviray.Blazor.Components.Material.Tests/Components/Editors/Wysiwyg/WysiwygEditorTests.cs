@@ -815,4 +815,101 @@ public class WysiwygEditorTests : ComponentTestBase
 
         cut.FindAll("[data-mavi-wysiwyg-codearea]").Should().BeEmpty();
     }
+
+    // While the code view is open, the HTML source in it is the editor's content.
+
+    private string? CodeAreaValue(IRenderedComponent<WysiwygEditor> cut) =>
+        cut.Find("[data-mavi-wysiwyg-codearea]").GetAttribute("value");
+
+    [Fact]
+    public async Task CodeView_Save_SavesTheEditedHtml_Sanitized()
+    {
+        JSInterop.Setup<string>("getHtml", _ => true).SetResult(STORED_HTML);
+        string? saved = null;
+        var changes = new List<string?>();
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.Content, STORED_HTML)
+            .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, changes.Add))
+            .Add(x => x.ShowSaveButton, true)
+            .Add(x => x.OnSave, EventCallback.Factory.Create<string>(this, v => saved = v)));
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p>edited</p><script>alert(1)</script>");
+
+        await cut.Find("[data-mavi-wysiwyg-save]").ClickAsync(new());
+
+        saved.Should().Be("<p>edited</p>");
+        changes.Should().Equal("<p>edited</p>");
+        CodeAreaValue(cut).Should().Be("<p>edited</p>");
+        JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>edited</p>");
+    }
+
+    [Fact]
+    public async Task CodeView_GetContentAsync_ReturnsTheEditedHtml_Sanitized()
+    {
+        var changes = new List<string?>();
+        var cut = await RenderWithEditedCodeView(changes);
+        cut.Find("[data-mavi-wysiwyg-codearea]").Input("<p onclick=\"alert(1)\">typed</p>");
+        string? html = null;
+
+        await cut.InvokeAsync(async () => html = await cut.Instance.GetContentAsync());
+
+        html.Should().Be("<p>typed</p>");
+        changes.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CodeView_ContentSetFromCode_ShowsInTheSource_AndSurvivesLeavingIt(bool throughParameter)
+    {
+        var changes = new List<string?>();
+        var cut = await RenderWithEditedCodeView(changes);
+
+        if (throughParameter)
+        {
+            cut.Render(p => p.Add(x => x.Content, "<p>from code</p>"));
+        }
+        else
+        {
+            await cut.InvokeAsync(() => cut.Instance.SetContentAsync("<p>from code</p>"));
+        }
+
+        CodeAreaValue(cut).Should().Be("<p>from code</p>");
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>from code</p>");
+        changes.Should().NotContain("<p>edited</p>");
+    }
+
+    // What code put in the source is already applied, so switching ReadOnly on afterwards raises nothing more.
+    [Fact]
+    public async Task CodeView_ReadOnly_AfterContentSetFromCode_RaisesNothingMore()
+    {
+        var changes = new List<string?>();
+        var cut = await RenderWithEditedCodeView(changes);
+        await cut.InvokeAsync(() => cut.Instance.SetContentAsync("<p>from code</p>"));
+
+        var writes = JSInterop.Invocations["setHtml"].Count;
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+
+        changes.Should().Equal("<p>from code</p>");
+        JSInterop.Invocations["setHtml"].Should().HaveCount(writes);
+    }
+
+    [Fact]
+    public async Task CodeView_ReadOnly_AfterTheAppChangesContent_RaisesNothing()
+    {
+        var changes = new List<string?>();
+        var cut = await RenderWithEditedCodeView(changes);
+        cut.Render(p => p.Add(x => x.Content, "<p>from the app</p>"));
+
+        var writes = JSInterop.Invocations["setHtml"].Count;
+
+        cut.Render(p => p.Add(x => x.ReadOnly, true));
+
+        changes.Should().BeEmpty();
+        JSInterop.Invocations["setHtml"].Should().HaveCount(writes);
+    }
 }

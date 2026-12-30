@@ -29,7 +29,8 @@ available in the host.
   `data:` URL** (no upload endpoint), subject to `MaxImageBytes`.
 - **Table**: grid picker (up to 8×8) inserts a table.
 - Optional **Refresh**, **Save**, **Code view** (edit raw HTML), and
-  **Fullscreen** buttons.
+  **Fullscreen** buttons. While the code view is open, Save and
+  `GetContentAsync()` use the HTML in it, and content set from code shows there.
 
 A toolbar popover that would run past the window's right edge is shifted left to
 stay inside it.
@@ -76,7 +77,7 @@ Block styles are `WysiwygBlockStyle.All` (Normal, Heading 1–6, Quote, Code).
 
 | Method | Purpose |
 |--------|---------|
-| `Task<string> GetContentAsync()` | Current HTML of the surface, sanitized. While the editor starts, the editor's own HTML: the sanitized `Content`, or what `SetContentAsync` or a later parent change set. |
+| `Task<string> GetContentAsync()` | Current HTML of the surface, or of the code view while it is open, sanitized. While the editor starts, the editor's own HTML: the sanitized `Content`, or what `SetContentAsync` or a later parent change set. |
 | `Task<string> GetTextAsync()` | Current plain text (no markup). |
 | `Task SetContentAsync(string? html)` | Sanitize the HTML, replace the content and raise `ContentChanged`. |
 | `Task ClearAsync()` | Clear all content. |

@@ -256,7 +256,7 @@
 
     private static readonly IReadOnlyList<IReadOnlyList<string>> EDITOR_METHODS =
     [
-        ["`Task<string> GetContentAsync()`", "Returns the editor's HTML, sanitized."],
+        ["`Task<string> GetContentAsync()`", "Returns the editor's HTML, sanitized. While the code view is open, that is the HTML in it."],
         ["`Task<string> GetTextAsync()`", "Returns the content as plain text, or an empty string before the editor has started."],
         ["`Task SetContentAsync(string? html)`", "Replaces the content with this HTML, sanitized, and raises `ContentChanged` when it differs."],
         ["`Task ClearAsync()`", "Empties the editor."],

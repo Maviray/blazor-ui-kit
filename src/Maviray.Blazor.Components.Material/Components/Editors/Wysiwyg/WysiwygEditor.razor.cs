@@ -168,6 +168,10 @@ public partial class WysiwygEditor : IAsyncDisposable
 
         _html = Sanitize(Content);
 
+        // An open code view shows the new content, so leaving it doesn't bring the old source back.
+        _codeHtml = _html ?? string.Empty;
+        _appliedCodeHtml = _codeHtml;
+
         // Before start-up completes, the start-up loop writes _html.
         if (_jsModule is not null)
         {
@@ -301,9 +305,11 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     #region Public API
 
-    /// <summary>Returns the editor's current HTML, sanitized.</summary>
+    /// <summary>Returns the editor's current HTML, sanitized. While the code view is open, that is the HTML in it.</summary>
     public async Task<string> GetContentAsync()
     {
+        // The surface gets the source only when the code view is left.
+        if (_codeView) return Sanitize(_codeHtml) ?? string.Empty;
         if (_jsModule is null) return _html ?? string.Empty;
         return Sanitize(await _jsModule.InvokeAsync<string>("getHtml", _surfaceRef)) ?? string.Empty;
     }
@@ -318,6 +324,14 @@ public partial class WysiwygEditor : IAsyncDisposable
     public async Task SetContentAsync(string? html)
     {
         var safeHtml = Sanitize(html) ?? string.Empty;
+        _codeHtml = safeHtml;
+        _appliedCodeHtml = safeHtml;
+
+        // A call from code renders nothing by itself, and the source on screen is part of this component's render.
+        if (_codeView)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
 
         if (_jsModule is not null)
         {
@@ -409,6 +423,12 @@ public partial class WysiwygEditor : IAsyncDisposable
     private async Task HandleSaveClickAsync()
     {
         if (!IsInteractive) return;
+
+        // Saving applies what the code view holds, so the surface and the source show what was saved.
+        if (_codeView)
+        {
+            await SetContentAsync(_codeHtml);
+        }
 
         var html = await GetContentAsync();
         await RaiseContentChangedAsync(html);
