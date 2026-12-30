@@ -28,7 +28,7 @@
         {
             <span class="@GetLabelTextClasses()">
                 @Label
-                @if (Required)
+                @if (Required && !Disabled && !Readonly)
                 {
                     <span class="text-(--theme-alert-text) ml-0.5" aria-hidden="true">*</span>
                 }

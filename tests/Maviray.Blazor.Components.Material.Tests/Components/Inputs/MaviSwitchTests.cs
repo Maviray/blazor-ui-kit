@@ -263,6 +263,22 @@ public class MaviSwitchTests : ComponentTestBase
         RenderSwitch().Find("input").GetAttribute("aria-required").Should().Be("false");
     }
 
+    // The mark asks for input, so it shows only while input can be given, as on the text fields.
+    [Theory]
+    [InlineData(false, false, 1)]
+    [InlineData(true, false, 0)]
+    [InlineData(false, true, 0)]
+    public void RequiredMark_ShowsOnlyWhileTheValueCanBeChanged(bool disabled, bool readOnly, int marks)
+    {
+        var cut = RenderSwitch(p => p
+            .Add(x => x.Label, "Notify me")
+            .Add(x => x.Required, true)
+            .Add(x => x.Disabled, disabled)
+            .Add(x => x.Readonly, readOnly));
+
+        cut.FindAll("label span[aria-hidden=true]").Should().HaveCount(marks);
+    }
+
     // InputBase needs a ValueExpression, which @bind-Value supplies in an app.
     private IRenderedComponent<MaviSwitch> RenderSwitch(Action<ComponentParameterCollectionBuilder<MaviSwitch>>? configure = null)
     {
