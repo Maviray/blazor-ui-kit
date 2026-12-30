@@ -262,6 +262,27 @@ function takeHtml(surface, event, data) {
     return html;
 }
 
+const USER_EVENTS = ['pointerup', 'mouseup', 'click', 'keydown', 'submit'];
+
+// Runs a report once the current task is over, or before the next user event, whichever comes first. A focus change can
+// come from Blazor applying a render, such as the one that disables the editor, and WebAssembly allows no call into .NET
+// then. It can also be the start of a tap, whose click follows before any timer runs, and that click may submit the form.
+// Returns a function that cancels the report.
+function reportSoon(report) {
+    const cancel = () => {
+        clearTimeout(timer);
+        USER_EVENTS.forEach((type) => window.removeEventListener(type, run, true));
+    };
+    const run = () => {
+        cancel();
+        report();
+    };
+    const timer = setTimeout(run, 0);
+    USER_EVENTS.forEach((type) => window.addEventListener(type, run, true));
+
+    return cancel;
+}
+
 export function initialize(surface, dotNetRef) {
     if (!surface || !dotNetRef) return;
     if (surface._onBlur) { dispose(surface); }
@@ -270,11 +291,9 @@ export function initialize(surface, dotNetRef) {
     surface._onBlur = () => {
         saveSelection(surface);
 
-        // The surface also loses focus while Blazor applies a render, such as the one that disables the editor, and
-        // WebAssembly allows no call into .NET then. The HTML is read now and reported after the current task.
         const html = surface.innerHTML;
-        clearTimeout(surface._blurReport);
-        surface._blurReport = setTimeout(() => dotNetRef.invokeMethodAsync('OnEditorBlurAsync', html), 0);
+        surface._cancelReport?.();
+        surface._cancelReport = reportSoon(() => dotNetRef.invokeMethodAsync('OnEditorBlurAsync', html));
     };
     // Stands for the content now on the surface; a paste still being sanitized when it is replaced is dropped.
     surface._content = {};
@@ -445,7 +464,7 @@ export function getText(surface) {
 export function setHtml(surface, html) {
     if (surface) {
         // A report still waiting holds the HTML this replaces, and would bring it back.
-        clearTimeout(surface._blurReport);
+        surface._cancelReport?.();
         surface._content = {};
         surface.innerHTML = html ?? '';
         _savedRanges.delete(surface);
@@ -481,8 +500,8 @@ export function dispose(surface) {
     delete surface._onDragStart;
     delete surface._onDrop;
     delete surface._content;
-    clearTimeout(surface._blurReport);
-    delete surface._blurReport;
+    surface._cancelReport?.();
+    delete surface._cancelReport;
     _savedRanges.delete(surface);
     delete surface._dotNetRef;
     if (_fullscreenOwner === surface) {
