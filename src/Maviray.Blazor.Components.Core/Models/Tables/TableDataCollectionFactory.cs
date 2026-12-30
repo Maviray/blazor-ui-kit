@@ -100,7 +100,7 @@ public class TableDataCollectionFactory
 
         if (type == typeof(bool) || type == typeof(bool?))
         {
-            return (bool)raw ? attr.BoolPositive : attr.BoolNegative;
+            return attr.BoolText((bool)raw);
         }
 
         if (type == typeof(DateTime) || type == typeof(DateTime?))

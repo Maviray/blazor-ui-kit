@@ -26,31 +26,12 @@ public class TableColumnAttribute : Attribute
     /// <summary>Whether an alignment was set, which tells an unset column from a centred one.</summary>
     public bool IsHorizontalTextAlignmentSet => _horizontalTextAlignment.HasValue;
 
-    public string BoolPositive
-    {
-        get
-        {
-            if (string.IsNullOrEmpty(_boolPositive))
-            {
-                _boolPositive = string.Empty;
-            }
+    public string BoolPositive => _boolPositive ?? string.Empty;
 
-            return _boolPositive;
-        }
-    }
+    public string BoolNegative => _boolNegative ?? string.Empty;
 
-    public string BoolNegative
-    {
-        get
-        {
-            if (string.IsNullOrEmpty(_boolNegative))
-            {
-                _boolNegative = string.Empty;
-            }
-
-            return _boolNegative;
-        }
-    }
+    // The text of a bool cell: the label given for the value, which may be empty, or "True" and "False" without one.
+    internal string BoolText(bool value) => (value ? _boolPositive : _boolNegative) ?? value.ToString();
 
     public TableColumnAttribute(int sequence)
     {

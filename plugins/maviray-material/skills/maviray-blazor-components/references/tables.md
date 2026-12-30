@@ -124,7 +124,7 @@ Func<Task<TableDataCollection>> fetch = () =>
 `FromDataSource<T>(IEnumerable<T>)` reflects over `[TableColumn]` properties,
 orders columns by `Sequence`, derives titles from `[Display]` (else the property
 name), infers each column's `TableColumnDataType`, and formats values
-(bool → positive/negative labels, DateTime → `DatTimeFormat`, enums →
+(bool → positive/negative labels, or `True`/`False` without them, DateTime → `DatTimeFormat`, enums →
 `[Display]` name). `ContextMenu` on each item becomes that row's actions. It
 keeps working in trimmed Blazor WebAssembly builds: the row type's public
 properties are preserved for the reflection, as long as you call it with the
@@ -138,7 +138,7 @@ concrete row type.
 | `IsNavigational` | `bool` | `false` | Marks a link/navigation column: its cells are semibold with a pointer cursor. |
 | `DatTimeFormat` | `string` | `"dd.MM.yyyy"` | Date/time format. |
 | `HorizontalTextAlignment` | `HorizontalPosition` | not set | Alignment of the column's title and cells. Without one, `MaviInMemoryTable` leaves the column at the left and `MaviCssGridTable` centres it. |
-| `boolPositive` / `boolNegative` | `string` | `""` | Text for `true`/`false` bool cells. |
+| `boolPositive` / `boolNegative` | `string` | not set | Text for `true`/`false` bool cells; without them the cells read `True`/`False`. An empty string leaves the cell blank. |
 
 `TableDataCollectionFactory.ExportToCsv(collection)` returns a CSV string of the
 visible columns/rows (properly escaped).
