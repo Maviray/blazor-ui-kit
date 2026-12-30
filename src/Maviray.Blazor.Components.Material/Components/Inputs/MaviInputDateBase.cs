@@ -6,6 +6,7 @@ using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Extensions;
 using Maviray.Blazor.Components.Material.Components.Interop;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
@@ -60,6 +61,9 @@ public abstract class MaviInputDateBase<TValue,
     ///     The calendar button takes the end icon's place unless the app sets its own end icon.
     /// </summary>
     private protected bool ShowsCalendarButton => UseCalendarPicker && string.IsNullOrEmpty(EndIcon);
+
+    // Without the calendar button, a click in the field or Alt+Down opens the calendar.
+    private bool OpensFromField => CanOpenCalendar && !ShowsCalendarButton;
 
     /// <summary>
     ///     Classes for the calendar button, styled as disabled when the calendar cannot open.
@@ -274,7 +278,19 @@ public abstract class MaviInputDateBase<TValue,
         {
             _isCalendarOpen = false;
         }
-        else if (CanOpenCalendar && !ShowsCalendarButton)
+        else if (OpensFromField)
+        {
+            _isCalendarOpen = true;
+        }
+    }
+
+    // Unset where the key does nothing, because each key press would be a call to the server in Blazor Server.
+    private protected EventCallback<KeyboardEventArgs> InputKeyDownCallback =>
+        OpensFromField ? EventCallback.Factory.Create<KeyboardEventArgs>(this, HandleInputKeyDown) : default;
+
+    private void HandleInputKeyDown(KeyboardEventArgs args)
+    {
+        if (OpensFromField && args is { Key: "ArrowDown", AltKey: true })
         {
             _isCalendarOpen = true;
         }

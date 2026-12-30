@@ -92,9 +92,11 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     /// <summary>
     ///     The click handler of the end icon button, bound to this field so the field renders again afterwards.
+    ///     While the spinner shows, the button is still there and does nothing.
     /// </summary>
     internal EventCallback<MouseEventArgs> EndIconClickCallback =>
-        _endIconClickCallback ??= EventCallback.Factory.Create<MouseEventArgs>(this, HandleEndIconClick);
+        _endIconClickCallback ??= EventCallback.Factory.Create<MouseEventArgs>(this,
+            args => IsEndIconBusy ? Task.CompletedTask : HandleEndIconClick(args));
 
     /// <summary>
     ///     Whether the error text shows: the field has validation messages and <see cref="ShowErrorText" /> is on.
@@ -921,7 +923,12 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     internal virtual bool HasStartIcon => !string.IsNullOrEmpty(StartIcon);
 
     /// <summary>
-    ///     Whether the end icon shows a spinner instead of its button.
+    ///     Whether Tab reaches the end icon button.
+    /// </summary>
+    internal virtual bool EndIconIsTabStop => true;
+
+    /// <summary>
+    ///     Whether a spinner shows in the end icon's place.
     /// </summary>
     internal virtual bool IsEndIconBusy => IsEndIconLoading;
 
@@ -1028,18 +1035,19 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
             ? $"cursor-not-allowed {DISABLED_TEXT}"
             : $"cursor-pointer hover:bg-(--theme-default-two) active:bg-(--theme-default-three) {GetAccentTextColor()}";
 
-        var buttonSize = ElementSize switch
-        {
-            ElementSize.Small => "w-6 h-6",
-            ElementSize.Large => "w-8 h-8",
-            _ => "w-7 h-7"
-        };
-
-        return $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] transition-colors duration-200 z-10 flex items-center justify-center rounded-full {state} {buttonSize}";
+        return $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] transition-colors duration-200 z-10 flex items-center justify-center rounded-full {state} {GetEndButtonSize()}";
     }
 
+    // As large as the button, so the spinner sits in its middle.
     protected internal virtual string GetEndIconLoadingClass() =>
-        $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] z-10 flex items-center justify-center pointer-events-none {GetAccentTextColor()}";
+        $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] z-10 flex items-center justify-center pointer-events-none {GetAccentTextColor()} {GetEndButtonSize()}";
+
+    private string GetEndButtonSize() => ElementSize switch
+    {
+        ElementSize.Small => "w-6 h-6",
+        ElementSize.Large => "w-8 h-8",
+        _ => "w-7 h-7"
+    };
 
     /// <summary>
     ///     Text color for the field's label-colored parts: the error color with an error, the role's color

@@ -444,8 +444,8 @@
         "The arrows move a day or a week, Home and End go to the start and end of the week, and Page Up and Page Down move a month, with Shift a year. Enter or Space picks the day.",
         "Escape closes the calendar. After a pick, Escape or OK, focus returns to the calendar button, or to the field when there is none.",
         "The calendar is a dialog named \"Choose date\", and Tab stays inside it while it is open.",
-        "With your own `EndIcon` there is no calendar button: only a click in the field opens the calendar, so keyboard users type the date.",
-        "Tab skips the clear button and the end icon. To empty a field from the keyboard, delete its text."
+        "With your own `EndIcon` there is no calendar button: Tab reaches your icon's button in its place, and Alt+Down in the field opens the calendar, as a click there does.",
+        "Tab skips the clear button. To empty a field from the keyboard, delete its text."
     ];
 
     private static readonly Dictionary<string, string> INPUT_DATE_DESCRIPTIONS = new()
@@ -466,8 +466,8 @@
             "typed text is read.",
         ["FormatCulture"] = "The culture that formats and reads the date and names the calendar's days and months, the current " +
             "culture when unset. Dates are in the Gregorian calendar.",
-        ["UseCalendarPicker"] = "Adds a calendar button that opens a date picker. With your own `EndIcon`, a click in the field opens " +
-            "it instead. When `false` there is no calendar.",
+        ["UseCalendarPicker"] = "Adds a calendar button that opens a date picker. With your own `EndIcon`, a click in the field or Alt+Down " +
+            "opens it instead. When `false` there is no calendar.",
         ["EndIcon"] = "Icon font classes for a clickable icon at the end of the field, in place of the calendar button.",
         ["HelperText"] = "A hint shown below the input while it shows no error message. Without one, an editable field shows " +
             "the format to type.",

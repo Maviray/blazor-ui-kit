@@ -269,12 +269,29 @@
         // Opening puts the chosen day, or today, in the tab order and focuses it.
         if (IsOpen && !_isOpen)
         {
-            _focusedDate = Clamp(Value?.Date ?? Today);
-            _focusDayAfterRender = true;
-            _focusDayWithoutScroll = true;
+            FocusDayAfterRender(Value);
         }
 
         _isOpen = IsOpen;
+    }
+
+    /// <summary>
+    ///     Moves the open calendar to a day, or to today without one, and focuses it as an opening does.
+    /// </summary>
+    internal void FocusDay(DateTime? day)
+    {
+        if (!_isOpen)
+            return;
+
+        FocusDayAfterRender(day);
+        StateHasChanged();
+    }
+
+    private void FocusDayAfterRender(DateTime? day)
+    {
+        _focusedDate = Clamp(day?.Date ?? Today);
+        _focusDayAfterRender = true;
+        _focusDayWithoutScroll = true;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

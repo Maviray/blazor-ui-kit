@@ -8,7 +8,11 @@ base surface documented in `SKILL.md` (`Label`, `HelperText`, `DisplayHelperText
 `ButtonLabel`, `ShowErrorText`, `InferFromModelAttributes`, `Immediate`, `Class`,
 `Style`, `Title`, `Id`), the `SetError`/`ClearError` methods, and `@bind-Value` +
 `EditForm` validation. Only the **component-specific** additions are listed below.
-The keys each widget handles are in `SKILL.md` ("Keyboard behavior").
+The keys each widget handles are in `SKILL.md` ("Keyboard behavior"). The end
+icon's button is in the tab order, so the keyboard reaches a password toggle or
+your `OnEndIconClick` action; `MaviAutoComplete`'s is only while you set
+`OnEndIconClick`. While an async action runs, a spinner shows in the icon's place
+and the button ignores further clicks but keeps the focus.
 
 **When the bound value updates.** Text, number, date and textarea inputs update
 `@bind-Value` when the user commits the value: when they leave the field, or
@@ -337,7 +341,7 @@ in the field with its error after blur; the model keeps its last valid value.
 Parses many common date formats (the culture's short format first); shows a calendar button
 ("Choose date", in the tab order, with `aria-expanded`) that toggles the picker. A click in the
 field is for typing and closes an open calendar; only a field whose own `EndIcon` replaces the
-calendar button opens it on a click. Because the calendar is modal and takes focus, a mouse
+calendar button opens it on a click, or with Alt+Down from the keyboard. Because the calendar is modal and takes focus, a mouse
 user then types in such a field after Escape or a second click in the field. On a `Disabled`
 or `Readonly` field the button is disabled and the calendar does not open (a field that turns
 locked closes it). When the calendar closes itself, focus goes back to the calendar button (or
