@@ -504,8 +504,8 @@
                 [TableColumn(6, "dd.MM.yyyy")]
                 public DateTime? Updated { get; set; }
 
-                // The actions of the item's row. FromDataSource leaves their RowId and RowGuid empty,
-                // so set here whatever your handler needs to find the item.
+                // The actions of the item's row. FromDataSource gives each row its own copy, with the item's Id as
+                // RowId and its Guid as RowGuid where you set none.
                 public IEnumerable<MaviTableRowContextMenuItem> ContextMenu { get; set; } = [];
             }
 
@@ -533,7 +533,7 @@
         ["Parameters"] = "The table's settings and texts. Without it, the defaults of `TableParameters` apply.",
         ["OnMainContextMenuClick"] = "Runs with the item chosen in the table's menu.",
         ["OnRowClick"] = "Runs with the row and column of a clicked cell, and makes each cell a button. `Row.DataItemId` is your item's `Id`; `Row.Id` only numbers the rows.",
-        ["OnRowContextMenuClick"] = "Runs with the action chosen on a row. It is the object from your item's `ContextMenu`.",
+        ["OnRowContextMenuClick"] = "Runs with the action chosen on a row. From `FromDataSource` it is the row's copy of an action of your item's `ContextMenu`, whose `RowId` and `RowGuid` name the item.",
         ["NoDataContent"] = "Content shown while there are no rows, also after filtering, instead of `NoDataAvailableTitle`.",
         ["Id"] = "The id of the `table` element. A unique one is generated when you don't set it.",
         ["Class"] = "Extra CSS classes for the `table` element.",

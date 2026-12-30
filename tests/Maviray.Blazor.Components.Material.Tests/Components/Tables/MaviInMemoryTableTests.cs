@@ -128,6 +128,8 @@ public class MaviInMemoryTableTests : ComponentTestBase
 
         chosen.Should().NotBeNull();
         chosen!.Key.Should().Be("delete");
+        chosen.RowId.Should().Be(2, "the second row's action names the second item");
+        chosen.RowGuid.Should().Be("item-2");
         cut.FindAll("tbody [role=menu]").Should().BeEmpty();
     }
 
@@ -498,7 +500,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
         Render<MaviInMemoryTable>(p =>
         {
             p.Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource(
-                Enumerable.Range(1, 25).Select(i => new Item { Name = $"Item {i:00}" }).ToList())));
+                Enumerable.Range(1, 25).Select(i => new Item { Id = i, Guid = $"item-{i}", Name = $"Item {i:00}" }).ToList())));
             configure?.Invoke(p);
         });
 

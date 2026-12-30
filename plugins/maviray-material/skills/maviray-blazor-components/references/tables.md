@@ -176,7 +176,10 @@ item can be focused but does nothing.
 - **Per-row** (`MaviTableRowContextMenuItem`): `RowId`, `RowGuid`, `Id`, `Guid`,
   `Key`, `Title`, `Icon`, `Disabled`, plus `ElementVariant`, `ThemeColorScheme`,
   `ElementSize` (used when displayed as icons). Set on each row item's
-  `ContextMenu`; clicks raise `OnRowContextMenuClick`.
+  `ContextMenu`; clicks raise `OnRowContextMenuClick`. `FromDataSource` gives
+  each row a copy of the actions, with the item's `Id` as `RowId` and its `Guid`
+  as `RowGuid` where the app set none, so one action instance can serve every
+  row. In a manually built collection they are what you set.
 
 ## Full example
 

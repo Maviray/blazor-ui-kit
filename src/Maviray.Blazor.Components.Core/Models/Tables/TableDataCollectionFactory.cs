@@ -80,7 +80,7 @@ public class TableDataCollectionFactory
                 DataItemId = item.Id,
                 DataItemGuid = item.Guid,
                 Cells = cells,
-                ContextActions = item.ContextMenu.ToList()
+                ContextActions = item.ContextMenu.Select(action => action.CopyForRow(item.Id, item.Guid)).ToList()
             });
         }
 
