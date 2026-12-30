@@ -117,13 +117,14 @@
             attributes[name] = value;
         }
 
-        if (Href is null)
+        // As a prefix, an empty address would mark the link on every page.
+        if (string.IsNullOrEmpty(Href) && Match != NavLinkMatch.All)
         {
             attributes.Remove("href");
         }
         else
         {
-            attributes["href"] = Href;
+            attributes["href"] = Href ?? "";
         }
 
         AdditionalAttributes = attributes;

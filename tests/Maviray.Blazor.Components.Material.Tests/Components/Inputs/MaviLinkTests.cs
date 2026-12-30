@@ -50,6 +50,21 @@ public class MaviLinkTests : ComponentTestBase
         link.HasAttribute("aria-current").Should().Be(active);
     }
 
+    // An empty address is the start of every page, and also what a link with only an OnClick has.
+    [Theory]
+    [InlineData(NavLinkMatch.Prefix, "reports", false)]
+    [InlineData(NavLinkMatch.Prefix, "", false)]
+    [InlineData(NavLinkMatch.All, "reports", false)]
+    [InlineData(NavLinkMatch.All, "", true)]
+    public void EmptyHref_IsTheCurrentPage_OnlyWhenItIsMatchedWhole(NavLinkMatch match, string page, bool active)
+    {
+        Navigation.NavigateTo(page);
+
+        var link = Render<MaviLink>(parameters => parameters.Add(p => p.Match, match)).Find("a");
+
+        link.HasAttribute("aria-current").Should().Be(active);
+    }
+
     [Fact]
     public void Mark_FollowsNavigation()
     {

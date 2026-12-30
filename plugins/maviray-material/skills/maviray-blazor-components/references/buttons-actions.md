@@ -119,7 +119,7 @@ focus outline.
 | `Label` | `string?` | — | Link text. |
 | `ChildContent` | `RenderFragment?` | — | Content after the label. |
 | `ActiveClass` | `string?` | `"active"` | Class added while the link leads to the current page. |
-| `Match` | `NavLinkMatch` | `Prefix` | `All` marks the link on `Href` only; use it for a home link. |
+| `Match` | `NavLinkMatch` | `Prefix` | `All` marks the link on `Href` only; use it for a home link. With `Prefix`, `/` marks it on every page and an empty `Href` on none. |
 | `LeftIcon` / `RightIcon` | `RenderFragment?` | — | Icon slots. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color. |
 | `ElementVariant` | `ElementVariant` | `Text` (default branch) | `Filled` = button-like; `Outlined` = underlined link; `Text` = plain colored link. |
