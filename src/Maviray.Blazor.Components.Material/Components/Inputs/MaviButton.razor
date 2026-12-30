@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviButtonBase
 
-<button id="@Id" class="@GetButtonClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" role="@Role" title="@Title" @attributes="AdditionalAttributes">
+<button id="@Id" class="@GetButtonClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" title="@Title" @attributes="AdditionalAttributes">
     @if (IsLoading && ShowSpinner)
     {
         <div class="flex gap-1 items-center justify-center">

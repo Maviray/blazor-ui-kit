@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviButtonBase
 
-<button id="@Id" class="@GetClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" role="@Role" title="@Title" @attributes="AdditionalAttributes">
+<button id="@Id" class="@GetClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" title="@Title" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrEmpty(Icon))
     {
         @* Flex lets the icon font's ::before glyph size the box; as a plain block it sits on the text baseline, above center *@

@@ -23,7 +23,7 @@ hover.
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled, Outlined, Text`. |
 | `ElementSize` | `ElementSize` | `Regular` | `Small, Regular, Large`. |
 | `TextTransform` | `TextTransform` | `Normal` | Casing (`Normal, UpperCase, LowerCase, Capitalize`). `Normal` shows the label as typed. |
-| `ButtonRole` | `ButtonRole` | `Button` | `Button, Submit, Reset` → HTML `type`/`role`. |
+| `ButtonRole` | `ButtonRole` | `Button` | `Button, Submit, Reset` → HTML `type`. |
 | `Disabled` | `bool` | `false` | |
 | `StartIcon` / `EndIcon` | `string?` | — | Icon CSS classes flanking the label. The icons are hidden from screen readers: with no `Title`, set `aria-label`. |
 | `ShowSpinner` | `bool` | `false` | Show a spinner while the async `OnClick` runs. |
