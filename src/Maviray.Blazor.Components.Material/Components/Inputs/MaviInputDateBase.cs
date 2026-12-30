@@ -6,6 +6,7 @@ using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Extensions;
 using Maviray.Blazor.Components.Material.Components.Interop;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
@@ -60,6 +61,9 @@ public abstract class MaviInputDateBase<TValue,
     ///     The calendar button takes the end icon's place unless the app sets its own end icon.
     /// </summary>
     private protected bool ShowsCalendarButton => UseCalendarPicker && string.IsNullOrEmpty(EndIcon);
+
+    // Without the calendar button, a click in the field or Alt+Down opens the calendar.
+    private bool OpensFromField => CanOpenCalendar && !ShowsCalendarButton;
 
     /// <summary>
     ///     Classes for the calendar button, styled as disabled when the calendar cannot open.
@@ -130,6 +134,8 @@ public abstract class MaviInputDateBase<TValue,
     #region Attribute Inference
 
     // Inferred from the model property's attributes. Parameters always win, and the component never writes them.
+    // Inferred limits only bound the calendar: a typed date outside them is left to the attribute's own validation,
+    // which has the app's message.
     protected DateTime? InferredMin;
     protected DateTime? InferredMax;
     protected DateInputType? InferredDateInputType;
@@ -146,8 +152,8 @@ public abstract class MaviInputDateBase<TValue,
     {
         var range = propertyInfo.GetCustomAttribute<RangeAttribute>();
 
-        InferredMin = range?.Minimum as DateTime?;
-        InferredMax = range?.Maximum as DateTime?;
+        InferredMin = range is null ? null : ToRangeLimit(range, range.Minimum);
+        InferredMax = range is null ? null : ToRangeLimit(range, range.Maximum);
 
         InferredDateInputType = propertyInfo.GetCustomAttribute<DataTypeAttribute>()?.DataType switch
         {
@@ -156,6 +162,18 @@ public abstract class MaviInputDateBase<TValue,
             DataType.Time => DateInputType.Time,
             _ => DateInputType.Date
         };
+    }
+
+    // For typeof(DateTime) the attribute holds the limits as the text it was given, and converts them only when it
+    // validates; they are read here the way it reads them then. No other constructor yields a date.
+    private static DateTime? ToRangeLimit(RangeAttribute range, object limit)
+    {
+        var culture = range.ParseLimitsInInvariantCulture ? CultureInfo.InvariantCulture : CultureInfo.CurrentCulture;
+
+        return range.OperandType == typeof(DateTime) && limit is string text
+               && DateTime.TryParse(text, culture, DateTimeStyles.None, out var date)
+            ? date
+            : null;
     }
 
     #endregion
@@ -169,13 +187,18 @@ public abstract class MaviInputDateBase<TValue,
     public DateInputType DateInputType { get; set; } = DateInputType.Date;
 
     /// <summary>
-    ///     Minimum allowed date value.
+    ///     The first day allowed: the calendar offers no earlier one, and an earlier typed date is rejected with an
+    ///     error. Compared by day, so the time of day is ignored; a typed month or week is accepted when any of its days
+    ///     is allowed. When unset, the calendar takes the minimum of a <see cref="RangeAttribute" /> on the model
+    ///     property, which then checks typed dates itself.
     /// </summary>
     [Parameter]
     public DateTime? Min { get; set; }
 
     /// <summary>
-    ///     Maximum allowed date value.
+    ///     The last day allowed: the calendar offers no later one, and a later typed date is rejected with an
+    ///     error. Compared by day, so the time of day is ignored. When unset, the calendar takes the maximum of a
+    ///     <see cref="RangeAttribute" /> on the model property, which then checks typed dates itself.
     /// </summary>
     [Parameter]
     public DateTime? Max { get; set; }
@@ -255,7 +278,19 @@ public abstract class MaviInputDateBase<TValue,
         {
             _isCalendarOpen = false;
         }
-        else if (CanOpenCalendar && !ShowsCalendarButton)
+        else if (OpensFromField)
+        {
+            _isCalendarOpen = true;
+        }
+    }
+
+    // Unset where the key does nothing, because each key press would be a call to the server in Blazor Server.
+    private protected EventCallback<KeyboardEventArgs> InputKeyDownCallback =>
+        OpensFromField ? EventCallback.Factory.Create<KeyboardEventArgs>(this, HandleInputKeyDown) : default;
+
+    private void HandleInputKeyDown(KeyboardEventArgs args)
+    {
+        if (OpensFromField && args is { Key: "ArrowDown", AltKey: true })
         {
             _isCalendarOpen = true;
         }
@@ -303,7 +338,6 @@ public abstract class MaviInputDateBase<TValue,
             DateInputType.DateTime => "g", // Short date/time pattern
             DateInputType.Time => "t", // Short time pattern
             DateInputType.Month => "Y", // Year month pattern
-            DateInputType.Week => "yyyy-'W'ww",
             _ => "d"
         };
     }
@@ -382,11 +416,7 @@ public abstract class MaviInputDateBase<TValue,
                 "yyyy/MM",
                 "Y" // Culture year month
             ],
-            DateInputType.Week =>
-            [
-                "yyyy-'W'ww", // ISO week format
-                "yyyy-Www"
-            ],
+            DateInputType.Week => [], // A week number has no format string; see IsoWeekFormat
             _ => ["d"]
         };
     }

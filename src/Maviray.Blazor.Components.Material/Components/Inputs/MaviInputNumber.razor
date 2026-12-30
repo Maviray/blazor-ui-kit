@@ -7,14 +7,16 @@
 @typeparam TValue
 @inherits MaviMaterialInputBase<TValue>
 
-<div class="@Width">
+<div class="@CssManager.Combine(Width, Class)">
     <MaviFieldShell Field="this">
-        <input value="@DisplayValue"
+        @* The type comes before the value: a number input drops text with a separator, as a mask writes it on blur. *@
+        <input @ref="_inputRef"
+               type="@InputType"
+               @bind:get="DisplayValue"
+               @bind:set="HandleTextCommit"
                placeholder=" "
-               @onchange="HandleChange"
                @onfocus="OnFocus"
                @onblur="OnBlur"
-               type="@InputType"
                inputmode="@InputMode"
                id="@Id"
                min="@MinAttribute"
@@ -44,6 +46,14 @@
 
     private string? _rawInputValue;
     private string? _plainFormat;
+
+    // An integer field's script reports text the number input cannot read; without it such text counts as empty.
+    private readonly BadInputState _badInput = new();
+    private ElementReference _inputRef;
+    private DotNetObjectReference<BadInputState>? _badInputRef;
+    private NumberInputScript? _script;
+    private bool _watchTried;
+    private bool _disposed;
 
     // Immediate: the value bound before the current edit, restored when the typed text can't be bound.
     private bool _isTyping;
@@ -109,6 +119,18 @@
     [Parameter]
     public bool AllowScientificNotation { get; set; }
 
+    [Inject]
+    private IJSRuntime JsRuntime { get; set; } = default!;
+
+    private NumberInputScript Script => _script ??= new(JsRuntime, LogScriptFailure);
+
+    // Only unreadable text is rejected with nothing to show for it in .NET: the browser holds it.
+    private bool HoldsUnreadableText => InputRejected && Strategy.IsInteger && _rawInputValue is "";
+
+    // Immediate: unreadable text typed and not yet committed. Until the change event, which may come after the blur,
+    // the field renders what it rendered before the text turned unreadable.
+    private bool AwaitsRejection => _isTyping && _badInput.IsBad;
+
     private NumericValueStrategy<TValue> Strategy => StrategyForType!;
 
     private decimal? EffectiveMin => Min ?? _inferredMin;
@@ -122,10 +144,11 @@
     // A native number input only accepts and sends invariant numbers ("-1.5"), whatever the page culture.
     private CultureInfo InputValueCulture => UsesNumberInput ? CultureInfo.InvariantCulture : DisplayCulture;
 
-    // Integers use a native number input unless a mask must show its formatting; fractions always use text.
+    // Integers use a native number input unless a mask must show its formatting; fractions always use text. A masked
+    // field stays a number input while it holds rejected text, which a text input would not show.
     private bool UsesNumberInput =>
         Strategy.IsInteger &&
-        (string.IsNullOrWhiteSpace(FormatMask) || (HasNumericMask && IsFocused && !ShowFormattedWhileFocused));
+        (string.IsNullOrWhiteSpace(FormatMask) || (HasNumericMask && (HoldsUnreadableText || AwaitsRejection || (IsFocused && !ShowFormattedWhileFocused))));
 
     private bool HasNumericMask =>
         !string.IsNullOrEmpty(FormatMask) && char.ToUpperInvariant(FormatMask[0]) is 'N' or 'D' or 'G' or 'F';
@@ -146,13 +169,17 @@
     private string? StepAttribute => EffectiveStep?.ToString(CultureInfo.InvariantCulture);
 
     private string DisplayValue =>
-        InputRejected
+        InputRejected || AwaitsRejection
             ? _rawInputValue ?? string.Empty
             : IsFocused && !ShowFormattedWhileFocused
                 ? _rawInputValue ?? FormatPlain(CurrentValue, null) ?? string.Empty
                 : FormatValueAsString(CurrentValue) ?? string.Empty;
 
-    private string FieldName => string.IsNullOrEmpty(EffectiveLabel) ? FieldIdentifier.FieldName : EffectiveLabel;
+    // What the messages call the field.
+    private string FieldName =>
+        !string.IsNullOrEmpty(DisplayName) ? DisplayName
+        : !string.IsNullOrEmpty(EffectiveLabel) ? EffectiveLabel
+        : FieldIdentifier.FieldName;
 
     protected override bool HasValue => CurrentValue is not null || !string.IsNullOrWhiteSpace(_rawInputValue);
 
@@ -215,7 +242,7 @@
         if (!Strategy.TryParse(text, NumericValueConverter.StylesFor(Strategy.IsInteger, allowExponent), culture, out var parsed))
         {
             validationErrorMessage = Strategy.IsInteger
-                ? $"The {FieldName} field must be a valid integer."
+                ? InvalidIntegerMessage
                 : $"The {FieldName} field must be a valid decimal number.";
             return false;
         }
@@ -284,7 +311,14 @@
             return Task.CompletedTask;
         }
 
-        _rawInputValue = e.Value?.ToString();
+        var text = e.Value?.ToString();
+        var unreadable = IsUnreadable(text);
+
+        // Unreadable text is only in the browser, and rendering another value would write over it.
+        if (!unreadable)
+        {
+            _rawInputValue = text;
+        }
 
         if (!_isTyping)
         {
@@ -294,7 +328,10 @@
 
         // Follow the typing without validating; validation waits for the commit. Text that can't be bound
         // (unparsable or out of range) puts back the value from before the edit, never a partial one.
-        SetValueWhileTyping(TryParseValueFromString(_rawInputValue, out var parsedValue, out _) ? parsedValue : _valueBeforeTyping);
+        var bound = !unreadable && TryParseValueFromString(text, out var parsedValue, out _)
+            ? parsedValue
+            : _valueBeforeTyping;
+        SetValueWhileTyping(bound);
         RememberValue();
 
         return Task.CompletedTask;
@@ -310,7 +347,10 @@
 
         _rawInputValue = e.Value?.ToString();
 
-        if (TryParseValueFromString(_rawInputValue, out var parsedValue, out var message))
+        TValue? parsedValue = default;
+        var message = IsUnreadable(_rawInputValue) ? InvalidIntegerMessage : null;
+
+        if (message is null && TryParseValueFromString(_rawInputValue, out parsedValue, out message))
         {
             var hadRejection = ClearRejection();
             CommitValue(parsedValue);
@@ -336,16 +376,60 @@
         return Task.CompletedTask;
     }
 
+    private string InvalidIntegerMessage => $"The {FieldName} field must be a valid integer.";
+
+    // A number input sends "" both for an empty field and for text it cannot read.
+    private bool IsUnreadable(string? text) => Strategy.IsInteger && text is "" && _badInput.IsBad;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        // Attached when the field is first focused: only a user's typing can leave unreadable text.
+        if (_watchTried || _disposed || !IsFocused || !Strategy.IsInteger)
+        {
+            return;
+        }
+
+        _watchTried = true;
+        _badInputRef = DotNetObjectReference.Create(_badInput);
+
+        // Without the script unreadable text binds as an empty field; the failure is logged.
+        await Script.TryRunAsync(module =>
+            _disposed ? ValueTask.CompletedTask : module.InvokeVoidAsync("watchBadInput", _inputRef, _badInputRef));
+    }
+
+    private void LogScriptFailure(JSException ex) =>
+        Logger?.LogWarning(ex, "The script of number input {Id} failed; text the browser cannot read counts as an empty field", Id);
+
+    protected override async ValueTask DisposeAsyncCore()
+    {
+        _disposed = true;
+
+        if (_script is not null)
+        {
+            // The listeners are on the input and go with it.
+            await _script.DisposeAsync(_ => ValueTask.CompletedTask);
+        }
+
+        _badInputRef?.Dispose();
+
+        await base.DisposeAsyncCore();
+    }
+
+    // Bound with @bind, which tells Blazor that the change event altered the input's text. Blazor then writes the
+    // display value back even when it renders the same as before, as when 1,250 is retyped as 1250.
+    private Task HandleTextCommit(string? text) => HandleChange(new ChangeEventArgs { Value = text });
+
     protected override void OnBlur()
     {
         // Leaving the field shows the formatted value instead of what was typed, unless the field
         // rejected it: then the text the error is about stays.
-        if (!InputRejected)
+        if (!InputRejected && !AwaitsRejection)
         {
             _rawInputValue = null;
+            _isTyping = false;
         }
-
-        _isTyping = false;
 
         base.OnBlur();
     }
@@ -355,6 +439,12 @@
         if (!InputRejected)
         {
             return;
+        }
+
+        // Rendering an empty value over an empty value writes nothing, so the script empties the unreadable text.
+        if (HoldsUnreadableText && _script is not null)
+        {
+            _ = _script.TryRunAsync(module => module.InvokeVoidAsync("clearBadInput", _inputRef));
         }
 
         _rawInputValue = null;

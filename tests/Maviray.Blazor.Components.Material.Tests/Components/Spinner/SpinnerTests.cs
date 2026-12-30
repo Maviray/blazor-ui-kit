@@ -75,6 +75,33 @@ public class SpinnerTests : ComponentTestBase
         Root(RenderSpinner(spinner, ("Scale", 0.6))).GetAttribute("style").Should().Contain("transform: scale(0.6)");
     }
 
+    // As on the other spinners, Scale replaces the size ElementSize gives, and 1 is the large drawing.
+    [Fact]
+    public void Equalizer_Scale_ReplacesTheElementSize_AndShrinksTheBars()
+    {
+        using var _ = new CultureScope("de-DE", "de-DE");
+
+        var cut = RenderSpinner(typeof(MaviSpinnerEqualizer), ("Scale", 0.5), ("ElementSize", ElementSize.Small), ("Label", "Loading data"));
+        var bars = cut.FindAll("[data-mavi-motion=essential]");
+
+        bars[3].GetAttribute("style").Should().Contain("width: 2px").And.Contain("height: 12px");
+        bars[0].GetAttribute("style").Should().Contain("height: 6.6px");
+        bars[0].ParentElement!.GetAttribute("style").Should().Contain("gap: 3px");
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(2.0)]
+    public void Equalizer_WithoutAUsableScale_IsSizedByElementSize(double scale)
+    {
+        var cut = RenderSpinner(typeof(MaviSpinnerEqualizer), ("Scale", scale), ("ElementSize", ElementSize.Small));
+        var bars = cut.FindAll("[data-mavi-motion=essential]");
+
+        bars[3].GetAttribute("style").Should().Contain("height: 12px");
+        bars[3].GetAttribute("style").Should().NotContain("width");
+        (bars[3].ParentElement!.GetAttribute("style") ?? string.Empty).Should().NotContain("gap");
+    }
+
     [Theory]
     [MemberData(nameof(ScaledSpinners))]
     public void ScaledSpinner_WritesItsScaleInvariantly(Type spinner)

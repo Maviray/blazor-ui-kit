@@ -12,9 +12,9 @@ followed by the count, which is visible text.
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `Icon` | `string?` | — | Main icon CSS class (your own icon font). |
-| `Text` | `string?` | — | Count pill text, top-right: 12px semibold on a pill at least 20px high. |
+| `Text` | `string?` | — | Count pill text, at the icon's top right corner: semibold, 12px on a pill 20px high (10px on 16px at `Small`). The pill takes its own width, so a longer text makes the badge wider. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | The pill's fill and on colors. |
-| `ElementSize` | `ElementSize` | `Regular` | Icon size. |
+| `ElementSize` | `ElementSize` | `Regular` | Icon size; `Small` also draws a smaller pill. |
 | `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler; makes the badge a button. |
 | `Title` | `string?` | — | Accessible name (visually hidden). Set it whenever the icon alone carries meaning. |
 | `Class`, `Style`, `Id` | | | As base. |
@@ -40,15 +40,14 @@ and border.
 | `ElementSize` | `ElementSize` | `Regular` | Small/Regular/Large. |
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled` or `Outlined` (Text renders without colors). |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color. |
-| `CssClass` | `string?` | — | **Extra classes** — note this component uses `CssClass`, not `Class`. |
+| `CssClass` | `string?` | — | Extra classes, added before those in `Class`. |
+| `Class`, `Style`, `Id` | | | As base, on the chip. |
+| `Title` | `string?` | `Text` | The chip's tooltip. |
 
 ```razor
 <MaviChip Text="Active" ThemeColorScheme="ThemeColorScheme.Success"
           StartIcon="lni lni-check-circle-1" />
 ```
-
-> Gotcha: `MaviChip` exposes `CssClass` for extra utilities (the base `Class`
-> parameter exists but isn't applied to the chip markup).
 
 ---
 

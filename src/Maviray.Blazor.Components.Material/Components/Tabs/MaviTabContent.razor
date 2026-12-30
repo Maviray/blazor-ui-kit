@@ -1,4 +1,6 @@
 ﻿@inherits MaviComponentBase
+@implements IDisposable
+@using Maviray.Blazor.Components.Core.EventArgs
 
 <div id="@PanelId" role="tabpanel" aria-labelledby="@LabelledBy" class="@GetContainerCss()" style="@Style">
     @ChildContent
@@ -9,18 +11,57 @@
     [Parameter]
     public string? BoundToTabId { get; set; }
 
+    /// <summary>
+    ///     The context of the nav bar whose tab the panel belongs to. The panel follows its selected tab by itself.
+    /// </summary>
     [Parameter]
     public MaviTabContext? Context { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; init; }
 
+    private MaviTabContext? _followedContext;
+
     private bool Visible => Context?.SelectedTabId == BoundToTabId;
 
-    // The same id the tab's aria-controls names. Until the nav bar's context is known there is nothing to agree on.
-    private string? PanelId => Context is null ? Id : Context.PanelId(BoundToTabId);
+    // The same id the tab's aria-controls names. Until a nav bar has the context there is nothing to agree on.
+    private string? PanelId => Context?.NavBarId is null ? Id : Context.PanelId(BoundToTabId);
 
-    private string? LabelledBy => Context?.TabDomId(BoundToTabId);
+    private string? LabelledBy => Context?.NavBarId is null ? null : Context.TabDomId(BoundToTabId);
 
     private string? GetContainerCss() => Visible ? Class : "hidden";
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        // Once per context: OnParametersSet runs on every parent re-render.
+        if (ReferenceEquals(Context, _followedContext))
+            return;
+
+        Unfollow();
+        _followedContext = Context;
+
+        if (_followedContext is not null)
+        {
+            _followedContext.OnTabClicked += HandleTabClicked;
+            _followedContext.Changed += HandleContextChanged;
+        }
+    }
+
+    private void Unfollow()
+    {
+        if (_followedContext is not null)
+        {
+            _followedContext.OnTabClicked -= HandleTabClicked;
+            _followedContext.Changed -= HandleContextChanged;
+            _followedContext = null;
+        }
+    }
+
+    private void HandleTabClicked(object? sender, TabClickEventArgs args) => HandleContextChanged();
+
+    private void HandleContextChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Unfollow();
 }

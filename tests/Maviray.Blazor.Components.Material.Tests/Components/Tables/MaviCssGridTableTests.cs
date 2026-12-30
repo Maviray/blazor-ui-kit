@@ -179,6 +179,43 @@ public class MaviCssGridTableTests : ComponentTestBase
     }
 
     [Fact]
+    public void OwnTexts_ReplaceTheEnglishOnes()
+    {
+        var cut = Render<MaviCssGridTable>(p => p
+            .Add(x => x.Parameters, new TableParameters
+            {
+                EnableFilters = true,
+                RowCountFormat = "{2} Zeilen, {0} bis {1}",
+                FilterLabelFormat = "{0} filtern",
+                PaginationLabel = "Seiten"
+            })
+            .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Contact { Name = "Ada" }]))));
+
+        cut.Find("[id^=pagination-] nav").GetAttribute("aria-label").Should().Be("Seiten");
+        cut.Find("[id^=pagination-] nav").PreviousElementSibling!.TextContent.Trim().Should().Be("1 Zeilen, 1 bis 1");
+        cut.FindAll("input[type=text]").Select(f => f.GetAttribute("aria-label")).Should().Equal("Name filtern", "Home city filtern");
+    }
+
+    [Theory]
+    [InlineData("Lädt", "Lädt")]
+    [InlineData(null, "Loading")]
+    public void TheLoadingSpinner_IsNamedByTheParameters(string? label, string expected)
+    {
+        var loading = new TaskCompletionSource<TableDataCollection>();
+        var parameters = new TableParameters();
+        if (label != null)
+        {
+            parameters.LoadingLabel = label;
+        }
+
+        var cut = Render<MaviCssGridTable>(p => p
+            .Add(x => x.Parameters, parameters)
+            .Add(x => x.FetchData, () => loading.Task));
+
+        cut.Find("[role=progressbar]").GetAttribute("aria-label").Should().Be(expected);
+    }
+
+    [Fact]
     public void Table_PassesPaginationTexts()
     {
         var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters
@@ -343,6 +380,18 @@ public class MaviCssGridTableTests : ComponentTestBase
         cut.Find("[id^=pagination-]").ClassList.Should().Contain("-mt-px", "its top line covers the last row's bottom line instead of doubling it");
     }
 
+    // The table hides what overflows it, so a footer that can't get narrower would cut off the last pager buttons.
+    [Fact]
+    public void Footer_WrapsInANarrowTable()
+    {
+        var cut = RenderGrid();
+
+        var row = cut.Find("[id^=pagination-] > div");
+        row.ClassList.Should().Contain("flex-wrap");
+        row.ClassList.Should().NotContain(c => c.StartsWith("min-w-"));
+        cut.Find("[id^=pagination-] nav").ParentElement!.ClassList.Should().Contain("flex-wrap", "a long row count moves above the pager");
+    }
+
     [Fact]
     public void Filters_LineSeparatesTitlesFromFilters()
     {
@@ -412,6 +461,50 @@ public class MaviCssGridTableTests : ComponentTestBase
             p.Add(x => x.FetchData, Load);
             configure(p);
         });
+
+    [Theory]
+    [InlineData(10, "10,25,50,100")]
+    [InlineData(50, "10,25,50,100")]
+    [InlineData(5, "5,10,25,50,100")]
+    [InlineData(20, "10,20,25,50,100")]
+    [InlineData(500, "10,25,50,100,500")]
+    [InlineData(0, "10,25,50,100")]
+    [InlineData(-1, "10,25,50,100")]
+    public void PageSizeList_ShowsTheCollectionsPageSize(int pageSize, string options)
+    {
+        var cut = Render<MaviCssGridTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+
+        PageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(options.Split(','));
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(pageSize > 0 ? $"{pageSize}" : "10");
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(20)]
+    public async Task PageSizeList_FollowsTheNewCollectionAfterRefresh(int pageSize)
+    {
+        var cut = Render<MaviCssGridTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+        cut.Find("select[id^=select-row-number]").Change("25");
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal("25");
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal($"{pageSize}");
+    }
+
+    private static Task<TableDataCollection> LoadWithPageSize(int pageSize)
+    {
+        var collection = TableDataCollectionFactory.FromDataSource(
+            Enumerable.Range(1, 60).Select(i => new Item { Name = $"Item {i:00}" }).ToList());
+        collection.PageSize = pageSize;
+        return Task.FromResult(collection);
+    }
+
+    private static IEnumerable<string?> PageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        options.Select(option => option.GetAttribute("value"));
+
+    private static IEnumerable<string?> SelectedPageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        PageSizes(options.Where(option => option.HasAttribute("selected")).ToList());
 
     private static AngleSharp.Dom.IElement Button(IRenderedComponent<MaviCssGridTable> cut, string label) =>
         cut.Find($"nav[aria-label=Pagination] button[aria-label='{label}']");

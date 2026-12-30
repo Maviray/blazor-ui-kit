@@ -167,6 +167,12 @@
     }
 
     /// <summary>
+    ///     Shows the alert with its current <c>Title</c> and <c>Text</c> parameters, in its configured
+    ///     <see cref="ThemeColorScheme" /> and <see cref="ElementVariant" />.
+    /// </summary>
+    public Task Display() => Display(Title, Text);
+
+    /// <summary>
     ///     Shows the alert with this title and text, in its configured <see cref="ThemeColorScheme" /> and
     ///     <see cref="ElementVariant" />, whatever an earlier four-argument <c>Display</c> showed.
     /// </summary>

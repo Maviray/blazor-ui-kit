@@ -253,6 +253,39 @@ public class MaviDrawerTests : ComponentTestBase
         cut.Find("dialog").HasAttribute("blazor:onclose").Should().BeTrue();
     }
 
+    // Inert, the content takes no focus, keys, clicks or screen reader while the drawer is busy.
+    [Fact]
+    public async Task Content_IsInert_OnlyWhileBusy()
+    {
+        var cut = RenderDrawer();
+        await cut.InvokeAsync(() => cut.Instance.Display());
+        var paragraph = () => cut.Find("p");
+        paragraph().Closest("[inert]").Should().BeNull();
+
+        cut.Render(p => p.Add(x => x.Busy, true));
+
+        paragraph().Closest("[inert]").Should().NotBeNull();
+        cut.Find("[role=progressbar]").Closest("[inert]").Should().BeNull("the spinner stays readable");
+
+        cut.Render(p => p.Add(x => x.Busy, false));
+
+        paragraph().Closest("[inert]").Should().BeNull();
+    }
+
+    // The script gives the focus back when the content stops being inert, and must not while the drawer closes.
+    [Fact]
+    public async Task HiddenDrawer_MarksItsContentClosed()
+    {
+        var cut = RenderDrawer();
+        var content = () => cut.Find("p").ParentElement!;
+        await cut.InvokeAsync(() => cut.Instance.Display());
+        content().GetAttribute("data-mavi-content").Should().Be("open");
+
+        await cut.InvokeAsync(() => cut.Instance.Hide());
+
+        content().GetAttribute("data-mavi-content").Should().Be("closed");
+    }
+
     private IRenderedComponent<MaviDrawer> RenderDrawer() =>
         Render<MaviDrawer>(p => p
             .Add(x => x.Id, "drw")

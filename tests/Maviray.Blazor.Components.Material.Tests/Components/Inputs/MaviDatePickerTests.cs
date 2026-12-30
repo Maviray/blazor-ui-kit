@@ -490,6 +490,51 @@ public class MaviDatePickerTests : ComponentTestBase
         ShouldReferTo(LastFocus(), cut.Find("input"));
     }
 
+    // The keyboard's way to what a click in such a field does.
+    [Fact]
+    public void AppEndIcon_AltDownOpensTheCalendar()
+    {
+        var cut = RenderDateInput(p => p.Add(x => x.EndIcon, "lni lni-close"));
+
+        cut.Find("input").KeyDown(new KeyboardEventArgs { Key = "ArrowDown" });
+        IsOpen(cut).Should().BeFalse("Down alone moves the caret");
+
+        cut.Find("input").KeyDown(new KeyboardEventArgs { Key = "ArrowDown", AltKey = true });
+        IsOpen(cut).Should().BeTrue();
+
+        Day(cut, SELECTED).KeyDown(Key.Escape);
+        ShouldReferTo(LastFocus(), cut.Find("input"));
+    }
+
+    // The browser reports typed text when the field loses focus, and here it loses it to the calendar that just opened.
+    [Fact]
+    public void AppEndIcon_DateTypedBeforeOpening_IsTheDayTheCalendarFocuses()
+    {
+        var cut = RenderDateInput(p => p.Add(x => x.EndIcon, "lni lni-close"));
+        cut.Find("input").KeyDown(new KeyboardEventArgs { Key = "ArrowDown", AltKey = true });
+
+        cut.Find("input").Change("15/01/2027");
+
+        IsOpen(cut).Should().BeTrue();
+        Heading(cut).Should().Be("January 2027");
+        ShouldReferTo(LastFocus(), Day(cut, "Friday, 15 January 2027"));
+    }
+
+    // Every key would be a call to the server, so only a field that needs the key listens for it.
+    [Theory]
+    [InlineData(null, false, true)]
+    [InlineData("lni lni-close", true, true)]
+    [InlineData("lni lni-close", false, false)]
+    public void FieldWithoutTheKey_ListensForNoKeys(string? endIcon, bool readOnly, bool useCalendarPicker)
+    {
+        var cut = RenderDateInput(p => p
+            .Add(x => x.EndIcon, endIcon)
+            .Add(x => x.Readonly, readOnly)
+            .Add(x => x.UseCalendarPicker, useCalendarPicker));
+
+        cut.Find("input").Attributes.Should().NotContain(a => a.Name == "blazor:onkeydown");
+    }
+
     [Fact]
     public async Task Open_AttachesTheKeyScript_CloseAndDisposeRemoveIt()
     {

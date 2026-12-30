@@ -2,33 +2,14 @@
 @using System.ComponentModel.DataAnnotations
 @inherits SamplePageBase
 
-<PageTitle>MaviAutocomplete</PageTitle>
+<SamplePage Title="MaviAutoComplete"
+            Intro="`MaviAutoComplete` is a text field that searches as the user types and lets them pick one of the results.">
+    <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
+        <DataAnnotationsValidator/>
 
-
-<div class="p-6 max-w-7xl mx-auto">
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "mb-2")">MaviAutoComplete Component</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-gray-600")">
-        Comprehensive showcase demonstrating all available parameters, use cases, and search patterns for the MaviAutoComplete component.
-    </p>
-</div>
-
-<EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
-<DataAnnotationsValidator/>
-
-<!-- Section 1: Size Variants -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">1. Size Variants</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Three size options: Small, Regular (default), and Large
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Small -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Small</h3>
+        <SampleSection Title="Sizes" Columns="3"
+                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`.">
+            <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.Country"
                                   Label="Country"
@@ -37,18 +18,9 @@
                                   ElementSize="ElementSize.Small"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ElementSize="ElementSize.Small"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Regular -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Regular (Default)</h3>
+            <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.City"
                                   Label="City"
@@ -56,18 +28,9 @@
                                   ElementSize="ElementSize.Regular"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ElementSize="ElementSize.Regular"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Large -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Large</h3>
+            <SampleExample Title="Large" Code="@LARGE_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.Language"
                                   Label="Language"
@@ -75,28 +38,76 @@
                                   ElementSize="ElementSize.Large"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ElementSize="ElementSize.Large"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 2: States (Disabled, Readonly) -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">2. AutoComplete States</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Control autocomplete interactivity with Disabled and Readonly states
-    </p>
+        <SampleSection Title="Colors" Columns="3"
+                       Description="`ThemeColorScheme` sets the color of the field while it has focus, and of the list's border and highlighted option."
+                       Code="@COLOR_CODE">
+            <SampleExample Title="Primary">
+                <MaviAutoComplete TItem="string"
+                                  @bind-Value="_formSampleModel.ThemePrimary"
+                                  Label="Primary Theme"
+                                  OnSearch="SearchCities"
+                                  ThemeColorScheme="ThemeColorScheme.Primary"
+                                  StartIcon="lni lni-gears-3"
+                                  Width="w-full"/>
+            </SampleExample>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Disabled -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Disabled</h3>
+            <SampleExample Title="Secondary">
+                <MaviAutoComplete TItem="string"
+                                  @bind-Value="_formSampleModel.ThemeSecondary"
+                                  Label="Secondary Theme"
+                                  OnSearch="SearchCities"
+                                  ThemeColorScheme="ThemeColorScheme.Secondary"
+                                  StartIcon="lni lni-gears-3"
+                                  Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Success">
+                <MaviAutoComplete TItem="string"
+                                  @bind-Value="_formSampleModel.ThemeSuccess"
+                                  Label="Success Theme"
+                                  OnSearch="SearchCities"
+                                  ThemeColorScheme="ThemeColorScheme.Success"
+                                  StartIcon="lni lni-gears-3"
+                                  Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Alert">
+                <MaviAutoComplete TItem="string"
+                                  @bind-Value="_formSampleModel.ThemeAlert"
+                                  Label="Alert Theme"
+                                  OnSearch="SearchCities"
+                                  ThemeColorScheme="ThemeColorScheme.Alert"
+                                  StartIcon="lni lni-gears-3"
+                                  Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Warning">
+                <MaviAutoComplete TItem="string"
+                                  @bind-Value="_formSampleModel.ThemeWarning"
+                                  Label="Warning Theme"
+                                  OnSearch="SearchCities"
+                                  ThemeColorScheme="ThemeColorScheme.Warning"
+                                  StartIcon="lni lni-gears-3"
+                                  Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Info">
+                <MaviAutoComplete TItem="string"
+                                  @bind-Value="_formSampleModel.ThemeInfo"
+                                  Label="Info Theme"
+                                  OnSearch="SearchCities"
+                                  ThemeColorScheme="ThemeColorScheme.Info"
+                                  StartIcon="lni lni-gears-3"
+                                  Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
+
+        <SampleSection Title="States" Columns="3"
+                       Description="`Disabled` stops the user from changing the value. `Readonly` stops typing, searching and clearing.">
+            <SampleExample Title="Disabled" Description="The user can't use a disabled input." Code="@DISABLED_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_selectedOccupationOne"
                                   Label="Department"
@@ -104,21 +115,9 @@
                                   Disabled="true"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    User cannot interact with disabled autocomplete
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Disabled="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Readonly -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Readonly</h3>
+            <SampleExample Title="Read-only" Description="The user can't change or clear the value." Code="@READONLY_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_selectedOccupationTwo"
                                   Label="Job Role"
@@ -126,52 +125,21 @@
                                   Readonly="true"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Value is visible but not searchable
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Readonly="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Normal (for comparison) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Normal (Enabled)</h3>
+            <SampleExample Title="Enabled" Description="A normal input, for comparison." Code="@ENABLED_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.Skill"
                                   Label="Skills"
                                   OnSearch="SearchSkills"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Fully interactive autocomplete
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Default state - fully enabled
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 3: Complex Object Binding -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">3. Complex Object Binding</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Search and select complex objects with custom text selectors
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Country Object -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Country (Complex Object)</h3>
+        <SampleSection Title="Complex object binding" Columns="2"
+                       Description="The items can be your own objects. `ItemTextSelector` gets an item's text, and `ItemTemplate` draws its option.">
+            <SampleExample Title="Item text" Code="@COUNTRY_CODE">
                 <MaviAutoComplete TItem="CountryInfo"
                                   @bind-Value="_selectedCountryInfo"
                                   Label="Select Country"
@@ -180,22 +148,12 @@
                                   OnValueSelected="HandleCountryInfoSelected"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <SampleValue>
                     Selected: @(_selectedCountryInfo?.Name ?? "None") (@(_selectedCountryInfo?.Code ?? "N/A"))
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TItem="CountryInfo"<br/>
-                    ItemTextSelector="@@(c => c.Name)"
-                </code>
-            </div>
-        </div>
+                </SampleValue>
+            </SampleExample>
 
-        <!-- User Object with Custom Template -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">User (Custom Template)</h3>
+            <SampleExample Title="Item template" Code="@USER_CODE">
                 <MaviAutoComplete TItem="UserInfo"
                                   @bind-Value="_selectedUser"
                                   Label="Search Users"
@@ -216,23 +174,12 @@
                         </div>
                     </ItemTemplate>
                 </MaviAutoComplete>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <SampleValue>
                     Selected: @(_selectedUser?.Name ?? "None")
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;ItemTemplate Context="user"&gt;<br/>
-                    &nbsp;&nbsp;Custom rendering<br/>
-                    &lt;/ItemTemplate&gt;
-                </code>
-            </div>
-        </div>
+                </SampleValue>
+            </SampleExample>
 
-        <!-- Product Search -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Product Search</h3>
+            <SampleExample Title="Combined text" Description="The text joins the name and the price, and a search needs two characters." Code="@PRODUCT_CODE">
                 <MaviAutoComplete TItem="ProductInfo"
                                   @bind-Value="_selectedProduct"
                                   Label="Search Products"
@@ -241,31 +188,12 @@
                                   MinSearchLength="2"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Min 2 characters to search
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    MinSearchLength="2"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 4: Search Behavior Configuration -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">4. Search Behavior Configuration</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Configure debounce delay, min search length, and result limits
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Fast Debounce (100ms) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Fast Search (100ms)</h3>
+        <SampleSection Title="Search behavior" Columns="3"
+                       Description="When a search runs, how many results show and what stays in the field.">
+            <SampleExample Title="Short delay (100 ms)" Description="The search runs 100 ms after the last keystroke." Code="@FAST_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.FastSearch"
                                   Label="Fast Debounce"
@@ -273,42 +201,18 @@
                                   DebounceDelay="100"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    100ms debounce - very responsive
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    DebounceDelay="100"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Default Debounce (300ms) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Default (300ms)</h3>
+            <SampleExample Title="Default delay (300 ms)" Description="The delay when `DebounceDelay` is left out." Code="@DEFAULT_DELAY_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.DefaultSearch"
                                   Label="Default Debounce"
                                   OnSearch="SearchCities"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    300ms debounce - balanced
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Default: 300ms
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Slow Debounce (600ms) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Slow Search (600ms)</h3>
+            <SampleExample Title="Long delay (600 ms)" Description="A longer delay means fewer searches." Code="@SLOW_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.SlowSearch"
                                   Label="Slow Debounce"
@@ -316,21 +220,9 @@
                                   DebounceDelay="600"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    600ms debounce - reduces API calls
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    DebounceDelay="600"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Limited Results -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Limited Results (5)</h3>
+            <SampleExample Title="Result limit" Description="Shows the first five results." Code="@LIMIT_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.LimitedResults"
                                   Label="Max 5 Results"
@@ -338,21 +230,9 @@
                                   MaxDisplayItems="5"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Shows max 5 results
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    MaxDisplayItems="5"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Min Search Length -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Min 3 Characters</h3>
+            <SampleExample Title="Minimum length" Description="Searches from the third character." Code="@MIN_LENGTH_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.MinLength"
                                   Label="Min 3 Chars"
@@ -360,21 +240,9 @@
                                   MinSearchLength="3"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Requires 3+ characters
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    MinSearchLength="3"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Clear On Select -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Clear On Select</h3>
+            <SampleExample Title="Clear on select" Description="A pick binds the value and leaves the field empty." Code="@CLEAR_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.ClearOnSelect"
                                   Label="Tags"
@@ -382,53 +250,22 @@
                                   ClearOnSelect="true"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Clears input after selection
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ClearOnSelect="true"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 5: Advanced Features -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">5. Advanced Features</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Custom messages, helper text, required fields, and event handling
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Custom No Results Message -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Custom No Results</h3>
+        <SampleSection Title="Advanced features" Columns="2"
+                       Description="A message for no results, helper text, a required field and the selection event.">
+            <SampleExample Title="No results message" Description="Type &quot;xyz&quot; to see the message." Code="@EMPTY_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.NoResults"
                                   Label="Custom Message"
                                   OnSearch="SearchCities"
-                                  EmptyText="😔 No cities found matching your search"
+                                  EmptyText="No cities found matching your search"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Try searching for "xyz" to see custom message
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    EmptyText="Custom message"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- With Helper Text -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Helper Text</h3>
+            <SampleExample Title="Helper text" Code="@HELPER_TEXT_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.WithHelper"
                                   Label="Email"
@@ -436,18 +273,9 @@
                                   HelperText="Start typing to search from your contacts"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    HelperText="Helpful guidance text"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Required Field -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Required Field</h3>
+            <SampleExample Title="Required field" Description="`Required` shows the mark. The model's `[Required]` checks the value." Code="@REQUIRED_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.Country"
                                   Label="Country"
@@ -455,18 +283,9 @@
                                   Required="true"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Required="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- With Selection Event -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Selection Event</h3>
+            <SampleExample Title="Selection event" Code="@SELECTED_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_formSampleModel.Technology"
                                   Label="Technology"
@@ -474,157 +293,15 @@
                                   OnValueSelected="HandleTechnologySelected"
                                   StartIcon="lni lni-gears-3"
                                   Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <SampleValue>
                     Last selection: @_lastTechnologySelection
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    OnValueSelected="HandleEvent"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+                </SampleValue>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 6: Theme Color Schemes -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">6. Theme Color Schemes</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Apply different color themes to match your design system
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Primary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Primary</h3>
-                <MaviAutoComplete TItem="string"
-                                  @bind-Value="_formSampleModel.ThemePrimary"
-                                  Label="Primary Theme"
-                                  OnSearch="SearchCities"
-                                  ThemeColorScheme="ThemeColorScheme.Primary"
-                                  StartIcon="lni lni-gears-3"
-                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="Primary"
-                </code>
-            </div>
-        </div>
-
-        <!-- Secondary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Secondary</h3>
-                <MaviAutoComplete TItem="string"
-                                  @bind-Value="_formSampleModel.ThemeSecondary"
-                                  Label="Secondary Theme"
-                                  OnSearch="SearchCities"
-                                  ThemeColorScheme="ThemeColorScheme.Secondary"
-                                  StartIcon="lni lni-gears-3"
-                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="Secondary"
-                </code>
-            </div>
-        </div>
-
-        <!-- Success -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Success</h3>
-                <MaviAutoComplete TItem="string"
-                                  @bind-Value="_formSampleModel.ThemeSuccess"
-                                  Label="Success Theme"
-                                  OnSearch="SearchCities"
-                                  ThemeColorScheme="ThemeColorScheme.Success"
-                                  StartIcon="lni lni-gears-3"
-                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="Success"
-                </code>
-            </div>
-        </div>
-
-        <!-- Alert -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Alert</h3>
-                <MaviAutoComplete TItem="string"
-                                  @bind-Value="_formSampleModel.ThemeAlert"
-                                  Label="Alert Theme"
-                                  OnSearch="SearchCities"
-                                  ThemeColorScheme="ThemeColorScheme.Alert"
-                                  StartIcon="lni lni-gears-3"
-                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="Alert"
-                </code>
-            </div>
-        </div>
-
-        <!-- Warning -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Warning</h3>
-                <MaviAutoComplete TItem="string"
-                                  @bind-Value="_formSampleModel.ThemeWarning"
-                                  Label="Warning Theme"
-                                  OnSearch="SearchCities"
-                                  ThemeColorScheme="ThemeColorScheme.Warning"
-                                  StartIcon="lni lni-gears-3"
-                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="Warning"
-                </code>
-            </div>
-        </div>
-
-        <!-- Info -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Info</h3>
-                <MaviAutoComplete TItem="string"
-                                  @bind-Value="_formSampleModel.ThemeInfo"
-                                  Label="Info Theme"
-                                  OnSearch="SearchCities"
-                                  ThemeColorScheme="ThemeColorScheme.Info"
-                                  StartIcon="lni lni-gears-3"
-                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="Info"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Section 7: Programmatic Validation State -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">7. Programmatic Validation State (SetError / ClearError)</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Force the component into the invalid (red) state from code — for example after custom checks in
-        <code>OnValidSubmit</code> — and clear it again. The error is also cleared automatically the next
-        time the field value changes, so it behaves like built-in validation.
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Manual Invalid State -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Manual Invalid State</h3>
+        <SampleSection Title="Set an error from code" Columns="2"
+                       Description="`SetError` marks the field invalid, for example after your own check in `OnValidSubmit`, and `ClearError` removes the error. It stays while the user types. Anything that changes the value removes it, such as picking an option, deleting the text or clearing the field.">
+            <SampleExample Title="Set and clear" Description="Press &quot;Set Invalid&quot;, then pick an option or press &quot;Clear&quot;." Code="@SET_ERROR_CODE">
                 <MaviAutoComplete TItem="string"
                                   @ref="_manualStateAutoComplete"
                                   @bind-Value="_formSampleModel.ManualState"
@@ -639,7 +316,7 @@
                                 ButtonRole="ButtonRole.Button"
                                 ElementVariant="ElementVariant.Outlined"
                                 TextTransform="TextTransform.Capitalize"
-                                StartIcon="lni lni-warning"
+                                StartIcon="lni lni-error"
                                 OnClick="SetManualError">
                     </MaviButton>
                     <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
@@ -648,239 +325,577 @@
                                 ButtonRole="ButtonRole.Button"
                                 ElementVariant="ElementVariant.Outlined"
                                 TextTransform="TextTransform.Capitalize"
-                                StartIcon="lni lni-checkmark"
+                                StartIcon="lni lni-check"
                                 OnClick="ClearManualError">
                     </MaviButton>
                 </div>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500 mt-2 block")">
-                    Press "Set Invalid" to force the red state; selecting an option clears it automatically.
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviAutoComplete @@ref="_ac" ... /&gt;<br/><br/>
-                    _ac.SetError("This selection is invalid.");<br/>
-                    _ac.ClearError();
-                </code>
-            </div>
+            </SampleExample>
+        </SampleSection>
+
+        <div class="mb-12">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Regular"
+                        Title="Submit Form"
+                        ButtonRole="ButtonRole.Submit"
+                        ElementVariant="ElementVariant.Outlined"
+                        TextTransform="TextTransform.Capitalize"
+                        StartIcon="lni lni-check">
+            </MaviButton>
         </div>
-    </div>
-</div>
+    </EditForm>
 
-<!-- Section 8: Complete Parameter Reference -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">8. Complete Parameter Reference</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        All available parameters for MaviAutoComplete component
-    </p>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>@@bind-Value</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">TItem</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">default</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Two-way bound selected value</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>OnSearch</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Func&lt;string, Task&lt;IEnumerable&lt;TItem&gt;&gt;&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Required</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Async search function to fetch results</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ItemTextSelector</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Func&lt;TItem, string&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Function to extract display text from item</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ItemTemplate</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">RenderFragment&lt;TItem&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Custom template for rendering items</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>OnValueSelected</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">EventCallback&lt;TItem&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Event fired when value is selected</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MinSearchLength</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">1</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Minimum characters before search triggers</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>DebounceDelay</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">300</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Delay in milliseconds before search</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MaxDisplayItems</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">0 (unlimited)</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Maximum items to show in dropdown</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EmptyText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">No results</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Row the open list shows when a search finds nothing (not selectable)</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ClearOnSelect</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Clear input after selection</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MaxLength</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">255</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Maximum input characters</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ElementSize</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ElementSize</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Regular</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Size: Small, Regular, Large</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ThemeColorScheme</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Primary</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Color scheme for component</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Label</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">""</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Floating label text</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>StartIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Icon at start of input</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EndIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">search icon</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Toggles between search/clear icons</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Width</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">w-96</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Tailwind width class</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Disabled</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Disables user interaction</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Readonly</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Makes input read-only</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Required</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows required asterisk (*)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>HelperText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Helper text below input</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ShowErrorText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows the validation messages below the field, in place of the helper text</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Submit Button -->
-<div class="flex justify-start">
-    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                ElementSize="ElementSize.Regular"
-                Title="Submit Form"
-                ButtonRole="ButtonRole.Submit"
-                ElementVariant="ElementVariant.Outlined"
-                TextTransform="TextTransform.Capitalize"
-                StartIcon="lni lni-checkmark">
-    </MaviButton>
-</div>
-</EditForm>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviAutoComplete<>)" Title="Parameters" Descriptions="AUTO_COMPLETE_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="AUTO_COMPLETE_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SMALL_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.Country"
+            Label="Country"
+            OnSearch="SearchCountries"
+            OnValueSelected="HandleCountrySelected"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCountries(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+
+            private void HandleCountrySelected(
+                string country)
+            {
+                // Your own action.
+            }
+        }
+        """;
+
+    private const string REGULAR_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.City"
+            Label="City"
+            OnSearch="SearchCities"
+            ElementSize="ElementSize.Regular"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string LARGE_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.Language"
+            Label="Language"
+            OnSearch="SearchLanguages"
+            ElementSize="ElementSize.Large"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchLanguages(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.ThemePrimary"
+            Label="Primary Theme"
+            OnSearch="SearchCities"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_selectedOccupationOne"
+            Label="Department"
+            OnSearch="SearchDepartments"
+            Disabled="true"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            private string? _selectedOccupationOne =
+                "Engineering";
+
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchDepartments(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_selectedOccupationTwo"
+            Label="Job Role"
+            OnSearch="SearchJobRoles"
+            Readonly="true"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            private string? _selectedOccupationTwo =
+                "Senior Developer";
+
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchJobRoles(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string ENABLED_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.Skill"
+            Label="Skills"
+            OnSearch="SearchSkills"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchSkills(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string COUNTRY_CODE = """
+        <MaviAutoComplete TItem="CountryInfo"
+            @bind-Value="_selectedCountryInfo"
+            Label="Select Country"
+            OnSearch="SearchCountryObjects"
+            ItemTextSelector="@(c => c.Name)"
+            OnValueSelected="HandleCountryInfoSelected"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            private CountryInfo? _selectedCountryInfo;
+
+            // Your own search.
+            private Task<IEnumerable<CountryInfo>>
+                SearchCountryObjects(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<CountryInfo>());
+
+            private void HandleCountryInfoSelected(CountryInfo country)
+            {
+                // Your own action.
+            }
+        }
+        """;
+
+    private const string USER_CODE = """
+        <MaviAutoComplete TItem="UserInfo"
+            @bind-Value="_selectedUser"
+            Label="Search Users"
+            OnSearch="SearchUsers"
+            ItemTextSelector="@(u => u.Name)"
+            OnValueSelected="HandleUserSelected"
+            StartIcon="lni lni-gears-3"
+            Width="w-full">
+            <ItemTemplate Context="user">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-(--theme-primary-two)
+                        flex items-center justify-center
+                        text-(--theme-primary-eight)
+                        font-semibold">
+                        @user.Name.Substring(0, 1).ToUpper()
+                    </div>
+                    <div>
+                        <div class="font-medium">@user.Name</div>
+                        <div
+                            class="text-xs text-(--theme-default-seven)">
+                            @user.Email
+                        </div>
+                    </div>
+                </div>
+            </ItemTemplate>
+        </MaviAutoComplete>
+
+        @code {
+            private UserInfo? _selectedUser;
+
+            // Your own search.
+            private Task<IEnumerable<UserInfo>>
+                SearchUsers(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<UserInfo>());
+
+            private void HandleUserSelected(UserInfo user)
+            {
+                // Your own action.
+            }
+        }
+        """;
+
+    private const string PRODUCT_CODE = """
+        <MaviAutoComplete TItem="ProductInfo"
+            @bind-Value="_selectedProduct"
+            Label="Search Products"
+            OnSearch="SearchProducts"
+            ItemTextSelector="@(p => $"{p.Name} - ${p.Price}")"
+            MinSearchLength="2"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            private ProductInfo? _selectedProduct;
+
+            // Your own search.
+            private Task<IEnumerable<ProductInfo>>
+                SearchProducts(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<ProductInfo>());
+        }
+        """;
+
+    private const string FAST_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.FastSearch"
+            Label="Fast Debounce"
+            OnSearch="SearchCities"
+            DebounceDelay="100"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string DEFAULT_DELAY_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.DefaultSearch"
+            Label="Default Debounce"
+            OnSearch="SearchCities"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string SLOW_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.SlowSearch"
+            Label="Slow Debounce"
+            OnSearch="SearchCities"
+            DebounceDelay="600"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string LIMIT_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.LimitedResults"
+            Label="Max 5 Results"
+            OnSearch="SearchCities"
+            MaxDisplayItems="5"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string MIN_LENGTH_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.MinLength"
+            Label="Min 3 Chars"
+            OnSearch="SearchCities"
+            MinSearchLength="3"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string CLEAR_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.ClearOnSelect"
+            Label="Tags"
+            OnSearch="SearchSkills"
+            ClearOnSelect="true"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchSkills(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string EMPTY_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.NoResults"
+            Label="Custom Message"
+            OnSearch="SearchCities"
+            EmptyText="No cities found matching your search"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCities(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string HELPER_TEXT_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.WithHelper"
+            Label="Email"
+            OnSearch="SearchEmails"
+            HelperText="Start typing to search from your contacts"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchEmails(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string REQUIRED_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.Country"
+            Label="Country"
+            OnSearch="SearchCountries"
+            Required="true"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchCountries(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+        }
+        """;
+
+    private const string SELECTED_CODE = """
+        <MaviAutoComplete TItem="string"
+            @bind-Value="_model.Technology"
+            Label="Technology"
+            OnSearch="SearchTechnologies"
+            OnValueSelected="HandleTechnologySelected"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchTechnologies(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+
+            private void HandleTechnologySelected(string technology)
+            {
+                // Your own action.
+            }
+        }
+        """;
+
+    private const string SET_ERROR_CODE = """
+        <MaviAutoComplete TItem="string"
+            @ref="_manualStateAutoComplete"
+            @bind-Value="_model.ManualState"
+            Label="Skill"
+            OnSearch="SearchSkills"
+            StartIcon="lni lni-gears-3"
+            Width="w-full"/>
+        <MaviButton ThemeColorScheme="ThemeColorScheme.Alert"
+            ElementSize="ElementSize.Small"
+            Title="Set Invalid"
+            ButtonRole="ButtonRole.Button"
+            ElementVariant="ElementVariant.Outlined"
+            TextTransform="TextTransform.Capitalize"
+            StartIcon="lni lni-error"
+            OnClick="SetManualError"/>
+        <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
+            ElementSize="ElementSize.Small"
+            Title="Clear"
+            ButtonRole="ButtonRole.Button"
+            ElementVariant="ElementVariant.Outlined"
+            TextTransform="TextTransform.Capitalize"
+            StartIcon="lni lni-check"
+            OnClick="ClearManualError"/>
+
+        @code {
+            // Your own search.
+            private Task<IEnumerable<string>>
+                SearchSkills(string searchText) =>
+                Task.FromResult(
+                    Enumerable.Empty<string>());
+
+            private MaviAutoComplete<string>? _manualStateAutoComplete;
+
+            private void SetManualError(MouseClickEventArgs args) =>
+                _manualStateAutoComplete?.SetError("This selection is invalid.");
+
+            private void ClearManualError(MouseClickEventArgs args) =>
+                _manualStateAutoComplete?.ClearError();
+        }
+        """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Typing searches. When the results arrive, the first one is highlighted and their number is announced.",
+        "On an open list, Down and Up move and stop at the ends, Enter picks the highlighted option, and Escape or Tab closes the list without picking.",
+        "On a closed list, Down or Up opens the last results again, and Alt+Down opens them with none highlighted. Enter searches at once when the text isn't blank and has at least `MinSearchLength` characters. In a form, Enter with no option highlighted submits only while the text is the value's, or the last search found nothing for it, or it is too short to search and there is no value; other typed text is only searched.",
+        "Escape on a closed list clears the field and its value while the field has text or a picked item. Tab reaches the end button only when you set `OnEndIconClick`; without it, this is how to clear the field from the keyboard.",
+        "Deleting the text empties the value. Leaving the field with other text that picks nothing brings the value's text back; without a value, the text stays.",
+        "Home and End move the caret.",
+        "A disabled input can't take focus. A read-only one can, and Home and End move its caret, but no key makes it search, open a list or clear.",
+        "The input is a combobox named by its label. Without a label, give it an `aria-label`."
+    ];
+
+    private static readonly Dictionary<string, string> AUTO_COMPLETE_DESCRIPTIONS = new()
+    {
+        ["@bind-Value"] = "The picked item. Deleting the text empties it, to the default of `TItem`, and so do the end button " +
+                            "and Escape. Other typing keeps it until the user picks an option, and leaving the field then brings " +
+                            "its text back. The field's text follows a value " +
+                            "set in code, `null` included. A change is told by the item's text, so a new object with the same " +
+                            "text leaves what the user typed.",
+        ["OnSearch"] = "Returns the options for the typed text. It runs after a pause in typing, and at once on Enter while " +
+                            "the list is closed and the text isn't blank. Both need at least `MinSearchLength` characters. " +
+                            "Results for text that has since changed are dropped. When it throws, the error is logged and the " +
+                            "list closes.",
+        ["ItemTextSelector"] = "Gets an item's text, shown in the field and, without `ItemTemplate`, in its option. Without it, the " +
+                            "item's `ToString()`.",
+        ["ItemTemplate"] = "Draws the content of each option. The field still shows the item's text.",
+        ["OnValueSelected"] = "Runs with the item when the user picks an option. `SetSelection` doesn't run it.",
+        ["OnReSet"] = "Runs when the user clears the field with the end button or Escape. `Reset` doesn't run it.",
+        ["MinSearchLength"] = "The fewest characters that start a search; shorter text closes the list. Empty text never searches, " +
+                            "also at `0`.",
+        ["EmptyText"] = "The text the open list shows when a search returns nothing. It can't be selected.",
+        ["DebounceDelay"] = "Milliseconds without typing before a search runs. `0` or less searches on each keystroke.",
+        ["MaxLength"] = "The most characters the user can type. While it keeps its default, a `[MaxLength]` or " +
+                            "`[StringLength]` attribute on the model property sets it, unless `InferFromModelAttributes` is off.",
+        ["ClearOnSelect"] = "Empties the text after a pick. The value stays bound, and a value set in code shows its text.",
+        ["MaxDisplayItems"] = "The most results the list shows, taken from the start. `0` or less shows all of them.",
+        ["EndIcon"] = "Icon font classes for the end button while there is no text to clear, instead of the search icon. " +
+                            "While there is text, the button shows a clear icon.",
+        ["EndIconAlternative"] = "Icon font classes that swap with `EndIcon` on each click of the end button, a clearing click " +
+                            "included. It needs `EndIcon`.",
+        ["EndIconDisabled"] = "Disables the end button, so that it can't clear the field either. Escape on a closed list still " +
+                            "does, unless the input is disabled or read-only.",
+        ["OnEndIconClick"] = "Runs on each click of the end button, after the field is cleared when it showed the clear icon. A " +
+                            "click starts no search.",
+        ["ButtonLabel"] = "The accessible name and tooltip of the end button. The default is \"Clear\" while it shows the clear " +
+                            "icon, and \"Search\" otherwise.",
+        ["Readonly"] = "Stops typing, searching and clearing: the field has no clear button. `Reset` still empties it.",
+        ["ThemeColorScheme"] = "The color of the field while it has focus, and of the list's border and highlighted option.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[MaxLength]`, or else `[StringLength]`, sets `MaxLength` while it keeps its default.",
+        ["Immediate"] = SharedParameterDescriptions.NO_EFFECT
+    };
+
+    private static readonly IReadOnlyList<string>[] AUTO_COMPLETE_METHODS =
+    [
+        [
+            "`string GetCurrentText()`",
+            "The text in the field: what the user typed, or the picked item's text. It's empty when the field is. With a value " +
+            "bound, typed text is replaced by the value's text shortly after the user leaves the field."
+        ],
+        [
+            "`TItem? GetSelectedItem()`",
+            "The item the user picked, `SetSelection` set or the bound value brought. Typing drops it, also when the text matches " +
+            "an item: it's then the default of `TItem`, such as `null`, until the user picks or leaves the field."
+        ],
+        [
+            "`void SetSelection(TItem? item, string? displayText = null)`",
+            "Selects the item and shows `displayText`, or the item's text without one. It leaves the bound value and an error " +
+            "as they are, runs no events, and works while the input is disabled or read-only. The text stays until the bound " +
+            "value's text changes, except that the text set for an item stays when that item becomes the value."
+        ],
+        [
+            "`void Reset()`",
+            "Empties the text, drops the selection and the results, and sets the bound value to the default of `TItem`. The " +
+            "form validates the field again, and an error from `SetError` goes. `OnReSet` doesn't run. It works while the " +
+            "input is disabled or read-only."
+        ],
+        [
+            "`void SetError(string message)`",
+            "Marks the input invalid with this message, until the user picks an option, empties the value by deleting the " +
+            "text, or clears the field with the end button or Escape, you call " +
+            "`ClearError` or `Reset`, or the input is disabled or read-only. Other typing, `SetSelection` and setting the bound " +
+            "value in code don't clear it. It does nothing outside an `EditForm`."
+        ],
+        ["`void ClearError()`", "Removes the error that `SetError` set. The text, the selection and the value stay."]
+    ];
 
     private string _selectedOccupationOne = "Engineering";
     private string _selectedOccupationTwo = "Senior Developer";
@@ -1195,5 +1210,4 @@
         public decimal Price { get; set; }
         public string Category { get; set; } = string.Empty;
     }
-
 }

@@ -35,8 +35,12 @@
     [Parameter]
     public string? Icon { get; set; }
 
+    /// <summary>
+    ///     The screen width from which the title shows. Below it the tab shows only its icon. Null, the default, shows
+    ///     the title at every width.
+    /// </summary>
     [Parameter]
-    public ScreenSizeBreakpoint ShowTitleOnBreakpoint { get; set; }
+    public ScreenSizeBreakpoint? ShowTitleOnBreakpoint { get; set; }
 
     [CascadingParameter]
     internal MaviTabContext? Context { get; set; }
@@ -55,26 +59,43 @@
 
     internal ElementReference ButtonReference => _button;
 
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-
-        // Subscribe once: OnParametersSet runs on every parent re-render.
-        if (Context is not null)
-        {
-            Context.Register(this);
-            Context.OnTabClicked += HandleTabClicked;
-            Context.TabsRendered += HandleTabsRendered;
-        }
-    }
+    private MaviTabContext? _joinedContext;
 
     protected override void OnParametersSet()
     {
+        JoinContext();
         _inTabOrder = InTabOrder;
 
         if (EnableLifeCycleLogging)
         {
             Logger?.LogDebugLifeCycle(Id, GetType());
+        }
+    }
+
+    // Once per context: OnParametersSet runs on every parent re-render, and the bar can be given another context.
+    private void JoinContext()
+    {
+        if (ReferenceEquals(Context, _joinedContext))
+            return;
+
+        LeaveContext();
+        _joinedContext = Context;
+
+        if (_joinedContext is not null)
+        {
+            _joinedContext.Register(this);
+            _joinedContext.OnTabClicked += HandleTabClicked;
+            _joinedContext.TabsRendered += HandleTabsRendered;
+        }
+    }
+
+    private void LeaveContext()
+    {
+        if (_joinedContext is not null)
+        {
+            _joinedContext.OnTabClicked -= HandleTabClicked;
+            _joinedContext.TabsRendered -= HandleTabsRendered;
+            _joinedContext.Unregister(this);
         }
     }
 
@@ -131,21 +152,6 @@
         // ---- Size (from context, fallback Regular) ----
         var size = Context?.ElementSize ?? ElementSize.Regular;
 
-        var paddingHorizontal = ShowTitleOnBreakpoint switch
-        {
-            ScreenSizeBreakpoint.Small => "hidden sm:flex",
-            ScreenSizeBreakpoint.Medium => "hidden md:flex",
-            ScreenSizeBreakpoint.Large => "hidden lg:flex",
-            ScreenSizeBreakpoint.ExtraLarge => "hidden xl:flex",
-            ScreenSizeBreakpoint.TwoExtraLarge => "hidden 2xl:flex",
-            ScreenSizeBreakpoint.ThreeExtraLarge => "hidden 3xl:flex",
-            ScreenSizeBreakpoint.FourExtraLarge => "hidden 4xl:flex",
-            ScreenSizeBreakpoint.FiveExtraLarge => "hidden 5xl:flex",
-            ScreenSizeBreakpoint.SixExtraLarge => "hidden 6xl:flex",
-            ScreenSizeBreakpoint.SevenExtraLarge => "hidden 7xl:flex",
-            _ => "flex"
-        };
-
         var dimensions = GetButtonPadding(size);
 
         var fontSize = size switch
@@ -179,7 +185,7 @@
             ? "opacity-50 pointer-events-none"
             : string.Empty;
 
-        return $"{baseCss} {dimensions} {fontSize} {stateCss} {disabledCss}";
+        return CssManager.Combine(baseCss, dimensions, fontSize, stateCss, disabledCss, Class);
     }
 
     private string GetIconSizeCss()
@@ -290,12 +296,7 @@
 
         _disposed = true;
 
-        if (Context is not null)
-        {
-            Context.OnTabClicked -= HandleTabClicked;
-            Context.TabsRendered -= HandleTabsRendered;
-            Context.Unregister(this);
-        }
+        LeaveContext();
 
         if (EnableLifeCycleLogging)
         {

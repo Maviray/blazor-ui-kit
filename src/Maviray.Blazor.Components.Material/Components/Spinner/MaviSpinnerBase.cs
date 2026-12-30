@@ -41,7 +41,10 @@ public class MaviSpinnerBase : MaviComponentBase
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    protected double ScaleElement => Scale != 0 && Scale is >= -1 and <= 1
+    /// <summary>Whether <see cref="Scale" /> holds a value that replaces the size <see cref="ElementSize" /> gives.</summary>
+    protected bool HasScale => Scale != 0 && Scale is >= -1 and <= 1;
+
+    protected double ScaleElement => HasScale
         ? Scale
         : ElementSize switch
         {

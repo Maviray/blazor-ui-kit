@@ -128,6 +128,8 @@ public class MaviInMemoryTableTests : ComponentTestBase
 
         chosen.Should().NotBeNull();
         chosen!.Key.Should().Be("delete");
+        chosen.RowId.Should().Be(2, "the second row's action names the second item");
+        chosen.RowGuid.Should().Be("item-2");
         cut.FindAll("tbody [role=menu]").Should().BeEmpty();
     }
 
@@ -263,6 +265,43 @@ public class MaviInMemoryTableTests : ComponentTestBase
         var cut = RenderPagedTable();
 
         cut.FindAll("tbody td button[type=button].w-full").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void OwnTexts_ReplaceTheEnglishOnes()
+    {
+        var cut = Render<MaviInMemoryTable>(p => p
+            .Add(x => x.Parameters, new TableParameters
+            {
+                EnableFilters = true,
+                RowCountFormat = "{2} Zeilen, {0} bis {1}",
+                FilterLabelFormat = "{0} filtern",
+                PaginationLabel = "Seiten"
+            })
+            .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Contact { Name = "Ada" }]))));
+
+        cut.Find("[id^=pagination-] nav").GetAttribute("aria-label").Should().Be("Seiten");
+        cut.Find("[id^=pagination-] nav").PreviousElementSibling!.TextContent.Trim().Should().Be("1 Zeilen, 1 bis 1");
+        cut.FindAll("input[type=text]").Select(f => f.GetAttribute("aria-label")).Should().Equal("Name filtern", "Home city filtern");
+    }
+
+    [Theory]
+    [InlineData("Lädt", "Lädt")]
+    [InlineData(null, "Loading")]
+    public void TheLoadingSpinner_IsNamedByTheParameters(string? label, string expected)
+    {
+        var loading = new TaskCompletionSource<TableDataCollection>();
+        var parameters = new TableParameters();
+        if (label != null)
+        {
+            parameters.LoadingLabel = label;
+        }
+
+        var cut = Render<MaviInMemoryTable>(p => p
+            .Add(x => x.Parameters, parameters)
+            .Add(x => x.FetchData, () => loading.Task));
+
+        cut.Find("[role=progressbar]").GetAttribute("aria-label").Should().Be(expected);
     }
 
     [Fact]
@@ -436,15 +475,115 @@ public class MaviInMemoryTableTests : ComponentTestBase
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AlignedColumns_AlignTitleAndCells(bool clickableRows)
+    {
+        var cut = RenderAligned(clickableRows);
+
+        var titles = cut.FindAll("thead tr:first-child th[aria-sort]");
+        var cells = cut.FindAll("tbody tr:first-child td > :first-child");
+
+        // The unset column looks as a table without any alignment does.
+        titles[0].QuerySelector("div")!.ClassList.Should().Contain("justify-start");
+        titles[0].QuerySelector("button")!.ClassList.Should().NotContain(["text-left", "text-center", "text-right"]);
+        cells[0].ClassList.Should().NotContain(["text-center", "text-right"]);
+
+        titles[1].QuerySelector("div")!.ClassList.Should().Contain("justify-start");
+        cells[1].ClassList.Should().Contain("text-left");
+
+        titles[2].QuerySelector("div")!.ClassList.Should().Contain("justify-center").And.NotContain("justify-start");
+        titles[2].QuerySelector("button")!.ClassList.Should().Contain("text-center");
+        cells[2].ClassList.Should().Contain("text-center").And.NotContain("text-left");
+
+        titles[3].QuerySelector("div")!.ClassList.Should().Contain("justify-end").And.NotContain("justify-start");
+        titles[3].QuerySelector("button")!.ClassList.Should().Contain("text-right");
+        cells[3].ClassList.Should().Contain("text-right").And.NotContain("text-left");
+    }
+
+    [Fact]
+    public void UnsetColumn_InAClickableRow_StaysLeftAligned()
+    {
+        var cut = RenderAligned(clickableRows: true);
+
+        cut.Find("tbody td > button").ClassList.Should().Contain("text-left");
+    }
+
+    [Fact]
+    public void NavigationalColumn_IsStyledAsInTheGridTable()
+    {
+        var cut = RenderAligned(clickableRows: false);
+
+        var cells = cut.FindAll("tbody tr:first-child td > :first-child");
+
+        cells[0].ClassList.Should().Contain(["cursor-pointer", "font-semibold"]);
+        cells[1].ClassList.Should().NotContain(["cursor-pointer", "font-semibold"]);
+    }
+
+    private IRenderedComponent<MaviInMemoryTable> RenderAligned(bool clickableRows) =>
+        Render<MaviInMemoryTable>(p =>
+        {
+            p.Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Aligned()])));
+            if (clickableRows)
+            {
+                p.Add(x => x.OnRowClick, _ => { });
+            }
+        });
+
     private static double Luminance(string variable) => ContrastRatio.Luminance(ThemeVariables.ResolveHex(variable));
 
     private IRenderedComponent<MaviInMemoryTable> RenderPagedTable(Action<ComponentParameterCollectionBuilder<MaviInMemoryTable>>? configure = null) =>
         Render<MaviInMemoryTable>(p =>
         {
             p.Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource(
-                Enumerable.Range(1, 25).Select(i => new Item { Name = $"Item {i:00}" }).ToList())));
+                Enumerable.Range(1, 25).Select(i => new Item { Id = i, Guid = $"item-{i}", Name = $"Item {i:00}" }).ToList())));
             configure?.Invoke(p);
         });
+
+    [Theory]
+    [InlineData(10, "10,25,50,100")]
+    [InlineData(50, "10,25,50,100")]
+    [InlineData(5, "5,10,25,50,100")]
+    [InlineData(20, "10,20,25,50,100")]
+    [InlineData(500, "10,25,50,100,500")]
+    [InlineData(0, "10,25,50,100")]
+    [InlineData(-1, "10,25,50,100")]
+    public void PageSizeList_ShowsTheCollectionsPageSize(int pageSize, string options)
+    {
+        var cut = Render<MaviInMemoryTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+
+        PageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(options.Split(','));
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(pageSize > 0 ? $"{pageSize}" : "10");
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(20)]
+    public async Task PageSizeList_FollowsTheNewCollectionAfterRefresh(int pageSize)
+    {
+        var cut = Render<MaviInMemoryTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+        cut.Find("select[id^=select-row-number]").Change("25");
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal("25");
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal($"{pageSize}");
+    }
+
+    private static Task<TableDataCollection> LoadWithPageSize(int pageSize)
+    {
+        var collection = TableDataCollectionFactory.FromDataSource(
+            Enumerable.Range(1, 60).Select(i => new Item { Name = $"Item {i:00}" }).ToList());
+        collection.PageSize = pageSize;
+        return Task.FromResult(collection);
+    }
+
+    private static IEnumerable<string?> PageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        options.Select(option => option.GetAttribute("value"));
+
+    private static IEnumerable<string?> SelectedPageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        PageSizes(options.Where(option => option.HasAttribute("selected")).ToList());
 
     // The button that opens a row's menu, by the row's place on the page.
     private static AngleSharp.Dom.IElement RowMenuTrigger(IRenderedComponent<MaviInMemoryTable> cut, int rowIndex) =>
@@ -463,6 +602,25 @@ public class MaviInMemoryTableTests : ComponentTestBase
     {
         await Task.Yield();
         return new();
+    }
+
+    private sealed class Aligned : ITableDataItem
+    {
+        public int Id { get; init; }
+        public string? Guid { get; init; }
+        public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1, true)]
+        public string Unset { get; init; } = "a";
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(2, HorizontalPosition.Left)]
+        public string Start { get; init; } = "b";
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(3, HorizontalTextAlignment = HorizontalPosition.Center)]
+        public string Middle { get; init; } = "c";
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(4, HorizontalPosition.Right)]
+        public string End { get; init; } = "d";
     }
 
     private sealed class Item : ITableDataItem

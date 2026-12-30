@@ -6,13 +6,25 @@ namespace Maviray.Blazor.Components.Core.Models.Tables;
 public class MaviTableColumn
 {
     private Type? _dataType;
+    private HorizontalPosition? _horizontalTextAlignment;
     public string Key { get; set; } = Guid.NewGuid().ToString();
     public string Title { get; set; } = string.Empty;
     public int Sequence { get; set; }
     public bool Visible { get; set; } = true;
     public bool IsNavigational { get; init; }
 
-    public HorizontalPosition HorizontalTextAlignment { get; set; }
+    /// <summary>
+    ///     How the column's title and cells are aligned. It reads <see cref="HorizontalPosition.Center" /> when it isn't
+    ///     set; then <c>MaviCssGridTable</c> centres the column and <c>MaviInMemoryTable</c> leaves it at the left.
+    /// </summary>
+    public HorizontalPosition HorizontalTextAlignment
+    {
+        get => _horizontalTextAlignment ?? HorizontalPosition.Center;
+        set => _horizontalTextAlignment = value;
+    }
+
+    /// <summary>Whether an alignment was set, which tells an unset column from a centred one.</summary>
+    public bool IsHorizontalTextAlignmentSet => _horizontalTextAlignment.HasValue;
 
     public TableColumnAttribute? Metadata { get; set; }
 

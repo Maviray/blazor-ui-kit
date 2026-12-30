@@ -21,7 +21,7 @@ else
         {
             <span class="sr-only">@Title@(" ")</span>
         }
-        <i class="@Icon" aria-hidden="true"></i>
+        <i class="@GetIconCss()" aria-hidden="true"></i>
         @if (!string.IsNullOrWhiteSpace(Text))
         {
             <span class="@GetSideTextCss()">@Text</span>
@@ -51,14 +51,25 @@ else
     }
 
     private string GetContainerCss(bool clickable) => clickable
-        ? $"relative inline-block mx-px p-1.5 cursor-pointer rounded-full hover:bg-(--theme-default-tonal) {Class} {GetContainerTextSize()}"
-        : $"relative inline-block mx-px p-1.5 rounded-full {Class} {GetContainerTextSize()}";
+        ? $"relative inline-flex items-start mx-px p-1.5 cursor-pointer rounded-full hover:bg-(--theme-default-tonal) {Class} {GetContainerTextSize()}"
+        : $"relative inline-flex items-start mx-px p-1.5 rounded-full {Class} {GetContainerTextSize()}";
+
+    // The pill starts a quarter of the icon in from its right edge. The margin is on the icon so that "em" is the icon's size, not the pill's.
+    private string GetIconCss() => string.IsNullOrWhiteSpace(Text)
+        ? Icon ?? string.Empty
+        : $"{Icon} me-[-0.25em]";
 
     private string GetSideTextCss()
     {
         var set = ThemeRoleClasses.For(ThemeColorScheme);
 
-        return $"absolute -top-0.5 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-semibold leading-5 {set.Fill} {set.OnFill}";
+        var size = ElementSize == ElementSize.Small
+            ? "min-w-4 h-4 px-1 text-[10px] leading-4"
+            : "min-w-5 h-5 px-1.5 text-xs leading-5";
+
+        // The pill takes its own width, so a long text never reaches over what stands next to the badge. Centred and
+        // then lifted by half its height, it ends at the icon's middle whatever the text size.
+        return $"relative self-center -translate-y-1/2 -me-1 inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold {size} {set.Fill} {set.OnFill}";
     }
 
     private string GetContainerTextSize()

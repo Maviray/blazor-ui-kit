@@ -6,14 +6,14 @@
 @using Maviray.Blazor.Components.Material.Constants
 @inherits MaviInMemoryTableBase
 
-<div class="w-full overflow-hidden rounded-xl border @BORDER_COLOR_CLASS text-sm min-h-40 relative">
+<div id="@Id" class="@CssManager.Combine("w-full overflow-hidden rounded-xl border", BORDER_COLOR_CLASS, "text-sm min-h-40 relative", Class)" style="@Style">
     <MaviBackdrop @ref="_maviBackdrop"
                   Opacity="BackdropOpacity"
                   ZIndex="ZIndex"
                   CloseOnBackdropClick="false"
                   InitiallyActive="_backdropInitialState"
                   CenterContent="true">
-        <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Default" ElementSize="ElementSize.Regular"/>
+        <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Default" ElementSize="ElementSize.Regular" Label="@LoadingLabel"/>
     </MaviBackdrop>
 
     @if (Collection != null && Collection.Rows.Any())
@@ -72,8 +72,10 @@
                                id="@($"filter-{column.Key}-{Id}")"
                                class="@GetSearchInputCss()"
                                placeholder="@EffectiveParameters.FilterPlaceholderText"
-                               aria-label="@($"Filter {column.Title}")"
-                               @oninput="e => UpdateColumnFilter(column.Key, e)"/>
+                               aria-label="@GetFilterLabel(column.Title)"
+                               @bind:get="GetFilterText(column.Key)"
+                               @bind:set="text => UpdateColumnFilter(column.Key, new ChangeEventArgs { Value = text })"
+                               @bind:event="oninput"/>
                     </div>
                 }
 
@@ -158,25 +160,25 @@
         @* -mt-px: the footer's line covers the line above it (the last row's or the header's), so the two don't add up to 2px. *@
         <div id="@($"pagination-{Id}")" class="-mt-px border-t @BORDER_COLOR_CLASS" @onclick:stopPropagation="true">
             <div class="@GetFooterRowCss()">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="@GetPaginationTextCss()">@EffectiveParameters.RowsPerPageText</span>
                     <select id="@($"select-row-number-{Id}")"
                             class="@GetCountPerPageSelectCss()"
                             @onchange="UpdatePageSize"
                             @onclick:stopPropagation="true"
                             title="@EffectiveParameters.SelectNumberOfRowsToDisplayText">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
+                        @foreach (var size in PageSizeOptions)
+                        {
+                            <option @key="size" value="@size" selected="@(Collection?.PageSize == size)">@size</option>
+                        }
                     </select>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     @if (Collection is { FilteredRows.Count: > 0 })
                     {
                         <span class="@GetPaginationTextCss()">
-                            @Collection?.FirstRowIndex–@Collection?.LastRowIndex of @Collection?.TotalRows
+                            @GetRowCountText()
                         </span>
                         <MaviTablePagination CurrentPage="Collection!.CurrentPage"
                                              PageCount="Collection!.TotalPages"
@@ -184,6 +186,7 @@
                                              PreviousPageText="@EffectiveParameters.GoToPreviousPageText"
                                              NextPageText="@EffectiveParameters.GoToNextPageText"
                                              LastPageText="@EffectiveParameters.GoToLastPageText"
+                                             Label="@EffectiveParameters.PaginationLabel"
                                              PageChanged="GoToPage"/>
                     }
                 </div>
@@ -229,7 +232,7 @@
 
     private string GetCellBoxClassWithAlignment(MaviTableColumn column, int rowIndex)
     {
-        var cellText = column.IsNavigational ? "cursor-pointer font-semibold" : string.Empty;
+        var cellText = column.IsNavigational ? NAVIGATIONAL_CELL_CLASS : string.Empty;
 
         return $"{GetCellBoxClass(rowIndex, GetCellContentAlignment(column))} {cellText}";
     }
@@ -295,7 +298,7 @@
     // No truncate: a cell that hides its overflow would cut off the open menu.
     private string GetContextMenuCellCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} text-right border-b {BORDER_COLOR_CLASS}";
 
-    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex items-center justify-between w-full min-w-80";
+    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex flex-wrap items-center justify-between gap-2 w-full";
 
     protected override async Task RefreshTable()
     {

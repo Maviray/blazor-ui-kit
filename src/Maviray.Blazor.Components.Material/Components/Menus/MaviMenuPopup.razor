@@ -13,11 +13,12 @@
     A menu button (WAI-ARIA APG): a button that opens a menu of items, which are buttons, or links when they have an
     address. Enter, Space, Down or a click opens the menu on its first item, and Up on its last. Down and Up cycle
     through the items, Home and End go to the first and last, and a typed letter goes to the next item that starts
-    with it. A disabled item can be focused but does nothing. Choosing an item closes the menu and focuses the button;
-    a link goes to its address instead, by itself: the menu only follows it for Space, which a link has no click for. A
-    link that requires a full page reload has target="_top", so Blazor's router leaves it to the browser, and Ctrl or a
-    middle click still opens it in a new tab. Escape closes the menu and focuses the button; Tab and a click outside
-    close it.
+    with it. A disabled item can be focused but does nothing. Choosing an item closes the menu and focuses the button,
+    unless the item's action moved the focus elsewhere, such as into a row it added; a link goes to its address instead,
+    by itself: the menu only follows it for Space, which a link has no click for. A link that requires a full page
+    reload has target="_top", so Blazor's router leaves it to the browser, and Ctrl or a middle click still opens it in
+    a new tab. Escape closes the menu and focuses the button; Tab and a click outside close it. Without items the button
+    is disabled: there is nothing to open.
     A small script places the open menu from the button, where a scrolling container can't clip it; without the script,
     the menu's classes place it under or over the button.
 *@
@@ -25,12 +26,13 @@
     <button @ref="_triggerRef"
             id="@TriggerId"
             type="button"
-            class="@TriggerClass"
+            class="@CssManager.Combine(TriggerClass, DISABLED_TRIGGER_CLASS)"
             title="@Title"
             aria-label="@TriggerLabel"
             aria-haspopup="menu"
             aria-expanded="@(_isOpen ? "true" : "false")"
             aria-controls="@MenuId"
+            disabled="@(Items.Count == 0)"
             @onclick="ToggleMenu"
             @onfocus="AttachKeysAsync"
             @onkeydown="HandleTriggerKeyDown">
@@ -51,13 +53,14 @@
                             type="button"
                             role="menuitem"
                             tabindex="-1"
-                            class="@(item.Disabled ? DISABLED_ITEM_CLASS : ITEM_CLASS)"
+                            class="@GetItemClass(item)"
                             title="@item.Title"
+                            aria-current="@(item.Selected ? "true" : null)"
                             aria-disabled="@(item.Disabled ? "true" : null)"
                             @onpointerdown="() => MakeActive(index)"
                             @onclick="() => ChooseAsync(index)"
                             @onkeydown="e => HandleItemKeyDownAsync(e, index)">
-                        @item.Text
+                        @ItemContent(item)
                     </button>
                 }
                 else
@@ -68,13 +71,14 @@
                        target="@(item.RequireFullPageReload ? "_top" : null)"
                        role="menuitem"
                        tabindex="-1"
-                       class="@(item.Disabled ? DISABLED_ITEM_CLASS : ITEM_CLASS)"
+                       class="@GetItemClass(item)"
                        title="@item.Title"
+                       aria-current="@(item.Selected ? "true" : null)"
                        aria-disabled="@(item.Disabled ? "true" : null)"
                        @onpointerdown="() => MakeActive(index)"
                        @onclick="() => ChooseAsync(index)"
                        @onkeydown="e => HandleItemKeyDownAsync(e, index)">
-                        @item.Text
+                        @ItemContent(item)
                     </a>
                 }
             }
@@ -84,14 +88,18 @@
 
 @code {
 
-    // A pending focus on the button rather than on an item.
+    // A pending focus on the button rather than on an item: in any case, or only when nothing else has the focus.
     private const int TRIGGER = -1;
+    private const int TRIGGER_IF_FREE = -2;
+
+    // The look of the library's disabled buttons.
+    private const string DISABLED_TRIGGER_CLASS = "disabled:opacity-40 disabled:cursor-not-allowed";
 
     // The surface, and the items on it. Hover and focus change the background only, never the weight, so the text
     // doesn't move; keyboard focus also draws the library's focus outline.
     private const string MENU_CLASS = "absolute z-50 flex flex-col gap-0.5 rounded-lg border border-(--theme-default-three) bg-(--color-white) p-1 shadow-lg";
-    private const string ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " block w-full rounded-md px-3 py-2 text-left text-(--theme-default-ten) cursor-pointer transition-colors hover:bg-(--theme-default-two) focus:bg-(--theme-default-two)";
-    private const string DISABLED_ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " block w-full rounded-md px-3 py-2 text-left text-(--theme-default-seven) cursor-not-allowed focus:bg-(--theme-default-two)";
+    private const string ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " w-full rounded-md px-3 py-2 text-left text-(--theme-default-ten) cursor-pointer transition-colors hover:bg-(--theme-default-two) focus:bg-(--theme-default-two)";
+    private const string DISABLED_ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " w-full rounded-md px-3 py-2 text-left text-(--theme-default-seven) cursor-not-allowed focus:bg-(--theme-default-two)";
 
     private readonly OutsideClickListener _outsideClick = new();
     private readonly PopupPlacement _placement = new();
@@ -100,6 +108,7 @@
     private ElementReference _triggerRef;
     private ElementReference[] _itemRefs = [];
     private List<string> _labels = [];
+    private bool _anyIcon;
     private bool _isOpen;
     private int? _pendingFocus;
     private bool _keysAttached;
@@ -109,7 +118,7 @@
     private ListboxNavigator? _navigator;
     private DotNetObjectReference<MaviMenuPopup>? _dotNetRef;
 
-    /// <summary>The menu's items, in order.</summary>
+    /// <summary>The menu's items, in order. While there are none, the button is disabled.</summary>
     [Parameter]
     [EditorRequired]
     public IReadOnlyList<MenuPopupItem> Items { get; set; } = [];
@@ -175,6 +184,52 @@
         _ => "left"
     };
 
+    // An item with only text is a block of text. An icon or a badge puts its parts in a row.
+    private string GetItemClass(MenuPopupItem item)
+    {
+        var surface = item.Disabled ? DISABLED_ITEM_CLASS : ITEM_CLASS;
+        var layout = HasParts(item) ? "flex items-center gap-2" : "block";
+        var selected = item.Selected ? " font-semibold" : string.Empty;
+
+        return $"{surface} {layout}{selected}";
+    }
+
+    private bool HasParts(MenuPopupItem item) => _anyIcon || !string.IsNullOrWhiteSpace(item.BadgeText);
+
+    private static string GetBadgeClass(MenuPopupItem item)
+    {
+        var set = ThemeRoleClasses.For(item.BadgeColor);
+        var muted = item.Disabled ? " opacity-50" : string.Empty;
+
+        return $"inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold leading-4 font-ui {set.Tonal} {set.OnTonal}{muted}";
+    }
+
+    private RenderFragment ItemContent(MenuPopupItem item) => @<text>
+        @if (HasParts(item))
+        {
+            if (_anyIcon)
+            {
+                <span class="flex w-5 shrink-0 justify-center">
+                    @if (!string.IsNullOrWhiteSpace(item.Icon))
+                    {
+                        <i class="@item.Icon" aria-hidden="true"></i>
+                    }
+                </span>
+            }
+
+            <span class="min-w-0 flex-1">@item.Text</span>
+
+            if (!string.IsNullOrWhiteSpace(item.BadgeText))
+            {
+                <span class="@GetBadgeClass(item)">@item.BadgeText</span>
+            }
+        }
+        else
+        {
+            @item.Text
+        }
+    </text>;
+
     // Disabled items stay in the cycle: a menu's disabled items can be focused.
     private ListboxNavigator Navigator => _navigator ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System) { Wraps = true };
 
@@ -185,6 +240,7 @@
         base.OnParametersSet();
 
         _labels = Items.Select(item => item.Text).ToList();
+        _anyIcon = Items.Any(item => !string.IsNullOrWhiteSpace(item.Icon));
 
         // Grown, never replaced: an item the next render keeps keeps the reference it captured.
         if (_itemRefs.Length < Items.Count)
@@ -192,7 +248,12 @@
             Array.Resize(ref _itemRefs, Items.Count);
         }
 
-        if (_isOpen)
+        if (_isOpen && Items.Count == 0)
+        {
+            // The items went away. The button can't take focus back: it is disabled now.
+            Close();
+        }
+        else if (_isOpen)
         {
             Navigator.Clamp(Items.Count);
         }
@@ -216,6 +277,10 @@
             {
                 await ElementFocus.TryFocusAsync(_triggerRef);
             }
+            else if (target == TRIGGER_IF_FREE)
+            {
+                await FocusTriggerIfFreeAsync();
+            }
             else if (_isOpen && target < Items.Count)
             {
                 await ElementFocus.TryFocusAsync(_itemRefs[target]);
@@ -238,7 +303,7 @@
     {
         if (_isOpen)
         {
-            Close(focusTrigger: false);
+            Close();
         }
         else
         {
@@ -249,15 +314,20 @@
     // Opens the menu, or keeps it open, and focuses its first or last item.
     private void Open(bool atLastItem)
     {
+        // A menu without items would be an empty box.
+        if (Items.Count == 0)
+            return;
+
         _isOpen = true;
         Navigator.Reset(Items.Count, atLastItem ? Items.Count - 1 : 0);
         FocusActiveItem();
     }
 
-    private void Close(bool focusTrigger)
+    // Closes the menu, and focuses the button when focusTarget says so.
+    private void Close(int? focusTarget = null)
     {
         _isOpen = false;
-        _pendingFocus = focusTrigger ? TRIGGER : null;
+        _pendingFocus = focusTarget;
     }
 
     private void FocusActiveItem()
@@ -293,7 +363,7 @@
                 Open(atLastItem: true);
                 break;
             case "Escape" or "Tab" when _isOpen:
-                Close(focusTrigger: false);
+                Close();
                 break;
         }
     }
@@ -325,11 +395,11 @@
                 FocusActiveItem();
                 break;
             case "Escape":
-                Close(focusTrigger: true);
+                Close(TRIGGER);
                 break;
             case "Tab":
                 // Focus moves on by itself.
-                Close(focusTrigger: false);
+                Close();
                 break;
             case " " when Items[index] is { Href: { } href } link:
                 // A link has no click for Space, so the menu follows it.
@@ -362,14 +432,14 @@
     // A printable character typed without a command key. Space chooses instead.
     private static bool IsTypeAheadKey(KeyboardEventArgs e) => e.Key is { Length: 1 } key && key != " ";
 
-    // Closes the menu and reports the item, unless it is disabled. Focus goes back to the button, except from a link,
-    // which goes to its address. Returns whether the item was chosen.
+    // Closes the menu and reports the item, unless it is disabled. Focus goes back to the button, unless the item's
+    // action sends it elsewhere, and except from a link, which goes to its address. Returns whether the item was chosen.
     private async Task<bool> ChooseAsync(int index)
     {
         if (!_isOpen || index >= Items.Count || Items[index].Disabled)
             return false;
 
-        Close(focusTrigger: Items[index].Href is null);
+        Close(Items[index].Href is null ? TRIGGER_IF_FREE : null);
         await OnItemSelected.InvokeAsync(index);
 
         return true;
@@ -385,7 +455,7 @@
         if (!_isOpen || clickedMenuId == Id)
             return;
 
-        Close(focusTrigger: false);
+        Close();
         StateHasChanged();
     });
 
@@ -399,6 +469,19 @@
 
     private Task ReleaseMenuAsync() =>
         Script.TryRunAsync(module => _disposed ? ValueTask.CompletedTask : module.InvokeVoidAsync("releaseMenu", _containerRef));
+
+    // The page moves the focus in the same render that closes the menu, or before the button's turn comes, and only the
+    // browser knows whether it did. Without the script the button takes the focus.
+    private async Task FocusTriggerIfFreeAsync()
+    {
+        var asked = await Script.TryRunAsync(module =>
+            _disposed ? ValueTask.CompletedTask : module.InvokeVoidAsync("focusTriggerIfFree", _containerRef));
+
+        if (!asked)
+        {
+            await ElementFocus.TryFocusAsync(_triggerRef);
+        }
+    }
 
     // Once per opening, until it works, and on the button's focus: a small script cancels the page scroll of the keys
     // the menu handles and Escape's default. The keys work without it, so a failure is logged and tried again.

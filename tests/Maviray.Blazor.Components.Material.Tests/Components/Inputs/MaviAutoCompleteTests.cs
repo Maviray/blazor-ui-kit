@@ -1,5 +1,7 @@
-﻿using System.Reflection;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Reflection;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -22,6 +24,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
     private readonly List<string> _selected = [];
     private int _resets;
     private string? _value;
+    private readonly Fruit _fruit = new("Apple");
 
     public MaviAutoCompleteTests()
     {
@@ -642,6 +645,278 @@ public class MaviAutoCompleteTests : ComponentTestBase
         _searches.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Readonly_WithAValue_HasNoClearButton_AndTheEndButtonKeepsTheValue()
+    {
+        _value = "Apple";
+        var cut = RenderFruit(p => p.Add(x => x.Readonly, true));
+        cut.Find("button").GetAttribute("aria-label").Should().Be("Search");
+
+        await cut.Find("button").ClickAsync(new());
+
+        _value.Should().Be("Apple");
+        Input(cut).GetAttribute("value").Should().Be("Apple");
+        _resets.Should().Be(0);
+    }
+
+    [Fact]
+    public void ValueSetByTheParent_UpdatesTheText()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+
+        cut.Render(p => p.Add(x => x.Value, "Avocado"));
+        Input(cut).GetAttribute("value").Should().Be("Avocado");
+        cut.Instance.GetSelectedItem().Should().Be("Avocado");
+
+        cut.Render(p => p.Add(x => x.Value, null));
+        Input(cut).GetAttribute("value").Should().BeEmpty();
+        cut.Instance.GetSelectedItem().Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ValueSetByTheParent_WhileTheListIsOpen_ClosesItAndDropsThePendingSearch()
+    {
+        var cut = RenderFruit(debounceDelay: DEBOUNCE);
+        await ElapseDebounce(Type(cut, "a"));
+        var typing = Type(cut, "ap");
+
+        cut.Render(p => p.Add(x => x.Value, "Avocado"));
+        await ElapseDebounce(typing);
+
+        Input(cut).GetAttribute("value").Should().Be("Avocado");
+        Input(cut).GetAttribute("aria-expanded").Should().Be("false");
+        _searches.Should().Equal("a");
+        cut.Find("[role=status]").TextContent.Trim().Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ClearOnSelect_TextStaysEmptyWhenTheParentRenders()
+    {
+        var cut = RenderFruit(p => p.Add(x => x.ClearOnSelect, true));
+        await Type(cut, "a");
+        await Input(cut).KeyDownAsync(Key.Enter);
+
+        cut.Render(p => p.Add(x => x.Value, _value));
+
+        _value.Should().Be("Apple");
+        Input(cut).GetAttribute("value").Should().BeEmpty();
+        cut.Instance.GetSelectedItem().Should().Be("Apple");
+    }
+
+    [Fact]
+    public async Task DeletedText_IsNotBroughtBackWhenTheParentRenders()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await Type(cut, "");
+
+        cut.Render(p => p.Add(x => x.Value, _value));
+
+        Input(cut).GetAttribute("value").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task EqualTextObjectOnEachParentRender_DoesNotOverwriteTypedText()
+    {
+        var cut = Render<MaviAutoComplete<Fruit>>(p => p
+            .Add(x => x.Id, ID)
+            .Add(x => x.Value, new Fruit("Apple"))
+            .Add(x => x.ValueExpression, () => _fruit)
+            .Add(x => x.ItemTextSelector, fruit => fruit.Name)
+            .Add(x => x.OnSearch, _ => Task.FromResult<IEnumerable<Fruit>>([]))
+            .Add(x => x.DebounceDelay, 0));
+
+        // Untouched, the field takes the newer instance.
+        var reloaded = new Fruit("Apple");
+        cut.Render(p => p.Add(x => x.Value, reloaded));
+        cut.Instance.GetSelectedItem().Should().BeSameAs(reloaded);
+
+        await cut.Find("input").InputAsync(new() { Value = "Appl" });
+        cut.Render(p => p.Add(x => x.Value, new Fruit("Apple")));
+
+        cut.Find("input").GetAttribute("value").Should().Be("Appl");
+        cut.Instance.GetSelectedItem().Should().BeNull("the typed text picks no item");
+    }
+
+    [Fact]
+    public async Task SetSelection_DisplayTextStays_WhenTheParentThenPassesThatItem()
+    {
+        var cut = RenderFruit();
+        await cut.InvokeAsync(() => cut.Instance.SetSelection("Apple", "Apple (stored)"));
+
+        cut.Render(p => p.Add(x => x.Value, "Apple"));
+
+        Input(cut).GetAttribute("value").Should().Be("Apple (stored)");
+    }
+
+    [Fact]
+    public async Task Reset_StaysEmptyWhenTheParentRenders_AndTakesALaterValue()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await cut.InvokeAsync(cut.Instance.Reset);
+        cut.Render(p => p.Add(x => x.Value, _value));
+        Input(cut).GetAttribute("value").Should().BeEmpty();
+
+        cut.Render(p => p.Add(x => x.Value, "Apple"));
+
+        Input(cut).GetAttribute("value").Should().Be("Apple");
+    }
+
+    [Fact]
+    public async Task DeletingTheText_BindsNull_AndValidatesOnce()
+    {
+        var model = new Basket { Fruit = "Apple" };
+        var editContext = new EditContext(model);
+        editContext.EnableDataAnnotationsValidation(Services);
+        var notifications = 0;
+        editContext.OnFieldChanged += (_, _) => notifications++;
+        var changes = new List<string?>();
+        var cut = Render<MaviAutoComplete<string>>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.Id, ID)
+            .Bind(x => x.Value, model.Fruit, v => { model.Fruit = v; changes.Add(v); }, () => model.Fruit)
+            .Add(x => x.OnSearch, SearchFruits)
+            .Add(x => x.OnReSet, () => _resets++)
+            .Add(x => x.DebounceDelay, 0));
+
+        await Type(cut, "");
+
+        model.Fruit.Should().BeNull();
+        changes.Should().Equal([null]);
+        notifications.Should().Be(1);
+        editContext.GetValidationMessages().Should().ContainSingle();
+        _resets.Should().Be(0, "deleting the text is not the clear button");
+    }
+
+    [Fact]
+    public async Task LeavingWithUnmatchedText_RestoresTheValuesText()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await Type(cut, "zzz");
+
+        await Input(cut).BlurAsync(new());
+
+        _value.Should().Be("Apple");
+        Input(cut).GetAttribute("value").Should().Be("Apple");
+        cut.Instance.GetSelectedItem().Should().Be("Apple");
+    }
+
+    [Fact]
+    public async Task LeavingWithoutAValue_KeepsTheTypedText()
+    {
+        var cut = RenderFruit();
+        await Type(cut, "Kiwi");
+
+        await Input(cut).BlurAsync(new());
+
+        cut.Instance.GetCurrentText().Should().Be("Kiwi");
+        Input(cut).GetAttribute("value").Should().Be("Kiwi");
+    }
+
+    // The value the parent sets while the user is typing replaces the typed text, and leaving keeps it.
+    [Fact]
+    public async Task LeavingAfterTheParentChangedTheValue_ShowsTheNewValue()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await Type(cut, "zzz");
+        cut.Render(p => p.Add(x => x.Value, "Avocado"));
+
+        await Input(cut).BlurAsync(new());
+
+        Input(cut).GetAttribute("value").Should().Be("Avocado");
+    }
+
+    [Fact]
+    public async Task ReturningBeforeTheBlurDelayEnds_KeepsTheTypedText()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await Type(cut, "zzz");
+
+        var blurring = Input(cut).BlurAsync(new());
+        await Input(cut).FocusAsync(new());
+        await blurring;
+
+        Input(cut).GetAttribute("value").Should().Be("zzz");
+    }
+
+    [Fact]
+    public async Task ClickingAnOptionDuringTheBlurDelay_KeepsThePickedOption()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await Type(cut, "a");
+        var option = cut.Find($"#{ID}-option-2");
+
+        var blurring = Input(cut).BlurAsync(new());
+        await option.ClickAsync(new());
+        await blurring;
+
+        _value.Should().Be("Avocado");
+        Input(cut).GetAttribute("value").Should().Be("Avocado");
+    }
+
+    [Fact]
+    public async Task LeavingAfterTypingOverASetSelection_RestoresItsDisplayText()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await cut.InvokeAsync(() => cut.Instance.SetSelection("Apple", "Apple (stored)"));
+        await Type(cut, "zzz");
+
+        await Input(cut).BlurAsync(new());
+
+        Input(cut).GetAttribute("value").Should().Be("Apple (stored)");
+    }
+
+    [Fact]
+    public async Task ClearOnSelect_TypingAndDeletingAfterAPick_KeepsTheValue_AndLeavingEmptiesTheText()
+    {
+        var cut = RenderFruit(p => p.Add(x => x.ClearOnSelect, true));
+        await Type(cut, "a");
+        await Input(cut).KeyDownAsync(Key.Enter);
+
+        await Type(cut, "zzz");
+        await Type(cut, "");
+        _value.Should().Be("Apple", "the empty field never showed the value");
+
+        await Type(cut, "zzz");
+        await Input(cut).BlurAsync(new());
+
+        _value.Should().Be("Apple");
+        Input(cut).GetAttribute("value").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task EscapeOnBlankTextTypedOverAValue_EmptiesTheValueToo()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        await Type(cut, "  ");
+
+        // The first Escape closes the list, the second clears.
+        await Input(cut).KeyDownAsync(Key.Escape);
+        await Input(cut).KeyDownAsync(Key.Escape);
+
+        Input(cut).GetAttribute("value").Should().BeEmpty();
+        _value.Should().BeNull();
+    }
+
+    private sealed class Basket
+    {
+        [Required]
+        public string? Fruit { get; set; }
+    }
+
+    private sealed class Fruit(string name)
+    {
+        public string Name => name;
+    }
+
     private static Task<IEnumerable<string>> SearchFruits(string query) =>
         Task.FromResult<IEnumerable<string>>(Fruits.Where(f => f.StartsWith(query.Trim(), StringComparison.OrdinalIgnoreCase)).ToList());
 
@@ -678,6 +953,149 @@ public class MaviAutoCompleteTests : ComponentTestBase
         cut.FindAll("[role=option]").Should().BeEmpty();
         Input(cut).HasAttribute("aria-activedescendant").Should().BeFalse("no option is active");
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Banana")]
+    [InlineData("Apple")]
+    public async Task ChoosingAnOption_NotifiesTheFieldOnce(string? bound)
+    {
+        var (cut, notifications) = RenderInForm(bound);
+        await Type(cut, "Apple");
+
+        await Input(cut).KeyDownAsync(Key.Enter);
+
+        notifications().Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData("Apple")]
+    [InlineData(null)]
+    public async Task Reset_NotifiesTheFieldOnce(string? bound)
+    {
+        var (cut, notifications) = RenderInForm(bound);
+
+        await cut.InvokeAsync(cut.Instance.Reset);
+
+        notifications().Should().Be(1);
+    }
+
+    private (IRenderedComponent<MaviAutoComplete<string>> Cut, Func<int> Notifications) RenderInForm(string? bound)
+    {
+        var model = new Basket { Fruit = bound };
+        var editContext = new EditContext(model);
+        var notifications = 0;
+        editContext.OnFieldChanged += (_, _) => notifications++;
+        var cut = Render<MaviAutoComplete<string>>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.Id, ID)
+            .Bind(x => x.Value, model.Fruit, v => model.Fruit = v, () => model.Fruit)
+            .Add(x => x.OnSearch, SearchFruits)
+            .Add(x => x.DebounceDelay, 0));
+
+        return (cut, () => notifications);
+    }
+
+    // The script reads these at the moment Enter is pressed: it cancels Enter, so the form isn't submitted, while the
+    // text in the field is neither the text that stands for the value nor the text a search found nothing for.
+    [Fact]
+    public async Task TypedText_LeavesTheValuesTextForTheScript()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+        ValueText(cut).Should().Be("Apple");
+
+        await Type(cut, "a");
+
+        ValueText(cut).Should().Be("Apple");
+        NoMatchText(cut).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(false, "Apple")]
+    [InlineData(true, "")]
+    public async Task ChosenOption_GivesTheTextTheFieldStandsAt(bool clearOnSelect, string expected)
+    {
+        var cut = RenderFruit(p => p.Add(x => x.ClearOnSelect, clearOnSelect));
+        await Type(cut, "Apple");
+
+        await Input(cut).KeyDownAsync(Key.Enter);
+
+        ValueText(cut).Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task EmptiedField_StandsAtNoText()
+    {
+        _value = "Apple";
+        var cut = RenderFruit();
+
+        await Type(cut, "");
+
+        _value.Should().BeNull();
+        ValueText(cut).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void TextFromSetSelection_IsTheValuesText()
+    {
+        var cut = RenderFruit();
+
+        cut.InvokeAsync(() => cut.Instance.SetSelection(null, "Stored"));
+
+        ValueText(cut).Should().Be("Stored");
+    }
+
+    [Fact]
+    public async Task SearchWithoutResults_MarksItsText_UntilASearchFindsSomething()
+    {
+        var cut = RenderFruit();
+
+        await Type(cut, "zzz");
+        NoMatchText(cut).Should().Be("zzz");
+
+        await Type(cut, "a");
+        NoMatchText(cut).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task FailedSearch_MarksNoText()
+    {
+        var cut = RenderAutoComplete(_ => throw new InvalidOperationException("the search failed"));
+
+        await cut.Find("input").InputAsync(new() { Value = "zzz" });
+
+        cut.Find("input").HasAttribute("data-mavi-no-match").Should().BeFalse();
+    }
+
+    // Enter can't search a shorter text, so without a value to lose the form may submit it.
+    [Theory]
+    [InlineData(null, "3")]
+    [InlineData("Apple", null)]
+    public void ShortestSearch_IsGivenOnlyWithoutAValue(string? bound, string? expected)
+    {
+        _value = bound;
+
+        var cut = RenderFruit(p => p.Add(x => x.MinSearchLength, 3));
+
+        Input(cut).GetAttribute("data-mavi-min-search").Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void DisabledOrReadonlyField_LeavesEnterAlone(bool disabled, bool readOnly)
+    {
+        _value = "Apple";
+
+        var cut = RenderFruit(p => p.Add(x => x.Disabled, disabled).Add(x => x.Readonly, readOnly));
+
+        ValueText(cut).Should().BeNull();
+    }
+
+    private static string? ValueText(IRenderedComponent<MaviAutoComplete<string>> cut) => Input(cut).GetAttribute("data-mavi-value-text");
+
+    private static string? NoMatchText(IRenderedComponent<MaviAutoComplete<string>> cut) => Input(cut).GetAttribute("data-mavi-no-match");
 
     private IRenderedComponent<MaviAutoComplete<string>> RenderFruit(
         Action<ComponentParameterCollectionBuilder<MaviAutoComplete<string>>>? configure = null,

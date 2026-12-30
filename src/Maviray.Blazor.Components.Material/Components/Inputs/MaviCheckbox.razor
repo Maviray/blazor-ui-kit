@@ -1,11 +1,15 @@
 ﻿@using Maviray.Blazor.Components.Core.Models
 @using Maviray.Blazor.Components.Material.Constants
+@using Microsoft.Extensions.Logging
+@using Microsoft.JSInterop
 @inherits MaviInputBase<bool>
+@implements IAsyncDisposable
 
-<div class="@CssManager.Combine(Width, "inline-flex flex-col")">
+<div class="@CssManager.Combine(Width, "inline-flex flex-col", Class)">
     <label class="@GetLabelContainerClass()" for="@Id">
         <!-- Hidden native checkbox for form submission -->
-        <input type="checkbox"
+        <input @ref="_input"
+               type="checkbox"
                id="@Id"
                checked="@CurrentValue"
                @onchange="HandleChange"
@@ -20,7 +24,7 @@
                @attributes="AdditionalAttributes"/>
 
         <!-- Custom Checkbox Visual -->
-        <div class="@GetCheckboxClass()">
+        <div class="@GetCheckboxClass()" style="@Style">
             <!-- Check icon: always rendered -->
             <svg class="@GetCheckmarkClass() @GetCheckIconStateClass()"
                  viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,7 +44,7 @@
         {
             <span class="@GetLabelTextClass()">
                 @Label
-                @if (Required && !Disabled)
+                @if (Required && !Disabled && !Readonly)
                 {
                     <span class="text-(--theme-alert-text) ml-0.5" aria-hidden="true">*</span>
                 }
@@ -68,6 +72,15 @@
     [Parameter]
     public bool Indeterminate { get; set; }
 
+    [Inject]
+    private IJSRuntime JsRuntime { get; set; } = null!;
+
+    private ElementReference _input;
+    private CheckboxScript? _script;
+
+    // Whether the input's indeterminate property was last set to true, so that it gets cleared again.
+    private bool _inputIsIndeterminate;
+
     private const string FOCUS_OUTLINE =
         "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--mavi-focus-color,var(--mavi-focus-default))";
 
@@ -82,6 +95,34 @@
 
     // Lists only the ids of the elements that are rendered, and none when there are none.
     private string? DescribedBy => ShowsError ? ErrorId : ShownHelperText is not null ? HelperId : null;
+
+    // After every render, because a click clears the property.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Indeterminate && !_inputIsIndeterminate) return;
+
+        var indeterminate = Indeterminate;
+        _inputIsIndeterminate = indeterminate;
+
+        _script ??= new(JsRuntime, LogScriptFailure);
+        await _script.TryRunAsync(module => module.InvokeVoidAsync("setIndeterminate", _input, indeterminate));
+    }
+
+    // Blazor calls only this on a component that has both, so it also runs InputBase's own Dispose, which detaches
+    // the checkbox from its form.
+    public async ValueTask DisposeAsync()
+    {
+        if (_script is not null)
+        {
+            await _script.DisposeAsync(_ => ValueTask.CompletedTask);
+        }
+
+        ((IDisposable)this).Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    private void LogScriptFailure(JSException ex) =>
+        Logger?.LogWarning(ex, "The script of checkbox {Id} failed; it still shows the dash, but a screen reader doesn't hear it as partly checked", Id);
 
     private void HandleChange(ChangeEventArgs e)
     {
@@ -248,7 +289,10 @@
         }
 
         result = false;
-        validationErrorMessage = $"The {FieldIdentifier.FieldName} field must be a valid boolean.";
+        var name = !string.IsNullOrEmpty(DisplayName) ? DisplayName
+            : !string.IsNullOrEmpty(Label) ? Label
+            : FieldIdentifier.FieldName;
+        validationErrorMessage = $"The {name} field must be a valid boolean.";
         return false;
     }
 

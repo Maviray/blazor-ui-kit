@@ -92,9 +92,11 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     /// <summary>
     ///     The click handler of the end icon button, bound to this field so the field renders again afterwards.
+    ///     While the spinner shows, the button is still there and does nothing.
     /// </summary>
     internal EventCallback<MouseEventArgs> EndIconClickCallback =>
-        _endIconClickCallback ??= EventCallback.Factory.Create<MouseEventArgs>(this, HandleEndIconClick);
+        _endIconClickCallback ??= EventCallback.Factory.Create<MouseEventArgs>(this,
+            args => IsEndIconBusy ? Task.CompletedTask : HandleEndIconClick(args));
 
     /// <summary>
     ///     Whether the error text shows: the field has validation messages and <see cref="ShowErrorText" /> is on.
@@ -166,7 +168,8 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     private const string DEFAULT_BUTTON_LABEL = "Action";
 
-    protected virtual string? GetTitle() => !string.IsNullOrEmpty(Title) ? Title : HelperText;
+    // The control's tooltip is the app's Title alone. The helper text shows below the field, or not at all.
+    protected virtual string? GetTitle() => string.IsNullOrEmpty(Title) ? null : Title;
 
     #endregion
 
@@ -218,29 +221,36 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     #region Common Parameters
 
+    /// <summary>
+    ///     Icon displayed at the start (left side) of the input field. <c>MaviTextArea</c> ignores it.
+    /// </summary>
     [Parameter]
     public string? StartIcon { get; set; }
 
     /// <summary>
     ///     Icon displayed at the end (right side) of the input field. This icon is clickable.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public string? EndIcon { get; set; }
 
     /// <summary>
     ///     Icon displayed at the end (right side) of the input field. This icon is toggled on-click.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public string? EndIconAlternative { get; set; }
 
     /// <summary>
     ///     Callback invoked when the end icon is clicked.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public EventCallback<MouseClickEventArgs> OnEndIconClick { get; set; }
 
     /// <summary>
     ///     Disables the end icon button independently of the input field.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public bool EndIconDisabled { get; set; }
@@ -248,6 +258,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     /// <summary>
     ///     Aria label for the end icon button for accessibility. When unset the button is labelled
     ///     "Action", or "Search" in <c>MaviAutoComplete</c>.
+    ///     <c>MaviTextArea</c>, <c>MaviDropdown</c> and <c>MaviMultiSelect</c> ignore it.
     /// </summary>
     [Parameter]
     public string? ButtonLabel { get; set; }
@@ -263,7 +274,8 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     ///     For text, number, date and textarea inputs: when true, the bound value updates on every keystroke
     ///     instead of when the user commits it (leaves the field, or presses Enter in a single-line input).
     ///     Each keystroke is then a server call in Blazor Server. Validation still waits for the commit.
-    ///     Default is false. Selection-driven inputs (dropdowns, multi-selects) ignore it.
+    ///     Default is false. Selection-driven inputs (dropdowns, multi-selects) ignore it, and so does
+    ///     <c>MaviAutoComplete</c>, which searches as the user types.
     /// </summary>
     [Parameter]
     public bool Immediate { get; set; }
@@ -920,7 +932,12 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     internal virtual bool HasStartIcon => !string.IsNullOrEmpty(StartIcon);
 
     /// <summary>
-    ///     Whether the end icon shows a spinner instead of its button.
+    ///     Whether Tab reaches the end icon button.
+    /// </summary>
+    internal virtual bool EndIconIsTabStop => true;
+
+    /// <summary>
+    ///     Whether a spinner shows in the end icon's place.
     /// </summary>
     internal virtual bool IsEndIconBusy => IsEndIconLoading;
 
@@ -1027,18 +1044,19 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
             ? $"cursor-not-allowed {DISABLED_TEXT}"
             : $"cursor-pointer hover:bg-(--theme-default-two) active:bg-(--theme-default-three) {GetAccentTextColor()}";
 
-        var buttonSize = ElementSize switch
-        {
-            ElementSize.Small => "w-6 h-6",
-            ElementSize.Large => "w-8 h-8",
-            _ => "w-7 h-7"
-        };
-
-        return $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] transition-colors duration-200 z-10 flex items-center justify-center rounded-full {state} {buttonSize}";
+        return $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] transition-colors duration-200 z-10 flex items-center justify-center rounded-full {state} {GetEndButtonSize()}";
     }
 
+    // As large as the button, so the spinner sits in its middle.
     protected internal virtual string GetEndIconLoadingClass() =>
-        $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] z-10 flex items-center justify-center pointer-events-none {GetAccentTextColor()}";
+        $"absolute {GetIconTopOffset()} -translate-y-1/2 right-[8px] z-10 flex items-center justify-center pointer-events-none {GetAccentTextColor()} {GetEndButtonSize()}";
+
+    private string GetEndButtonSize() => ElementSize switch
+    {
+        ElementSize.Small => "w-6 h-6",
+        ElementSize.Large => "w-8 h-8",
+        _ => "w-7 h-7"
+    };
 
     /// <summary>
     ///     Text color for the field's label-colored parts: the error color with an error, the role's color

@@ -29,11 +29,13 @@ column title; activating it sorts by that column (again to reverse), and the
 header carries `aria-sort` (`none`, `ascending` or `descending`). The sorted
 column shows an up arrow that turns for descending. When `OnRowClick` is set,
 each cell's content is a button, so cells are tab stops. Pagination is a
-`<nav aria-label="Pagination">` with four buttons, disabled at the ends and
-named by the four page texts of `TableParameters` (below). The shared
+`<nav>` (named by `PaginationLabel`, default "Pagination") with four buttons,
+disabled at the ends and named by the four page texts of `TableParameters`
+(below). The shared
 `MaviTablePagination` takes them as `FirstPageText`, `PreviousPageText`,
 `NextPageText` and `LastPageText`; a null or blank text falls back to "First
-page", "Previous page", "Next page" or "Last page". The menus are covered under
+page", "Previous page", "Next page" or "Last page". Its `Label` names the
+`<nav>`, "Pagination" without one. The menus are covered under
 Context-menu models below.
 
 ## Parameters (both components)
@@ -47,18 +49,21 @@ Context-menu models below.
 | `OnRowClick` | `EventCallback<TableClickData>` | Fires when a cell/row is clicked; payload has `.Row` and `.Column`. |
 | `OnMainContextMenuClick` | `EventCallback<MaviTableContextMenuItem>` | Fires when a toolbar menu action is chosen. |
 | `OnRowContextMenuClick` | `EventCallback<MaviTableRowContextMenuItem>` | Fires when a per-row action is chosen. |
-| `Class`, `Style`, `Id` | | As base. |
+| `Class`, `Style`, `Id` | | As base: on the `table` element of `MaviInMemoryTable`, on the root of `MaviCssGridTable`. |
+| `Title` | `string?` | No tooltip. `MaviCssGridTable` names its scrolling region with it (default "Table"); `MaviInMemoryTable` ignores it. |
 
 ## Method
 
 - `Task Refresh()` — re-invoke `FetchData` + `ConstructContextMenu` and re-render
-  (shows the loading backdrop). Call via `@ref` after mutating the source.
+  (shows the loading backdrop). Call via `@ref` after mutating the source. The
+  text in the filter boxes stays and filters the fetched rows. Page, page size
+  and sort belong to the collection, so a new one starts fresh.
 
 ## TableParameters
 
 | Property | Default | Purpose |
 |----------|---------|---------|
-| `EnableFilters` | `false` | Show a per-column filter row (debounced ~300ms, contains-match). Each filter is named "Filter {column title}" for screen readers. |
+| `EnableFilters` | `false` | Show a per-column filter row (debounced ~300ms, contains-match). Each filter is named by `FilterLabelFormat` for screen readers. |
 | `TableRowContextMenuDisplayStyle` | `DropDown` | `DropDown` (meatballs → menu button) or `Icons` (inline action icons). |
 | `PaginationHorizontalAlignment` | `Right` | `Left/Center/Right`. |
 | `Striped` | `false` | Zebra rows: every second row is `--theme-default-one`. |
@@ -68,13 +73,17 @@ Context-menu models below.
 | `ContentMenuTitle` | `"Actions"` | Name (`aria-label`) and title of the menu buttons. |
 | `NoDataAvailableTitle` | `"No data available to display"` | Empty state. |
 | `RowsPerPageText`, `SelectNumberOfRowsToDisplayText`, `FilterPlaceholderText` | (English defaults) | Pagination/filter localization strings. |
+| `RowCountFormat` | `"{0}–{1} of {2}"` | The row count: `{0}` first row shown, `{1}` last, `{2}` number of rows. |
+| `FilterLabelFormat` | `"Filter {0}"` | Accessible name of a filter box; `{0}` is the column title. |
+| `PaginationLabel` | `"Pagination"` | Accessible name of the group of paging buttons. |
+| `LoadingLabel` | `"Loading"` | Accessible name of the loading spinner. |
 | `GoToFirstPageText`, `GoToPreviousPageText`, `GoToNextPageText`, `GoToLastPageText` | `"First page"`, `"Previous page"`, `"Next page"`, `"Last page"` | The accessible names (`aria-label`) of the four pagination buttons. The arrows are `MaviIcon` chevrons. |
 
 ## The data model: `TableDataCollection`
 
 `FetchData` returns a `TableDataCollection` — a set of `Columns`
 (`MaviTableColumn`) and `Rows` (`MaviTableRow`), plus built-in paging/sorting/
-filtering state (`CurrentPage`, `PageSize` (default 10), `TotalPages`,
+filtering state (`CurrentPage`, `PageSize` (default 10, also for a value below 1), `TotalPages`,
 `SortColumnKey`, `SortOrder`, `GlobalSearchText`, column filters). The sort
 direction lives in the collection's `SortOrder`. The table manages this state
 internally as the user interacts:
@@ -88,6 +97,8 @@ internally as the user interacts:
   ignoring case and accents in the current culture. Missing cells and `null`
   values sort after all values when ascending; descending reverses the whole
   order, so they come first.
+- **Rows per page.** The list offers 10, 25, 50 and 100, and the collection's
+  `PageSize` when that is another number; the current size is the one selected.
 - **New parameters re-render the table.** Passing a new `Parameters` object
   re-renders it without `Refresh()`; call `Refresh()` only to re-fetch data.
 
@@ -124,7 +135,7 @@ Func<Task<TableDataCollection>> fetch = () =>
 `FromDataSource<T>(IEnumerable<T>)` reflects over `[TableColumn]` properties,
 orders columns by `Sequence`, derives titles from `[Display]` (else the property
 name), infers each column's `TableColumnDataType`, and formats values
-(bool → positive/negative labels, DateTime → `DatTimeFormat`, enums →
+(bool → positive/negative labels, or `True`/`False` without them, DateTime → `DatTimeFormat`, enums →
 `[Display]` name). `ContextMenu` on each item becomes that row's actions. It
 keeps working in trimmed Blazor WebAssembly builds: the row type's public
 properties are preserved for the reflection, as long as you call it with the
@@ -135,10 +146,10 @@ concrete row type.
 | Option | Type | Default | Purpose |
 |--------|------|---------|---------|
 | `Sequence` | `int` | — | Column order (required). |
-| `IsNavigational` | `bool` | `false` | Marks a link/navigation column. |
+| `IsNavigational` | `bool` | `false` | Marks a link/navigation column: its cells are semibold with a pointer cursor. |
 | `DatTimeFormat` | `string` | `"dd.MM.yyyy"` | Date/time format. |
-| `HorizontalTextAlignment` | `HorizontalPosition` | `Center` | Cell alignment. |
-| `boolPositive` / `boolNegative` | `string` | `""` | Text for `true`/`false` bool cells. |
+| `HorizontalTextAlignment` | `HorizontalPosition` | not set | Alignment of the column's title and cells. Without one, `MaviInMemoryTable` leaves the column at the left and `MaviCssGridTable` centres it. |
+| `boolPositive` / `boolNegative` | `string` | not set | Text for `true`/`false` bool cells; without them the cells read `True`/`False`. An empty string leaves the cell blank. |
 
 `TableDataCollectionFactory.ExportToCsv(collection)` returns a CSV string of the
 visible columns/rows (properly escaped).
@@ -150,6 +161,10 @@ Construct `TableDataCollection { Columns = [...], Rows = [...] }` yourself, wher
 `HorizontalTextAlignment`, and `MaviTableRow` has `Id`, `Guid`, `Cells`
 (`MaviTableCell { ColumnKey, Value, OriginalValue, ColumnType }`), and
 `ContextActions`.
+
+`HorizontalTextAlignment` reads `Center` on a column or attribute that sets
+none; `IsHorizontalTextAlignmentSet` tells the two apart. Assigning the
+property, `Center` included, sets it.
 
 **Reading a row's cells** (e.g. in `OnRowClick`): `row.GetCell("Email")` returns
 that column's `MaviTableCell?` (`Value` is the display text), and
@@ -172,7 +187,10 @@ item can be focused but does nothing.
 - **Per-row** (`MaviTableRowContextMenuItem`): `RowId`, `RowGuid`, `Id`, `Guid`,
   `Key`, `Title`, `Icon`, `Disabled`, plus `ElementVariant`, `ThemeColorScheme`,
   `ElementSize` (used when displayed as icons). Set on each row item's
-  `ContextMenu`; clicks raise `OnRowContextMenuClick`.
+  `ContextMenu`; clicks raise `OnRowContextMenuClick`. `FromDataSource` gives
+  each row a copy of the actions, with the item's `Id` as `RowId` and its `Guid`
+  as `RowGuid` where the app set none, so one action instance can serve every
+  row. In a manually built collection they are what you set.
 
 ## Full example
 

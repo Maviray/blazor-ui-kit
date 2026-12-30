@@ -464,6 +464,39 @@ public class MaviDialogTests : ComponentTestBase
         LibraryStylesheet.Minified().Should().Contain(LibraryStylesheet.ClassSelector("not-open:hidden") + ":not(");
     }
 
+    // Inert, the content takes no focus, keys, clicks or screen reader while the dialog is busy.
+    [Fact]
+    public async Task Content_IsInert_OnlyWhileBusy()
+    {
+        var cut = RenderDialog();
+        await cut.InvokeAsync(() => cut.Instance.Display());
+        var paragraph = () => cut.Find("p");
+        paragraph().Closest("[inert]").Should().BeNull();
+
+        await cut.InvokeAsync(() => cut.Instance.SetBusy());
+
+        paragraph().Closest("[inert]").Should().NotBeNull();
+        cut.Find("[role=progressbar]").Closest("[inert]").Should().BeNull("the spinner stays readable");
+
+        await cut.InvokeAsync(() => cut.Instance.SetIdle());
+
+        paragraph().Closest("[inert]").Should().BeNull();
+    }
+
+    // The script gives the focus back when the content stops being inert, and must not while the dialog closes.
+    [Fact]
+    public async Task HiddenDialog_MarksItsContentClosed()
+    {
+        var cut = RenderDialog();
+        var content = () => cut.Find("p").ParentElement!;
+        await cut.InvokeAsync(() => cut.Instance.Display());
+        content().GetAttribute("data-mavi-content").Should().Be("open");
+
+        await cut.InvokeAsync(() => cut.Instance.Hide());
+
+        content().GetAttribute("data-mavi-content").Should().Be("closed");
+    }
+
     private IRenderedComponent<MaviDialog> RenderDialog() =>
         Render<MaviDialog>(p => p
             .Add(x => x.Id, "dlg")

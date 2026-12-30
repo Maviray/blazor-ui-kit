@@ -12,7 +12,7 @@ Several of these are **imperatively driven** — hold an `@ref` and call methods
 ## MaviAlert  (`MaviComponentBase`)
 
 Inline alert banner with icon, title, body, and optional dismiss button. Hidden
-until shown via a method (or after `Display`).
+until a `Display` method is called; setting `Title` and `Text` in markup shows nothing by itself.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
@@ -25,6 +25,7 @@ until shown via a method (or after `Display`).
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled` (role fill + on color), `Outlined` (text token for text and border), `Text` (tonal pair). |
 
 **Methods (via `@ref`):**
+- `Task Display()`: shows the current `Title` and `Text` parameters, in the configured `ThemeColorScheme` and `ElementVariant`
 - `Task Display(string? title, string? text)`
 - `Task Display(string? title, string? text, ElementVariant variant, ThemeColorScheme colorScheme)`
 - `Task Hide()`
@@ -63,12 +64,19 @@ the item from its list**. Toasts are described by the immutable record
 | `NewestOnTop` | `bool` | `true` | Ordering. |
 | `MaxVisible` | `int` | 5 | Max shown at once (0 = unlimited). |
 | `OnClose` | `EventCallback<string>` | — | Fires with the toast `Id` on close/timeout — parent must remove it. |
+| `AriaLabel` | `string` | `"Notifications"` | Accessible name of the region that holds the toasts; set it to translate it. |
+| `Class`, `Style`, `Id` | | | On the fixed region that holds the toasts, which lets the pointer through; `Title` has no effect. |
 
 `MaviToastNotification` (record):
 `Id, Title, Message, ThemeColorScheme = Default, ElementVariant = Filled,
 ElementSize = Regular, CreatedAt = default, TimeSpan? Duration = null,
-Closable = true, ShowProgress = true`. A `Duration` enables the timed progress
-bar and auto-dismiss.
+Closable = true, ShowProgress = true`. A `Duration` enables auto-dismiss and
+the timed progress bar; with `AutoDismiss` off or no `OnClose`, nothing closes
+the toast and it shows no bar.
+
+**Order.** Toasts are ordered by `CreatedAt`. One without it counts as created
+when the toastr first sees its `Id`, and keeps that place; ones seen together
+count in list order, a later one as newer.
 
 **Timing.** Each toast has its own timer, which starts only when the toast is
 shown (toasts waiting beyond `MaxVisible` don't expire unseen). Hovering over a
@@ -127,6 +135,9 @@ app's `MaviToastr` shows its toasts inside it (see MaviToastr).
 | `ChildContent` | `RenderFragment?` | — | Dialog body. |
 | `DialogButtonClick` | `EventCallback<DialogButtonClickEventArgs>` | — | Fires on any footer/close button with which button was clicked. |
 
+The component's own `Title` has no effect; the heading is the parameters'
+`Title`.
+
 **`MaviDialogBaseParameters`** (mutable config; has fluent `SetTitle`/`SetWidth`/
 `SetBackgroundColor`/`SetModalCss` helpers and `Update(other)`):
 
@@ -148,12 +159,32 @@ app's `MaviToastr` shows its toasts inside it (see MaviToastr).
 | `DialogBoxCss` / `ContainerOverrideCss` | — | Extra box classes / classes that replace the `<dialog>`'s `fixed inset-0`. |
 
 **Methods (via `@ref`):**
-- `Task Display()` / `Display(string title)` / `Display(MaviDialogBaseParameters parameters)`
+- `Task Display()` / `Display(string title)` / `Display(MaviDialogBaseParameters parameters)`.
+  The last copies every property into the dialog's own object, so one you leave
+  out goes back to its default.
 - `Task Display(Func<DialogButtonClick, Task> onButtonClick)` — and overloads
   taking a title or parameters — register a per-open callback invoked with the
   clicked button (`Confirm`/`Cancel`/`Close`); latest `Display` wins.
-- `Task Hide()`
-- `Task SetBusy()` / `Task SetIdle()` — toggle the in-dialog busy spinner.
+- `Task Hide()` — closes the dialog and drops the callback.
+- `Task SetBusy()` / `Task SetIdle()` — the app's own busy state. Outside a
+  button's handling it lasts from one to the other, so call `SetIdle` in a
+  `finally`: the user can't close a busy dialog. Called by a handler, it ends
+  with the handler at the latest.
+
+**Follow-up questions.** A `Display` from the callback or from
+`DialogButtonClick` keeps the dialog open after that button, whichever button it
+was, and a callback passed to it runs on the next click. The dialog takes clicks
+again at once, so a handler can wait for the answer, for example through a
+`TaskCompletionSource` that the follow-up's callback completes. `Hide` from
+either closes the dialog.
+
+**Busy.** The dialog is busy while `DialogButtonClick` and the callback run, until
+one of them calls `Display`, and between `SetBusy` and `SetIdle`. It then shows
+the spinner, disables Confirm, Cancel and ×, and ignores Escape and backdrop
+clicks. `ChildContent` is `inert` meanwhile (keyboard, mouse and screen readers
+can't use it), and the element that had focus there gets it back afterwards unless
+the user focused something else. `ChildContent` sits in a `display: contents`
+element, so it lays out as before but CSS `>` selectors see that element.
 
 ```razor
 <MaviDialog @ref="_dialog" ChildContent="@_body" DialogButtonClick="OnDialogButton" />
@@ -185,7 +216,8 @@ being modal and logs a warning.
 The `<dialog id="{Id}">` fills the viewport. The panel is full height and full
 width up to `Width`, so it fills a narrow screen; it has a 1px
 `--theme-default-three` border on its inner edge and no shadow. `Class` and
-`Style` go on the panel, so `Class="shadow-xl"` adds a shadow. The heading is an
+`Style` go on the panel, so `Class="shadow-xl"` adds a shadow. `Title` has no
+effect. The heading is an
 `<h2 id="{Id}-heading">` that names the drawer, and the description a
 `<p id="{Id}-description">` that describes it.
 
@@ -200,7 +232,7 @@ width up to `Width`, so it fills a narrow screen; it has a 1px
 | `CloseOnBackdropClick` | `bool` | `false` | A click beside the panel asks to close. The press and the release must both land there. |
 | `ZIndex` | `ZIndex` | `Forty` | Stacking, only when the script can't load. |
 | `CloseButtonTitle` | `string` | `"Close"` | The ×'s title and accessible name. |
-| `Busy` | `bool` | `false` | Shows a spinner over the body, and ignores close requests. |
+| `Busy` | `bool` | `false` | Shows a spinner over the body, makes the body `inert` (as in a busy `MaviDialog`; the header and footer stay usable) and ignores close requests. |
 | `CanClose` | `Func<Task<bool>>?` | — | Answers a close request; `false` keeps the drawer open. Without it, every request closes. |
 | `OnClosed` | `EventCallback` | — | Raised once each time the drawer closes. |
 | `ChildContent` | `RenderFragment?` | — | The body. |
@@ -276,6 +308,7 @@ and simple modals.
 | `ZIndex` | `ZIndex` | `Zero` | Stacking (`z-*`). |
 | `Visible` | `bool` | `false` | Bind to show/hide declaratively. |
 | `InitiallyActive` | `bool` | `false` | Start active on first render. |
+| `Title` | | | Has no effect. |
 
 `bool Active { get; }` and **methods** `Task Display()` / `Task Hide()` control
 it imperatively. It positions `absolute inset-0`, so place it in a `relative`
@@ -292,9 +325,9 @@ parent to scope the overlay.
 
 ---
 
-## MaviSkeleton
+## MaviSkeleton  (`MaviComponentBase`)
 
-Loading placeholder (Material-style shimmer). Standalone (no base component).
+Loading placeholder (Material-style shimmer).
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
@@ -304,14 +337,24 @@ Loading placeholder (Material-style shimmer). Standalone (no base component).
 | `MinWidth` / `MinHeight` / `MaxWidth` / `MaxHeight` | `string?` | — | Constraints. |
 | `Lines` | `int` | 1 | For `Text`: number of shimmer lines. |
 | `LineHeight` / `LineGap` | `string` | `"0.9rem"` / `"0.5rem"` | Multiline metrics. |
-| `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`. |
+| `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`, with or without `FullWidth`; `"100%"` makes it as wide as the others. |
 | `BorderRadius` | `string?` | — | Override default per variant. |
 | `FullWidth` | `bool` | `false` | Quick `100%` width. |
-| `Class` / `Style` | `string?` | — | |
+| `Class`, `Style`, `Title`, `Id` | | | As base. Any other attribute, such as `data-testid`, goes on the root element too. |
+
+A skeleton is hidden from assistive technology (`aria-hidden="true"`, no role).
+Announce loading once, on the area's container, not per block: keep one status
+region in it and change its text.
 
 ```razor
-<MaviSkeleton Variant="SkeletonVariant.Text" Lines="3" FullWidth="true" />
-<MaviSkeleton Variant="SkeletonVariant.Circular" Width="48px" />
+<div aria-busy="@(_loading ? "true" : "false")">
+    <span role="status" class="sr-only">@(_loading ? "Loading orders" : "")</span>
+    @if (_loading)
+    {
+        <MaviSkeleton Variant="SkeletonVariant.Circular" Width="48px" />
+        <MaviSkeleton Variant="SkeletonVariant.Text" Lines="3" FullWidth="true" />
+    }
+</div>
 ```
 
 ---
@@ -361,19 +404,20 @@ setting every spinner keeps moving, three times slower
 | `MaviSpinnerRoller` | Eight dots that roll around the centre | 80px, scaled |
 | `MaviSpinnerGrid` | A 3×3 grid of dots that pulse corner to corner | 80px, scaled |
 | `MaviSpinnerStar` | Eight star rays that pulse in turn | 48px, scaled |
-| `MaviSpinnerEqualizer` | Bars that rise and fall, with an optional label | Sized bars, not scaled |
+| `MaviSpinnerEqualizer` | Bars that rise and fall, with an optional label | Sized bars, not transformed |
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `ElementSize` | `ElementSize` | `Regular` | Scales the drawing: Small 0.5, Regular 0.75, Large 1. The equalizer sizes its bars instead. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | The role whose six shade draws the spinner. |
-| `Scale` | `double` | `0` | A scale from 0 to 1 that replaces `ElementSize`'s. Not used by the equalizer. |
+| `Scale` | `double` | `0` | A scale from 0 to 1 that replaces `ElementSize`'s. The equalizer multiplies its large bar sizes by it, not its label. |
 | `AriaLabel` | `string` | `"Loading"` | Accessible name. |
 | `Lines` | `int` | `7` | Equalizer only: the number of bars. |
 | `Label` | `string?` | — | Equalizer only: text shown below the bars. |
 
 The scale is a CSS transform, so a scaled spinner still takes its full drawing
-size (80 or 48px) in the layout.
+size (80 or 48px) in the layout. The equalizer's bars are sized instead, so they
+take only the room they are drawn in.
 
 ```razor
 <MaviSpinnerStar ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Small" />

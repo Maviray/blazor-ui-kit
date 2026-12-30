@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Core.Enums;
+﻿using System.Globalization;
+using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Interfaces;
 using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components.Menus;
@@ -16,7 +17,6 @@ public class SampleCircuitStateService : CircuitStateService
                 Title = "Base",
                 Icon = "lni lni-hand-taking-user",
                 BadgeColor = ThemeColorScheme.Secondary,
-                BadgeText = "9",
                 Items =
                 [
                     new()
@@ -68,7 +68,6 @@ public class SampleCircuitStateService : CircuitStateService
                 Title = "Data Display",
                 Icon = "lni lni-hand-taking-user",
                 BadgeColor = ThemeColorScheme.Info,
-                BadgeText = "2",
                 Items =
                 [
                     new()
@@ -91,7 +90,6 @@ public class SampleCircuitStateService : CircuitStateService
                 Title = "Feedback",
                 Icon = "lni lni-hand-taking-user",
                 BadgeColor = ThemeColorScheme.Warning,
-                BadgeText = "3",
                 Items =
                 [
                     new()
@@ -119,7 +117,6 @@ public class SampleCircuitStateService : CircuitStateService
                 Title = "Editors",
                 Icon = "lni lni-colour-palette-3",
                 BadgeColor = ThemeColorScheme.Primary,
-                BadgeText = "1",
                 Items =
                 [
                     new()
@@ -135,7 +132,6 @@ public class SampleCircuitStateService : CircuitStateService
                 Title = "Inputs",
                 Icon = "lni lni-hand-taking-user",
                 BadgeColor = ThemeColorScheme.Default,
-                BadgeText = "18",
                 Items =
                 [
                     new()
@@ -312,6 +308,11 @@ public class SampleCircuitStateService : CircuitStateService
                 ]
             }
         };
+
+        foreach (var group in list.OfType<MenuItemGroup>())
+        {
+            group.BadgeText = group.Items.Count.ToString(CultureInfo.InvariantCulture);
+        }
 
         return Task.FromResult(list.AsEnumerable());
     }

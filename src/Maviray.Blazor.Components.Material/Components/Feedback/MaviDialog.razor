@@ -19,6 +19,7 @@
     write @oncancel:preventDefault: its compiler offers oncancel's stopPropagation in its place and emits the directive
     as a plain attribute. Only a modal dialog gets a cancel event from Escape, and only the script makes it modal.
     Before Escape's cancel event, the script also commits a field bound on change, so the handler sees what was typed.
+    While the dialog is busy its content is inert; the script keeps the focus on the dialog meanwhile and gives it back.
 *@
 <dialog @ref="_dialogRef"
         id="@Id"
@@ -38,12 +39,13 @@
                     }
                     @if (MaviDialogBaseParameters.DisplayCloseButton)
                     {
-                        <div class="ml-auto">
+                        <div class="ml-auto" data-mavi-actions>
                             <MaviButtonIcon Name="IconName.XMark"
                                             ElementVariant="ElementVariant.Text"
                                             ThemeColorScheme="MaviDialogBaseParameters.ThemeColorScheme"
                                             ElementSize="ElementSize.Regular"
-                                            OnClick="async e => { await HandleButtonClick(e, Core.Enums.DialogButtonClick.Close); }"
+                                            Disabled="Busy"
+                                            OnClick="e => PressButton(e, Core.Enums.DialogButtonClick.Close)"
                                             Title="@MaviDialogBaseParameters.CloseButtonTitle"/>
                         </div>
                     }
@@ -56,17 +58,22 @@
                                   Visible="Busy">
                         <MaviProgressCircular ThemeColorScheme="MaviDialogBaseParameters.ThemeColorScheme" ElementSize="MaviDialogBaseParameters.ProgressSize" />
                     </MaviBackdrop>
-                    @ChildContent
+                    @* Inert while busy, so the keyboard can't use what the spinner covers. The element is always there,
+                       so the content isn't built again when the state changes, and adds no box of its own. *@
+                    <div class="contents" inert="@Busy" data-mavi-content="@(Visible ? "open" : "closed")">
+                        @ChildContent
+                    </div>
                 </div>
                 @if (MaviDialogBaseParameters.DisplayConfirmButton || MaviDialogBaseParameters.DisplayCancelButton)
                 {
-                    <div class="px-6 py-4 flex justify-end items-center gap-3">
+                    <div class="px-6 py-4 flex justify-end items-center gap-3" data-mavi-actions>
                         @if (MaviDialogBaseParameters.DisplayConfirmButton)
                         {
                             <MaviButton ThemeColorScheme="MaviDialogBaseParameters.ThemeColorScheme"
                                         ElementSize="ElementSize.Regular"
                                         Title="@MaviDialogBaseParameters.ConfirmButtonTitle"
-                                        OnClick="async e => { await HandleButtonClick(e, Core.Enums.DialogButtonClick.Confirm); }">
+                                        Disabled="Busy"
+                                        OnClick="e => PressButton(e, Core.Enums.DialogButtonClick.Confirm)">
                             </MaviButton>
                         }
                         @if (MaviDialogBaseParameters.DisplayCancelButton)
@@ -75,7 +82,8 @@
                                         ElementVariant="ElementVariant.Outlined"
                                         ElementSize="ElementSize.Regular"
                                         Title="@MaviDialogBaseParameters.CancelButtonTitle"
-                                        OnClick="async e => { await HandleButtonClick(e, Core.Enums.DialogButtonClick.Cancel); }">
+                                        Disabled="Busy"
+                                        OnClick="e => PressButton(e, Core.Enums.DialogButtonClick.Cancel)">
                             </MaviButton>
                         }
                     </div>

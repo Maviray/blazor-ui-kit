@@ -2,10 +2,30 @@
 @using Maviray.Blazor.Components.Material.Components.Surfaces
 @inherits SamplePageBase
 
-<PageTitle>Panels</PageTitle>
+<SamplePage Title="MaviPanel"
+            Intro="`MaviPanel` draws a border around your content, with a small heading set into its top edge.">
+    <SampleSection Title="Colors" Description="`ThemeColorScheme` colors the border and the heading." Code="@COLOR_CODE">
+        <SampleExample>
+            <div class="flex flex-col gap-4">
+                @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
+                {
+                    <MaviPanel Title="Mavi Panel" ThemeColorScheme="theme">
+                        <ChildContent>
+                            <div>This is a sample panel content. Panel type: @theme</div>
+                        </ChildContent>
+                    </MaviPanel>
+                }
+            </div>
+        </SampleExample>
+    </SampleSection>
 
-<div class="w-full p-4">
-    <div class="max-w-7xl mx-auto flex flex-col gap-4">
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviPanel)" Title="Parameters" Descriptions="PANEL_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
+
+@code {
+    private const string COLOR_CODE = """
         @foreach (var theme in Enum.GetValues<ThemeColorScheme>())
         {
             <MaviPanel Title="Mavi Panel" ThemeColorScheme="theme">
@@ -14,5 +34,13 @@
                 </ChildContent>
             </MaviPanel>
         }
-    </div>
-</div>
+        """;
+
+    private static readonly Dictionary<string, string> PANEL_DESCRIPTIONS = new()
+    {
+        ["ChildContentContainerCss"] = "CSS classes for the element around the content.",
+        ["ChildContent"] = "The content inside the border.",
+        ["ThemeColorScheme"] = "The theme color of the border and the heading.",
+        ["Title"] = "The heading on the top edge."
+    };
+}

@@ -1,14 +1,27 @@
 ﻿@inherits MaviComponentBase
 @using Maviray.Blazor.Components.Core.Models
+@using Maviray.Blazor.Components.Material.Constants
 @typeparam TValue
 
 <CascadingValue Value="Context">
-    <div id="@Id" class="@CssManager.Combine(Width, "flex flex-col gap-2")">
+    <div id="@Id"
+         class="@CssManager.Combine(Width, "flex flex-col gap-2", Class)"
+         style="@Style"
+         role="radiogroup"
+         aria-readonly="@(Readonly ? "true" : null)"
+         aria-labelledby="@LabelledBy"
+         aria-describedby="@(ShowsHelperText ? HelperId : null)"
+         @attributes="AdditionalAttributes">
+        @if (!string.IsNullOrEmpty(Label))
+        {
+            <div id="@LabelId" class="@GetLabelClass()">@Label</div>
+        }
+
         @ChildContent
 
-        @if (DisplayHelperText && !string.IsNullOrEmpty(HelperText))
+        @if (ShowsHelperText)
         {
-            <div class="@GetHelperTextClass()">@HelperText</div>
+            <div id="@HelperId" class="@GetHelperTextClass()">@HelperText</div>
         }
     </div>
 </CascadingValue>
@@ -40,6 +53,12 @@
     public ThemeColorScheme ThemeColorScheme { get; set; } = ThemeColorScheme.Default;
 
     // Layout / helper
+    /// <summary>
+    ///     Visible text above the items, which also names the group.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
     [Parameter]
     public string? Width { get; set; }
 
@@ -51,6 +70,26 @@
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    ///     Other HTML attributes, added to the group's element. An <c>aria-label</c> or <c>aria-labelledby</c> here
+    ///     names the group instead of <see cref="Label" />.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string LabelId => $"{Id}-label";
+
+    private string HelperId => $"{Id}-helper";
+
+    private bool ShowsHelperText => DisplayHelperText && !string.IsNullOrEmpty(HelperText);
+
+    // The label's aria-labelledby would outrank the app's aria-label.
+    private string? LabelledBy =>
+        string.IsNullOrEmpty(Label) || IsSetByApp("aria-label") || IsSetByApp("aria-labelledby") ? null : LabelId;
+
+    private bool IsSetByApp(string name) =>
+        AdditionalAttributes?.GetValueOrDefault(name) is { } value && !string.IsNullOrWhiteSpace(value.ToString());
 
     // Context object cascaded to all MaviRadioGroupItem children
     private RadioGroupContext<TValue> Context => new()
@@ -89,6 +128,18 @@
         {
             await ValueChanged.InvokeAsync(newValue);
         }
+    }
+
+    private string GetLabelClass()
+    {
+        var typography = ElementSize switch
+        {
+            ElementSize.Small => Tailwind.Theme.Typography.LABEL_SMALL,
+            ElementSize.Large => Tailwind.Theme.Typography.LABEL_LARGE,
+            _ => Tailwind.Theme.Typography.LABEL_MEDIUM
+        };
+
+        return $"{typography} {(Disabled ? "text-(--theme-default-six)" : "text-(--theme-default-nine)")}";
     }
 
     private static string GetHelperTextClass()

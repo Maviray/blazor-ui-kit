@@ -1,11 +1,11 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviButtonBase
 
-<button id="@Id" class="@GetClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" role="@Role" title="@Title" @attributes="AdditionalAttributes">
+<button id="@Id" class="@GetClasses()" style="@Style" @onclick="@HandleButtonClick" disabled="@Disabled" type="@Role" title="@Title" @attributes="AdditionalAttributes" aria-disabled="@AriaDisabled" @onclick:preventDefault="PreventsDefault">
     @if (!string.IsNullOrEmpty(Icon))
     {
         @* Flex lets the icon font's ::before glyph size the box; as a plain block it sits on the text baseline, above center *@
-        <i class="@Icon inline-flex items-center justify-center"></i>
+        <i class="@Icon inline-flex items-center justify-center" aria-hidden="true"></i>
     }
     else if (Name.HasValue)
     {
@@ -34,86 +34,11 @@
         _ => IconSize.Small
     };
 
-    private string GetClasses()
-    {
-        var classes = new List<string>
-        {
-            "inline-flex",
-            "items-center",
-            "justify-center",
-            "rounded-full",
-            "font-medium",
-            "transition-all",
-            "duration-200",
-            "ease-in-out",
-            "select-none",
-            "border",
-            "active:ring-opacity-20",
-            // Add size classes
-            GetSizeClasses(),
-            // Add variant and type specific classes
-            GetVariantClasses(),
-            // Add disabled or enabled cursor
-            GetCursorClasses()
-        };
-
-        // Add user-defined classes
-        if (!string.IsNullOrEmpty(Class))
-        {
-            classes.Add(Class);
-        }
-
-        return string.Join(" ", classes.Where(c => !string.IsNullOrEmpty(c)));
-    }
-
-    private string GetSizeClasses()
-    {
-        return ElementSize switch
-        {
-            ElementSize.Small => "w-8 h-8 text-sm",
-            ElementSize.Large => "w-14 h-14 text-2xl",
-            _ => "w-10 h-10 text-base" // Regular
-        };
-    }
-
-    private string GetCursorClasses() =>
-        Disabled
-            ? "cursor-not-allowed opacity-40 pointer-events-none"
-            : "cursor-pointer";
-
-    private string GetVariantClasses()
-    {
-        return ElementVariant switch
-        {
-            ElementVariant.Filled => GetFilledClasses(),
-            ElementVariant.Outlined => GetOutlinedClasses(),
-            ElementVariant.Text => GetTextClasses(),
-            _ => GetFilledClasses()
-        };
-    }
-
-    private string GetFilledClasses()
-    {
-        var set = ThemeRoleClasses.For(ThemeColorScheme);
-        var interaction = Disabled ? "" : $"{set.FillHover} hover:shadow-lg active:shadow-sm";
-
-        return $"border-transparent shadow-md {set.Fill} {set.OnFill} {interaction}";
-    }
-
-    private string GetOutlinedClasses()
-    {
-        var set = ThemeRoleClasses.For(ThemeColorScheme);
-        var interaction = Disabled ? "" : set.TonalHover;
-
-        return $"bg-transparent border-2 {set.Text} {set.Border} {interaction}";
-    }
-
-    private string GetTextClasses()
-    {
-        var set = ThemeRoleClasses.For(ThemeColorScheme);
-        var interaction = Disabled ? "" : set.TonalHover;
-
-        return $"bg-transparent border-transparent {set.Text} {interaction}";
-    }
+    private string GetClasses() => CssManager.Combine(
+        IconButtonClasses.SHAPE,
+        IconButtonClasses.Size(ElementSize),
+        IconButtonClasses.Colors(ElementVariant, ThemeColorScheme, Disabled),
+        Disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer",
+        Class);
 
 }

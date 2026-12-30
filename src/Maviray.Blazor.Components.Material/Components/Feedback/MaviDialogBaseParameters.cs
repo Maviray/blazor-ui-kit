@@ -57,6 +57,8 @@ public class MaviDialogBaseParameters
         BackgroundColor = parameters.BackgroundColor;
         ProgressSize = parameters.ProgressSize;
         DialogBoxCss = parameters.DialogBoxCss;
+        HideOverflow = parameters.HideOverflow;
+        ContainerOverrideCss = parameters.ContainerOverrideCss;
     }
 
     public MaviDialogBaseParameters SetTitle(string? title)

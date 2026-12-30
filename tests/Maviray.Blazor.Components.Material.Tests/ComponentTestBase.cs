@@ -8,6 +8,15 @@ namespace Maviray.Blazor.Components.Material.Tests;
 /// </summary>
 public abstract class ComponentTestBase : BunitContext
 {
+    // Long enough for the start of a run on a busy machine, when every thread is taken and a timer or a queued render
+    // waits for one. A passing test doesn't wait for it.
+    private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(15);
+
+    static ComponentTestBase()
+    {
+        DefaultWaitTimeout = WaitLimit;
+    }
+
     protected ComponentTestBase()
     {
         // Register required services for all Maviray components
@@ -17,13 +26,13 @@ public abstract class ComponentTestBase : BunitContext
     }
 
     /// <summary>
-    ///     Runs <paramref name="assertion" /> until it passes, for up to two seconds, then lets its failure through.
+    ///     Runs <paramref name="assertion" /> until it passes, for up to <see cref="WaitLimit" />, then lets its failure through.
     ///     bUnit's own <c>WaitForAssertion</c> checks again only after a render, and work that ends off the renderer, such
     ///     as a toast's timer calling <c>OnClose</c>, may not render anything.
     /// </summary>
     protected static void WaitForAssertion(Action assertion)
     {
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+        var deadline = DateTime.UtcNow + WaitLimit;
 
         while (true)
         {

@@ -1,0 +1,11 @@
+﻿@* The line under a live example that shows its bound value, a count or its last event. A <code> in it gets its look here. *@
+<div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL,
+                "mt-2 break-words text-(--theme-default-text)",
+                "[&_code]:rounded [&_code]:bg-(--theme-table-header) [&_code]:px-2 [&_code]:py-1")">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+}

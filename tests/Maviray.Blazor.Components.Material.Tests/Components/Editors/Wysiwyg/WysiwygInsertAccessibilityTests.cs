@@ -26,7 +26,7 @@ public class WysiwygInsertAccessibilityTests : ComponentTestBase
     [Fact]
     public async Task TablePickerCells_AreNamedButtons()
     {
-        JSInterop.Setup<string>("insertTable", _ => true).SetResult("");
+        JSInterop.SetupText("insertTable", "").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='table']").ClickAsync(new());
@@ -75,7 +75,7 @@ public class WysiwygInsertAccessibilityTests : ComponentTestBase
     [Fact]
     public async Task LinkFieldsAndCodeArea_KeepTheFocusOutline()
     {
-        JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>raw</p>");
+        JSInterop.SetupText("getHtml", "<p>raw</p>").SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());

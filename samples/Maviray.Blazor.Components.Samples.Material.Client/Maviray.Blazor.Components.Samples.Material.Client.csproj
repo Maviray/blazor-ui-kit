@@ -13,6 +13,17 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
   </ItemGroup>
 
+  <!-- The parameter tables read the library's types by reflection, so publishing must not trim the library. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Maviray.Blazor.Components.Core" />
+    <TrimmerRootAssembly Include="Maviray.Blazor.Components.Material" />
+  </ItemGroup>
+
+  <!-- npm's files are only for the Tailwind build. The server project has files with the same names, so publishing both fails. -->
+  <ItemGroup>
+    <Content Update="package.json;package-lock.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Maviray.Blazor.Components.Material\Maviray.Blazor.Components.Material.csproj" />
   </ItemGroup>

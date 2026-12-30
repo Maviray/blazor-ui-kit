@@ -1,4 +1,6 @@
-﻿namespace Maviray.Blazor.Components.Material.Components.Menus;
+﻿using Maviray.Blazor.Components.Core.Enums;
+
+namespace Maviray.Blazor.Components.Material.Components.Menus;
 
 /// <summary>
 ///     An item of a <see cref="MaviMenuPopup" />. It renders as a link when it has an <see cref="Href" />, and as a
@@ -24,4 +26,19 @@ public sealed record MenuPopupItem(string Text)
 
     /// <summary>The item's tooltip, for example its full text when <see cref="Text" /> is shortened.</summary>
     public string? Title { get; init; }
+
+    /// <summary>
+    ///     Icon font classes of the icon before the text. When any item of a menu has one, the items without keep its
+    ///     space, so the texts line up.
+    /// </summary>
+    public string? Icon { get; init; }
+
+    /// <summary>Whether the item is the current one. It is emphasised, and marked with <c>aria-current</c>.</summary>
+    public bool Selected { get; init; }
+
+    /// <summary>The text of a pill after the item's text.</summary>
+    public string? BadgeText { get; init; }
+
+    /// <summary>The theme color of the <see cref="BadgeText" /> pill.</summary>
+    public ThemeColorScheme BadgeColor { get; init; }
 }

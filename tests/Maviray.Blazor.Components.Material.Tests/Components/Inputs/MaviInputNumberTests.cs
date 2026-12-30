@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq.Expressions;
+using Maviray.Blazor.Components.Material.Components.Inputs;
+using Microsoft.JSInterop;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
@@ -12,6 +14,12 @@ namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 /// </summary>
 public class MaviInputNumberTests : ComponentTestBase
 {
+    public MaviInputNumberTests()
+    {
+        // A focused integer field imports the number input's JavaScript module.
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
     private readonly NumbersModel _numbers = new();
     private readonly RangeModel _ranges = new();
     private readonly SmallNumbersModel _smallNumbers = new();
@@ -504,6 +512,133 @@ public class MaviInputNumberTests : ComponentTestBase
         value.Should().Be(0.00002);
     }
 
+    // Retyping the bound number without its separators renders the same value, which must still replace the typed text.
+    [Fact]
+    public void TypedText_IsReplacedByTheDisplayFormatOnCommit()
+    {
+        var cut = Render<MaviInputNumber<int>>(p => p
+            .Bind(x => x.Value, 1250, _ => { })
+            .Add(x => x.FormatMask, "N0")
+            .Add(x => x.ShowFormattedWhileFocused, true));
+
+        ValueBinding.ChangeUpdatesValue(Renderer, cut.FindComponent<MaviFieldShell<int>>().ComponentId).Should().BeTrue();
+    }
+
+    // The browser applies attributes in this order, and a number input drops a value with a separator, so the type
+    // has to turn to text before the grouped value is set.
+    [Fact]
+    public void MaskedInteger_AfterBlur_SetsTheTypeBeforeTheGroupedValue()
+    {
+        using var _ = new CultureScope("en-US", "en-US");
+        var cut = Render<MaviInputNumber<int>>(p => p
+            .Bind(x => x.Value, 12500, _ => { })
+            .Add(x => x.FormatMask, "N0"));
+
+        cut.Find("input").Focus();
+        cut.Find("input").Blur();
+
+        var input = cut.Find("input");
+        input.GetAttribute("value").Should().Be("12,500");
+        var attributes = input.Attributes.Select(a => a.Name).ToList();
+        attributes.IndexOf("type").Should().BeLessThan(attributes.IndexOf("value"));
+    }
+
+    // A number input reports "" for text it cannot read, and the script says that the text is there.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnreadableTextInAnIntegerField_KeepsTheValueAndShowsAnError(bool immediate)
+    {
+        var script = JSInterop.SetupModule(NUMBER_SCRIPT);
+        script.Mode = JSRuntimeMode.Loose;
+        _numbers.Int = 6;
+        var editContext = new EditContext(_numbers);
+        var bound = 6;
+        var cut = RenderIntWithMaxTen(editContext, v => bound = v, immediate);
+
+        cut.Find("input").Focus();
+        ReportBadInput(script, true);
+        if (immediate)
+        {
+            cut.Find("input").Input(string.Empty);
+        }
+
+        cut.Find("input").Change(string.Empty);
+        cut.Find("input").Blur();
+
+        bound.Should().Be(6);
+        editContext.GetValidationMessages(IntField).Should().ContainSingle().Which.Should().Contain("must be a valid integer");
+        cut.Find("input").GetAttribute("value").Should().BeNullOrEmpty();
+        cut.Find("input").GetAttribute("type").Should().Be("number");
+    }
+
+    // Blazor writes the input's value only when it renders another one than before, so rendering the same one leaves
+    // the text the user is still typing.
+    [Fact]
+    public void ImmediateTyping_OfUnreadableText_LeavesTheInputAlone()
+    {
+        var script = JSInterop.SetupModule(NUMBER_SCRIPT);
+        script.Mode = JSRuntimeMode.Loose;
+        _numbers.Int = 6;
+        var cut = RenderIntWithMaxTen(new EditContext(_numbers), _ => { }, immediate: true);
+
+        cut.Find("input").Focus();
+        cut.Find("input").Input("1");
+        ReportBadInput(script, true);
+        cut.Find("input").Input(string.Empty);
+
+        cut.Find("input").GetAttribute("value").Should().Be("1");
+
+        // The script raises the change event only after Blazor has seen the blur.
+        cut.Find("input").Blur();
+
+        cut.Find("input").GetAttribute("value").Should().Be("1");
+    }
+
+    [Fact]
+    public void EmptiedIntegerField_StillBindsNull()
+    {
+        var script = JSInterop.SetupModule(NUMBER_SCRIPT);
+        script.Mode = JSRuntimeMode.Loose;
+        int? value = 6;
+        var cut = Render<MaviInputNumber<int?>>(p => p.Bind(x => x.Value, value, v => value = v));
+
+        cut.Find("input").Focus();
+        ReportBadInput(script, true);
+        cut.Find("input").Change(string.Empty);
+        ReportBadInput(script, false);
+        cut.Find("input").Change(string.Empty);
+
+        value.Should().BeNull();
+        cut.Find("input").GetAttribute("aria-invalid").Should().Be("false");
+    }
+
+    // A masked field is a text input while unfocused, which would not hold the browser's unreadable text.
+    [Fact]
+    public void UnreadableTextInAMaskedIntegerField_StaysInTheNumberInputAfterBlur()
+    {
+        var script = JSInterop.SetupModule(NUMBER_SCRIPT);
+        script.Mode = JSRuntimeMode.Loose;
+        var value = 12500;
+        var cut = Render<MaviInputNumber<int>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.FormatMask, "N0"));
+
+        cut.Find("input").Focus();
+        ReportBadInput(script, true);
+        cut.Find("input").Change(string.Empty);
+        cut.Find("input").Blur();
+
+        value.Should().Be(12500);
+        cut.Find("input").GetAttribute("type").Should().Be("number");
+    }
+
+    private const string NUMBER_SCRIPT = "./_content/Maviray.Blazor.Components.Material/js/maviNumberInputJsInterop.js";
+
+    // What the script does when the browser reports the input's text as unreadable, or no longer so.
+    private static void ReportBadInput(BunitJSModuleInterop script, bool isBad) =>
+        ((DotNetObjectReference<BadInputState>)script.Invocations["watchBadInput"].Single().Arguments[1]!).Value.Set(isBad);
+
     private FieldIdentifier IntField => FieldIdentifier.Create(() => _numbers.Int);
 
     private IRenderedComponent<MaviInputNumber<int>> RenderIntWithMaxTen(EditContext editContext, Action<int> onChanged, bool immediate = false) =>
@@ -599,7 +734,7 @@ public class MaviInputNumberTests : ComponentTestBase
     {
         public short Short { get; }
         public short? NullableShort { get; }
-        public int Int { get; }
+        public int Int { get; set; }
         public int? NullableInt { get; }
         public long Long { get; }
         public long? NullableLong { get; }

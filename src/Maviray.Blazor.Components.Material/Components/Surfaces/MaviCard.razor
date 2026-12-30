@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviComponentBase
 
-<div id="@Id" class="@ContainerCss()">
+<div id="@Id" class="@ContainerCss()" style="@Style">
     <div class="@TitleCss()">@Title</div>
     <div class="p-4">
         @ChildContent
@@ -9,9 +9,6 @@
 </div>
 
 @code {
-    private string? _containerCss;
-    private string? _titleCss;
-
     [Parameter]
     public string? Width { get; set; } = "w-96";
 
@@ -26,11 +23,9 @@
 
     private string ContainerCss()
     {
-        if (!string.IsNullOrWhiteSpace(_containerCss)) return _containerCss;
-
         var classes = new List<string?>
         {
-            "rounded-sm mb-3 overflow-hidden",
+            "rounded-sm mb-3 overflow-hidden max-w-full",
             Width,
             ContainerBackgroundColorCss(),
             TextColor()
@@ -51,15 +46,16 @@
             classes.Add(ThemeRoleClasses.For(ThemeColorScheme).TonalBorder);
         }
 
-        _containerCss = string.Join(" ", classes);
+        if (!string.IsNullOrWhiteSpace(Class))
+        {
+            classes.Add(Class);
+        }
 
-        return _containerCss;
+        return string.Join(" ", classes);
     }
 
     private string TitleCss()
     {
-        if (!string.IsNullOrWhiteSpace(_titleCss)) return _titleCss;
-
         var classes = new List<string?>
         {
             "p-4",
@@ -76,9 +72,7 @@
             classes.Add(Tailwind.Theme.Colors.Border.THEME_LIGHT_TWO_BORDER);
         }
 
-        _titleCss = string.Join(" ", classes);
-
-        return _titleCss;
+        return string.Join(" ", classes);
     }
 
     private string ContainerBackgroundColorCss()

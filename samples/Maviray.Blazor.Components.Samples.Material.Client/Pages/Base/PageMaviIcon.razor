@@ -1,49 +1,58 @@
 ﻿@page "/PageMaviIcon"
 @inherits SamplePageBase
 
-<PageTitle>Icons</PageTitle>
-
-<div class="container mx-auto p-6 flex flex-col gap-2">
-    <h1 class="text-3xl font-bold mb-6">Icons</h1>
-
-    <div>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)")">
-            Example Usage
-        </p>
-        <pre class="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-        <code>
-&lt;MaviIcon Name="IconName.ArrowDown" Variant="IconVariant.Outline" Size="IconSize.Medium" /&gt;
-
-&lt;MaviIcon Name="IconName.XCircle" Variant="IconVariant.Solid" Class="text-(--theme-alert-text)" /&gt;
-        </code>
-     </pre>
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-dark-six)", "mt-2")">
-            The icon draws in the current text color, so color it with a text class in <code>Class</code>.
-            It has no click handler; put clickable icons in <code>MaviButtonIcon</code>.
-        </p>
-    </div>
-
-    <div class="flex items-center gap-3 my-4">
-        <label for="icon-variant" class="@Tailwind.Theme.Typography.LABEL_LARGE">Variant</label>
-        <select id="icon-variant" class="rounded-md border border-slate-300 px-3 py-2" @bind="_variant">
-            @foreach (var variant in Enum.GetValues<IconVariant>())
-            {
-                <option value="@variant">@variant</option>
-            }
-        </select>
-    </div>
-
-    <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
-        @foreach (var icon in Enum.GetValues<IconName>())
-        {
-            <div class="flex flex-col justify-center items-center p-4 border rounded-lg hover:shadow-lg transition-shadow bg-white min-h-[140px]">
-                <MaviIcon Name="icon" Variant="_variant" Size="IconSize.Medium" Class="text-(--theme-default-eight)"/>
-                <span class="mt-2 text-sm text-center text-gray-700 w-full px-1">@icon</span>
+<SamplePage Title="MaviIcon"
+            Intro="`MaviIcon` draws one of the kit's bundled SVG icons in the current text color. It has no click handler; for a clickable icon, use `MaviButtonIcon`.">
+    <SampleSection Title="Basic use"
+                   Description="`Name` picks the icon, `Variant` its drawing and `Size` its size. A text class in `Class` colors it.">
+        <SampleExample Code="@BASIC_CODE">
+            <div class="flex items-center gap-4">
+                <MaviIcon Name="IconName.ArrowDown" Variant="IconVariant.Outline" Size="IconSize.Medium"/>
+                <MaviIcon Name="IconName.XCircle" Variant="IconVariant.Solid" Class="text-(--theme-alert-text)"/>
             </div>
-        }
-    </div>
-</div>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="All icons" Description="Every `IconName`, in the variant you choose.">
+        <MaviDropdown TItem="IconVariant" TValue="IconVariant"
+                      @bind-Value="_variant"
+                      Items="VARIANTS"
+                      Label="Variant"
+                      Width="w-48"/>
+
+        <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(210px,1fr))]">
+            @foreach (var icon in Enum.GetValues<IconName>())
+            {
+                <div class="flex flex-col justify-center items-center p-4 border border-(--theme-table-border) rounded-lg hover:shadow-lg transition-shadow bg-white min-h-[140px]">
+                    <MaviIcon Name="icon" Variant="_variant" Size="IconSize.Medium" Class="text-(--theme-default-eight)"/>
+                    <span class="mt-2 text-sm text-center break-words text-(--theme-default-text) w-full px-1">@icon</span>
+                </div>
+            }
+        </div>
+    </SampleSection>
+
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviIcon)" Title="Parameters" Descriptions="ICON_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string BASIC_CODE = """
+        <MaviIcon Name="IconName.ArrowDown" Variant="IconVariant.Outline" Size="IconSize.Medium"/>
+        <MaviIcon Name="IconName.XCircle" Variant="IconVariant.Solid" Class="text-(--theme-alert-text)"/>
+        """;
+
+    private static readonly IconVariant[] VARIANTS = Enum.GetValues<IconVariant>();
+
+    private static readonly Dictionary<string, string> ICON_DESCRIPTIONS = new()
+    {
+        ["Name"] = "The icon to draw.",
+        ["Variant"] = "The drawing: `Outline`, `Solid`, or `Mini`, which is made for small sizes. `IconName.Save` looks the same in all three.",
+        ["Size"] = "The icon's width and height: `ExtraSmall` 16px, `Small` 24px, `Medium` 32px, `Standard` 40px, " +
+                   "`Large` 48px, `ExtraLarge` 56px or `Giant` 64px.",
+        ["Class"] = "Extra CSS classes for the icon, such as a text color. Set the size with `Size`.",
+        ["Title"] = "The accessible name, and the browser's tooltip. Without it, screen readers skip the icon."
+    };
+
     private IconVariant _variant = IconVariant.Outline;
 }

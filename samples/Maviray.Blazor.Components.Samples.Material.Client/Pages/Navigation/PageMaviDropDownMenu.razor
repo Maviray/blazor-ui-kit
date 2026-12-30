@@ -2,32 +2,190 @@
 @using Maviray.Blazor.Components.Material.Components.Menus
 @inherits SamplePageBase
 
-<PageTitle>MaviDropDownMenu</PageTitle>
+<SamplePage Title="MaviDropDownMenu"
+            Intro="`MaviDropDownMenu` is a button that opens a menu of actions and links. Use it for a short list of choices that shouldn't take room on the page.">
+    <SampleSection Title="Basic use" Columns="2">
+        <SampleExample Title="Text button" Description="`DisplayIcons` adds a chevron. `Option Four` is disabled, `Open the Dropdown page` is a link, and `Load the Dropdown page` is a link that loads the whole page." Code="@TEXT_CODE">
+            <MaviDropDownMenu MenuItems="_menuItems" ItemClicked="OnItemClicked" Title="Drop-Down Menu" DisplayIcons="true"/>
+        </SampleExample>
 
-<div class="w-full p-4">
-    <div class="max-w-7xl mx-auto flex flex-col gap-4">
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-default-nine)")">
-            Keyboard: Tab to a menu button and press Enter, Space or Down to open the menu on its first item, or Up to
-            open it on its last. Down and Up cycle through the items, Home and End go to the first and last, and a
-            typed letter jumps to the next item that starts with it. Enter or Space chooses the item; Escape closes the
-            menu and returns to the button, and Tab closes it. "Option Four" is disabled: it can be focused, but
-            choosing it does nothing. "Open the Dropdown page" is a link, and "Load the Dropdown page" is a link that
-            loads the whole page (RequireFullPageReload). Links navigate by themselves, so ItemClicked only reports the
-            choice and never navigates.
-        </p>
-        <div class="flex gap-4">
-            <MaviDropDownMenu @ref="_maviDropDownMenuOne" MenuItems="_menuItems" ItemClicked="OnItemClicked" Title="Drop-Down Menu" DisplayIcons="true"></MaviDropDownMenu>
-            <MaviDropDownMenu @ref="_maviDropDownMenuTwo" MenuItems="_menuItems" ItemClicked="OnItemClicked" Title="Drop-Down Menu" ShowIconAsTitle="true" IconCss="lni lni-menu-kebab-1 text-xl"></MaviDropDownMenu>
+        <SampleExample Title="Icon button" Description="`ShowIconAsTitle` draws a round button with the `IconCss` icon. `Title` stays its name and tooltip." Code="@ICON_CODE">
+            <MaviDropDownMenu MenuItems="_menuItems"
+                              ItemClicked="OnItemClicked"
+                              Title="Drop-Down Menu"
+                              ShowIconAsTitle="true"
+                              IconCss="lni lni-menu-kebab-1 text-xl"/>
+        </SampleExample>
+
+        <SampleExample Title="Beside icon buttons" Description="`ElementSize`, `ElementVariant` and `ThemeColorScheme` give the round button the look of a `MaviButtonIcon`, and `Width` fits the menu's box to it." Code="@ROW_CODE">
+            <div class="flex">
+                <MaviButtonIcon Title="Move up"
+                                Icon="lni lni-arrow-upward"
+                                ElementSize="ElementSize.Small"
+                                ElementVariant="ElementVariant.Text"/>
+                <MaviButtonIcon Title="Move down"
+                                Icon="lni lni-arrow-downward"
+                                ElementSize="ElementSize.Small"
+                                ElementVariant="ElementVariant.Text"/>
+                <MaviDropDownMenu MenuItems="_menuItems"
+                                  ItemClicked="OnItemClicked"
+                                  Title="More actions"
+                                  Width="w-fit"
+                                  ShowIconAsTitle="true"
+                                  IconCss="lni lni-menu-kebab-1"
+                                  ElementSize="ElementSize.Small"
+                                  ElementVariant="ElementVariant.Text"/>
+            </div>
+        </SampleExample>
+
+        <div class="md:col-span-2">
+            <SampleValue>Last click: @_action</SampleValue>
         </div>
-        <div>
-            @_action
-        </div>
-    </div>
-</div>
+    </SampleSection>
+
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
+
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviDropDownMenu)" Title="MaviDropDownMenu" Descriptions="MENU_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MenuItem)" Title="MenuItem" Descriptions="ITEM_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
-    private MaviDropDownMenu? _maviDropDownMenuOne;
-    private MaviDropDownMenu? _maviDropDownMenuTwo;
+    private const string TEXT_CODE = """
+        <MaviDropDownMenu MenuItems="_menuItems"
+            ItemClicked="OnItemClicked"
+            Title="Drop-Down Menu"
+            DisplayIcons="true"/>
+
+        @code {
+            private readonly IEnumerable<MenuItem> _menuItems =
+            [
+                new() { Key = "Option One", Title = "Option One" },
+                new() { Key = "Option Two", Title = "Option Two" },
+                new() { Key = "Option Three", Title = "Option Three" },
+                new() { Key = "Option Four", Title = "Option Four", Disabled = true },
+                new()
+                {
+                    Key = "Dropdown page",
+                    Title = "Open the Dropdown page",
+                    NavigateTo = "PageMaviDropdown"
+                },
+                new()
+                {
+                    Key = "Dropdown page, reloaded",
+                    Title = "Load the Dropdown page",
+                    NavigateTo = "PageMaviDropdown",
+                    RequireFullPageReload = true
+                }
+            ];
+
+            private string? _action;
+
+            private Task OnItemClicked(MenuItem item)
+            {
+                _action = $"User Clicked: {item.Title}";
+                return Task.CompletedTask;
+            }
+        }
+        """;
+
+    private const string ICON_CODE = """
+        <MaviDropDownMenu MenuItems="_menuItems"
+            ItemClicked="OnItemClicked"
+            Title="Drop-Down Menu"
+            ShowIconAsTitle="true"
+            IconCss="lni lni-menu-kebab-1 text-xl"/>
+
+        @code {
+            private readonly IEnumerable<MenuItem> _menuItems =
+            [
+                new() { Key = "Option One", Title = "Option One" },
+                new() { Key = "Option Two", Title = "Option Two" }
+            ];
+
+            private Task OnItemClicked(MenuItem item) => Task.CompletedTask;
+        }
+        """;
+
+    private const string ROW_CODE = """
+        <div class="flex">
+            <MaviButtonIcon Title="Move up"
+                Icon="lni lni-arrow-upward"
+                ElementSize="ElementSize.Small"
+                ElementVariant="ElementVariant.Text"/>
+            <MaviButtonIcon Title="Move down"
+                Icon="lni lni-arrow-downward"
+                ElementSize="ElementSize.Small"
+                ElementVariant="ElementVariant.Text"/>
+            <MaviDropDownMenu MenuItems="_menuItems"
+                ItemClicked="OnItemClicked"
+                Title="More actions"
+                Width="w-fit"
+                ShowIconAsTitle="true"
+                IconCss="lni lni-menu-kebab-1"
+                ElementSize="ElementSize.Small"
+                ElementVariant="ElementVariant.Text"/>
+        </div>
+
+        @code {
+            private readonly IEnumerable<MenuItem> _menuItems =
+            [
+                new() { Key = "Option One", Title = "Option One" },
+                new() { Key = "Option Two", Title = "Option Two" }
+            ];
+
+            private Task OnItemClicked(MenuItem item) => Task.CompletedTask;
+        }
+        """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the menu button.",
+        "Enter, Space or Down opens the menu on its first item, and Up on its last.",
+        "Down and Up cycle through the items. Home and End go to the first and last.",
+        "A typed letter jumps to the next item that starts with it.",
+        "Enter or Space chooses the item. A disabled item can be focused, but choosing it does nothing.",
+        "After a choice the focus returns to the button, unless `ItemClicked` moved it elsewhere, such as to the field of a new row.",
+        "Escape closes the menu and returns to the button. Tab and a click outside close it.",
+        "An item with `NavigateTo` is a link and navigates by itself, so `ItemClicked` only reports the choice."
+    ];
+
+    private static readonly IReadOnlyDictionary<string, string> MENU_DESCRIPTIONS = new Dictionary<string, string>
+    {
+        ["MenuItems"] = "The items, in the order the menu shows them. While there is none to show, the button is disabled.",
+        ["Width"] = "CSS classes that set the width of the component's box.",
+        ["DropDownWidth"] = "CSS classes that set the width of the open menu.",
+        ["DisplayIcons"] = "Shows a chevron after the title: down while the menu is closed, up while it is open. It doesn't apply with `ShowIconAsTitle`.",
+        ["IconCollapsed"] = "With `DisplayIcons`, your own icon font classes in place of the chevron while the menu is closed.",
+        ["IconExpanded"] = "With `DisplayIcons`, your own icon font classes in place of the chevron while the menu is open.",
+        ["TrimToLength"] = "The longest item title that shows in full. A longer one is cut to this length and ends in `...`.",
+        ["IconCss"] = "With `ShowIconAsTitle`, the icon font classes of the button's icon.",
+        ["ShowIconAsTitle"] = "Shows a round button with the `IconCss` icon instead of the title text.",
+        ["ElementSize"] = "With `ShowIconAsTitle`, the size of the round button, the same as a `MaviButtonIcon`'s. Without it the button is 36px.",
+        ["ElementVariant"] = "With `ShowIconAsTitle`, the look of the round button, the same as a `MaviButtonIcon`'s. Without it the button has a grey fill.",
+        ["ThemeColorScheme"] = "The theme color of an `ElementVariant`. The grey button has none.",
+        ["DropDownHorizontalAlightment"] = "Lines the menu up with the button's left edge, center or right edge.",
+        ["ItemClicked"] = "Runs with the item the user chose, links included. A disabled item is never chosen.",
+        ["Title"] = "The button's text and tooltip. With `ShowIconAsTitle`, its accessible name and tooltip.",
+        ["Class"] = "Extra CSS classes for the component's box. A width class here replaces `Width`."
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> ITEM_DESCRIPTIONS = new Dictionary<string, string>
+    {
+        ["Hidden"] = "The item is not shown. With every item hidden, the menu's button is disabled.",
+        ["Key"] = "Your own name for the item. The menu doesn't read it; `ItemClicked` gives you the item.",
+        ["Title"] = "The item's text. One longer than `TrimToLength` is cut, and the full text is its tooltip.",
+        ["Icon"] = "Icon font classes for the icon before the title. When any item has one, the titles of the others line up with it.",
+        ["Disabled"] = "The item can be focused, but choosing it does nothing.",
+        ["Selected"] = "Shows the item as the current one, and marks it so for screen readers. The menu doesn't set it.",
+        ["NavigateTo"] = "An address. The item is then a link to it.",
+        ["RequireFullPageReload"] = "With `NavigateTo`, the link loads the whole page.",
+        ["BadgeText"] = "The text of a pill after the title.",
+        ["BadgeColor"] = "The theme color of the `BadgeText` pill."
+    };
 
     private readonly IEnumerable<MenuItem> _menuItems =
     [
@@ -74,5 +232,4 @@
         _action = $"User Clicked: {item.Title}";
         return Task.CompletedTask;
     }
-
 }

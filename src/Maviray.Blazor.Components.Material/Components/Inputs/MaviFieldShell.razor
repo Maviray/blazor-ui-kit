@@ -44,6 +44,28 @@
     }
     else if (Field.HasEndIcon)
     {
+        @* The button stays while the spinner shows in its place, so it keeps the focus. *@
+        <button type="button"
+                class="@CssManager.Combine(Field.GetEndIconClass(), Field.IsEndIconBusy ? "pointer-events-none" : null)"
+                @onclick="Field.EndIconClickCallback"
+                disabled="@(Field.Disabled || Field.EndIconDisabled)"
+                aria-disabled="@(Field.IsEndIconBusy ? "true" : null)"
+                title="@Field.EffectiveButtonLabel"
+                aria-label="@Field.EffectiveButtonLabel"
+                tabindex="@(Field.EndIconIsTabStop ? null : "-1")">
+            @if (!Field.IsEndIconBusy)
+            {
+                @if (EndIconContent is not null)
+                {
+                    @EndIconContent
+                }
+                else
+                {
+                    <i class="@Field.EffectiveEndIcon text-xl"></i>
+                }
+            }
+        </button>
+
         @if (Field.IsEndIconBusy)
         {
             <div class="@Field.GetEndIconLoadingClass()"
@@ -55,25 +77,6 @@
                      data-mavi-motion="essential">
                 </div>
             </div>
-        }
-        else
-        {
-            <button type="button"
-                    class="@Field.GetEndIconClass()"
-                    @onclick="Field.EndIconClickCallback"
-                    disabled="@(Field.Disabled || Field.EndIconDisabled)"
-                    title="@Field.EffectiveButtonLabel"
-                    aria-label="@Field.EffectiveButtonLabel"
-                    tabindex="-1">
-                @if (EndIconContent is not null)
-                {
-                    @EndIconContent
-                }
-                else
-                {
-                    <i class="@Field.EffectiveEndIcon text-xl"></i>
-                }
-            </button>
         }
     }
 

@@ -10,13 +10,15 @@
 @inject IJSRuntime JsRuntime
 @inject IServiceProvider Services
 
-<div class="@CssManager.Combine(Width, "relative")" @ref="_containerRef">
+<div class="@CssManager.Combine(Width, "relative", Class)" @ref="_containerRef">
     <MaviFieldShell Field="this">
         <ChildContent>
             <!-- The combobox: it keeps focus while the list is open and points at the active option -->
             <div @ref="_triggerRef"
                  class="@BuildMultiSelectClass()"
                  id="@Id"
+                 style="@Style"
+                 title="@GetTitle()"
                  tabindex="@(Disabled ? null : "0")"
                  role="combobox"
                  aria-controls="@ListboxId"
@@ -38,9 +40,11 @@
 
                 @if (HasValue && CurrentValue != null && CurrentValue.Any())
                 {
+                    var chips = MaxVisibleChips > 0 ? CurrentValue.Take(MaxVisibleChips).ToList() : CurrentValue;
+
                     <!-- Selected Items as Chips -->
                     <div class="@GetChipsContainerClass()">
-                        @foreach (var selectedValue in CurrentValue)
+                        @foreach (var selectedValue in chips)
                         {
                             var displayText = GetDisplayTextForValue(selectedValue);
                             <div class="@GetChipClass()">
@@ -59,6 +63,12 @@
                             </div>
                         }
                     </div>
+
+                    @if (CurrentValue.Count > chips.Count)
+                    {
+                        <!-- Outside the chips, so chips too wide for the field can't cut the count off -->
+                        <span class="@GetCountBadgeClass()">+@(CurrentValue.Count - chips.Count)</span>
+                    }
                 }
             </div>
         </ChildContent>
@@ -176,6 +186,11 @@
     // An enum TValue's values, listed while Items is unset. The component never writes Items.
     private List<TItem>? _enumItems;
 
+    // A copy of what the last choice bound, and whether an empty selection binds null: a property that was null
+    // before the first choice goes back to null, so [Required] sees that nothing is selected.
+    private List<TValue>? _boundSelection;
+    private bool _emptiesToNull;
+
     #region MultiSelect-Specific Parameters
 
     /// <summary>
@@ -193,7 +208,7 @@
 
     /// <summary>
     ///     Expression to extract the display text from each item.
-    ///     If not provided, ToString() is called on the item.
+    ///     If not provided, an enum member shows its [Display] name, and any other item its ToString().
     /// </summary>
     [Parameter]
     public Func<TItem, string>? TextSelector { get; set; }
@@ -224,8 +239,8 @@
     public string MaxDropdownHeight { get; set; } = "max-h-60";
 
     /// <summary>
-    ///     Maximum number of chips to display before showing a count badge.
-    ///     Default is 3. Set to 0 for unlimited.
+    ///     The most chips the field draws; a "+N" badge counts the other selections, which the list still shows.
+    ///     Default is 3. <c>0</c> or less draws them all.
     /// </summary>
     [Parameter]
     public int MaxVisibleChips { get; set; } = 3;
@@ -365,18 +380,6 @@
 
         await module.InvokeVoidAsync("disposeDropdown", _containerRef);
     }
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-
-        // Initialize CurrentValue as empty list if null
-        if (CurrentValue == null)
-        {
-            CurrentValue = new();
-        }
-    }
-
 
     #endregion
 
@@ -598,21 +601,18 @@
         if (Disabled || Readonly)
             return;
 
-        if (CurrentValue == null)
-        {
-            CurrentValue = new();
-        }
+        var selection = CopySelection();
 
         if (IsSelected(value))
         {
-            CurrentValue.Remove(value);
+            selection.Remove(value);
         }
         else
         {
-            CurrentValue.Add(value);
+            selection.Add(value);
         }
 
-        await NotifySelectionChanged();
+        await ChangeSelectionAsync(selection);
     }
 
     private async Task RemoveSelection(TValue value, MouseEventArgs e)
@@ -620,10 +620,11 @@
         if (Disabled || Readonly)
             return;
 
-        if (CurrentValue != null && CurrentValue.Contains(value))
+        var selection = CopySelection();
+
+        if (selection.Remove(value))
         {
-            CurrentValue.Remove(value);
-            await NotifySelectionChanged();
+            await ChangeSelectionAsync(selection);
         }
     }
 
@@ -632,8 +633,7 @@
         if (Disabled || Readonly || EffectiveItems == null)
             return;
 
-        CurrentValue = EffectiveItems.Select(GetItemValue).ToList();
-        await NotifySelectionChanged();
+        await ChangeSelectionAsync(EffectiveItems.Select(GetItemValue).ToList());
     }
 
     private async Task ClearAll()
@@ -641,19 +641,30 @@
         if (Disabled || Readonly)
             return;
 
-        CurrentValue = new();
-        await NotifySelectionChanged();
+        await ChangeSelectionAsync([]);
     }
 
-    private async Task NotifySelectionChanged()
+    // The bound list is never changed in place: the app may hold it, and only a new one reads as a change.
+    private List<TValue> CopySelection() => CurrentValue is null ? [] : [.. CurrentValue];
+
+    private async Task ChangeSelectionAsync(List<TValue> selection)
     {
-        // Trigger validation
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
+        // A value the app has set since the last choice says anew what an empty selection binds.
+        if (CurrentValue is null || _boundSelection is null || !CurrentValue.SequenceEqual(_boundSelection))
+        {
+            _emptiesToNull = CurrentValue is null;
+        }
+
+        var value = selection.Count == 0 && _emptiesToNull ? null : selection;
+        _boundSelection = value is null ? null : [.. value];
+
+        // Also raises ValueChanged and validates the field.
+        CurrentValue = value;
 
         // Invoke custom callback
         if (OnSelectionChanged.HasDelegate)
         {
-            await OnSelectionChanged.InvokeAsync(new() { ElementId = Id, Value = CurrentValue });
+            await OnSelectionChanged.InvokeAsync(new() { ElementId = Id, Value = value ?? selection });
         }
 
         StateHasChanged();
@@ -713,7 +724,7 @@
 
     private string GetChipsContainerClass() =>
         CssManager.Combine(
-            "flex gap-1.5 mt-[4px] w-full",
+            "flex gap-1.5 mt-[4px] w-full min-w-0",
             "overflow-hidden" // Prevent wrapping and hide overflow
         );
 
@@ -739,6 +750,9 @@
             "max-w-[200px]" // Optional: set max width for individual chips
         );
     }
+
+    // A chip without a remove button, which keeps its width beside the chips.
+    private string GetCountBadgeClass() => CssManager.Combine(GetChipClass(), "mt-[4px]");
 
     private string GetChipTextClass() => "truncate";
 
@@ -818,45 +832,9 @@
         return CssManager.Combine(baseClasses, stateClasses);
     }
 
-    private TValue GetItemValue(TItem item)
-    {
-        if (item == null)
-            return default!;
+    private TValue GetItemValue(TItem item) => SelectionItem.Value(item, ValueSelector);
 
-        if (ValueSelector != null)
-        {
-            return ValueSelector(item);
-        }
-
-        // If TItem and TValue are the same type, cast directly
-        if (typeof(TItem) == typeof(TValue))
-        {
-            return (TValue)(object)item;
-        }
-
-        // Try to convert
-        try
-        {
-            return (TValue)Convert.ChangeType(item, typeof(TValue))!;
-        }
-        catch
-        {
-            return default!;
-        }
-    }
-
-    private string GetItemText(TItem item)
-    {
-        if (item == null)
-            return string.Empty;
-
-        if (TextSelector != null)
-        {
-            return TextSelector(item) ?? string.Empty;
-        }
-
-        return item.ToString() ?? string.Empty;
-    }
+    private string GetItemText(TItem item) => SelectionItem.Text(item, TextSelector);
 
     #endregion
 

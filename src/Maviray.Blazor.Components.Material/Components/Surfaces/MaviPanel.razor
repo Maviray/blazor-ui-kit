@@ -1,7 +1,7 @@
 ﻿@using Maviray.Blazor.Components.Material.Constants
 @inherits MaviComponentBase
 
-<div class="@ContainerCss()">
+<div id="@Id" class="@ContainerCss()" style="@Style">
     <div class="@TitleCss()">@Title</div>
     <div class="@ChildContentContainerCss">
         @ChildContent
@@ -9,9 +9,6 @@
 </div>
 
 @code {
-
-    private string? _containerCss;
-    private string? _titleCss;
 
     [Parameter]
     public string? ChildContentContainerCss { get; set; }
@@ -24,24 +21,16 @@
 
     private string ContainerCss()
     {
-        if (!string.IsNullOrWhiteSpace(_containerCss)) return _containerCss;
-
         var borderColor = GetBorderColor();
 
-        _containerCss = $"relative rounded-md border {borderColor} px-3 py-2";
-
-        return _containerCss;
+        return CssManager.Combine("relative rounded-md border", borderColor, "px-3 py-2", Class);
     }
 
     private string TitleCss()
     {
-        if (!string.IsNullOrWhiteSpace(_titleCss)) return _titleCss;
-
         var textColor = GetTextColor();
 
-        _titleCss = $"absolute -top-2 left-2 -mt-px inline-block bg-(--color-white) px-1 text-xs font-medium {textColor}";
-
-        return _titleCss;
+        return $"absolute -top-2 left-2 -mt-px inline-block bg-(--color-white) px-1 text-xs font-medium {textColor}";
     }
 
     private string GetBorderColor() => ThemeRoleClasses.For(ThemeColorScheme).TonalBorder;

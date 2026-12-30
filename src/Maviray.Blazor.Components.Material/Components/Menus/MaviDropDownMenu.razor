@@ -1,4 +1,5 @@
-﻿@inherits MenuBase
+﻿@using Maviray.Blazor.Components.Material.Constants
+@inherits MenuBase
 
 @* A menu button (WAI-ARIA APG); MaviMenuPopup draws the button and the menu, and handles the keys and focus. *@
 <MaviMenuPopup Id="@Id"
@@ -6,7 +7,7 @@
                Style="@Style"
                Title="@Title"
                TriggerLabel="@(ShowIconAsTitle ? Title : null)"
-               TriggerClass="@(ShowIconAsTitle ? ICON_TRIGGER_CLASS : TEXT_TRIGGER_CLASS)"
+               TriggerClass="@(ShowIconAsTitle ? IconTriggerClass : TEXT_TRIGGER_CLASS)"
                Items="_popupItems"
                MenuWidth="@DropDownWidth"
                MenuAlignment="DropDownHorizontalAlightment"
@@ -14,7 +15,8 @@
     <TriggerContent Context="isOpen">
         @if (ShowIconAsTitle)
         {
-            <i class="@IconCss" aria-hidden="true"></i>
+            @* Flex centers the icon font's glyph, as in MaviButtonIcon *@
+            <i class="@IconCss inline-flex items-center justify-center" aria-hidden="true"></i>
         }
         else
         {
@@ -41,7 +43,10 @@
     // The text button keeps the text color of where it sits. Hover fades it and never changes the weight, so the text
     // doesn't move. Both buttons draw the library's focus outline on themselves, not on their icon.
     private const string TEXT_TRIGGER_CLASS = "flex items-center gap-2 rounded-sm cursor-pointer text-sm font-medium leading-none font-ui transition-opacity hover:opacity-80";
-    private const string ICON_TRIGGER_CLASS = "inline-flex h-9 w-9 items-center justify-center rounded-full cursor-pointer bg-(--theme-default-two) text-(--theme-default-nine) transition-colors duration-150 hover:bg-(--theme-default-three) active:scale-95";
+
+    // The round button without a size and a variant of its own: a grey circle of 36px.
+    private const string ICON_TRIGGER_SIZE_CLASS = "h-9 w-9";
+    private const string ICON_TRIGGER_CLASS = "inline-flex items-center justify-center rounded-full cursor-pointer bg-(--theme-default-two) text-(--theme-default-nine) transition-colors duration-150 hover:bg-(--theme-default-three) active:scale-95 disabled:hover:bg-(--theme-default-two) disabled:active:scale-100";
 
     // The items in the order the menu shows them, and what it shows for each.
     private List<MenuItem> _menuItems = [];
@@ -80,6 +85,24 @@
     [Parameter]
     public bool ShowIconAsTitle { get; set; }
 
+    /// <summary>
+    ///     The size of the round button of <see cref="ShowIconAsTitle" />, the same as that of a <c>MaviButtonIcon</c>.
+    ///     Unset, the button is 36px.
+    /// </summary>
+    [Parameter]
+    public ElementSize? ElementSize { get; set; }
+
+    /// <summary>
+    ///     The look of the round button of <see cref="ShowIconAsTitle" />, the same as that of a <c>MaviButtonIcon</c>.
+    ///     Unset, the button has a grey fill.
+    /// </summary>
+    [Parameter]
+    public ElementVariant? ElementVariant { get; set; }
+
+    /// <summary>The theme color of an <see cref="ElementVariant" />. The grey button has none.</summary>
+    [Parameter]
+    public ThemeColorScheme ThemeColorScheme { get; set; }
+
     [Parameter]
     public ElementHorizontalAlignment DropDownHorizontalAlightment { get; set; } = ElementHorizontalAlignment.Left;
 
@@ -87,11 +110,24 @@
     [Parameter]
     public EventCallback<MenuItem> ItemClicked { get; set; }
 
+    private string IconTriggerClass
+    {
+        get
+        {
+            var size = ElementSize is { } elementSize ? IconButtonClasses.Size(elementSize) : ICON_TRIGGER_SIZE_CLASS;
+
+            // Without items the menu's button is disabled.
+            return ElementVariant is { } variant
+                ? CssManager.Combine(IconButtonClasses.SHAPE, size, IconButtonClasses.Colors(variant, ThemeColorScheme, disabled: _popupItems.Count == 0), "cursor-pointer")
+                : CssManager.Combine(ICON_TRIGGER_CLASS, size);
+        }
+    }
+
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
 
-        _menuItems = MenuItems?.ToList() ?? [];
+        _menuItems = MenuItems?.Where(item => !item.Hidden).ToList() ?? [];
         _popupItems = _menuItems.Select(ToPopupItem).ToList();
     }
 
@@ -103,7 +139,11 @@
             Href = string.IsNullOrEmpty(item.NavigateTo) ? null : item.NavigateTo,
             RequireFullPageReload = item.RequireFullPageReload,
             Disabled = item.Disabled,
-            Title = item.Title
+            Title = item.Title,
+            Icon = item.Icon,
+            Selected = item.Selected,
+            BadgeText = item.BadgeText,
+            BadgeColor = item.BadgeColor
         };
 
     private async Task ChooseItemAsync(int index)

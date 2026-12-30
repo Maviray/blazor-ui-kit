@@ -3849,10 +3849,10 @@ public static class Tailwind
             public const string LABEL_XL =
                 "text-[14px] font-semibold leading-5 font-ui";
 
-            public const string HEADING_XLARGE = "sm:text-4xl font-semibold tracking-tight text-pretty text-gray-900 text-5xl";
-            public const string HEADING_LARGE = "sm:text-4xl font-extrabold tracking-tight text-slate-900 text-7xl";
-            public const string HEADING_MEDIUM = "text-3xl font-extrabold tracking-tight text-slate-900";
-            public const string HEADING_SMALL = "text-2xl font-bold tracking-tight text-gray-900";
+            public const string HEADING_XLARGE = "text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-(--theme-dark-text)";
+            public const string HEADING_LARGE = "text-3xl sm:text-4xl font-extrabold tracking-tight text-(--theme-dark-text)";
+            public const string HEADING_MEDIUM = "text-3xl font-extrabold tracking-tight text-(--theme-dark-text)";
+            public const string HEADING_SMALL = "text-2xl font-bold tracking-tight text-(--theme-dark-text)";
         }
 
         public static class NavLink
@@ -3866,7 +3866,7 @@ public static class Tailwind
 
             public const string SURROUND = "overflow-hidden";
 
-            public const string DISABLED = "opacity-38 cursor-not-allowed pointer-events-none";
+            public const string DISABLED = "opacity-38 cursor-not-allowed";
 
             public const string LINK_UNDERLINE = "hover:border-b";
             public const string LINK_TEXT = "hover:underline";
@@ -4043,9 +4043,9 @@ public static class Tailwind
             public const string WIDTH_MEDIUM = "w-4xl";
             public const string WIDTH_LARGE = "w-7xl";
 
-            public const string WIDTH_SMALL_FLUID = "min-w-md max-w-xl";
-            public const string WIDTH_MEDIUM_FLUID = "min-w-md max-w-4xl";
-            public const string WIDTH_LARGE_FLUID = "min-w-md max-w-7xl";
+            public const string WIDTH_SMALL_FLUID = "min-w-[min(var(--container-md),100%)] max-w-[min(var(--container-xl),100%)]";
+            public const string WIDTH_MEDIUM_FLUID = "min-w-[min(var(--container-md),100%)] max-w-[min(var(--container-4xl),100%)]";
+            public const string WIDTH_LARGE_FLUID = "min-w-[min(var(--container-md),100%)] max-w-[min(var(--container-7xl),100%)]";
         }
 
         public static class Badge

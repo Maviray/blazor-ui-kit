@@ -62,6 +62,24 @@ public class TableDataCollectionTests
         collection.GetCurrentPageRows().Should().HaveCount(9);
     }
 
+    // A page has at least one row. A smaller size, such as the 0 of a setting nobody filled in, divided by zero.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void PageSizeBelowOne_IsTheDefaultOfTen(int pageSize)
+    {
+        var collection = FromNames(Enumerable.Range(1, 25).Select(i => $"item-{i:00}").ToArray());
+        collection.PageSize = 25;
+
+        collection.PageSize = pageSize;
+
+        collection.PageSize.Should().Be(10);
+        collection.TotalPages.Should().Be(3);
+        collection.GetCurrentPageRows().Should().HaveCount(10);
+        collection.FirstRowIndex.Should().Be(1);
+        collection.LastRowIndex.Should().Be(10);
+    }
+
     private static TableDataCollection FromNames(params string[] names) =>
         TableDataCollectionFactory.FromDataSource(names.Select(n => new WorkItem { Name = n }));
 

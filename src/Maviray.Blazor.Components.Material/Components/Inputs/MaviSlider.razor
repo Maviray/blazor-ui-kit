@@ -8,7 +8,7 @@
 {
     <label for="@Id" class="block mb-1 text-sm font-medium">@Label</label>
 }
-<div class="relative w-full flex items-center">
+<div class="relative w-full flex items-center" style="@Style">
     <div class="@GetContainerClass()">
         <!-- Background track (inactive) -->
         <div class="absolute inset-0 flex items-center">
@@ -93,23 +93,49 @@
         }
     }
 
-    private async Task HandleInput(ChangeEventArgs e) => await SetCurrentAsync(e);
+    // The value the last input event carried, until the change that commits it.
+    private double? _inputValue;
 
-    private async Task HandleChange(ChangeEventArgs e) => await SetCurrentAsync(e);
-
-    private async Task SetCurrentAsync(ChangeEventArgs e)
+    private async Task HandleInput(ChangeEventArgs e)
     {
-        // The browser always writes a range value with a period, whatever the culture.
-        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var newValue))
+        if (!TryParse(e, out var newValue)) return;
+
+        _inputValue = newValue;
+        await SetCurrentAsync(newValue);
+    }
+
+    // A change usually repeats the last input. It is skipped even when the slider shows another value by now, so a
+    // value the parent set in answer to the input stays.
+    private async Task HandleChange(ChangeEventArgs e)
+    {
+        if (!TryParse(e, out var newValue)) return;
+
+        var repeatsInput = newValue == _inputValue;
+        _inputValue = null;
+
+        if (!repeatsInput)
         {
-            _current = newValue;
-            await ValueChanged.InvokeAsync(newValue);
+            await SetCurrentAsync(newValue);
         }
+    }
+
+    // The browser always writes a range value with a period, whatever the culture.
+    private static bool TryParse(ChangeEventArgs e, out double value) =>
+        double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+
+    private async Task SetCurrentAsync(double newValue)
+    {
+        if (newValue == _current) return;
+
+        _current = newValue;
+        await ValueChanged.InvokeAsync(newValue);
     }
 
     private double GetPercentage() => Max > Min ? (_current - Min) / (Max - Min) * 100 : 0;
 
-    private string GetContainerClass() => $"{GetContainerSizeClass()} relative w-full flex items-center";
+    // Dims the tracks with the thumb: they are siblings of the input, so the opacity goes on what holds all three.
+    private string GetContainerClass() =>
+        $"{GetContainerSizeClass()} relative w-full flex items-center{(Disabled ? " opacity-38" : "")}";
 
     private string GetContainerSizeClass()
     {
@@ -138,7 +164,6 @@
         if (Disabled)
         {
             classes.Add("cursor-not-allowed");
-            classes.Add("opacity-38");
         }
         else
         {
