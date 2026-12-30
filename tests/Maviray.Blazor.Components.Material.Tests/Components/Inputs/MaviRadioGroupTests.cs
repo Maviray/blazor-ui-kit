@@ -187,6 +187,62 @@ public class MaviRadioGroupTests : ComponentTestBase
     }
 
     [Fact]
+    public void Group_IsARadiogroupNamedByItsLabel()
+    {
+        var cut = RenderGroup(p => p.Add(x => x.Id, "plan").Add(x => x.Label, "Plan"));
+
+        var group = cut.Find("[role=radiogroup]");
+        group.Id.Should().Be("plan");
+        var label = cut.Find($"#{group.GetAttribute("aria-labelledby")}");
+        label.TextContent.Trim().Should().Be("Plan");
+        group.QuerySelectorAll("input[type=radio]").Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Group_WithoutLabel_PointsAtNoName()
+    {
+        var group = RenderGroup().Find("[role=radiogroup]");
+
+        group.HasAttribute("aria-labelledby").Should().BeFalse();
+        group.HasAttribute("aria-label").Should().BeFalse();
+    }
+
+    // The label's aria-labelledby would outrank the app's aria-label.
+    [Theory]
+    [InlineData("aria-label")]
+    [InlineData("aria-labelledby")]
+    public void Group_NameFromTheApp_Wins(string attribute)
+    {
+        var cut = RenderGroup(p => p.Add(x => x.Label, "Plan").AddUnmatched(attribute, "row-2-plan"));
+
+        var group = cut.Find("[role=radiogroup]");
+        group.GetAttribute(attribute).Should().Be("row-2-plan");
+        group.Attributes.Count(a => a.Name is "aria-label" or "aria-labelledby").Should().Be(1);
+        cut.Markup.Should().Contain(">Plan<", "the label still shows");
+    }
+
+    [Fact]
+    public void Group_UnmatchedAttributes_ReachTheGroup()
+    {
+        var cut = RenderGroup(p => p.AddUnmatched("data-test", "plan"));
+
+        cut.Find("[role=radiogroup]").GetAttribute("data-test").Should().Be("plan");
+    }
+
+    [Fact]
+    public void Group_IsDescribedByItsHelperText()
+    {
+        var cut = RenderGroup(p => p.Add(x => x.HelperText, "Pick one"));
+
+        var id = cut.Find("[role=radiogroup]").GetAttribute("aria-describedby");
+        cut.Find($"#{id}").TextContent.Trim().Should().Be("Pick one");
+
+        RenderGroup().Find("[role=radiogroup]").HasAttribute("aria-describedby").Should().BeFalse();
+        RenderGroup(p => p.Add(x => x.HelperText, "Pick one").Add(x => x.DisplayHelperText, false))
+            .Find("[role=radiogroup]").HasAttribute("aria-describedby").Should().BeFalse();
+    }
+
+    [Fact]
     public void UsesRoleTokensOnly()
     {
         foreach (var scheme in Enum.GetValues<ThemeColorScheme>())
@@ -200,6 +256,14 @@ public class MaviRadioGroupTests : ComponentTestBase
             RoleShadeGuard.ShouldUseRoleTokensOnly(cut.Markup);
         }
     }
+
+    private IRenderedComponent<MaviRadioGroup<string>> RenderGroup(
+        Action<ComponentParameterCollectionBuilder<MaviRadioGroup<string>>>? configure = null) =>
+        Render<MaviRadioGroup<string>>(p =>
+        {
+            configure?.Invoke(p);
+            p.AddChildContent(Items);
+        });
 
     private static readonly RenderFragment Items = builder =>
     {

@@ -4,14 +4,15 @@
 <SamplePage Title="MaviRadioGroup"
             Intro="`MaviRadioGroup` lets the user pick one of several `MaviRadioGroupItem` options, bound to a value of any type. It takes no part in `EditForm` validation.">
     <SampleSection Title="Basic use"
-                   Description="Bind the group to a field, and give each `MaviRadioGroupItem` an `OptionValue` of the same type.">
+                   Description="Bind the group to a field, give it a `Label`, and give each `MaviRadioGroupItem` an `OptionValue` of the same type.">
         <SampleExample Code="@BASIC_CODE">
             <MaviRadioGroup TValue="string"
+                            Label="Delivery"
                             @bind-Value="_selectedOption"
                             @bind-Value:after="HandleOptionChange">
-                <MaviRadioGroupItem TValue="string" OptionValue="@("option1")" Label="Option 1"/>
-                <MaviRadioGroupItem TValue="string" OptionValue="@("option2")" Label="Option 2"/>
-                <MaviRadioGroupItem TValue="string" OptionValue="@("option3")" Label="Option 3"/>
+                <MaviRadioGroupItem TValue="string" OptionValue="@("option1")" Label="Standard"/>
+                <MaviRadioGroupItem TValue="string" OptionValue="@("option2")" Label="Express"/>
+                <MaviRadioGroupItem TValue="string" OptionValue="@("option3")" Label="Pickup"/>
             </MaviRadioGroup>
             <SampleValue>Selected: @(_selectedOption ?? "None")</SampleValue>
         </SampleExample>
@@ -219,11 +220,11 @@
 
 @code {
     private const string BASIC_CODE = """
-        <MaviRadioGroup TValue="string" @bind-Value="_selectedOption"
+        <MaviRadioGroup TValue="string" Label="Delivery" @bind-Value="_selectedOption"
             @bind-Value:after="HandleOptionChange">
-            <MaviRadioGroupItem TValue="string" OptionValue="@("option1")" Label="Option 1"/>
-            <MaviRadioGroupItem TValue="string" OptionValue="@("option2")" Label="Option 2"/>
-            <MaviRadioGroupItem TValue="string" OptionValue="@("option3")" Label="Option 3"/>
+            <MaviRadioGroupItem TValue="string" OptionValue="@("option1")" Label="Standard"/>
+            <MaviRadioGroupItem TValue="string" OptionValue="@("option2")" Label="Express"/>
+            <MaviRadioGroupItem TValue="string" OptionValue="@("option3")" Label="Pickup"/>
         </MaviRadioGroup>
 
         @code {
@@ -361,7 +362,7 @@
         "The items of one group are native radio buttons with a shared name. Tab moves to the selected item, or into the group when none is selected, and the arrow keys move to another item and select it.",
         "Space selects the focused item.",
         "Each item's `Label` is its accessible name, and the drawn circle gets a focus outline for keyboard users.",
-        "The group adds no `radiogroup` role, name or link to its `HelperText`. To name it, wrap it in a `fieldset` with a `legend`.",
+        "The group has the `radiogroup` role. Its `Label` names it, unless you give it an `aria-label` or `aria-labelledby`, and its helper text is linked with `aria-describedby`.",
         "The items of a disabled or read-only group are disabled, so Tab skips them."
     ];
 
@@ -380,6 +381,9 @@
         ["HelperText"] = "A hint shown below the items.",
         ["DisplayHelperText"] = "Set to `false` to hide the helper text without clearing `HelperText`.",
         ["ChildContent"] = "The `MaviRadioGroupItem` components, with the same `TValue` as the group.",
+        ["Label"] = "Visible text above the items, which also names the group.",
+        ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to the group's element. An `aria-label` or " +
+                                   "`aria-labelledby` names the group instead of `Label`.",
         ["Class"] = SharedParameterDescriptions.NO_EFFECT,
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
         ["Title"] = SharedParameterDescriptions.NO_EFFECT

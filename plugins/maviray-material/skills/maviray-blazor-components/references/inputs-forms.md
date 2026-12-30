@@ -161,18 +161,23 @@ the role's fill.
 |-----------|------|---------|---------|
 | `Value` / `@bind-Value` | `TValue?` | — | Selected value. The group never writes it: it shows the clicked item, and follows `Value` again only when the parent passes a different one. |
 | `ValueChanged` | `EventCallback<TValue?>` | — | The new value; `@bind-Value` uses it (`@bind-Value:after` to run code after a change). |
+| `Label` | `string?` | — | Visible text above the items; names the group. |
 | `Disabled`, `Readonly` | `bool` | | Group state (cascaded). |
 | `ElementSize` | `ElementSize` | `Regular` | Cascaded. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Cascaded. |
 | `Width`, `HelperText`, `DisplayHelperText` | | | Layout/helper. |
 | `ChildContent` | `RenderFragment?` | | The `MaviRadioGroupItem`s. |
 
+The group's element has `role="radiogroup"` and takes unmatched attributes;
+an `aria-label` or `aria-labelledby` names it instead of `Label`. The shown
+helper text is linked with `aria-describedby`.
+
 **`MaviRadioGroupItem<TValue>`**: `Label`, `OptionValue` (the item's value),
 plus standalone `Value`/`ValueChanged`/`Disabled`/`ElementSize`/`ThemeColorScheme`
 when used outside a group.
 
 ```razor
-<MaviRadioGroup TValue="string" @bind-Value="_model.Plan" ThemeColorScheme="ThemeColorScheme.Primary">
+<MaviRadioGroup TValue="string" Label="Plan" @bind-Value="_model.Plan" ThemeColorScheme="ThemeColorScheme.Primary">
     <MaviRadioGroupItem TValue="string" OptionValue="@("free")" Label="Free" />
     <MaviRadioGroupItem TValue="string" OptionValue="@("pro")"  Label="Pro" />
 </MaviRadioGroup>
