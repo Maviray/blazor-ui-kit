@@ -76,7 +76,7 @@
     </SampleSection>
 
     <SampleSection Title="States"
-                   Description="`Disabled` dims the link and keeps the pointer and the Tab key off it. Screen readers aren't told that it's disabled."
+                   Description="`Disabled` dims the link and keeps the pointer and the Tab key off it. Screen readers announce it as disabled."
                    Code="@STATE_CODE">
         @foreach (var variant in DISABLED_VARIANTS)
         {
@@ -389,7 +389,7 @@
         ["Style"] = "Inline CSS for the link.",
         ["Badge"] = "Added to the link as a `data-badge` attribute. The component draws nothing for it.",
         ["Width"] = "CSS classes that set the link's width. The default only sets a minimum.",
-        ["Disabled"] = "Dims the link and keeps the pointer and the Tab key off it. Screen readers aren't told that it's disabled.",
+        ["Disabled"] = "Dims the link, keeps the pointer and the Tab key off it, and sets `aria-disabled`.",
         ["OnClick"] = "Runs on each click, and the link navigates. A `Disabled` link doesn't navigate, but `OnClick` still runs if " +
                       "something activates the link, such as a screen reader.",
         ["ActiveClass"] = "The class the link gets while it leads to the current page, `active` when you don't set it.",

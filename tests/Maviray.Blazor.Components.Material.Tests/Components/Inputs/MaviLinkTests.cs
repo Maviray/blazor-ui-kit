@@ -73,6 +73,18 @@ public class MaviLinkTests : ComponentTestBase
         link.GetAttribute("aria-current").Should().Be("step");
     }
 
+    [Theory]
+    [InlineData(true, "true")]
+    [InlineData(false, null)]
+    public void DisabledState_IsAnnounced(bool disabled, string? expected)
+    {
+        var link = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "reports")
+            .Add(p => p.Disabled, disabled)).Find("a");
+
+        link.GetAttribute("aria-disabled").Should().Be(expected);
+    }
+
     [Fact]
     public void ChildContent_FollowsTheLabel()
     {

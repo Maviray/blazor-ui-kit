@@ -11,7 +11,7 @@
    style="@Style"
    data-badge="@Badge"
    aria-current="@GetAriaCurrent()"
-   aria-disabled="@Disabled"
+   aria-disabled="@(Disabled ? "true" : null)"
    tabindex="@(Disabled ? -1 : 0)"
    @onclick="HandleClick"
    @onclick:preventDefault="Disabled">
