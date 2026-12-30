@@ -4,7 +4,7 @@
 
 <SamplePage Title="MaviBadge"
             Intro="`MaviBadge` shows an icon with an optional count pill, such as the number of unread notifications. With `OnClick` it's a button.">
-    <SampleSection Title="Sizes" Columns="3" Description="`ElementSize` sets the size of the icon. The count pill keeps its size.">
+    <SampleSection Title="Sizes" Columns="3" Description="`ElementSize` sets the size of the icon. The count pill is smaller at `Small`.">
         <SampleExample Title="Small" Code="@SMALL_CODE">
             <div class="flex flex-wrap gap-2">
                 <MaviBadge Icon="lni lni-home-2" Text="11" ElementSize="ElementSize.Small"/>
@@ -169,9 +169,9 @@
     private static readonly Dictionary<string, string> BADGE_DESCRIPTIONS = new()
     {
         ["Icon"] = "Icon font classes for the badge's icon.",
-        ["Text"] = "The text of the count pill at the top right. Without it, there's no pill.",
+        ["Text"] = "The text of the count pill at the top right. A longer text makes the badge wider. Without it, there's no pill.",
         ["ThemeColorScheme"] = "The theme color of the count pill.",
-        ["ElementSize"] = "The size of the icon: small, regular or large. The count pill doesn't change.",
+        ["ElementSize"] = "The size of the icon: small, regular or large. A small badge also has a smaller count pill.",
         ["OnClick"] = "Turns the badge into a button and runs on each click.",
         ["Title"] = "Text for screen readers only, read before the count. It isn't a tooltip."
     };
