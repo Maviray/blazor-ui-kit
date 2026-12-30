@@ -124,7 +124,7 @@ focus outline.
 | `ElementSize` | `ElementSize` | `Regular` | |
 | `Badge` | `string?` | — | `data-badge` attribute, a styling hook only: the component draws nothing for it. |
 | `Width` | `string` | `"min-w-16"` | |
-| `Disabled` | `bool` | `false` | Prevents navigation. |
+| `Disabled` | `bool` | `false` | Prevents navigation and `OnClick`, and sets `aria-disabled="true"`. |
 | `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler. |
 | `Title`, `Class`, `Style`, `Id` | | | As base. |
 

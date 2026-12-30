@@ -196,7 +196,8 @@
             Logger?.LogDebugLifeCycle(Id, GetType());
         }
 
-        if (OnClick.HasDelegate)
+        // Script and assistive technology can click a link that the pointer and the Tab key can't reach.
+        if (OnClick.HasDelegate && !Disabled)
         {
             var customArgs = new MouseClickEventArgs(Id, args);
 

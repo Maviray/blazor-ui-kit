@@ -85,6 +85,22 @@ public class MaviLinkTests : ComponentTestBase
         link.GetAttribute("aria-disabled").Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public void Click_RunsOnClick_OnlyWhileEnabled(bool disabled, int expected)
+    {
+        var clicks = 0;
+        var cut = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "reports")
+            .Add(p => p.Disabled, disabled)
+            .Add(p => p.OnClick, _ => clicks++));
+
+        cut.Find("a").Click();
+
+        clicks.Should().Be(expected);
+    }
+
     [Fact]
     public void ChildContent_FollowsTheLabel()
     {
