@@ -130,6 +130,20 @@ export function insertTable(surface, rows, cols) {
     return exec(surface, 'insertHTML', html);
 }
 
+// Shifts an open toolbar popover left by what runs past the window's right edge, never past its left edge.
+export function keepPopoverInWindow(surface) {
+    const popover = surface?.closest('[data-mavi-wysiwyg-root]')?.querySelector('[data-mavi-popover]');
+    if (!popover) return;
+
+    popover.style.translate = '';
+    const box = popover.getBoundingClientRect();
+    const shift = Math.min(box.right - document.documentElement.clientWidth, box.left);
+
+    if (shift > 0) {
+        popover.style.translate = `${-shift}px 0`;
+    }
+}
+
 export function getHtml(surface) {
     return surface ? surface.innerHTML : '';
 }

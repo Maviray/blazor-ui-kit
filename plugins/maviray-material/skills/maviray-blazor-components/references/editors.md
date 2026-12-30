@@ -31,6 +31,9 @@ available in the host.
 - Optional **Refresh**, **Save**, **Code view** (edit raw HTML), and
   **Fullscreen** buttons.
 
+A toolbar popover that would run past the window's right edge is shifted left to
+stay inside it.
+
 The toolbar is hidden when `ReadOnly` is true.
 
 The editing surface is a `role="textbox"` that shows the shared focus outline.

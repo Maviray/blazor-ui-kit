@@ -28,6 +28,9 @@ public partial class WysiwygEditor : IAsyncDisposable
     private IHtmlSanitizer _sanitizer = WysiwygHtmlSanitizer.Default;
     private static readonly ThemeRoleClassSet _primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
     private string? _openPopover;
+
+    // The popover last moved into the window, so each one is moved once, after the render that opens it.
+    private string? _placedPopover;
     private string _linkUrl = string.Empty;
     private string _linkText = string.Empty;
 
@@ -154,6 +157,8 @@ public partial class WysiwygEditor : IAsyncDisposable
             await StartEditorAsync(JsRuntime);
         }
 
+        await KeepOpenPopoverInWindowAsync();
+
         var jsRuntime = JsRuntime;
 
         // Popovers close on outside clicks, so listen only while one is open.
@@ -192,6 +197,34 @@ public partial class WysiwygEditor : IAsyncDisposable
         if (!_disposed)
         {
             _jsModule = module;
+        }
+    }
+
+    private async Task KeepOpenPopoverInWindowAsync()
+    {
+        if (_openPopover == _placedPopover)
+        {
+            return;
+        }
+
+        _placedPopover = _openPopover;
+
+        if (_openPopover is null || _jsModule is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _jsModule.InvokeVoidAsync("keepPopoverInWindow", _surfaceRef);
+        }
+        catch (JSException ex)
+        {
+            Logger?.Error(ex, ex.Message);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+        {
+            // The circuit or the module is gone, and the popover with it.
         }
     }
 

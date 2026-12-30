@@ -639,4 +639,24 @@ public class WysiwygEditorTests : ComponentTestBase
 
         SetHtmlCalls(JSInterop, "<p>a</p>").Should().Be(startup);
     }
+
+    // bUnit does no layout, so these check that the script which keeps a popover in the window is asked to, once for
+    // each popover that opens.
+    [Theory]
+    [InlineData("style")]
+    [InlineData("paragraph")]
+    [InlineData("font")]
+    [InlineData("fontsize")]
+    [InlineData("color")]
+    [InlineData("link")]
+    [InlineData("table")]
+    public async Task OpenedPopover_IsKeptInsideTheWindow(string popover)
+    {
+        var cut = Render<WysiwygEditor>();
+
+        await cut.Find($"[data-mavi-popover-toggle='{popover}']").ClickAsync(new());
+        cut.Render();
+
+        JSInterop.Invocations["keepPopoverInWindow"].Should().ContainSingle();
+    }
 }
