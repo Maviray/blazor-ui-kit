@@ -218,7 +218,9 @@ A menu button (WAI-ARIA APG) that opens a menu of `MenuItem`s. An item with
 handler must not call `NavigationManager.NavigateTo` for it (it would navigate
 twice); with `RequireFullPageReload` the link has `target="_top"` and the
 browser loads the page. A `Disabled` item can be focused but does nothing.
-A `Hidden` item is not shown, and a menu with nothing to show doesn't open.
+A `Hidden` item is not shown. While a menu has nothing to show (no items, or all
+`Hidden`), its button is disabled; the same goes for `MaviMenuPopup` without
+`Items`.
 Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
 to the next match. An item shows its `Icon`, its `BadgeText` pill in

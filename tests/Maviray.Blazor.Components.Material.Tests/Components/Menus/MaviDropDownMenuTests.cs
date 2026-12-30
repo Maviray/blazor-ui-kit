@@ -783,8 +783,41 @@ public class MaviDropDownMenuTests : ComponentTestBase
         cut.Render(p => p.Add(x => x.MenuItems, _items));
 
         cut.Find(TRIGGER).GetAttribute("aria-expanded").Should().Be("false");
+        cut.Find(TRIGGER).HasAttribute("disabled").Should().BeTrue();
         cut.FindAll(MENU).Should().BeEmpty();
-        _references.LastFocused(JSInterop).Should().Be(TRIGGER[1..], "the focused item is gone, so the button takes focus back");
+    }
+
+    // With nothing to open, the button says so.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NothingToShow_TheButtonIsDisabled_UntilAnItemArrives(bool iconButton)
+    {
+        MenuItem[] hidden = [new() { Title = "Gone", Hidden = true }];
+        var cut = Render<MaviDropDownMenu>(p => p.Add(x => x.Id, ID).Add(x => x.Title, "Actions").Add(x => x.ShowIconAsTitle, iconButton).Add(x => x.MenuItems, []));
+
+        cut.Find(TRIGGER).HasAttribute("disabled").Should().BeTrue();
+
+        cut.Render(p => p.Add(x => x.MenuItems, hidden));
+
+        cut.Find(TRIGGER).HasAttribute("disabled").Should().BeTrue("a hidden item is nothing to show");
+
+        cut.Render(p => p.Add(x => x.MenuItems, [.. hidden, new MenuItem { Title = "Copy" }]));
+
+        cut.Find(TRIGGER).HasAttribute("disabled").Should().BeFalse();
+    }
+
+    // The look of the library's disabled buttons. The round button's hover and press would still move it.
+    [Fact]
+    public void DisabledButton_LooksDisabled()
+    {
+        var cut = Render<MaviDropDownMenu>(p => p.Add(x => x.Id, ID).Add(x => x.Title, "Actions").Add(x => x.ShowIconAsTitle, true).Add(x => x.MenuItems, []));
+
+        string[] classes = ["disabled:opacity-40", "disabled:cursor-not-allowed", "disabled:hover:bg-(--theme-default-two)", "disabled:active:scale-100"];
+        cut.Find(TRIGGER).ClassList.Should().Contain(classes);
+        var css = LibraryStylesheet.Minified();
+        foreach (var className in classes)
+            css.Should().Contain(LibraryStylesheet.ClassSelector(className), className);
     }
 
     private IRenderedComponent<MaviDropDownMenu> OpenDecorated()

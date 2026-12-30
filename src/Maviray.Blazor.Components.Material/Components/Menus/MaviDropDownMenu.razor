@@ -41,7 +41,7 @@
     // The text button keeps the text color of where it sits. Hover fades it and never changes the weight, so the text
     // doesn't move. Both buttons draw the library's focus outline on themselves, not on their icon.
     private const string TEXT_TRIGGER_CLASS = "flex items-center gap-2 rounded-sm cursor-pointer text-sm font-medium leading-none font-ui transition-opacity hover:opacity-80";
-    private const string ICON_TRIGGER_CLASS = "inline-flex h-9 w-9 items-center justify-center rounded-full cursor-pointer bg-(--theme-default-two) text-(--theme-default-nine) transition-colors duration-150 hover:bg-(--theme-default-three) active:scale-95";
+    private const string ICON_TRIGGER_CLASS = "inline-flex h-9 w-9 items-center justify-center rounded-full cursor-pointer bg-(--theme-default-two) text-(--theme-default-nine) transition-colors duration-150 hover:bg-(--theme-default-three) active:scale-95 disabled:hover:bg-(--theme-default-two) disabled:active:scale-100";
 
     // The items in the order the menu shows them, and what it shows for each.
     private List<MenuItem> _menuItems = [];
