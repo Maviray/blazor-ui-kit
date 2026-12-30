@@ -69,3 +69,18 @@ export function releaseMenu(container) {
         releasePopup(container.querySelector('[aria-haspopup="menu"]'));
     }
 }
+
+// Gives the focus back to the button after a choice, unless the item's action has sent it elsewhere, such as to the
+// first field of a row it added. It hasn't while the focus is nowhere, because the chosen item is gone, or still in the
+// menu.
+export function focusTriggerIfFree(container) {
+    const trigger = container?.querySelector('[aria-haspopup="menu"]');
+
+    if (!trigger) return;
+
+    const active = document.activeElement;
+
+    if (!active || active === document.body || container.contains(active)) {
+        trigger.focus();
+    }
+}

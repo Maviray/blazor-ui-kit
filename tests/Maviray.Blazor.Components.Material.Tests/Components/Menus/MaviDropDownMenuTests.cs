@@ -273,10 +273,14 @@ public class MaviDropDownMenuTests : ComponentTestBase
         IsOpen(cut).Should().BeTrue();
     }
 
+    // The item's action may have sent the focus elsewhere, such as to the first field of a row it added. Only the
+    // browser knows, so the script gives it back to the button, and only when nothing else has it.
     [Fact]
-    public void ItemClick_SelectsClosesAndFocusesTrigger()
+    public void ItemClick_SelectsCloses_AndLeavesTheFocusToTheScript()
     {
+        var module = JSInterop.SetupModule(MENU_MODULE);
         var cut = Open();
+        var focusCalls = ElementReferenceNames.FocusCalls(JSInterop);
 
         // Enter and Space on a button item are its click.
         Item(cut, "Cut").KeyDown(Key.Enter);
@@ -284,7 +288,38 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         _clicked.Should().ContainSingle().Which.Key.Should().Be("cut");
         IsOpen(cut).Should().BeFalse();
+        cut.WaitForAssertion(() => module.Invocations["focusTriggerIfFree"].Should().HaveCount(1));
+        _references.NameOf(module.Invocations["focusTriggerIfFree"][0].Arguments.Should().ContainSingle().Subject).Should().Be(ID);
+        ElementReferenceNames.FocusCalls(JSInterop).Should().Be(focusCalls, "the button isn't focused whatever the page did");
+    }
+
+    [Fact]
+    public void ItemClick_WhenTheScriptFails_FocusesTheTrigger()
+    {
+        var module = JSInterop.SetupModule(MENU_MODULE);
+        module.SetupVoid("focusTriggerIfFree", _ => true).SetException(new JSException("the script failed"));
+        var cut = Open();
+
+        Item(cut, "Cut").Click();
+
+        cut.WaitForAssertion(() => _references.LastFocused(JSInterop).Should().Be("actions-button"));
+    }
+
+    // Escape changes nothing on the page, and a link goes to its address.
+    [Fact]
+    public void OnlyAChoice_AsksWhetherTheFocusIsFree()
+    {
+        var module = JSInterop.SetupModule(MENU_MODULE);
+        var cut = Open();
+
+        Item(cut, "Copy").KeyDown(Key.Escape);
         _references.LastFocused(JSInterop).Should().Be("actions-button");
+
+        cut.Find(TRIGGER).Click();
+        Item(cut, "Help").Click();
+        IsOpen(cut).Should().BeFalse();
+
+        module.Invocations["focusTriggerIfFree"].Should().BeEmpty();
     }
 
     [Fact]

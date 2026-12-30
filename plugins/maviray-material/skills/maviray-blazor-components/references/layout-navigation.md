@@ -229,8 +229,9 @@ Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
 to the next match. An item shows its `Icon`, its `BadgeText` pill in
 `BadgeColor` and, when `Selected`, an emphasis with `aria-current="true"`; the
-menu doesn't set `Selected` itself. Choosing an item closes the menu and refocuses the button;
-Escape does too, and Tab or an outside click closes it. A small script places
+menu doesn't set `Selected` itself. Choosing an item closes the menu and refocuses the button,
+unless the handler moved the focus elsewhere (a new row's field, a dialog), which then keeps it;
+Escape refocuses the button too, and Tab or an outside click closes the menu. A small script places
 the open menu from its button, where a scrolling container can't clip it; a menu
 taller than the room on its side is cut to that room and scrolls inside, and the
 menu moves sideways to stay inside the window. The
