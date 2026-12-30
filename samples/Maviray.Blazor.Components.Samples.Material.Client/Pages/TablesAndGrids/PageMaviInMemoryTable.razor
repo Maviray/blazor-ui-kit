@@ -78,7 +78,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Custom text labels" Description="`TableParameters` holds most of the texts of the table, so you can translate them. Four stay in English: the `of` in the row count, `Filter` in the accessible name of each filter box, and the accessible names `Pagination` of the group of paging buttons and `Loading` of the progress indicator.">
+    <SampleSection Title="Custom text labels" Description="`TableParameters` holds the texts of the table, so you can translate them.">
         <SampleExample Code="@LABELS_CODE">
             <MaviInMemoryTable FetchData="FetchDataCustomLabels"
                                Parameters="_customLabelsParameters"
@@ -118,7 +118,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. Cells show text: a `bool` shows the two labels you give and is empty without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@DATA_MODEL_CODE"/>
+    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. A `HorizontalPosition` aligns the column's title and cells; without one they stay at the left (`MaviCssGridTable` centres them), and `true` makes the column navigational, with semibold cells. Cells show text: a `bool` shows the two labels you give, or `True` and `False` without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@DATA_MODEL_CODE"/>
 
     <SampleSection Title="Keyboard and accessibility">
         <SampleList Items="KEYBOARD_NOTES"/>
@@ -350,6 +350,10 @@
                 GoToPreviousPageText = "Previous page",
                 GoToNextPageText = "Next page",
                 FilterPlaceholderText = "🔍 Type to filter...",
+                RowCountFormat = "Rows {0} to {1} of {2}",
+                FilterLabelFormat = "Filter by {0}",
+                PaginationLabel = "Pages",
+                LoadingLabel = "Loading the records",
                 EnableFilters = true,
                 PaginationHorizontalAlignment = ElementHorizontalAlignment.Center
             };
@@ -504,8 +508,8 @@
                 [TableColumn(6, "dd.MM.yyyy")]
                 public DateTime? Updated { get; set; }
 
-                // The actions of the item's row. FromDataSource leaves their RowId and RowGuid empty,
-                // so set here whatever your handler needs to find the item.
+                // The actions of the item's row. FromDataSource gives each row its own copy, with the item's Id as
+                // RowId and its Guid as RowGuid where you set none.
                 public IEnumerable<MaviTableRowContextMenuItem> ContextMenu { get; set; } = [];
             }
 
@@ -533,7 +537,7 @@
         ["Parameters"] = "The table's settings and texts. Without it, the defaults of `TableParameters` apply.",
         ["OnMainContextMenuClick"] = "Runs with the item chosen in the table's menu.",
         ["OnRowClick"] = "Runs with the row and column of a clicked cell, and makes each cell a button. `Row.DataItemId` is your item's `Id`; `Row.Id` only numbers the rows.",
-        ["OnRowContextMenuClick"] = "Runs with the action chosen on a row. It is the object from your item's `ContextMenu`.",
+        ["OnRowContextMenuClick"] = "Runs with the action chosen on a row. From `FromDataSource` it is the row's copy of an action of your item's `ContextMenu`, whose `RowId` and `RowGuid` name the item.",
         ["NoDataContent"] = "Content shown while there are no rows, also after filtering, instead of `NoDataAvailableTitle`.",
         ["Id"] = "The id of the `table` element. A unique one is generated when you don't set it.",
         ["Class"] = "Extra CSS classes for the `table` element.",
@@ -552,6 +556,10 @@
         ["GoToNextPageText"] = "The accessible name of the next page button.",
         ["GoToLastPageText"] = "The accessible name of the last page button.",
         ["FilterPlaceholderText"] = "With `EnableFilters`, the placeholder of the filter boxes.",
+        ["RowCountFormat"] = "The row count beside the paging buttons: `{0}` is the first row shown, `{1}` the last and `{2}` the number of rows.",
+        ["FilterLabelFormat"] = "With `EnableFilters`, the accessible name of a filter box: `{0}` is the column's title.",
+        ["PaginationLabel"] = "The accessible name of the group of paging buttons.",
+        ["LoadingLabel"] = "The accessible name of the spinner shown while the data loads.",
         ["TableRowContextMenuDisplayStyle"] = "How a row shows its actions: `DropDown`, a menu, or `Icons`, one button per action. The menu uses only an action's `Title` and `Disabled`.",
         ["EnableFilters"] = "Adds a filter box under each column title. A filter applies shortly after you stop typing.",
         ["PaginationHorizontalAlignment"] = "Where the paging controls sit: `Left`, `Center` or `Right`.",
@@ -564,7 +572,7 @@
 
     private static readonly IReadOnlyList<IReadOnlyList<string>> TABLE_METHODS =
     [
-        ["`Task Refresh()`", "Calls `FetchData` and `ConstructContextMenu` again. The page, page size, sort and filters belong to the collection, so a new one starts fresh, though text stays in the filter boxes."]
+        ["`Task Refresh()`", "Calls `FetchData` and `ConstructContextMenu` again. The text in the filter boxes stays and filters the new rows. The page, page size and sort belong to the collection, so a new one starts fresh; a page past the last one shows the last."]
     ];
 
 
@@ -646,6 +654,10 @@
         GoToPreviousPageText = "Previous page",
         GoToNextPageText = "Next page",
         FilterPlaceholderText = "🔍 Type to filter...",
+        RowCountFormat = "Rows {0} to {1} of {2}",
+        FilterLabelFormat = "Filter by {0}",
+        PaginationLabel = "Pages",
+        LoadingLabel = "Loading the records",
         EnableFilters = true,
         PaginationHorizontalAlignment = ElementHorizontalAlignment.Center
     };

@@ -1,10 +1,12 @@
-﻿using Maviray.Blazor.Components.Core.Components;
+﻿using System.Globalization;
+using Maviray.Blazor.Components.Core.Components;
 using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Extensions;
 using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.Menus;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Maviray.Blazor.Components.Material.Components.Tables;
 
@@ -20,12 +22,30 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     // A column's title in the header: small, uppercase and letter-spaced.
     private protected const string COLUMN_TITLE_CLASS = "text-xs font-semibold uppercase tracking-wider leading-5 font-ui";
 
-    private Timer? _filterDebounceTimer;
+    // The cells of a navigational column.
+    private protected const string NAVIGATIONAL_CELL_CLASS = "cursor-pointer font-semibold";
+
+    // A filter applies this long after the last change in a box.
+    private static readonly TimeSpan FILTER_DELAY = TimeSpan.FromMilliseconds(300);
+
+    // One timer for all boxes: it applies every column changed since it last did.
+    private ITimer? _filterDebounceTimer;
+    private readonly HashSet<string> _pendingFilters = [];
+    private TimeProvider? _timeProvider;
+
+    // The texts of the filter boxes by column key. The table keeps them, so a new collection is filtered like the last one.
+    private Dictionary<string, string> _filterTexts = new();
 
     private bool _needsRender = true;
     private List<MaviTableColumn>? _visibleColumnsCache;
 
     private readonly TableParameters _defaultParameters = new();
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    // The app's TimeProvider when it registers one, so the delay of the filters can be driven in tests.
+    private TimeProvider Time => _timeProvider ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     protected TableDataCollection? Collection;
     protected IEnumerable<MaviTableContextMenuItem>? MainMenuItems;
@@ -125,7 +145,9 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         {
             if (FetchData != null)
             {
+                var previousCollection = Collection;
                 Collection = await FetchData.Invoke();
+                KeepFilters(previousCollection);
                 _needsRender = true;
             }
 
@@ -136,6 +158,71 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
             Logger?.Error(ex, "Failed to fetch data for grid");
         }
     }
+
+    private protected string GetFilterText(string columnKey) => _filterTexts.GetValueOrDefault(columnKey, string.Empty);
+
+    // Filters the fetched collection by what the boxes say, so that rows and boxes agree.
+    private void KeepFilters(TableDataCollection? previousCollection)
+    {
+        if (Collection is null || Collection.Columns.Count == 0)
+        {
+            return;
+        }
+
+        // The columns with a filter box.
+        var columns = EffectiveParameters.EnableFilters ? Collection.Columns.Where(c => c.Visible).ToList() : [];
+        var texts = new Dictionary<string, string>();
+
+        foreach (var column in columns)
+        {
+            if (_filterTexts.TryGetValue(column.Key, out var text))
+            {
+                texts[column.Key] = text;
+                continue;
+            }
+
+            // A column built by hand gets a new key with each collection unless the app sets one; its title finds it.
+            var previous = previousCollection?.Columns.FirstOrDefault(c =>
+                c.Title == column.Title && _filterTexts.ContainsKey(c.Key) && columns.All(other => other.Key != c.Key));
+
+            if (previous != null)
+            {
+                texts[column.Key] = _filterTexts[previous.Key];
+            }
+        }
+
+        var page = Collection.CurrentPage;
+
+        // A column that has no box anymore must not stay filtered, which it would in a collection fetched again.
+        foreach (var columnKey in _filterTexts.Keys.Where(key => !texts.ContainsKey(key)))
+        {
+            Collection.SetColumnFilter(columnKey, string.Empty);
+        }
+
+        foreach (var (columnKey, text) in texts)
+        {
+            Collection.SetColumnFilter(columnKey, text);
+        }
+
+        _filterTexts = texts;
+        // All texts are applied now, the pending ones too.
+        _pendingFilters.Clear();
+
+        // Filtering returns to page 1. Keep the collection's page, or its last page when the data no longer reaches it.
+        Collection.CurrentPage = Math.Clamp(page, 1, Math.Max(Collection.TotalPages, 1));
+    }
+
+    // The texts that are formatted or passed on. A null or blank one falls back to the default, so nothing loses its name.
+    private protected string GetRowCountText() => string.Format(CultureInfo.CurrentCulture,
+        TextOrDefault(EffectiveParameters.RowCountFormat, _defaultParameters.RowCountFormat),
+        Collection?.FirstRowIndex, Collection?.LastRowIndex, Collection?.TotalRows);
+
+    private protected string GetFilterLabel(string columnTitle) => string.Format(CultureInfo.CurrentCulture,
+        TextOrDefault(EffectiveParameters.FilterLabelFormat, _defaultParameters.FilterLabelFormat), columnTitle);
+
+    private protected string LoadingLabel => TextOrDefault(EffectiveParameters.LoadingLabel, _defaultParameters.LoadingLabel);
+
+    private static string TextOrDefault(string? text, string? fallback) => string.IsNullOrWhiteSpace(text) ? fallback! : text;
 
     protected virtual async Task BuildContextMenu()
     {
@@ -236,25 +323,39 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
 
     protected virtual void UpdateColumnFilter(string columnKey, ChangeEventArgs args)
     {
-        _filterDebounceTimer?.Dispose();
-
-        _filterDebounceTimer = new(_ =>
+        if (_disposed)
         {
-            InvokeAsync(() =>
-            {
-                var filterText = args.Value?.ToString() ?? string.Empty;
+            return;
+        }
 
-                Collection?.SetColumnFilter(columnKey, filterText);
+        _filterTexts[columnKey] = args.Value?.ToString() ?? string.Empty;
+        _pendingFilters.Add(columnKey);
 
-                _needsRender = true;
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite);
+        _filterDebounceTimer ??= Time.CreateTimer(_ => InvokeAsync(ApplyPendingFilters), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _filterDebounceTimer.Change(FILTER_DELAY, Timeout.InfiniteTimeSpan);
 
         if (EnableLifeCycleLogging)
         {
             Logger?.LogDebugLifeCycle(Id, GetType());
         }
+    }
+
+    private void ApplyPendingFilters()
+    {
+        // The timer can fire while the table is disposed, or after a refresh has applied the texts.
+        if (_disposed || _pendingFilters.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var columnKey in _pendingFilters)
+        {
+            Collection?.SetColumnFilter(columnKey, GetFilterText(columnKey));
+        }
+
+        _pendingFilters.Clear();
+        _needsRender = true;
+        StateHasChanged();
     }
 
     protected string TrimCellValue(MaviTableCell? cell)
@@ -315,12 +416,14 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
                 return;
             }
 
+            // Set first, so that a timer that fires during the disposal does nothing.
+            _disposed = true;
+
             if (_filterDebounceTimer != null)
             {
                 await _filterDebounceTimer.DisposeAsync();
             }
 
-            _disposed = true;
             GC.SuppressFinalize(this);
 
             if (EnableLifeCycleLogging)
