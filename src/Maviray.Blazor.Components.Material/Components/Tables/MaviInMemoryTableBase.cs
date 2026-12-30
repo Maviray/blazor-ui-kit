@@ -270,7 +270,7 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     // The sizes the rows-per-page list offers. The collection's own size is among them, or the list, which has no
     // option for it, would show another number.
     private protected IEnumerable<int> PageSizeOptions =>
-        Collection is { PageSize: > 0 } collection
+        Collection is { } collection
             ? STANDARD_PAGE_SIZES.Append(collection.PageSize).Distinct().Order()
             : STANDARD_PAGE_SIZES;
 

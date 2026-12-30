@@ -468,13 +468,14 @@ public class MaviCssGridTableTests : ComponentTestBase
     [InlineData(5, "5,10,25,50,100")]
     [InlineData(20, "10,20,25,50,100")]
     [InlineData(500, "10,25,50,100,500")]
+    [InlineData(0, "10,25,50,100")]
     [InlineData(-1, "10,25,50,100")]
     public void PageSizeList_ShowsTheCollectionsPageSize(int pageSize, string options)
     {
         var cut = Render<MaviCssGridTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
 
         PageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(options.Split(','));
-        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(pageSize > 0 ? [$"{pageSize}"] : []);
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(pageSize > 0 ? $"{pageSize}" : "10");
     }
 
     [Theory]

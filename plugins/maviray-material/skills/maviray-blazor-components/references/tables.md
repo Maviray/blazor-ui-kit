@@ -83,7 +83,7 @@ Context-menu models below.
 
 `FetchData` returns a `TableDataCollection` — a set of `Columns`
 (`MaviTableColumn`) and `Rows` (`MaviTableRow`), plus built-in paging/sorting/
-filtering state (`CurrentPage`, `PageSize` (default 10), `TotalPages`,
+filtering state (`CurrentPage`, `PageSize` (default 10, also for a value below 1), `TotalPages`,
 `SortColumnKey`, `SortOrder`, `GlobalSearchText`, column filters). The sort
 direction lives in the collection's `SortOrder`. The table manages this state
 internally as the user interacts:
