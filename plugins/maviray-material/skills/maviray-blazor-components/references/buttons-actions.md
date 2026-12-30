@@ -29,7 +29,7 @@ hover.
 | `ShowSpinner` | `bool` | `false` | Show a spinner while the async `OnClick` runs. |
 | `SpinnerText` | `string?` | — | Text shown beside the spinner. |
 | `Width` | `string` | `"min-w-16"` | Width utility class. |
-| `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler; the button self-disables (loading) while awaiting to prevent double-submit. |
+| `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler. While its task runs, the button stays focusable with `aria-disabled="true"`, and further clicks neither run it again nor submit or reset a form. A submit button without its own `OnClick` isn't guarded. |
 
 ```razor
 <MaviButton Title="Save"
@@ -61,7 +61,7 @@ handler.
 | `ElementSize` | `ElementSize` | `Regular` | Small (w-8), Regular (w-10), Large (w-14). |
 | `Disabled` | `bool` | `false` | |
 | `ButtonRole` | `ButtonRole` | `Button` | |
-| `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler. |
+| `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler; guards against a second click as on `MaviButton`. |
 
 ```razor
 <MaviButtonIcon Name="IconName.Trash"

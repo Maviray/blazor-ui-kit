@@ -90,7 +90,7 @@
     </SampleSection>
 
     <SampleSection Title="States"
-                   Description="`Disabled` dims a button and blocks clicks. A button whose `OnClick` is still running isn't disabled, but further clicks don't run the handler again.">
+                   Description="`Disabled` dims a button and blocks clicks. A button whose `OnClick` is still running keeps the focus and is announced as disabled: further clicks neither run the handler again nor submit or reset a form.">
         <SampleExample Title="Disabled" Code="@DISABLED_CODE">
             <div class="flex flex-col gap-3">
                 @foreach (var row in COLOR_ROWS)
@@ -328,8 +328,8 @@
         ["EndIcon"] = "Icon font classes for an icon after the text.",
         ["ShowSpinner"] = "While `OnClick` runs, replaces the icons and `Title` with a spinner and `SpinnerText`.",
         ["SpinnerText"] = "The text beside the spinner. It only shows with `ShowSpinner`, while `OnClick` runs.",
-        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again. The button " +
-                      "isn't disabled meanwhile, so a submit or reset button still acts on its form."
+        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again and don't " +
+                      "submit or reset a form. The button keeps the focus meanwhile, with `aria-disabled` set."
     };
 
     private static readonly Dictionary<string, string> ICON_BUTTON_DESCRIPTIONS = new()
@@ -340,8 +340,8 @@
         ["ElementSize"] = "The size of the circle and its icon: small, regular or large.",
         ["TextTransform"] = SharedParameterDescriptions.NO_EFFECT,
         ["AdditionalAttributes"] = "Any other HTML attributes, such as `aria-label`, which the component adds to its button.",
-        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again, with nothing " +
-                      "on the button to show it. The button isn't disabled meanwhile, so a submit or reset button still acts on its form."
+        ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again and don't " +
+                      "submit or reset a form. The button keeps the focus and sets `aria-disabled` meanwhile, without looking different."
     };
 
     // The two rows of the color examples, with each button's text.
