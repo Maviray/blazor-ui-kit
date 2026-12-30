@@ -3,6 +3,7 @@ using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Material.Components;
 using Maviray.Blazor.Components.Material.Constants;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
+using Microsoft.JSInterop;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
@@ -10,6 +11,7 @@ namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 public class MaviCheckboxTests : ComponentTestBase
 {
     private const string CHECKBOX_ID = "terms";
+    private const string CHECKBOX_MODULE = "./_content/Maviray.Blazor.Components.Material/js/maviCheckboxJsInterop.js";
 
     private readonly CheckboxModel _model = new();
 
@@ -147,6 +149,75 @@ public class MaviCheckboxTests : ComponentTestBase
 
         raised.Should().Equal(true);
     }
+
+    // There is no HTML attribute for the state: only the input's property makes a screen reader say "partly checked".
+    [Fact]
+    public void Indeterminate_IsSetOnTheInputAndClearedAgain()
+    {
+        var calls = SetupIndeterminateScript();
+        var cut = RenderCheckbox(p => p.Add(x => x.Indeterminate, true));
+
+        cut.WaitForAssertion(() => States(calls).Should().Equal(true));
+
+        cut.Render(p => p.Add(x => x.Indeterminate, false));
+
+        cut.WaitForAssertion(() => States(calls).Should().Equal(true, false));
+
+        cut.Render(p => p.Add(x => x.Indeterminate, false));
+
+        States(calls).Should().Equal([true, false], "a cleared input needs nothing more");
+    }
+
+    // A click clears the input's property, whatever Indeterminate says.
+    [Fact]
+    public void Indeterminate_IsSetAgainAfterAChange()
+    {
+        var calls = SetupIndeterminateScript();
+        var cut = RenderCheckbox(p => p.Add(x => x.Indeterminate, true));
+        cut.WaitForAssertion(() => States(calls).Should().Equal(true));
+
+        cut.Find("input").Change(true);
+
+        cut.WaitForAssertion(() => States(calls).Should().Equal(true, true));
+    }
+
+    [Fact]
+    public void CheckboxThatWasNeverIndeterminate_LoadsNoScript()
+    {
+        var cut = RenderCheckbox();
+
+        cut.Find("input").Change(true);
+
+        JSInterop.Invocations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Indeterminate_ScriptFailure_LeavesTheCheckboxWorking()
+    {
+        JSInterop.SetupModule(CHECKBOX_MODULE)
+            .SetupVoid("setIndeterminate", _ => true)
+            .SetException(new JSException("the script failed"));
+        var raised = new List<bool>();
+
+        var cut = Render<MaviCheckbox>(p => p
+            .Add(x => x.Indeterminate, true)
+            .Bind(x => x.Value, false, v => raised.Add(v)));
+        cut.Find("input").Change(true);
+
+        raised.Should().Equal(true);
+        Renderer.UnhandledException.IsCompleted.Should().BeFalse();
+    }
+
+    private JSRuntimeInvocationHandler SetupIndeterminateScript()
+    {
+        var handler = JSInterop.SetupModule(CHECKBOX_MODULE).SetupVoid("setIndeterminate", _ => true);
+        handler.SetVoidResult();
+
+        return handler;
+    }
+
+    private static IEnumerable<bool> States(JSRuntimeInvocationHandler calls) =>
+        calls.Invocations.Select(i => (bool)i.Arguments[1]!);
 
     [Fact]
     public void UsesRoleTokensOnly()

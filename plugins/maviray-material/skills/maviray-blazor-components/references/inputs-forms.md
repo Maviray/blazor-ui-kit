@@ -126,6 +126,9 @@ text (`{Id}-error`), and `aria-describedby` names whichever is shown.
 |-----------|------|---------|---------|
 | `Indeterminate` | `bool` | `false` | Show the indeterminate dash state. |
 
+A small script sets the input's `indeterminate` property, so screen readers
+announce the checkbox as partly checked; without it, only the dash shows.
+
 Unchecked: a 2px default-eight border. Checked: the role's fill with its on
 color for the check mark and the dash, or dark grey (dark-seven) for Warning,
 Accent and Light, whose on color is near-black.
