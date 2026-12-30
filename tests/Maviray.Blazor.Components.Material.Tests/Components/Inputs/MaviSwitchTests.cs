@@ -252,6 +252,17 @@ public class MaviSwitchTests : ComponentTestBase
         raised.Should().Be(0);
     }
 
+    // The browser's own required would block submitting the form before the model's validation ran.
+    [Fact]
+    public void Required_IsAnnouncedAndDoesNotBlockNativeSubmission()
+    {
+        var input = RenderSwitch(p => p.Add(x => x.Required, true)).Find("input");
+
+        input.GetAttribute("aria-required").Should().Be("true");
+        input.HasAttribute("required").Should().BeFalse();
+        RenderSwitch().Find("input").GetAttribute("aria-required").Should().Be("false");
+    }
+
     // InputBase needs a ValueExpression, which @bind-Value supplies in an app.
     private IRenderedComponent<MaviSwitch> RenderSwitch(Action<ComponentParameterCollectionBuilder<MaviSwitch>>? configure = null)
     {
