@@ -319,8 +319,8 @@
             return _rawInputValue ?? string.Empty;
         }
 
-        // While typing without the calendar picker, show what is being typed.
-        if (IsFocused && !string.IsNullOrWhiteSpace(_rawInputValue) && !UseCalendarPicker)
+        // While typing, show what is being typed.
+        if (IsFocused && !string.IsNullOrWhiteSpace(_rawInputValue))
         {
             return _rawInputValue;
         }

@@ -235,6 +235,46 @@ public class MaviInputDateTests : ComponentTestBase
         editContext.GetValidationMessages().Should().ContainSingle().Which.Should().Contain("valid date");
     }
 
+    [Fact]
+    public void ImmediateTyping_WithTheCalendar_KeepsTheTypedTextWhileFocused()
+    {
+        DateTime? value = null;
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.FormatCulture, new CultureInfo("en-US"))
+            .Add(x => x.Immediate, true));
+
+        cut.Find("input").Focus();
+        cut.Find("input").Input("1/2/2");
+
+        value.Should().Be(new DateTime(2002, 1, 2), "Immediate binds each text that reads as a date");
+        cut.Find("input").GetAttribute("value").Should().Be("1/2/2");
+
+        cut.Find("input").Input("1/2/2026");
+        cut.Find("input").Blur();
+
+        value.Should().Be(new DateTime(2026, 1, 2));
+        cut.Find("input").GetAttribute("value").Should().Be("1/2/2026");
+    }
+
+    [Fact]
+    public void ImmediateTyping_ThenACalendarPick_ShowsThePickedDate()
+    {
+        DateTime? value = null;
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.FormatCulture, new CultureInfo("en-US"))
+            .Add(x => x.Immediate, true));
+
+        cut.Find("input").Focus();
+        cut.Find("input").Input("1/2/2026");
+        cut.Find("button[aria-label='Choose date']").Click();
+        cut.Find("[role=dialog] [role=gridcell] button[aria-label='Tuesday, 20 January 2026']").Click();
+
+        value.Should().Be(new DateTime(2026, 1, 20));
+        cut.Find("input").GetAttribute("value").Should().Be("1/20/2026");
+    }
+
     private sealed class DateModel
     {
         public DateTime Start { get; set; }
