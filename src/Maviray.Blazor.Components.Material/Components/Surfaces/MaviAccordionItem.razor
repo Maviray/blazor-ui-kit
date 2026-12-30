@@ -6,7 +6,7 @@
         <button type="button"
                 class="@SummaryButtonClass"
                 @onclick="OnToggle"
-                aria-expanded="@IsExpanded"
+                aria-expanded="@(IsExpanded ? "true" : "false")"
                 aria-controls="@PanelId"
                 id="@HeaderId"
                 disabled="@Disabled">
