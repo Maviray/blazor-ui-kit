@@ -204,6 +204,23 @@ public class MaviSliderTests : ComponentTestBase
         RoleShadeGuard.ShouldUseRoleTokensOnly(css);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Disabled_DimsTheTracksWithTheThumb(bool disabled)
+    {
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Disabled, disabled));
+
+        // Once, on an element around both tracks and the input: a second one inside would dim the thumb twice.
+        var dimmed = cut.FindAll(".opacity-38");
+        dimmed.Should().HaveCount(disabled ? 1 : 0);
+        if (disabled)
+        {
+            dimmed[0].QuerySelectorAll("div.rounded-full").Should().HaveCount(2);
+            dimmed[0].QuerySelector("input[type=range]").Should().NotBeNull();
+        }
+    }
+
     [Fact]
     public void UsesRoleTokensOnly()
     {

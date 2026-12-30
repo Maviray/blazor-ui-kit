@@ -109,7 +109,9 @@
 
     private double GetPercentage() => Max > Min ? (_current - Min) / (Max - Min) * 100 : 0;
 
-    private string GetContainerClass() => $"{GetContainerSizeClass()} relative w-full flex items-center";
+    // Dims the tracks with the thumb: they are siblings of the input, so the opacity goes on what holds all three.
+    private string GetContainerClass() =>
+        $"{GetContainerSizeClass()} relative w-full flex items-center{(Disabled ? " opacity-38" : "")}";
 
     private string GetContainerSizeClass()
     {
@@ -138,7 +140,6 @@
         if (Disabled)
         {
             classes.Add("cursor-not-allowed");
-            classes.Add("opacity-38");
         }
         else
         {
