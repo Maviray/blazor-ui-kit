@@ -310,9 +310,19 @@ Loading placeholder (Material-style shimmer). Standalone (no base component).
 | `FullWidth` | `bool` | `false` | Quick `100%` width. |
 | `Class` / `Style` | `string?` | — | |
 
+A skeleton is hidden from assistive technology (`aria-hidden="true"`, no role).
+Announce loading once, on the area's container, not per block: keep one status
+region in it and change its text.
+
 ```razor
-<MaviSkeleton Variant="SkeletonVariant.Text" Lines="3" FullWidth="true" />
-<MaviSkeleton Variant="SkeletonVariant.Circular" Width="48px" />
+<div aria-busy="@(_loading ? "true" : "false")">
+    <span role="status" class="sr-only">@(_loading ? "Loading orders" : "")</span>
+    @if (_loading)
+    {
+        <MaviSkeleton Variant="SkeletonVariant.Circular" Width="48px" />
+        <MaviSkeleton Variant="SkeletonVariant.Text" Lines="3" FullWidth="true" />
+    }
+</div>
 ```
 
 ---
