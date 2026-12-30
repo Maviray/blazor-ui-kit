@@ -25,6 +25,9 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
 
     private Timer? _filterDebounceTimer;
 
+    // The texts of the filter boxes by column key. The table keeps them, so a new collection is filtered like the last one.
+    private Dictionary<string, string> _filterTexts = new();
+
     private bool _needsRender = true;
     private List<MaviTableColumn>? _visibleColumnsCache;
 
@@ -128,7 +131,9 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         {
             if (FetchData != null)
             {
+                var previousCollection = Collection;
                 Collection = await FetchData.Invoke();
+                KeepFilters(previousCollection);
                 _needsRender = true;
             }
 
@@ -138,6 +143,63 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         {
             Logger?.Error(ex, "Failed to fetch data for grid");
         }
+    }
+
+    private protected string GetFilterText(string columnKey) => _filterTexts.GetValueOrDefault(columnKey, string.Empty);
+
+    // Filters the fetched collection by what the boxes say, so that rows and boxes agree.
+    private void KeepFilters(TableDataCollection? previousCollection)
+    {
+        // Without filter boxes there is nothing to agree with.
+        if (!EffectiveParameters.EnableFilters)
+        {
+            _filterTexts.Clear();
+            return;
+        }
+
+        if (Collection is null || Collection.Columns.Count == 0)
+        {
+            return;
+        }
+
+        var columns = Collection.Columns.Where(c => c.Visible).ToList();
+        var texts = new Dictionary<string, string>();
+
+        foreach (var column in columns)
+        {
+            if (_filterTexts.TryGetValue(column.Key, out var text))
+            {
+                texts[column.Key] = text;
+                continue;
+            }
+
+            // A column built by hand gets a new key with each collection unless the app sets one; its title finds it.
+            var previous = previousCollection?.Columns.FirstOrDefault(c =>
+                c.Title == column.Title && _filterTexts.ContainsKey(c.Key) && columns.All(other => other.Key != c.Key));
+
+            if (previous != null)
+            {
+                texts[column.Key] = _filterTexts[previous.Key];
+            }
+        }
+
+        var page = Collection.CurrentPage;
+
+        // A column that has no box anymore must not stay filtered, which it would in a collection fetched again.
+        foreach (var columnKey in _filterTexts.Keys.Where(key => !texts.ContainsKey(key)))
+        {
+            Collection.SetColumnFilter(columnKey, string.Empty);
+        }
+
+        foreach (var (columnKey, text) in texts)
+        {
+            Collection.SetColumnFilter(columnKey, text);
+        }
+
+        _filterTexts = texts;
+
+        // Filtering returns to page 1. Keep the collection's page, or its last page when the data no longer reaches it.
+        Collection.CurrentPage = Math.Clamp(page, 1, Math.Max(Collection.TotalPages, 1));
     }
 
     protected virtual async Task BuildContextMenu()
@@ -239,15 +301,15 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
 
     protected virtual void UpdateColumnFilter(string columnKey, ChangeEventArgs args)
     {
+        _filterTexts[columnKey] = args.Value?.ToString() ?? string.Empty;
+
         _filterDebounceTimer?.Dispose();
 
         _filterDebounceTimer = new(_ =>
         {
             InvokeAsync(() =>
             {
-                var filterText = args.Value?.ToString() ?? string.Empty;
-
-                Collection?.SetColumnFilter(columnKey, filterText);
+                Collection?.SetColumnFilter(columnKey, GetFilterText(columnKey));
 
                 _needsRender = true;
                 StateHasChanged();

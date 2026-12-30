@@ -73,7 +73,9 @@
                                class="@GetSearchInputCss()"
                                placeholder="@EffectiveParameters.FilterPlaceholderText"
                                aria-label="@($"Filter {column.Title}")"
-                               @oninput="e => UpdateColumnFilter(column.Key, e)"/>
+                               @bind:get="GetFilterText(column.Key)"
+                               @bind:set="text => UpdateColumnFilter(column.Key, new ChangeEventArgs { Value = text })"
+                               @bind:event="oninput"/>
                     </div>
                 }
 

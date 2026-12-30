@@ -564,7 +564,7 @@
 
     private static readonly IReadOnlyList<IReadOnlyList<string>> TABLE_METHODS =
     [
-        ["`Task Refresh()`", "Calls `FetchData` and `ConstructContextMenu` again. The page, page size, sort and filters belong to the collection, so a new one starts fresh, though text stays in the filter boxes."]
+        ["`Task Refresh()`", "Calls `FetchData` and `ConstructContextMenu` again. The text in the filter boxes stays and filters the new rows. The page, page size and sort belong to the collection, so a new one starts fresh; a page past the last one shows the last."]
     ];
 
 

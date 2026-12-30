@@ -52,7 +52,9 @@ Context-menu models below.
 ## Method
 
 - `Task Refresh()` — re-invoke `FetchData` + `ConstructContextMenu` and re-render
-  (shows the loading backdrop). Call via `@ref` after mutating the source.
+  (shows the loading backdrop). Call via `@ref` after mutating the source. The
+  text in the filter boxes stays and filters the fetched rows. Page, page size
+  and sort belong to the collection, so a new one starts fresh.
 
 ## TableParameters
 

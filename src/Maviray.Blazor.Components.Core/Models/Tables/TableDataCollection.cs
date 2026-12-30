@@ -59,6 +59,9 @@ public class TableDataCollection
 
             _cachedFilteredRows = FilterAndSort();
             _filterCacheDirty = false;
+
+            // The page was cut from the rows before. Reading a count first must not leave it in place.
+            _cachedPageRows = null;
             return _cachedFilteredRows;
         }
     }
