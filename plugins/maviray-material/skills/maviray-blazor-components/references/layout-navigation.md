@@ -162,7 +162,11 @@ any other item is a `<button type="button">`, and a group is a button with
 carries `aria-current="page"`: the item with `Selected` set, or, while none is,
 the link whose path matches the current page (it follows
 `NavigationManager.LocationChanged`). Items are ordinary tab stops (no arrow
-keys). When collapsed, each item's text stays in the DOM as `sr-only`, so
+keys). A `Disabled` item is muted, carries `aria-disabled="true"`, has no
+`href` and ignores clicks, so `ItemClicked` doesn't fire; it stays a tab stop.
+A disabled group stays closed. `Hidden` items are not shown, nor is a group
+whose items are all hidden (`Hidden` is on `MenuItemBase`, not `IMenuItem`, so
+an app's own `IMenuItem` type is always shown). When collapsed, each item's text stays in the DOM as `sr-only`, so
 items keep their names. In `DarkMode` it sets `--mavi-focus-color` to
 light-one, so the focus outline stays visible on its dark surface.
 
@@ -187,7 +191,7 @@ inject the same service and call
 | `DarkMode` | `bool` | `false` | Dark palette (and a light focus outline). |
 | `AriaLabel` | `string` | `"Main"` | Names the `<nav>`; give each menu on a page its own. |
 | `HighLightColorHex` | `string?` | — | Highlight color for the selected item (hex). |
-| `ItemClicked` | `EventCallback<MenuItem>` | — | Fires when a (non-group) item is clicked, links included. A link navigates by itself, so the handler must not call `NavigationManager.NavigateTo` for an item with `NavigateTo` (it would navigate twice). |
+| `ItemClicked` | `EventCallback<MenuItem>` | — | Fires when a (non-group, not disabled) item is clicked, links included. A link navigates by itself, so the handler must not call `NavigationManager.NavigateTo` for an item with `NavigateTo` (it would navigate twice). |
 
 **Method:** `Task Refresh()` — re-pull items and re-render.
 
@@ -210,6 +214,7 @@ A menu button (WAI-ARIA APG) that opens a menu of `MenuItem`s. An item with
 handler must not call `NavigationManager.NavigateTo` for it (it would navigate
 twice); with `RequireFullPageReload` the link has `target="_top"` and the
 browser loads the page. A `Disabled` item can be focused but does nothing.
+A `Hidden` item is not shown, and a menu with nothing to show doesn't open.
 Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
 to the next match. Choosing an item closes the menu and refocuses the button;

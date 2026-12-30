@@ -11,21 +11,23 @@
 <nav id="@Id" aria-label="@AriaLabel" class="@GetRootContainerCss()">
     @{ _anySelected = AnySelected(); }
     <ul class="m-0 flex list-none flex-col p-0">
-        @foreach (var (item, index) in _menuItems.Select((item, index) => (item, index)))
+        @* A group's list id keeps its place in all the items, so hiding one doesn't rename the lists after it. *@
+        @foreach (var (item, index) in _menuItems.Select((item, index) => (item, index)).Where(entry => IsShown(entry.item)))
         {
             <li class="@GetItemContainerCss(item)" style="@GetItemBoxStyle(item)">
                 @if (item is MenuItemGroup menuGroup)
                 {
                     var listId = GetGroupListId(index);
+                    var open = IsOpen(menuGroup);
 
-                    <button type="button" class="@GetItemBoxCss(item)" title="@item.Title" aria-expanded="@(menuGroup.Expanded ? "true" : "false")" aria-controls="@listId" @onclick="e => ItemClick(item, e)">
+                    <button type="button" class="@GetItemBoxCss(item)" title="@item.Title" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId" aria-disabled="@(item.Disabled ? "true" : null)" @onclick="e => ItemClick(item, e)">
                         @ItemContent(item)
                     </button>
 
-                    <ul id="@listId" class="@GetItemGroupContainerCss()" hidden="@(!menuGroup.Expanded)">
-                        @if (menuGroup.Expanded)
+                    <ul id="@listId" class="@GetItemGroupContainerCss()" hidden="@(!open)">
+                        @if (open)
                         {
-                            @foreach (var subItem in menuGroup.Items)
+                            @foreach (var subItem in menuGroup.Items.Where(IsShown))
                             {
                                 <li>
                                     @ItemControl(subItem)
@@ -111,7 +113,7 @@
     // without an address may itself have navigated there.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(() =>
     {
-        if (AllItems().Any(item => IsLink(item) && MatchesCurrentPath(item.NavigateTo!)))
+        if (ShownItems().Any(item => IsLink(item) && MatchesCurrentPath(item.NavigateTo!)))
         {
             ClearOwnMarks();
         }
@@ -121,6 +123,17 @@
 
     private IEnumerable<IMenuItem> AllItems() =>
         _menuItems.SelectMany(item => item is MenuItemGroup group ? group.Items.Prepend(item) : [item]);
+
+    private IEnumerable<IMenuItem> ShownItems() => AllItems().Where(IsShown);
+
+    // Hidden is not on IMenuItem, so an app's own item type is always shown. A group whose items are all hidden has
+    // nothing to open.
+    private static bool IsShown(IMenuItem item) =>
+        item is not MenuItemBase { Hidden: true }
+        && !(item is MenuItemGroup { Items.Count: > 0 } group && group.Items.All(sub => sub.Hidden));
+
+    // A disabled group stays closed, also when it was left or set expanded.
+    private static bool IsOpen(IMenuItem item) => item is MenuItemGroup { Expanded: true, Disabled: false };
 
     // Only the mark goes: whether a group is open stays as it is.
     private void ClearOwnMarks()
@@ -145,18 +158,30 @@
         else
         {
             builder.OpenElement(0, "a");
-            builder.AddAttribute(1, "href", item.NavigateTo);
-            builder.AddAttribute(2, "aria-current", active ? "page" : null);
 
-            // Blazor's router leaves a target="_top" link to the browser, which loads the page; Ctrl or a middle click
-            // still opens it in a new tab.
-            builder.AddAttribute(3, "target", item.RequireFullPageReload ? "_top" : null);
+            if (item.Disabled)
+            {
+                // Without an address it goes nowhere, but an anchor then has no role and no tab stop of its own.
+                builder.AddAttribute(2, "role", "link");
+                builder.AddAttribute(3, "tabindex", "0");
+            }
+            else
+            {
+                builder.AddAttribute(4, "href", item.NavigateTo);
+
+                // Blazor's router leaves a target="_top" link to the browser, which loads the page; Ctrl or a middle
+                // click still opens it in a new tab.
+                builder.AddAttribute(5, "target", item.RequireFullPageReload ? "_top" : null);
+            }
+
+            builder.AddAttribute(6, "aria-current", active ? "page" : null);
         }
 
-        builder.AddAttribute(4, "class", GetItemBoxCss(item));
-        builder.AddAttribute(5, "title", item.Title);
-        builder.AddAttribute(6, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, e => ItemClick(item, e)));
-        builder.AddContent(7, ItemContent(item));
+        builder.AddAttribute(7, "aria-disabled", item.Disabled ? "true" : null);
+        builder.AddAttribute(8, "class", GetItemBoxCss(item));
+        builder.AddAttribute(9, "title", item.Title);
+        builder.AddAttribute(10, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, e => ItemClick(item, e)));
+        builder.AddContent(11, ItemContent(item));
         builder.CloseElement();
     };
 
@@ -183,7 +208,7 @@
 
     private string GetGroupListId(int index) => $"{Id}-group-{index}";
 
-    private bool AnySelected() => _menuItems.Any(item => item.Selected || (item is MenuItemGroup group && group.Items.Any(sub => sub.Selected)));
+    private bool AnySelected() => ShownItems().Any(item => item.Selected);
 
     private bool IsActive(IMenuItem item)
     {
@@ -226,18 +251,21 @@
         return DarkMode ? $"{ROOT_CONTAINER_BACKGROUND_COLOR} {width}" : width;
     }
 
-    private string GetItemContainerCss(IMenuItem item) => item is MenuItemGroup { Expanded: true } ? GetBorderCss() : string.Empty;
+    private string GetItemContainerCss(IMenuItem item) => IsOpen(item) ? GetBorderCss() : string.Empty;
 
     private string GetItemBoxCss(IMenuItem item)
     {
         var hoverColor = DarkMode ? "hover:bg-(--theme-dark-nine)" : "hover:bg-(--theme-light-two)";
+        var state = item.Disabled ? "cursor-not-allowed opacity-50" : $"cursor-pointer {hoverColor}";
 
-        if (item is MenuItemGroup { Expanded: true })
+        if (IsOpen(item))
         {
-            return DarkMode ? $"p-1 w-full text-left flex gap-2 items-center cursor-pointer {ITEM_GROUP_BOX_BACKGROUND_COLOR_DARK} {hoverColor}" : $"p-1 w-full text-left flex gap-2 items-center cursor-pointer {ITEM_GROUP_BOX_BACKGROUND_COLOR_LIGHT} {hoverColor}";
+            var background = DarkMode ? ITEM_GROUP_BOX_BACKGROUND_COLOR_DARK : ITEM_GROUP_BOX_BACKGROUND_COLOR_LIGHT;
+
+            return $"p-1 w-full text-left flex gap-2 items-center {background} {state}";
         }
 
-        return $"p-1 w-full text-left flex gap-2 items-center cursor-pointer {hoverColor}";
+        return $"p-1 w-full text-left flex gap-2 items-center {state}";
     }
 
     private string GetBadgeCss(IMenuItem item)
@@ -270,7 +298,8 @@
             _ => "size-[32px]"
         };
 
-        var hoverActive = DarkMode ? "hover:bg-(--theme-dark-nine) active:bg-(--theme-dark-seven)" : "hover:bg-(--theme-light-two) active:bg-(--theme-light-three)";
+        var hoverActive = item.Disabled ? string.Empty
+            : DarkMode ? "hover:bg-(--theme-dark-nine) active:bg-(--theme-dark-seven)" : "hover:bg-(--theme-light-two) active:bg-(--theme-light-three)";
 
         return $"rounded-full p-[4px] {textSize} {boxSize} {hoverActive} {GetTextColorCss(item)} flex items-center justify-center";
     }
@@ -294,7 +323,9 @@
             _ => Tailwind.Theme.Typography.LABEL_LARGE
         };
 
-        return $"hover:font-bold {size} {GetTextColorCss(item)}";
+        var hover = item.Disabled ? string.Empty : "hover:font-bold";
+
+        return $"{hover} {size} {GetTextColorCss(item)}";
     }
 
     private string GetTextColorCss(IMenuItem item)
@@ -313,7 +344,7 @@
 
     private string GetItemBoxStyle(IMenuItem item)
     {
-        if (item is MenuItemGroup { Expanded: true })
+        if (IsOpen(item))
         {
             return HighLightColorHex.IsValidHexColor() ? $"border-left-color: {HighLightColorHex};" : string.Empty;
         }
@@ -337,6 +368,9 @@
 
     private async Task ItemClick(IMenuItem item, MouseEventArgs e)
     {
+        if (item.Disabled)
+            return;
+
         // A link navigates on its own, a full page reload included, and the address decides which item is current;
         // only other items are marked.
         if (!IsLink(item))

@@ -489,6 +489,114 @@ public class MaviMenuVerticalTests : ComponentTestBase
         checkedPairs.Should().Be(darkMode ? DARK_PAIRS : LIGHT_PAIRS, "a surface that is skipped must fail the test");
     }
 
+    [Fact]
+    public void HiddenItems_GroupsAndSubItems_AreNotShown()
+    {
+        var items = Items();
+        items[1].Hidden = true;
+        var hiddenGroup = Group("Secret", true, false, new MenuItem { Title = "Inside", NavigateTo = "/inside" });
+        hiddenGroup.Hidden = true;
+        var group = Group("More", true, false,
+            new MenuItem { Title = "Sub", NavigateTo = "/sub" },
+            new MenuItem { Title = "Gone", NavigateTo = "/gone", Hidden = true });
+
+        var cut = RenderMenu([.. items, hiddenGroup, group]);
+
+        cut.FindAll("li > a, li > button").Select(control => control.TextContent.Trim()).Should().Equal("Home", "Help", "More", "Sub");
+        cut.FindAll("nav > ul > li").Should().HaveCount(3, "a hidden item leaves no list item behind");
+        cut.Find("[title='More']").GetAttribute("aria-controls").Should().Be($"{ID}-group-4", "the id keeps its place");
+    }
+
+    // A group whose items are all hidden has nothing to open.
+    [Fact]
+    public void EverythingHidden_LeavesAnEmptyList()
+    {
+        var items = Items();
+        foreach (var item in items)
+            item.Hidden = true;
+        var group = Group("More", true, false, new MenuItem { Title = "Gone", Hidden = true });
+
+        var cut = RenderMenu([.. items, group]);
+
+        cut.Find("nav > ul").Children.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void HiddenSelectedItem_LeavesTheMarkToTheUrl()
+    {
+        GoTo("/reports");
+        var items = Items();
+        items[0].Selected = true;
+        items[0].Hidden = true;
+
+        Current(RenderMenu(items)).Should().Be("Reports");
+    }
+
+    [Fact]
+    public void DisabledLink_HasNoAddressAndSaysSo_AndStaysInTheTabOrder()
+    {
+        var items = Items();
+        items[1].Disabled = true;
+        items[1].RequireFullPageReload = true;
+
+        var cut = RenderMenu(items);
+
+        var link = cut.Find("[title='Reports']");
+        link.TagName.Should().Be("A");
+        link.HasAttribute("href").Should().BeFalse();
+        link.HasAttribute("target").Should().BeFalse();
+        link.GetAttribute("aria-disabled").Should().Be("true");
+        link.GetAttribute("role").Should().Be("link", "an anchor without an address has no role of its own");
+        link.GetAttribute("tabindex").Should().Be("0");
+        link.ClassList.Should().Contain("opacity-50").And.NotContain("cursor-pointer");
+        cut.Find("[title='Home']").HasAttribute("aria-disabled").Should().BeFalse();
+    }
+
+    [Fact]
+    public void DisabledItems_DoNothingWhenClicked()
+    {
+        var clicked = new List<MenuItem>();
+        var items = Items();
+        items[1].Disabled = true;
+        items[2].Disabled = true;
+        var cut = RenderClickable(items, clicked);
+
+        cut.Find("[title='Reports']").Click();
+        cut.Find("[title='Help']").Click();
+
+        clicked.Should().BeEmpty();
+        items.Should().NotContain(item => item.Selected);
+        cut.Find("[title='Help']").GetAttribute("aria-disabled").Should().Be("true");
+        cut.Find("[title='Help']").HasAttribute("disabled").Should().BeFalse("a disabled item can still be focused");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DisabledGroup_DoesNotOpen(bool expanded)
+    {
+        var group = Group("More", expanded, false, new MenuItem { Title = "Sub", NavigateTo = "/sub" });
+        group.Disabled = true;
+        var cut = RenderMenu([group]);
+
+        cut.Find("[title='More']").Click();
+
+        cut.Find("[title='More']").GetAttribute("aria-expanded").Should().Be("false");
+        cut.Find("[title='More']").GetAttribute("aria-disabled").Should().Be("true");
+        cut.FindAll("a").Should().BeEmpty();
+        group.Expanded.Should().Be(expanded);
+    }
+
+    [Fact]
+    public void DisabledSubItem_HasNoAddress()
+    {
+        var sub = new MenuItem { Title = "Sub", NavigateTo = "/sub", Disabled = true };
+
+        var cut = RenderMenu([Group("More", true, false, sub)]);
+
+        cut.Find("[title='Sub']").HasAttribute("href").Should().BeFalse();
+    }
+
     private static IEnumerable<string> ColorClasses(IElement element, string prefix)
     {
         foreach (var match in Regex.Matches(element.ClassName ?? "", $@"(?<![\w:-]){Regex.Escape(prefix)}\((--[\w-]+)\)").Cast<Match>())

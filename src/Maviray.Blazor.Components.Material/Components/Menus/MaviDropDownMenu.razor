@@ -91,7 +91,7 @@
     {
         base.OnParametersSet();
 
-        _menuItems = MenuItems?.ToList() ?? [];
+        _menuItems = MenuItems?.Where(item => !item.Hidden).ToList() ?? [];
         _popupItems = _menuItems.Select(ToPopupItem).ToList();
     }
 

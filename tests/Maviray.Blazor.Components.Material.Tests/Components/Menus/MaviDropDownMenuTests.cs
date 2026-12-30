@@ -735,6 +735,57 @@ public class MaviDropDownMenuTests : ComponentTestBase
         return cut;
     }
 
+    [Fact]
+    public void HiddenItem_IsNotShown_AndTheNextOneIsStillTheOneChosen()
+    {
+        _items[1].Hidden = true;
+        var cut = RenderMenu();
+        cut.Find(TRIGGER).Click();
+
+        cut.FindAll($"{MENU} [role=menuitem]").Select(item => item.TextContent.Trim()).Should().Equal("Copy", "Paste", "Help");
+
+        cut.Find(TRIGGER).KeyDown(Key.Down);
+        _references.LastFocused(JSInterop).Should().Be("Paste", "the keys move over the items the menu shows");
+
+        _items[1].Hidden = false;
+        _items[0].Hidden = true;
+        cut.Render(p => p.Add(x => x.MenuItems, _items));
+        Item(cut, "Cut").Click();
+
+        _clicked.Should().ContainSingle().Which.Should().BeSameAs(_items[1]);
+    }
+
+    // There is nothing to open: an open menu without items would be an empty box.
+    [Fact]
+    public void EveryItemHidden_TheMenuDoesNotOpen()
+    {
+        foreach (var item in _items)
+            item.Hidden = true;
+        var cut = RenderMenu();
+
+        cut.Find(TRIGGER).Click();
+        cut.Find(TRIGGER).KeyDown(Key.Down);
+        cut.Find(TRIGGER).KeyDown(Key.Up);
+
+        cut.Find(TRIGGER).GetAttribute("aria-expanded").Should().Be("false");
+        cut.FindAll(MENU).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void EveryItemHiddenWhileOpen_TheMenuCloses()
+    {
+        var cut = RenderMenu();
+        cut.Find(TRIGGER).Click();
+
+        foreach (var item in _items)
+            item.Hidden = true;
+        cut.Render(p => p.Add(x => x.MenuItems, _items));
+
+        cut.Find(TRIGGER).GetAttribute("aria-expanded").Should().Be("false");
+        cut.FindAll(MENU).Should().BeEmpty();
+        _references.LastFocused(JSInterop).Should().Be(TRIGGER[1..], "the focused item is gone, so the button takes focus back");
+    }
+
     private static bool IsOpen(IRenderedComponent<MaviDropDownMenu> cut) =>
         cut.Find(TRIGGER).GetAttribute("aria-expanded") == "true" && cut.FindAll(MENU).Count == 1;
 
