@@ -223,7 +223,7 @@ on the listbox). Same `Items`/`ValueSelector`/`TextSelector`/`EmptyText`/
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `ShowSelectAllOption` | `bool` | `true` | Show Select-All/Clear-All (pointer shortcuts) and enable Control+A in the open list. |
-| `MaxVisibleChips` | `int` | 3 | Chips shown before overflow (0 = unlimited). |
+| `MaxVisibleChips` | `int` | 3 | Chips the field draws before a "+N" badge counts the rest (0 or less = all). |
 | `OnSelectionChanged` | `EventCallback<ValueChangedCallbackParameters<List<TValue>>>` | — | Selection change. |
 
 ```razor

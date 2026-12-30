@@ -3,7 +3,7 @@
 @inherits SamplePageBase
 
 <SamplePage Title="MaviMultiSelect"
-            Intro="`MaviMultiSelect` lets the user pick several values from a list. They show as chips in one line in the field, and chips that don't fit are cut off.">
+            Intro="`MaviMultiSelect` lets the user pick several values from a list. They show as chips in one line in the field: `MaxVisibleChips` of them, three by default, then a count of the rest. Chips that don't fit are cut off.">
     <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
         <DataAnnotationsValidator/>
 
@@ -626,7 +626,7 @@
         "On an open list, Down and Up move and stop at the ends, Home and End jump, and typed characters jump to the option that starts with them. Enter or Space selects or unselects the highlighted option, and the list stays open.",
         "On an open list, Ctrl+A or Cmd+A selects all, or clears all when all are selected, unless `ShowSelectAllOption` is off.",
         "Escape, Alt+Up, Tab or a click outside closes the list. The selection stays.",
-        "Unless the field is disabled or read-only, each chip has a remove button named \"Remove\" and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All.",
+        "Unless the field is disabled or read-only, each drawn chip has a remove button named \"Remove\" and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All.",
         "Tab skips a disabled field. A read-only one takes focus, but its list doesn't open.",
         "The field is a combobox named by its label. Without a label, give it an `aria-label`."
     ];
@@ -651,7 +651,7 @@
         ["DropdownIcon"] = "Icon font classes for the arrow. The built-in chevron is drawn when it's empty.",
         ["MaxDropdownHeight"] = "A CSS class for the greatest height of the list, which scrolls beyond it. A Tailwind class must be " +
                             "in your CSS build.",
-        ["MaxVisibleChips"] = SharedParameterDescriptions.NO_EFFECT,
+        ["MaxVisibleChips"] = "The most chips the field draws; a \"+N\" badge counts the other selections. `0` or less draws them all.",
         ["OnSelectionChanged"] = "Runs after each change the user makes: an option, a chip's remove button, Select All or Clear All. " +
                             "It gets the input's id and the list. It doesn't run when your code changes the list.",
         ["ThemeColorScheme"] = "The color of the chips, of the field while it has focus or its list is open, and of the list's " +

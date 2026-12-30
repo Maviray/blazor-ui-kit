@@ -38,9 +38,11 @@
 
                 @if (HasValue && CurrentValue != null && CurrentValue.Any())
                 {
+                    var chips = MaxVisibleChips > 0 ? CurrentValue.Take(MaxVisibleChips).ToList() : CurrentValue;
+
                     <!-- Selected Items as Chips -->
                     <div class="@GetChipsContainerClass()">
-                        @foreach (var selectedValue in CurrentValue)
+                        @foreach (var selectedValue in chips)
                         {
                             var displayText = GetDisplayTextForValue(selectedValue);
                             <div class="@GetChipClass()">
@@ -59,6 +61,12 @@
                             </div>
                         }
                     </div>
+
+                    @if (CurrentValue.Count > chips.Count)
+                    {
+                        <!-- Outside the chips, so chips too wide for the field can't cut the count off -->
+                        <span class="@GetCountBadgeClass()">+@(CurrentValue.Count - chips.Count)</span>
+                    }
                 }
             </div>
         </ChildContent>
@@ -224,8 +232,8 @@
     public string MaxDropdownHeight { get; set; } = "max-h-60";
 
     /// <summary>
-    ///     Maximum number of chips to display before showing a count badge.
-    ///     Default is 3. Set to 0 for unlimited.
+    ///     The most chips the field draws; a "+N" badge counts the other selections, which the list still shows.
+    ///     Default is 3. <c>0</c> or less draws them all.
     /// </summary>
     [Parameter]
     public int MaxVisibleChips { get; set; } = 3;
@@ -713,7 +721,7 @@
 
     private string GetChipsContainerClass() =>
         CssManager.Combine(
-            "flex gap-1.5 mt-[4px] w-full",
+            "flex gap-1.5 mt-[4px] w-full min-w-0",
             "overflow-hidden" // Prevent wrapping and hide overflow
         );
 
@@ -739,6 +747,9 @@
             "max-w-[200px]" // Optional: set max width for individual chips
         );
     }
+
+    // A chip without a remove button, which keeps its width beside the chips.
+    private string GetCountBadgeClass() => CssManager.Combine(GetChipClass(), "mt-[4px]");
 
     private string GetChipTextClass() => "truncate";
 
