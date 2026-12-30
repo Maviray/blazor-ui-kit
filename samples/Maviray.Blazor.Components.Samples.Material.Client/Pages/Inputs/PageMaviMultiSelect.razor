@@ -591,8 +591,8 @@
                             "values are listed. That needs `InferFromModelAttributes` on, a model property as the binding, and " +
                             "`TItem` the same type as `TValue`.",
         ["ValueSelector"] = "Gets an item's value. Without it, the item is the value when `TItem` and `TValue` are the same type." +
-                            " Otherwise the item is converted with `Convert.ChangeType`, and the value is the default of `TValue`" +
-                            " when that fails, as from an enum to a nullable enum.",
+                            " Otherwise the item is converted with `Convert.ChangeType`, to the underlying type of a nullable `TValue`," +
+                            " and the value is the default of `TValue` when that fails.",
         ["TextSelector"] = "Gets an item's text. Without it, an enum member shows its `[Display]` name, and any other item its " +
                             "`ToString()`.",
         ["ShowSelectAllOption"] = "Shows Select All above a list that has items, with Clear All while something is selected, and lets " +

@@ -713,32 +713,7 @@
         _emptyTextClass = $"{ComboboxClasses.EMPTY_TEXT} {fontSize}";
     }
 
-    private TValue GetItemValue(TItem item)
-    {
-        if (item == null)
-            return default!;
-
-        if (ValueSelector != null)
-        {
-            return ValueSelector(item);
-        }
-
-        // If TItem and TValue are the same type, cast directly
-        if (typeof(TItem) == typeof(TValue))
-        {
-            return (TValue)(object)item;
-        }
-
-        // Try to convert
-        try
-        {
-            return (TValue)Convert.ChangeType(item, typeof(TValue))!;
-        }
-        catch
-        {
-            return default!;
-        }
-    }
+    private TValue GetItemValue(TItem item) => SelectionItem.Value(item, ValueSelector);
 
     private string GetItemText(TItem item) => SelectionItem.Text(item, TextSelector);
 
