@@ -178,6 +178,12 @@
             }
         }
 
+        if (EffectiveDateInputType == DateInputType.Week && IsoWeekFormat.TryParse(text, out var monday))
+        {
+            result = FromDate(monday)!;
+            return true;
+        }
+
         if (DateTime.TryParse(text, TextFormat, DateTimeStyles.None, out var fallback))
         {
             result = FromDate(fallback)!;
@@ -325,8 +331,11 @@
             return string.Empty;
         }
 
-        return date.ToString(GetDisplayFormat(), TextFormat);
+        return ShowsIsoWeek ? IsoWeekFormat.Format(date) : date.ToString(GetDisplayFormat(), TextFormat);
     }
+
+    // A custom format wins over the week number, as over every other kind's pattern.
+    private bool ShowsIsoWeek => EffectiveDateInputType == DateInputType.Week && string.IsNullOrEmpty(DisplayFormat);
 
     // The hint matches what GetDisplayFormat shows: a custom format, else the culture's pattern for the field's kind.
     private string FormatHint()
@@ -343,7 +352,7 @@
             DateInputType.DateTime => $"{formats.ShortDatePattern} {formats.ShortTimePattern}",
             DateInputType.Time => formats.ShortTimePattern,
             DateInputType.Month => formats.YearMonthPattern,
-            DateInputType.Week => "yyyy-'W'ww",
+            DateInputType.Week => "yyyy-Www",
             _ => formats.ShortDatePattern
         };
     }

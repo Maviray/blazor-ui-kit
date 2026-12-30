@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
@@ -178,6 +179,60 @@ public class MaviInputDateTests : ComponentTestBase
         nullableField.Find("button[aria-label='Clear date']").Click();
 
         nullable.Should().BeNull();
+    }
+
+    // ISO 8601 weeks: the year of a week can differ from the calendar year of its days.
+    [Theory]
+    [InlineData(2026, 5, 11, "2026-W20")]
+    [InlineData(2027, 1, 1, "2026-W53")]
+    [InlineData(2024, 12, 30, "2025-W01")]
+    public void WeekField_ShowsTheIsoYearAndWeek(int year, int month, int day, string shown)
+    {
+        DateTime? value = new DateTime(year, month, day);
+
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, DateInputType.Week));
+
+        cut.Find("input").GetAttribute("value").Should().Be(shown);
+    }
+
+    [Fact]
+    public void WeekField_ReadsAWeekAndBindsItsMonday()
+    {
+        DateTime? value = null;
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, DateInputType.Week));
+
+        cut.Find("[id$='-helper']").TextContent.Trim().Should().Be("Format: yyyy-Www");
+
+        cut.Find("input").Change("2026-W20");
+
+        value.Should().Be(new DateTime(2026, 5, 11));
+        cut.Find("input").GetAttribute("value").Should().Be("2026-W20");
+    }
+
+    [Theory]
+    [InlineData("2026-W54")]
+    [InlineData("2025-W53")]
+    [InlineData("2026-W00")]
+    [InlineData("0000-W01")]
+    [InlineData("2027-Www")]
+    public void WeekField_RejectsAWeekThatDoesNotExist(string text)
+    {
+        DateTime? value = new DateTime(2026, 5, 11);
+        var model = new DateModel();
+        var editContext = new EditContext(model);
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .AddCascadingValue(editContext)
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, DateInputType.Week));
+
+        cut.Find("input").Change(text);
+
+        value.Should().Be(new DateTime(2026, 5, 11));
+        editContext.GetValidationMessages().Should().ContainSingle().Which.Should().Contain("valid date");
     }
 
     private sealed class DateModel

@@ -303,7 +303,6 @@ public abstract class MaviInputDateBase<TValue,
             DateInputType.DateTime => "g", // Short date/time pattern
             DateInputType.Time => "t", // Short time pattern
             DateInputType.Month => "Y", // Year month pattern
-            DateInputType.Week => "yyyy-'W'ww",
             _ => "d"
         };
     }
@@ -382,11 +381,7 @@ public abstract class MaviInputDateBase<TValue,
                 "yyyy/MM",
                 "Y" // Culture year month
             ],
-            DateInputType.Week =>
-            [
-                "yyyy-'W'ww", // ISO week format
-                "yyyy-Www"
-            ],
+            DateInputType.Week => [], // A week number has no format string; see IsoWeekFormat
             _ => ["d"]
         };
     }

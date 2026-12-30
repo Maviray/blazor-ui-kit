@@ -289,6 +289,10 @@ other `TValue` throws `InvalidOperationException` on first render.
 | `UseCalendarPicker` | `bool` | `true` | Use the custom calendar; `false` = plain text input with parsing. |
 | `ShowClearButton` | `bool` | `true` | A `DateTime?` field with a value shows a clear button (never for `DateTime`). |
 
+A `Week` field shows and reads the ISO 8601 week (`2026-W20`, `System.Globalization.ISOWeek`,
+the same in every culture); a typed week binds its Monday, and a week the year doesn't have is
+rejected. A `DisplayFormat` replaces the week number.
+
 A field that accepts typed text shows its expected format as helper text
 (`Format: dd.MM.yyyy`) when `HelperText` is empty. Text that isn't a date stays
 in the field with its error after blur; the model keeps its last valid value.
