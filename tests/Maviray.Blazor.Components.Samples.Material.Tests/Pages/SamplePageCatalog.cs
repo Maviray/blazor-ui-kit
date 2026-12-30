@@ -76,13 +76,6 @@ internal static class SamplePageCatalog
     /// </summary>
     public static IReadOnlySet<Type> Pending { get; } = new HashSet<Type>
     {
-        typeof(PageMaviButton),
-        typeof(PageMaviButtonGroup),
-        typeof(PageMaviLink),
-        typeof(PageMaviCheckbox),
-        typeof(PageMaviSwitch),
-        typeof(PageMaviRadioGroup),
-        typeof(PageMaviSlider),
         typeof(PageMaviInputNumber),
         typeof(PageMaviInputDate),
         typeof(PageMaviTextArea),
