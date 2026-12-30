@@ -322,11 +322,12 @@
 
     private static readonly Dictionary<string, string> BUTTON_DESCRIPTIONS = new()
     {
-        ["Title"] = "The button's text, also shown as its tooltip.",
+        ["Title"] = "The button's text, also shown as its tooltip. With `ChildContent`, it's only the tooltip.",
+        ["ChildContent"] = "What the button shows between its icons, in place of the `Title` text.",
         ["Width"] = "CSS classes that set the button's width. The default only sets a minimum.",
         ["StartIcon"] = "Icon font classes for an icon before the text.",
         ["EndIcon"] = "Icon font classes for an icon after the text.",
-        ["ShowSpinner"] = "While `OnClick` runs, replaces the icons and `Title` with a spinner and `SpinnerText`.",
+        ["ShowSpinner"] = "While `OnClick` runs, replaces the icons and the text or `ChildContent` with a spinner and `SpinnerText`.",
         ["SpinnerText"] = "The text beside the spinner. It only shows with `ShowSpinner`, while `OnClick` runs.",
         ["OnClick"] = "Runs when the button is clicked. Until its task finishes, further clicks don't run it again and don't " +
                       "submit or reset a form. The button keeps the focus meanwhile, with `aria-disabled` set."

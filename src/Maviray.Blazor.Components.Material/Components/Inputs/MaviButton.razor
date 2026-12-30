@@ -19,7 +19,11 @@
             <i class="@StartIcon" aria-hidden="true"></i>
         }
 
-        @if (!string.IsNullOrEmpty(Title))
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else if (!string.IsNullOrEmpty(Title))
         {
             <span aria-label="@Title">@Title</span>
         }
@@ -32,6 +36,12 @@
 </button>
 
 @code {
+
+    /// <summary>
+    ///     What the button shows between its icons, in place of <c>Title</c>, which then only is the tooltip.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
     public string Width { get; set; } = "min-w-16";

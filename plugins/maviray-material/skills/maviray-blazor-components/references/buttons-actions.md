@@ -8,8 +8,9 @@ from `MaviButtonBase` → `MaviAttributesComponent`, so they carry `Id`, `Class`
 
 ## MaviButton
 
-Standard button. Renders `Title` as its visible label, supports start/end icons,
-and shows a spinner while an async `OnClick` runs. Small, Regular and Large are
+Standard button. Renders `ChildContent`, or else `Title`, as its visible label,
+supports start/end icons, and shows a spinner while an async `OnClick` runs.
+Small, Regular and Large are
 32, 40 and 48px high with 13, 14 and 16px semibold labels. Filled buttons use
 the role's fill with its on color (warning and accent take dark text; the
 default filled button is dark grey with white text); outlined and text buttons
@@ -18,7 +19,8 @@ hover.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
-| `Title` | `string?` | — | Button text (rendered inside a `<span>`). |
+| `Title` | `string?` | — | Button text and tooltip; only the tooltip when `ChildContent` is set. |
+| `ChildContent` | `RenderFragment?` | — | Shown between the icons in place of `Title`. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color (all twelve roles). |
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled, Outlined, Text`. |
 | `ElementSize` | `ElementSize` | `Regular` | `Small, Regular, Large`. |
