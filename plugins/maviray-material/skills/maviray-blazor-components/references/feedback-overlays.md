@@ -148,7 +148,9 @@ app's `MaviToastr` shows its toasts inside it (see MaviToastr).
 | `DialogBoxCss` / `ContainerOverrideCss` | — | Extra box classes / classes that replace the `<dialog>`'s `fixed inset-0`. |
 
 **Methods (via `@ref`):**
-- `Task Display()` / `Display(string title)` / `Display(MaviDialogBaseParameters parameters)`
+- `Task Display()` / `Display(string title)` / `Display(MaviDialogBaseParameters parameters)`.
+  The last copies every property into the dialog's own object, so one you leave
+  out goes back to its default.
 - `Task Display(Func<DialogButtonClick, Task> onButtonClick)` — and overloads
   taking a title or parameters — register a per-open callback invoked with the
   clicked button (`Confirm`/`Cancel`/`Close`); latest `Display` wins.

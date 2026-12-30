@@ -336,15 +336,14 @@
         ["DisplayConfirmButton"] = "Shows the Confirm button.",
         ["DisplayCancelButton"] = "Shows the Cancel button.",
         ["DisplayCloseButton"] = "Shows the close button at the top. Escape closes the dialog without it too.",
-        ["HideOverflow"] = "Cuts off what reaches past the box. `Display` with parameters doesn't copy it.",
+        ["HideOverflow"] = "Cuts off what reaches past the box.",
         ["ConfirmButtonTitle"] = "The text of the Confirm button.",
         ["CancelButtonTitle"] = "The text of the Cancel button.",
         ["CloseButtonTitle"] = "The tooltip and accessible name of the close button.",
         ["Width"] = "CSS classes for the box's width, such as `max-w-md`.",
         ["BackgroundColor"] = "The background class of the box.",
         ["DialogBoxCss"] = "Extra CSS classes for the box.",
-        ["ContainerOverrideCss"] = "CSS classes for the `<dialog>` element, in place of `fixed inset-0`. `Display` with " +
-                                   "parameters doesn't copy it."
+        ["ContainerOverrideCss"] = "CSS classes for the `<dialog>` element, in place of `fixed inset-0`."
     };
 
     private static readonly IReadOnlyList<string>[] DIALOG_METHODS =
@@ -353,8 +352,7 @@
         ["`Task Display(string title)`", "Sets `Title` in the dialog's parameters, where it stays, and opens the dialog."],
         [
             "`Task Display(MaviDialogBaseParameters parameters)`",
-            "Copies the parameters into the dialog's own object, except `HideOverflow` and `ContainerOverrideCss`, and " +
-            "opens the dialog."
+            "Copies every parameter into the dialog's own object, defaults included, and opens the dialog."
         ],
         [
             "`Task Display(Func<DialogButtonClick, Task> onButtonClick)`",
