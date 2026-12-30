@@ -343,6 +343,18 @@ public class MaviCssGridTableTests : ComponentTestBase
         cut.Find("[id^=pagination-]").ClassList.Should().Contain("-mt-px", "its top line covers the last row's bottom line instead of doubling it");
     }
 
+    // The table hides what overflows it, so a footer that can't get narrower would cut off the last pager buttons.
+    [Fact]
+    public void Footer_WrapsInANarrowTable()
+    {
+        var cut = RenderGrid();
+
+        var row = cut.Find("[id^=pagination-] > div");
+        row.ClassList.Should().Contain("flex-wrap");
+        row.ClassList.Should().NotContain(c => c.StartsWith("min-w-"));
+        cut.Find("[id^=pagination-] nav").ParentElement!.ClassList.Should().Contain("flex-wrap", "a long row count moves above the pager");
+    }
+
     [Fact]
     public void Filters_LineSeparatesTitlesFromFilters()
     {

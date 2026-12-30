@@ -158,7 +158,7 @@
         @* -mt-px: the footer's line covers the line above it (the last row's or the header's), so the two don't add up to 2px. *@
         <div id="@($"pagination-{Id}")" class="-mt-px border-t @BORDER_COLOR_CLASS" @onclick:stopPropagation="true">
             <div class="@GetFooterRowCss()">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="@GetPaginationTextCss()">@EffectiveParameters.RowsPerPageText</span>
                     <select id="@($"select-row-number-{Id}")"
                             class="@GetCountPerPageSelectCss()"
@@ -172,7 +172,7 @@
                     </select>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     @if (Collection is { FilteredRows.Count: > 0 })
                     {
                         <span class="@GetPaginationTextCss()">
@@ -295,7 +295,7 @@
     // No truncate: a cell that hides its overflow would cut off the open menu.
     private string GetContextMenuCellCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} text-right border-b {BORDER_COLOR_CLASS}";
 
-    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex items-center justify-between w-full min-w-80";
+    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex flex-wrap items-center justify-between gap-2 w-full";
 
     protected override async Task RefreshTable()
     {
