@@ -110,6 +110,12 @@ public partial class WysiwygEditor : IAsyncDisposable
     {
         await base.OnParametersSetAsync();
 
+        // A popover offers commands, so it closes when the editor stops taking them.
+        if (!IsInteractive)
+        {
+            _openPopover = null;
+        }
+
         if (string.Equals(Content, _lastContent, StringComparison.Ordinal))
         {
             return;

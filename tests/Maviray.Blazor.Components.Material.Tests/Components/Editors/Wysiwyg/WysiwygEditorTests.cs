@@ -659,4 +659,44 @@ public class WysiwygEditorTests : ComponentTestBase
 
         JSInterop.Invocations["keepPopoverInWindow"].Should().ContainSingle();
     }
+
+    // A disabled control is skipped by Tab, can't be activated and is announced as unavailable.
+    private const string TOOLBAR_CONTROLS = "[data-mavi-wysiwyg-toolbar] button, [data-mavi-wysiwyg-toolbar] input";
+
+    private static bool IsDisabled(AngleSharp.Dom.IElement element) =>
+        element.HasAttribute("disabled") || element.Closest("fieldset[disabled]") is not null;
+
+    [Fact]
+    public async Task Disabled_DisablesEveryToolbarControl_UntilItIsSwitchedOff()
+    {
+        var cut = Render<WysiwygEditor>(p => p
+            .Add(x => x.ShowSaveButton, true)
+            .Add(x => x.ShowRefreshButton, true));
+        await cut.Find("[data-mavi-popover-toggle='table']").ClickAsync(new());
+
+        cut.Render(p => p.Add(x => x.Disabled, true));
+
+        cut.FindAll(TOOLBAR_CONTROLS).Should().NotBeEmpty().And.OnlyContain(e => IsDisabled(e));
+
+        cut.Render(p => p.Add(x => x.Disabled, false));
+
+        cut.FindAll(TOOLBAR_CONTROLS).Should().NotBeEmpty().And.OnlyContain(e => !IsDisabled(e));
+    }
+
+    [Theory]
+    [InlineData(nameof(WysiwygEditor.Disabled))]
+    [InlineData(nameof(WysiwygEditor.ReadOnly))]
+    public async Task SwitchingTheEditorOff_ClosesTheOpenPopover_ForGood(string parameter)
+    {
+        var cut = Render<WysiwygEditor>();
+        await cut.Find("[data-mavi-popover-toggle='table']").ClickAsync(new());
+
+        cut.Render(p => p.TryAdd(parameter, true));
+
+        cut.FindAll("[data-mavi-popover]").Should().BeEmpty();
+
+        cut.Render(p => p.TryAdd(parameter, false));
+
+        cut.FindAll("[data-mavi-popover]").Should().BeEmpty();
+    }
 }

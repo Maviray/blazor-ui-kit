@@ -50,7 +50,7 @@ table", and the link popover's Text and URL labels point at their inputs.
 | `ContentChanged` | `EventCallback<string?>` | — | Change callback (enables `@bind-Content`). |
 | `Placeholder` | `string?` | — | Placeholder shown when empty. |
 | `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). |
-| `Disabled` | `bool` | `false` | Dimmed + non-interactive (`pointer-events-none`). |
+| `Disabled` | `bool` | `false` | Dimmed, ignores the pointer, content not editable, toolbar controls disabled and open popovers closed. |
 | `MinHeight` | `string` | `"240px"` | Min height of the editing surface / code view. |
 | `ShowSaveButton` | `bool` | `false` | Show the Save toolbar button. |
 | `OnSave` | `EventCallback<string>` | — | Fires with the current HTML when Save is clicked. |
