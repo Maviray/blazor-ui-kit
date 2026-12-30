@@ -4,6 +4,8 @@ namespace Maviray.Blazor.Components.Core.Models.Tables;
 
 public class TableDataCollection
 {
+    private const int DEFAULT_PAGE_SIZE = 10;
+
     private readonly Dictionary<string, string> _columnFilters = new(); // column key -> filter string
     private List<MaviTableRow>? _cachedFilteredRows;
 
@@ -12,7 +14,7 @@ public class TableDataCollection
     private int _lastPageNumber;
 
     // Invalidate cache when filters/sorting changes
-    private int _pageSize = 10;
+    private int _pageSize = DEFAULT_PAGE_SIZE;
 
     public int CurrentPage { get; set; } = 1;
     public int TotalRows => FilteredRows.Count;
@@ -66,17 +68,22 @@ public class TableDataCollection
         }
     }
 
+    /// <summary>
+    ///     The most rows a page shows. Default is 10, which a value below 1 also sets: a page has at least one row.
+    /// </summary>
     public int PageSize
     {
         get => _pageSize;
         set
         {
-            if (_pageSize == value)
+            var pageSize = value < 1 ? DEFAULT_PAGE_SIZE : value;
+
+            if (_pageSize == pageSize)
             {
                 return;
             }
 
-            _pageSize = value;
+            _pageSize = pageSize;
             _filterCacheDirty = true;
         }
     }
