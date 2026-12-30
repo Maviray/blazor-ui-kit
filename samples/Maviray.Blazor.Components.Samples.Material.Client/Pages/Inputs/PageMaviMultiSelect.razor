@@ -2,121 +2,120 @@
 @using Maviray.Blazor.Components.Core.Models
 @inherits SamplePageBase
 
-<PageTitle>MaviMultiSelect</PageTitle>
+<SamplePage Title="MaviMultiSelect"
+            Intro="`MaviMultiSelect` lets the user pick several values from a list. They show as chips in one line in the field, and chips that don't fit are cut off.">
+    <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
+        <DataAnnotationsValidator/>
 
-
-<div class="p-6 max-w-7xl mx-auto">
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "mb-2")">MaviMultiSelect Component</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-gray-600")">
-        Comprehensive showcase demonstrating all available parameters, use cases, and data binding options for the MaviMultiSelect component with multiple selection support.
-    </p>
-</div>
-
-<EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
-<DataAnnotationsValidator/>
-
-<!-- Section 1: Size Variants -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">1. Size Variants</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Three size options: Small, Regular (default), and Large - all supporting multiple selections
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Small -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Small</h3>
+        <SampleSection Title="Sizes" Columns="3"
+                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`. The text under each field counts the list, so each handles `OnSelectionChanged` to render the page again.">
+            <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Countries"
                                  Items="@_countries.Select(c => c.Name)"
                                  ElementSize="ElementSize.Small"
+                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-world"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
                     Selected: @(_formSampleModel.Countries?.Count ?? 0) countries
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviMultiSelect TItem="string" TValue="string"
-                    @@bind-Value="value"
-                    Items="@@items"
-                    ElementSize="ElementSize.Small"
-                    StartIcon="lni lni-world"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+                </div>
+            </SampleExample>
 
-        <!-- Regular -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Regular (Default)</h3>
+            <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.States"
                                  Items="@_states"
                                  ElementSize="ElementSize.Regular"
+                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-map"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
                     Selected: @(_formSampleModel.States?.Count ?? 0) states
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviMultiSelect TItem="string" TValue="string"
-                    @@bind-Value="value"
-                    Items="@@items"
-                    ElementSize="ElementSize.Regular"
-                    StartIcon="lni lni-map"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+                </div>
+            </SampleExample>
 
-        <!-- Large -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Large</h3>
+            <SampleExample Title="Large" Code="@LARGE_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Cities"
                                  Items="@_cities"
                                  ElementSize="ElementSize.Large"
+                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-home"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
                     Selected: @(_formSampleModel.Cities?.Count ?? 0) cities
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviMultiSelect TItem="string" TValue="string"
-                    @@bind-Value="value"
-                    Items="@@items"
-                    ElementSize="ElementSize.Large"
-                    StartIcon="lni lni-home"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+                </div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 2: States (Disabled, Readonly) -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">2. MultiSelect States</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Control multi-select interactivity with Disabled and Readonly states
-    </p>
+        <SampleSection Title="Colors" Columns="3"
+                       Description="`ThemeColorScheme` sets the color of the chips, of the field while it has focus or its list is open, and of the list's border, highlighted option, check boxes and buttons."
+                       Code="@COLOR_CODE">
+            <SampleExample Title="Primary">
+                <MaviMultiSelect TItem="Priority" TValue="Priority"
+                                 @bind-Value="_formSampleModel.Priorities"
+                                 Items="_priorities"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Primary"
+                                 StartIcon="lni lni-flag-alt"
+                                 Width="w-full"/>
+            </SampleExample>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Disabled -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Disabled</h3>
+            <SampleExample Title="Secondary">
+                <MaviMultiSelect TItem="Status" TValue="Status"
+                                 @bind-Value="_formSampleModel.Statuses"
+                                 Items="_statuses"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Secondary"
+                                 StartIcon="lni lni-checkmark-circle"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Success">
+                <MaviMultiSelect TItem="Category" TValue="Category"
+                                 @bind-Value="_formSampleModel.Categories"
+                                 Items="_categories"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Success"
+                                 StartIcon="lni lni-tag"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Alert">
+                <MaviMultiSelect TItem="SkillLevel" TValue="SkillLevel"
+                                 @bind-Value="_formSampleModel.SkillLevels"
+                                 Items="_skillLevels"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Alert"
+                                 StartIcon="lni lni-bar-chart"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Warning">
+                <MaviMultiSelect TItem="string" TValue="string"
+                                 @bind-Value="_formSampleModel.Languages"
+                                 Items="@_languages"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Warning"
+                                 StartIcon="lni lni-comments"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Info">
+                <MaviMultiSelect TItem="string" TValue="string"
+                                 @bind-Value="_formSampleModel.Currencies"
+                                 Items="@_currencies"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Info"
+                                 StartIcon="lni lni-money-protection"
+                                 Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
+
+        <SampleSection Title="States" Columns="3"
+                       Description="`Disabled` and `Readonly` stop the user from changing the selection, and the chips lose their remove buttons.">
+            <SampleExample Title="Disabled" Description="The user can't use a disabled multi-select." Code="@DISABLED_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Departments"
                                  Items="@_departments.Select(d => d.Name)"
@@ -124,21 +123,9 @@
                                  Disabled="true"
                                  StartIcon="lni lni-briefcase"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    User cannot interact with disabled multi-select
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Disabled="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Readonly -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Readonly</h3>
+            <SampleExample Title="Read-only" Description="The values are visible, and the list doesn't open." Code="@READONLY_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.JobRoles"
                                  Items="@_jobRoles"
@@ -146,149 +133,70 @@
                                  Readonly="true"
                                  StartIcon="lni lni-user"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Values are visible but not changeable
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Readonly="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Normal (for comparison) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Normal (Enabled)</h3>
+            <SampleExample Title="Enabled" Description="A normal multi-select, for comparison." Code="@ENABLED_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Languages"
                                  Items="@_languages"
                                  ElementSize="ElementSize.Small"
                                  StartIcon="lni lni-comments"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Fully interactive multi-select
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Default state - fully enabled
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 3: Enum Binding -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">3. Multi-Select Enum Binding</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Automatically populate multi-select from C# enum types - select multiple values
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- SkillLevel Enum -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Skill Levels (Enum)</h3>
+        <SampleSection Title="Enum binding" Columns="3"
+                       Description="Without a `TextSelector`, an enum shows its member name, not its `[Display]` name.">
+            <SampleExample Title="Skill levels" Code="@SKILL_LEVELS_CODE">
                 <MaviMultiSelect TItem="SkillLevel" TValue="SkillLevel"
                                  @bind-Value="_formSampleModel.SkillLevels"
                                  Items="_skillLevels"
                                  ElementSize="ElementSize.Small"
+                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-bar-chart"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Selected @(_formSampleModel.SkillLevels?.Count ?? 0) skill levels
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TItem="SkillLevel" TValue="SkillLevel"
-                    Items="@@Enum.GetValues&lt;SkillLevel&gt;()"
-                </code>
-            </div>
-        </div>
+                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                    Selected: @(_formSampleModel.SkillLevels?.Count ?? 0) skill levels
+                </div>
+            </SampleExample>
 
-        <!-- Status Enum -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Status (Enum)</h3>
+            <SampleExample Title="Statuses" Code="@STATUSES_CODE">
                 <MaviMultiSelect TItem="Status" TValue="Status"
                                  @bind-Value="_formSampleModel.Statuses"
                                  Items="_statuses"
                                  ElementSize="ElementSize.Small"
                                  StartIcon="lni lni-checkmark-circle"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Multiple status selection
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TItem="Status" TValue="Status"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Category Enum -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Categories</h3>
+            <SampleExample Title="Categories" Code="@CATEGORIES_CODE">
                 <MaviMultiSelect TItem="Category" TValue="Category"
                                  @bind-Value="_formSampleModel.Categories"
                                  Items="_categories"
                                  ElementSize="ElementSize.Small"
                                  StartIcon="lni lni-tag"
                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TItem="Category" TValue="Category"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 4: Complex Object Binding -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">4. Complex Object Multi-Select</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Bind to complex objects with custom value and text selectors - select multiple items
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Country Object -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Countries (Complex Object)</h3>
+        <SampleSection Title="Complex object binding" Columns="2"
+                       Description="`ValueSelector` gets the value to bind from an item, and `TextSelector` the text to show.">
+            <SampleExample Title="Value and text" Code="@COUNTRY_CODES_CODE">
                 <MaviMultiSelect TItem="Country" TValue="string"
                                  @bind-Value="_formSampleModel.CountryCodes"
                                  Items="@_countries"
                                  ValueSelector="@(c => c.Code)"
                                  TextSelector="@(c => c.Name)"
                                  ElementSize="ElementSize.Regular"
+                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-world"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Selected Codes: @(string.Join(", ", _formSampleModel.CountryCodes ?? new List<string>()))
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TItem="Country" TValue="string"
-                    Items="@@countries"
-                    ValueSelector="@@(c => c.Code)"
-                    TextSelector="@@(c => c.Name)"
-                </code>
-            </div>
-        </div>
+                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                    Selected codes: @string.Join(", ", _formSampleModel.CountryCodes ?? [])
+                </div>
+            </SampleExample>
 
-        <!-- Department Object -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Departments (With Description)</h3>
+            <SampleExample Title="Combined text" Description="The text joins the name and the description." Code="@DEPARTMENT_NAMES_CODE">
                 <MaviMultiSelect TItem="Department" TValue="string"
                                  @bind-Value="_formSampleModel.DepartmentNames"
                                  Items="@_departments"
@@ -297,55 +205,12 @@
                                  ElementSize="ElementSize.Regular"
                                  StartIcon="lni lni-briefcase"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Displays combined text with description
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    TItem="Department" TValue="string"
-                    ValueSelector="@@(d => d.Name)"
-                    TextSelector="@@(d => $"{d.Name} - {d.Description}")"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 5: Advanced Features -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">5. Advanced Multi-Select Features</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Custom placeholder, helper text, Select All/Clear All, and event handling
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Custom Placeholder -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Custom Placeholder</h3>
-                <MaviMultiSelect TItem="string" TValue="string"
-                                 @bind-Value="_formSampleModel.Currencies"
-                                 Items="@_currencies"
-                                 ElementSize="ElementSize.Regular"
-                                 PlaceholderText="Choose your currencies..."
-                                 StartIcon="lni lni-money-protection"
-                                 Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Custom placeholder text
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    PlaceholderText="Choose your currencies..."
-                </code>
-            </div>
-        </div>
-
-        <!-- With Helper Text -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Helper Text</h3>
+        <SampleSection Title="Advanced features" Columns="2"
+                       Description="Helper text, change events and the list without its buttons.">
+            <SampleExample Title="Helper text" Code="@HELPER_TEXT_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Timezones"
                                  Items="@_timezones"
@@ -353,18 +218,9 @@
                                  HelperText="Select all applicable timezones"
                                  StartIcon="lni lni-timer"
                                  Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    HelperText="Select all applicable timezones"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- With Change Event -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">With Change Event</h3>
+            <SampleExample Title="Change event" Description="`OnSelectionChanged` runs after each change the user makes." Code="@CHANGE_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.ColorThemes"
                                  Items="@_colorThemes"
@@ -372,21 +228,12 @@
                                  OnSelectionChanged="HandleThemeChange"
                                  StartIcon="lni lni-paint-bucket"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
+                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
                     Last change: @_lastThemeChange
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    OnSelectionChanged="HandleThemeChange"
-                </code>
-            </div>
-        </div>
+                </div>
+            </SampleExample>
 
-        <!-- Select All Option -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Without Select All</h3>
+            <SampleExample Title="Without Select All" Description="The list has no Select All and Clear All buttons, and Ctrl+A doesn't select all the options." Code="@NO_SELECT_ALL_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Skills"
                                  Items="@_skillList"
@@ -394,285 +241,433 @@
                                  ShowSelectAllOption="false"
                                  StartIcon="lni lni-cog"
                                  Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Select All button hidden
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ShowSelectAllOption="false"
-                </code>
-            </div>
+            </SampleExample>
+        </SampleSection>
+
+        <div class="mb-12">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Regular"
+                        Title="Submit Form"
+                        ButtonRole="ButtonRole.Submit"
+                        ElementVariant="ElementVariant.Outlined"
+                        TextTransform="TextTransform.Capitalize"
+                        StartIcon="lni lni-checkmark">
+            </MaviButton>
         </div>
-    </div>
-</div>
+    </EditForm>
 
-<!-- Section 6: Theme Color Schemes -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">6. Multi-Select Theme Color Schemes</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Apply different color themes to match your design system
-    </p>
+    <SampleSection Title="Keyboard and accessibility">
+        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
+            <li><SampleText Text="On a closed list, Down, Up, Enter and Space open it on the first selected option, or on the first one. Home and End open it at either end, and typing a character opens it and jumps to a matching option."/></li>
+            <li><SampleText Text="On an open list, Down and Up move and stop at the ends, Home and End jump, and typed characters jump to the option that starts with them. Enter or Space selects or unselects the highlighted option, and the list stays open."/></li>
+            <li><SampleText Text="On an open list, Ctrl+A or Cmd+A selects all, or clears all when all are selected, unless `ShowSelectAllOption` is off."/></li>
+            <li><SampleText Text="Escape, Alt+Up, Tab or a click outside closes the list. The selection stays."/></li>
+            <li><SampleText Text="Unless the field is disabled or read-only, each chip has a remove button named &quot;Remove&quot; and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All."/></li>
+            <li><SampleText Text="Tab skips a disabled field. A read-only one takes focus, but its list doesn't open."/></li>
+            <li><SampleText Text="The field is a combobox named by its label. Without a label, give it an `aria-label`."/></li>
+        </ul>
+    </SampleSection>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Primary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Primary</h3>
-                <MaviMultiSelect TItem="Priority" TValue="Priority"
-                                 @bind-Value="_formSampleModel.Priorities"
-                                 Items="_priorities"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Primary"
-                                 StartIcon="lni lni-flag-alt"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Primary"
-                </code>
-            </div>
-        </div>
-
-        <!-- Secondary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Secondary</h3>
-                <MaviMultiSelect TItem="Status" TValue="Status"
-                                 @bind-Value="_formSampleModel.Statuses"
-                                 Items="_statuses"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Secondary"
-                                 StartIcon="lni lni-checkmark-circle"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Secondary"
-                </code>
-            </div>
-        </div>
-
-        <!-- Success -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Success</h3>
-                <MaviMultiSelect TItem="Category" TValue="Category"
-                                 @bind-Value="_formSampleModel.Categories"
-                                 Items="_categories"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Success"
-                                 StartIcon="lni lni-tag"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Success"
-                </code>
-            </div>
-        </div>
-
-        <!-- Alert -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Alert</h3>
-                <MaviMultiSelect TItem="SkillLevel" TValue="SkillLevel"
-                                 @bind-Value="_formSampleModel.SkillLevels"
-                                 Items="_skillLevels"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Alert"
-                                 StartIcon="lni lni-bar-chart"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Alert"
-                </code>
-            </div>
-        </div>
-
-        <!-- Warning -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Warning</h3>
-                <MaviMultiSelect TItem="string" TValue="string"
-                                 @bind-Value="_formSampleModel.Languages"
-                                 Items="@_languages"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Warning"
-                                 StartIcon="lni lni-comments"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Warning"
-                </code>
-            </div>
-        </div>
-
-        <!-- Info -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Info</h3>
-                <MaviMultiSelect TItem="string" TValue="string"
-                                 @bind-Value="_formSampleModel.Currencies"
-                                 Items="@_currencies"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Info"
-                                 StartIcon="lni lni-money-protection"
-                                 Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    ThemeColorScheme="ThemeColorScheme.Info"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Section 7: Complete Parameter Reference -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">7. Complete Parameter Reference</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        All available parameters for MaviMultiSelect component
-    </p>
-
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>@@bind-Value</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">List&lt;TValue&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">new List()</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Two-way bound list of selected values</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Items</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">IEnumerable&lt;TItem&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Collection of items to display</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ValueSelector</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Func&lt;TItem, TValue&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Expression to extract value from item</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>TextSelector</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Func&lt;TItem, string&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Expression to extract display text</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>PlaceholderText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Select options...</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Text displayed when no items selected</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ShowSelectAllOption</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Show Select All / Clear All buttons</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>EmptyText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">No options</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Row shown in the open list when there are no items; it can't be selected</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MaxVisibleChips</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">3</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Max chips before showing count (0 = unlimited)</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>DropdownIcon</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">lni lni-chevron-down</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Icon class for dropdown arrow</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>OnSelectionChanged</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">EventCallback&lt;List&lt;TValue&gt;&gt;</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Event when selection changes</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ElementSize</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ElementSize</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Regular</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Size variant: Small, Regular, Large</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ThemeColorScheme</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Primary</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Color scheme for borders and labels</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MaxDropdownHeight</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">max-h-60</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Max height for dropdown options list</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Submit Button -->
-<div class="flex justify-start">
-    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                ElementSize="ElementSize.Regular"
-                Title="Submit Form"
-                ButtonRole="ButtonRole.Submit"
-                ElementVariant="ElementVariant.Outlined"
-                TextTransform="TextTransform.Capitalize"
-                StartIcon="lni lni-checkmark">
-    </MaviButton>
-</div>
-</EditForm>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviMultiSelect<,>)" Title="Parameters" Descriptions="MULTI_SELECT_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="INPUT_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SMALL_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.Countries"
+            Items="@_countries.Select(c => c.Name)"
+            ElementSize="ElementSize.Small"
+            OnSelectionChanged="RefreshSelection"
+            StartIcon="lni lni-world"
+            Width="w-full"/>
+        <p>
+            Selected:
+            @(_model.Countries?.Count ?? 0)
+            countries
+        </p>
+
+        @code {
+            private readonly List<Country> _countries =
+            [
+                new() { Code = "US",
+                    Name = "United States" },
+                new() { Code = "CA", Name = "Canada" }
+            ];
+
+            // A handler makes the page render
+            // again, so the readout follows.
+            private void RefreshSelection(
+                ValueChangedCallbackParameters<
+                    List<string>> args)
+            {
+            }
+        }
+        """;
+
+    private const string REGULAR_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.States"
+            Items="@_states"
+            ElementSize="ElementSize.Regular"
+            OnSelectionChanged="RefreshSelection"
+            StartIcon="lni lni-map"
+            Width="w-full"/>
+        <p>
+            Selected:
+            @(_model.States?.Count ?? 0)
+            states
+        </p>
+
+        @code {
+            private readonly List<string> _states =
+            [
+                "California", "New York", "Texas",
+                "Florida", "Illinois", "Pennsylvania",
+                "Ohio"
+            ];
+
+            // A handler makes the page render
+            // again, so the readout follows.
+            private void RefreshSelection(
+                ValueChangedCallbackParameters<
+                    List<string>> args)
+            {
+            }
+        }
+        """;
+
+    private const string LARGE_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.Cities"
+            Items="@_cities"
+            ElementSize="ElementSize.Large"
+            OnSelectionChanged="RefreshSelection"
+            StartIcon="lni lni-home"
+            Width="w-full"/>
+        <p>
+            Selected:
+            @(_model.Cities?.Count ?? 0)
+            cities
+        </p>
+
+        @code {
+            private readonly List<string> _cities =
+            [
+                "Los Angeles", "New York City",
+                "Chicago", "Houston", "Phoenix",
+                "Philadelphia", "San Antonio"
+            ];
+
+            // A handler makes the page render
+            // again, so the readout follows.
+            private void RefreshSelection(
+                ValueChangedCallbackParameters<
+                    List<string>> args)
+            {
+            }
+        }
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviMultiSelect TItem="Priority"
+            TValue="Priority"
+            @bind-Value="_model.Priorities"
+            Items="_priorities"
+            ElementSize="ElementSize.Small"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            StartIcon="lni lni-flag-alt"
+            Width="w-full"/>
+
+        @code {
+            private readonly IEnumerable<Priority>
+                _priorities =
+                Enum.GetValues<Priority>();
+        }
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.Departments"
+            Items="@_departments.Select(d => d.Name)"
+            ElementSize="ElementSize.Small"
+            Disabled="true"
+            StartIcon="lni lni-briefcase"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<Department>
+                _departments =
+            [
+                new() { Name = "Engineering",
+                    Description =
+                        "Software Development" },
+                new() { Name = "Sales",
+                    Description = "Sales and Marketing" }
+            ];
+        }
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.JobRoles"
+            Items="@_jobRoles"
+            ElementSize="ElementSize.Regular"
+            Readonly="true"
+            StartIcon="lni lni-user"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<string> _jobRoles =
+            [
+                "Junior Developer", "Senior Developer",
+                "Tech Lead", "Engineering Manager",
+                "Architect"
+            ];
+        }
+        """;
+
+    private const string ENABLED_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.Languages"
+            Items="@_languages"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-comments"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<string> _languages =
+            [
+                "English", "Spanish", "French",
+                "German", "Chinese", "Japanese",
+                "Korean"
+            ];
+        }
+        """;
+
+    private const string SKILL_LEVELS_CODE = """
+        <MaviMultiSelect TItem="SkillLevel"
+            TValue="SkillLevel"
+            @bind-Value="_model.SkillLevels"
+            Items="_skillLevels"
+            ElementSize="ElementSize.Small"
+            OnSelectionChanged="RefreshSelection"
+            StartIcon="lni lni-bar-chart"
+            Width="w-full"/>
+        <p>
+            Selected:
+            @(_model.SkillLevels?.Count ?? 0)
+            skill levels
+        </p>
+
+        @code {
+            private readonly IEnumerable<SkillLevel>
+                _skillLevels =
+                Enum.GetValues<SkillLevel>();
+
+            // A handler makes the page render
+            // again, so the readout follows.
+            private void RefreshSelection(
+                ValueChangedCallbackParameters<
+                    List<SkillLevel>> args)
+            {
+            }
+        }
+        """;
+
+    private const string STATUSES_CODE = """
+        <MaviMultiSelect TItem="Status" TValue="Status"
+            @bind-Value="_model.Statuses"
+            Items="_statuses"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-checkmark-circle"
+            Width="w-full"/>
+
+        @code {
+            private readonly IEnumerable<Status>
+                _statuses =
+                Enum.GetValues<Status>();
+        }
+        """;
+
+    private const string CATEGORIES_CODE = """
+        <MaviMultiSelect TItem="Category"
+            TValue="Category"
+            @bind-Value="_model.Categories"
+            Items="_categories"
+            ElementSize="ElementSize.Small"
+            StartIcon="lni lni-tag"
+            Width="w-full"/>
+
+        @code {
+            private readonly IEnumerable<Category>
+                _categories =
+                Enum.GetValues<Category>();
+        }
+        """;
+
+    private const string COUNTRY_CODES_CODE = """
+        <MaviMultiSelect TItem="Country"
+            TValue="string"
+            @bind-Value="_model.CountryCodes"
+            Items="@_countries"
+            ValueSelector="@(c => c.Code)"
+            TextSelector="@(c => c.Name)"
+            ElementSize="ElementSize.Regular"
+            OnSelectionChanged="RefreshSelection"
+            StartIcon="lni lni-world"
+            Width="w-full"/>
+        <p>
+            Selected codes:
+            @string.Join(", ", _model.CountryCodes ?? [])
+        </p>
+
+        @code {
+            private readonly List<Country> _countries =
+            [
+                new() { Code = "US",
+                    Name = "United States" },
+                new() { Code = "CA", Name = "Canada" }
+            ];
+
+            // A handler makes the page render
+            // again, so the readout follows.
+            private void RefreshSelection(
+                ValueChangedCallbackParameters<
+                    List<string>> args)
+            {
+            }
+        }
+        """;
+
+    private const string DEPARTMENT_NAMES_CODE = """
+        <MaviMultiSelect TItem="Department"
+            TValue="string"
+            @bind-Value="_model.DepartmentNames"
+            Items="@_departments"
+            ValueSelector="@(d => d.Name)"
+            TextSelector="@(d => $"{d.Name} - {d.Description}")"
+            ElementSize="ElementSize.Regular"
+            StartIcon="lni lni-briefcase"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<Department>
+                _departments =
+            [
+                new() { Name = "Engineering",
+                    Description =
+                        "Software Development" },
+                new() { Name = "Sales",
+                    Description = "Sales and Marketing" }
+            ];
+        }
+        """;
+
+    private const string HELPER_TEXT_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.Timezones"
+            Items="@_timezones"
+            ElementSize="ElementSize.Regular"
+            HelperText="Select all applicable timezones"
+            StartIcon="lni lni-timer"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<string> _timezones =
+            [
+                "UTC-8 (PST)", "UTC-5 (EST)",
+                "UTC+0 (GMT)", "UTC+1 (CET)",
+                "UTC+9 (JST)"
+            ];
+        }
+        """;
+
+    private const string CHANGE_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.ColorThemes"
+            Items="@_colorThemes"
+            ElementSize="ElementSize.Regular"
+            OnSelectionChanged="HandleThemeChange"
+            StartIcon="lni lni-paint-bucket"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<string> _colorThemes =
+            [
+                "Light", "Dark", "Auto",
+                "High Contrast"
+            ];
+
+            private void HandleThemeChange(
+                ValueChangedCallbackParameters<List<string>> args)
+            {
+                // args.Value is the list of selected values.
+            }
+        }
+        """;
+
+    private const string NO_SELECT_ALL_CODE = """
+        <MaviMultiSelect TItem="string" TValue="string"
+            @bind-Value="_model.Skills"
+            Items="@_skillList"
+            ElementSize="ElementSize.Regular"
+            ShowSelectAllOption="false"
+            StartIcon="lni lni-cog"
+            Width="w-full"/>
+
+        @code {
+            private readonly List<string> _skillList =
+            [
+                "C#", "JavaScript", "TypeScript",
+                "Python", "Java", "Blazor", "React",
+                "Angular"
+            ];
+        }
+        """;
+
+    private static readonly Dictionary<string, string> MULTI_SELECT_DESCRIPTIONS = new()
+    {
+        ["@bind-Value"] = "The selected values. Picking or removing one changes this list itself, so `ValueChanged` and " +
+                            "`@bind-Value:after` don't run for it; Select All and Clear All replace the list. A `null` property " +
+                            "gets an empty list at the start, which a form validates as a change, so start with an empty list " +
+                            "when you use `[MinLength]`.",
+        ["Items"] = "The options, in order. When it isn't set and `TValue` is an enum or a nullable enum, the enum's " +
+                            "values are listed. That needs `InferFromModelAttributes` on, a model property as the binding, and " +
+                            "`TItem` the same type as `TValue`.",
+        ["ValueSelector"] = "Gets an item's value. Without it, the item is the value when `TItem` and `TValue` are the same type." +
+                            " Otherwise the item is converted with `Convert.ChangeType`, and the value is the default of `TValue`" +
+                            " when that fails, as from an enum to a nullable enum.",
+        ["TextSelector"] = "Gets an item's text. Without it, an item shows its `ToString()`; an enum shows its member name, not " +
+                            "its `[Display]` name.",
+        ["ShowSelectAllOption"] = "Shows Select All above a list that has items, with Clear All while something is selected, and lets " +
+                            "Ctrl+A or Cmd+A on the open list do the same.",
+        ["EmptyText"] = "The text the open list shows when there are no items. It can't be selected.",
+        ["DropdownIcon"] = "Icon font classes for the arrow. The built-in chevron is drawn when it's empty.",
+        ["MaxDropdownHeight"] = "A CSS class for the greatest height of the list, which scrolls beyond it. A Tailwind class must be " +
+                            "in your CSS build.",
+        ["MaxVisibleChips"] = SharedParameterDescriptions.NO_EFFECT,
+        ["OnSelectionChanged"] = "Runs after each change the user makes: an option, a chip's remove button, Select All or Clear All. " +
+                            "It gets the input's id and the list. It doesn't run when your code changes the list.",
+        ["ThemeColorScheme"] = "The color of the chips, of the field while it has focus or its list is open, and of the list's " +
+                            "border, highlighted option, check boxes and buttons.",
+        ["Title"] = "A tooltip on the label only, so it does nothing without a label.",
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Required"] = "Shows the required mark on a labelled field that is neither disabled nor read-only. It validates " +
+                            "nothing, and `[Required]` accepts an empty list; use `[MinLength(1)]` on the model.",
+        ["InferFromModelAttributes"] = "Takes the label and the required mark from the bound model property, and lists an enum's values when" +
+                            " `Items` isn't set.",
+        ["EndIcon"] = SharedParameterDescriptions.NO_EFFECT,
+        ["EndIconAlternative"] = SharedParameterDescriptions.NO_EFFECT,
+        ["EndIconDisabled"] = SharedParameterDescriptions.NO_EFFECT,
+        ["OnEndIconClick"] = SharedParameterDescriptions.NO_EFFECT,
+        ["ButtonLabel"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Immediate"] = SharedParameterDescriptions.NO_EFFECT
+    };
+
+    private static readonly IReadOnlyList<string>[] INPUT_METHODS = [SharedMethodRows.SET_ERROR, SharedMethodRows.CLEAR_ERROR];
 
     private readonly IEnumerable<SkillLevel> _skillLevels = Enum.GetValues<SkillLevel>();
     private readonly IEnumerable<Priority> _priorities = Enum.GetValues<Priority>();
@@ -767,4 +762,8 @@
         await Task.CompletedTask;
     }
 
+    // The counts under some demos belong to this page, which renders again only when it has a handler for the change.
+    private void RefreshSelection<TValue>(ValueChangedCallbackParameters<List<TValue>> args)
+    {
+    }
 }

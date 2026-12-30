@@ -1,318 +1,187 @@
 ﻿@page "/PageMaviTextArea"
 @inherits SamplePageBase
 
-<PageTitle>MaviTextArea</PageTitle>
+<SamplePage Title="MaviTextArea"
+            Intro="`MaviTextArea` is a field for text over several lines, such as notes, descriptions and reviews.">
+    <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
+        <DataAnnotationsValidator/>
 
-<div class="p-6 max-w-7xl mx-auto">
-<!-- Page Header -->
-<div class="mb-8">
-    <h1 class="@CssManager.Combine(Tailwind.Theme.Typography.DISPLAY_MEDIUM, "mb-2")">MaviTextArea Component</h1>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-gray-600")">
-        Multi-line text input following the Material outlined style. Showcases sizes, rows, states,
-        validation, character counting and programmatic access to the typed content.
-    </p>
-</div>
-
-<EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
-<DataAnnotationsValidator/>
-
-<!-- Section 1: Size Variants -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">1. Size Variants</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Three size options: Small, Regular (default), and Large
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Small -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Small</h3>
+        <SampleSection Title="Sizes" Columns="3"
+                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`.">
+            <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Summary"
                               Label="Summary"
                               ElementSize="ElementSize.Small"
                               Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviTextArea
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Small"
-                    Rows="3"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Regular -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Regular (Default)</h3>
+            <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Notes"
                               Label="Notes"
                               ElementSize="ElementSize.Regular"
                               Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviTextArea
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Regular"
-                    Rows="3"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Large -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Large</h3>
+            <SampleExample Title="Large" Code="@LARGE_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Biography"
                               Label="Biography"
                               ElementSize="ElementSize.Large"
                               Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviTextArea
-                    @@bind-Value="value"
-                    ElementSize="ElementSize.Large"
-                    Rows="3"
-                    Width="w-full" /&gt;
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 2: Rows (Initial Height) -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">2. Rows (Initial Height)</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        The <code>Rows</code> parameter sets how many lines are visible initially
-    </p>
+        <SampleSection Title="Colors" Columns="3"
+                       Description="`ThemeColorScheme` sets the color of the field while it has focus."
+                       Code="@COLOR_CODE">
+            <SampleExample Title="Primary">
+                <MaviTextArea @bind-Value="_formSampleModel.Notes"
+                              Label="Primary"
+                              ThemeColorScheme="ThemeColorScheme.Primary"
+                              Rows="3"
+                              Width="w-full"/>
+            </SampleExample>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- 2 Rows -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">2 Rows (Compact)</h3>
+            <SampleExample Title="Secondary">
                 <MaviTextArea @bind-Value="_formSampleModel.Summary"
-                              Label="Short note"
-                              Rows="2"
+                              Label="Secondary"
+                              ThemeColorScheme="ThemeColorScheme.Secondary"
+                              Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Rows="2"</code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- 5 Rows -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">5 Rows</h3>
+            <SampleExample Title="Success">
+                <MaviTextArea @bind-Value="_formSampleModel.Feedback"
+                              Label="Success"
+                              ThemeColorScheme="ThemeColorScheme.Success"
+                              Rows="3"
+                              Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Alert">
                 <MaviTextArea @bind-Value="_formSampleModel.Address"
-                              Label="Address"
-                              Rows="5"
+                              Label="Alert"
+                              ThemeColorScheme="ThemeColorScheme.Alert"
+                              Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Rows="5"</code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- 8 Rows -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">8 Rows (Tall)</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Review"
-                              Label="Product Review"
-                              Rows="8"
+            <SampleExample Title="Warning">
+                <MaviTextArea @bind-Value="_formSampleModel.Comments"
+                              Label="Warning"
+                              ThemeColorScheme="ThemeColorScheme.Warning"
+                              Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Rows="8"</code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
 
-<!-- Section 3: Input States -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">3. Input States</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Control interactivity with Disabled and Readonly states
-    </p>
+            <SampleExample Title="Info">
+                <MaviTextArea @bind-Value="_formSampleModel.Biography"
+                              Label="Info"
+                              ThemeColorScheme="ThemeColorScheme.Info"
+                              Rows="3"
+                              Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Disabled -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Disabled</h3>
+        <SampleSection Title="States" Columns="3"
+                       Description="`Disabled` and `Readonly` stop the user from changing the value.">
+            <SampleExample Title="Disabled" Description="The user can't use a disabled textarea." Code="@DISABLED_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.InternalNotes"
                               Label="Internal Notes"
                               Disabled="true"
                               Rows="3"
                               Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    User cannot interact with disabled textareas
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Disabled="true"</code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Readonly -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Readonly</h3>
+            <SampleExample Title="Read-only" Description="The value is visible but can't be edited." Code="@READONLY_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Comments"
                               Label="Comments"
                               Readonly="true"
                               Rows="3"
                               Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Value is visible but not editable
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Readonly="true"</code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Normal -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Normal (Enabled)</h3>
+            <SampleExample Title="Enabled" Description="A normal textarea, for comparison." Code="@ENABLED_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Feedback"
                               Label="Feedback"
                               Rows="3"
                               Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Fully interactive textarea
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">&lt;MaviTextArea ... /&gt;</code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 4: Features -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">4. Features</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Helper text, character counter, max length and resize control
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Helper Text -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Helper Text</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Feedback"
-                              Label="Feedback"
-                              HelperText="Let us know what you think"
-                              Rows="3"
+        <SampleSection Title="Rows" Columns="3"
+                       Description="`Rows` sets how many lines of text the field shows.">
+            <SampleExample Title="2 rows (compact)" Code="@TWO_ROWS_CODE">
+                <MaviTextArea @bind-Value="_formSampleModel.Summary"
+                              Label="Short note"
+                              Rows="2"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">HelperText="Let us know what you think"</code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Character Counter -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Character Counter</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Message"
-                              Label="Message"
-                              MaxLength="280"
-                              ShowCharacterCount="true"
-                              Rows="3"
+            <SampleExample Title="5 rows" Code="@FIVE_ROWS_CODE">
+                <MaviTextArea @bind-Value="_formSampleModel.Address"
+                              Label="Address"
+                              Rows="5"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    MaxLength="280"
-                    ShowCharacterCount="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Resizable (default) -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Resizable (Default)</h3>
+            <SampleExample Title="8 rows (tall)" Code="@EIGHT_ROWS_CODE">
+                <MaviTextArea @bind-Value="_formSampleModel.Review"
+                              Label="Product Review"
+                              Rows="8"
+                              Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
+
+        <SampleSection Title="Resizing" Columns="2"
+                       Description="The user can drag the field taller or shorter, unless `Resizable` is off or the field is disabled or read-only.">
+            <SampleExample Title="Resizable (default)" Code="@RESIZABLE_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Notes"
                               Label="Notes"
                               HelperText="Drag the bottom-right corner to resize"
                               Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Resizable="true"</code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Resize Locked -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Resize Locked</h3>
+            <SampleExample Title="Resize locked" Code="@LOCKED_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Summary"
                               Label="Summary"
                               HelperText="Fixed height - cannot be resized"
                               Resizable="false"
                               Rows="3"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">Resizable="false"</code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 5: Validation & Attribute Inference -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">5. Validation &amp; Attribute Inference</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Label, Required, MaxLength and helper text are inferred from model data annotations.
-        The field shows its own validation messages below itself, in place of its helper text;
-        set <code>ShowErrorText="false"</code> to render them yourself.
-    </p>
+        <SampleSection Title="Advanced features" Columns="2"
+                       Description="Helper text, a character counter, and settings taken from the model. The field shows its validation messages in place of the helper text; set `ShowErrorText` to `false` to show them yourself.">
+            <SampleExample Title="Helper text" Description="A hint below the field." Code="@HELPER_TEXT_CODE">
+                <MaviTextArea @bind-Value="_formSampleModel.Feedback"
+                              Label="Feedback"
+                              HelperText="Let us know what you think"
+                              Rows="3"
+                              Width="w-full"/>
+            </SampleExample>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Auto Inference -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Auto Attribute Inference</h3>
+            <SampleExample Title="Character counter" Description="Shows the length and the maximum, and follows the typing." Code="@COUNTER_CODE">
+                <MaviTextArea @bind-Value="_formSampleModel.Message"
+                              Label="Message"
+                              MaxLength="280"
+                              ShowCharacterCount="true"
+                              Rows="3"
+                              Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Attribute inference" Description="The label, the required mark and the maximum length of 500 come from the model. This is on by default." Code="@INFERENCE_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Description"
                               ShowCharacterCount="true"
                               Rows="4"
                               Width="w-full"/>
-                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-gray-500")">
-                    Label, Required (*), MaxLength and helper text auto-inferred from the model
-                </span>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    @@bind-Value="model.Description"
-                    ShowCharacterCount="true"
-                </code>
-            </div>
-        </div>
+            </SampleExample>
 
-        <!-- Manual Configuration -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Manual Configuration</h3>
+            <SampleExample Title="Manual configuration" Description="Everything is set on the component, with inference off." Code="@MANUAL_CODE">
                 <MaviTextArea @bind-Value="_formSampleModel.Review"
                               Label="Custom Review Label"
                               Required="true"
@@ -322,132 +191,13 @@
                               HelperText="All properties explicitly set"
                               Rows="4"
                               Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    Label="Custom Review Label"
-                    Required="true"
-                    MaxLength="2000"
-                    InferFromModelAttributes="false"
-                </code>
-            </div>
-        </div>
-    </div>
-</div>
+            </SampleExample>
+        </SampleSection>
 
-<!-- Section 6: Theme Color Schemes -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">6. Theme Color Schemes</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Apply different color themes to borders and labels
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Primary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Primary</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Notes"
-                              Label="Primary"
-                              ThemeColorScheme="ThemeColorScheme.Primary"
-                              Rows="3"
-                              Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">ThemeColorScheme="ThemeColorScheme.Primary"</code>
-            </div>
-        </div>
-
-        <!-- Secondary -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Secondary</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Summary"
-                              Label="Secondary"
-                              ThemeColorScheme="ThemeColorScheme.Secondary"
-                              Rows="3"
-                              Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">ThemeColorScheme="ThemeColorScheme.Secondary"</code>
-            </div>
-        </div>
-
-        <!-- Success -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Success</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Feedback"
-                              Label="Success"
-                              ThemeColorScheme="ThemeColorScheme.Success"
-                              Rows="3"
-                              Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">ThemeColorScheme="ThemeColorScheme.Success"</code>
-            </div>
-        </div>
-
-        <!-- Alert -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Alert</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Address"
-                              Label="Alert"
-                              ThemeColorScheme="ThemeColorScheme.Alert"
-                              Rows="3"
-                              Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">ThemeColorScheme="ThemeColorScheme.Alert"</code>
-            </div>
-        </div>
-
-        <!-- Warning -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Warning</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Comments"
-                              Label="Warning"
-                              ThemeColorScheme="ThemeColorScheme.Warning"
-                              Rows="3"
-                              Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">ThemeColorScheme="ThemeColorScheme.Warning"</code>
-            </div>
-        </div>
-
-        <!-- Info -->
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Info</h3>
-                <MaviTextArea @bind-Value="_formSampleModel.Biography"
-                              Label="Info"
-                              ThemeColorScheme="ThemeColorScheme.Info"
-                              Rows="3"
-                              Width="w-full"/>
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">ThemeColorScheme="ThemeColorScheme.Info"</code>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Section 7: Programmatic Access (GetCurrentText) -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">7. Programmatic Access</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Read the live content via the <code>GetCurrentText()</code> method using <code>@@ref</code>
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="space-y-3">
-            <div>
-                <h3 class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "mb-2")">Read Typed Content</h3>
-                <MaviTextArea @ref="_liveTextArea"
-                              @bind-Value="_formSampleModel.Comments"
+        <SampleSection Title="Read the text from code" Columns="2"
+                       Description="`GetCurrentText` returns the field's text to code that holds a reference to it.">
+            <SampleExample Title="Read typed content" Description="Type, then press the button." Code="@CAPTURE_CODE">
+                <MaviTextArea @ref="_liveTextArea" @bind-Value="_formSampleModel.Comments"
                               Label="Type something"
                               HelperText="Then press the button to capture the current text"
                               Rows="3"
@@ -465,181 +215,228 @@
                 </div>
                 @if (_capturedText is not null)
                 {
-                    <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "mt-3 bg-gray-50 p-3 rounded-md")">
+                    <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "mt-3 bg-(--theme-table-header) p-3 rounded-md")">
                         <span class="font-semibold">Captured (@_capturedText.Length chars):</span>
                         <p class="whitespace-pre-wrap break-words mt-1">@(_capturedText.Length == 0 ? "(empty)" : _capturedText)</p>
                     </div>
                 }
-            </div>
-            <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 p-3 rounded-md")">
-                <code class="text-xs">
-                    &lt;MaviTextArea @@ref="_area" ... /&gt;
-                    ...
-                    var text = _area.GetCurrentText();
-                </code>
-            </div>
+            </SampleExample>
+        </SampleSection>
+
+        <div class="mb-12">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Regular"
+                        Title="Submit Form"
+                        ButtonRole="ButtonRole.Submit"
+                        ElementVariant="ElementVariant.Outlined"
+                        TextTransform="TextTransform.Capitalize"
+                        StartIcon="lni lni-checkmark">
+            </MaviButton>
         </div>
-    </div>
-</div>
+    </EditForm>
 
-<!-- Section 8: Complete Parameter Reference -->
-<div class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-3")">8. Complete Parameter Reference</h2>
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-gray-600 mb-6")">
-        Key parameters for the MaviTextArea component
-    </p>
-
-    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
-        <table class="min-w-full">
-            <thead class="@CssManager.Combine(Tailwind.Theme.Colors.Background.THEME_LIGHT_FOUR_BG)">
-            <tr>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Parameter</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Type</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Default</th>
-                <th class="@CssManager.Combine(Tailwind.Theme.Typography.LABEL_LARGE, "px-6 py-3 text-left")">Description</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>@@bind-Value</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string?</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Two-way bound string value</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Rows</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">3</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Number of visible lines (initial height)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Resizable</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Allow manual vertical resize (locked when disabled/readonly)</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ShowCharacterCount</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Show a current/max character counter</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>MaxLength</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">int</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">524288</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Maximum character length (inferred from attributes)</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ElementSize</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ElementSize</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Regular</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Size variant: Small, Regular, Large</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ThemeColorScheme</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">ThemeColorScheme</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Primary</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Color scheme for borders and labels</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Label</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">""</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Floating label text (inferred if empty)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>HelperText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">string</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">null</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Helper text displayed below the field</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Required</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows required asterisk (*) (inferred)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Disabled</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Disables user interaction</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>Readonly</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">false</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Makes the field read-only</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>InferFromModelAttributes</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Auto-infer Label, Required, MaxLength, HelperText</td>
-            </tr>
-            <tr class="@Tailwind.Theme.Colors.Background.THEME_LIGHT_ONE_BG">
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>GetCurrentText()</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">method</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">—</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Returns the live typed content (via @@ref)</td>
-            </tr>
-            <tr>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">
-                    <code>ShowErrorText</code>
-                </td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">bool</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">true</td>
-                <td class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "px-6 py-4")">Shows the validation messages below the field, in place of the helper text</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Submit Button -->
-<div class="flex justify-start">
-    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                ElementSize="ElementSize.Regular"
-                Title="Submit Form"
-                ButtonRole="ButtonRole.Submit"
-                ElementVariant="ElementVariant.Outlined"
-                TextTransform="TextTransform.Capitalize"
-                StartIcon="lni lni-checkmark">
-    </MaviButton>
-</div>
-</EditForm>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviTextArea)" Title="Parameters" Descriptions="TEXT_AREA_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="TEXT_AREA_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string SMALL_CODE = """
+        <MaviTextArea @bind-Value="_model.Summary"
+            Label="Summary"
+            ElementSize="ElementSize.Small"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string REGULAR_CODE = """
+        <MaviTextArea @bind-Value="_model.Notes"
+            Label="Notes"
+            ElementSize="ElementSize.Regular"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string LARGE_CODE = """
+        <MaviTextArea @bind-Value="_model.Biography"
+            Label="Biography"
+            ElementSize="ElementSize.Large"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviTextArea @bind-Value="_model.Notes"
+            Label="Primary"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviTextArea @bind-Value="_model.InternalNotes"
+            Label="Internal Notes"
+            Disabled="true"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string READONLY_CODE = """
+        <MaviTextArea @bind-Value="_model.Comments"
+            Label="Comments"
+            Readonly="true"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string ENABLED_CODE = """
+        <MaviTextArea @bind-Value="_model.Feedback"
+            Label="Feedback"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string TWO_ROWS_CODE = """
+        <MaviTextArea @bind-Value="_model.Summary"
+            Label="Short note"
+            Rows="2"
+            Width="w-full"/>
+        """;
+
+    private const string FIVE_ROWS_CODE = """
+        <MaviTextArea @bind-Value="_model.Address"
+            Label="Address"
+            Rows="5"
+            Width="w-full"/>
+        """;
+
+    private const string EIGHT_ROWS_CODE = """
+        <MaviTextArea @bind-Value="_model.Review"
+            Label="Product Review"
+            Rows="8"
+            Width="w-full"/>
+        """;
+
+    private const string RESIZABLE_CODE = """
+        <MaviTextArea @bind-Value="_model.Notes"
+            Label="Notes"
+            HelperText="Drag the bottom-right corner to resize"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string LOCKED_CODE = """
+        <MaviTextArea @bind-Value="_model.Summary"
+            Label="Summary"
+            HelperText="Fixed height - cannot be resized"
+            Resizable="false"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string HELPER_TEXT_CODE = """
+        <MaviTextArea @bind-Value="_model.Feedback"
+            Label="Feedback"
+            HelperText="Let us know what you think"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string COUNTER_CODE = """
+        <MaviTextArea @bind-Value="_model.Message"
+            Label="Message"
+            MaxLength="280"
+            ShowCharacterCount="true"
+            Rows="3"
+            Width="w-full"/>
+        """;
+
+    private const string INFERENCE_CODE = """
+        <MaviTextArea @bind-Value="_model.Description"
+            ShowCharacterCount="true"
+            Rows="4"
+            Width="w-full"/>
+        """;
+
+    private const string MANUAL_CODE = """
+        <MaviTextArea @bind-Value="_model.Review"
+            Label="Custom Review Label"
+            Required="true"
+            MaxLength="2000"
+            ShowCharacterCount="true"
+            InferFromModelAttributes="false"
+            HelperText="All properties explicitly set"
+            Rows="4"
+            Width="w-full"/>
+        """;
+
+    private const string CAPTURE_CODE = """
+        <MaviTextArea @ref="_liveTextArea" @bind-Value="_model.Comments"
+            Label="Type something"
+            HelperText="Then press the button to capture the current text"
+            Rows="3"
+            Width="w-full"/>
+        <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Small"
+            Title="Capture Text"
+            ButtonRole="ButtonRole.Button"
+            ElementVariant="ElementVariant.Outlined"
+            TextTransform="TextTransform.Capitalize"
+            StartIcon="lni lni-download"
+            OnClick="CaptureText">
+        </MaviButton>
+        @if (_capturedText is not null)
+        {
+            <div>
+                <span>Captured (@_capturedText.Length chars):</span>
+                <p>@(_capturedText.Length == 0 ? "(empty)" : _capturedText)</p>
+            </div>
+        }
+
+        @code {
+            private MaviTextArea? _liveTextArea;
+            private string? _capturedText;
+
+            private void CaptureText()
+            {
+                _capturedText = _liveTextArea?.GetCurrentText() ?? string.Empty;
+            }
+        }
+        """;
+
+    private static readonly Dictionary<string, string> TEXT_AREA_DESCRIPTIONS = new()
+    {
+        ["@bind-Value"] = "The text, bound both ways. An emptied field binds an empty string.",
+        ["Rows"] = "The number of text lines the field shows, which sets its height until the user resizes it.",
+        ["MaxLength"] = "The most characters the user can type. While it keeps its default, a `[MaxLength]` or " +
+            "`[StringLength]` attribute on the model property sets it, unless `InferFromModelAttributes` is off. " +
+            "Text set in code isn't cut.",
+        ["Resizable"] = "Lets the user drag the field taller or shorter. A disabled or read-only field can't be resized.",
+        ["ShowCharacterCount"] = "Shows the length and the maximum below the field. The bound value then updates on each keystroke.",
+        ["InferFromModelAttributes"] = "Takes the label, the required mark and `MaxLength` from the bound model property, where you haven't " +
+            "set them.",
+        ["Immediate"] = "Updates the bound value on each keystroke instead of when the user leaves the field. Validation " +
+            "still waits for that. `ShowCharacterCount` also updates it on each keystroke.",
+        ["StartIcon"] = SharedParameterDescriptions.NO_EFFECT,
+        ["EndIcon"] = SharedParameterDescriptions.NO_EFFECT,
+        ["EndIconAlternative"] = SharedParameterDescriptions.NO_EFFECT,
+        ["OnEndIconClick"] = SharedParameterDescriptions.NO_EFFECT,
+        ["EndIconDisabled"] = SharedParameterDescriptions.NO_EFFECT,
+        ["ButtonLabel"] = SharedParameterDescriptions.NO_EFFECT
+    };
+
+    private static readonly IReadOnlyList<string>[] TEXT_AREA_METHODS =
+    [
+        [
+            "`string GetCurrentText()`",
+            "Returns the bound value, or an empty string when there is none. While the user types, it follows along only with " +
+            "`Immediate` or `ShowCharacterCount`; otherwise it has the text from when the user last left the field."
+        ],
+        SharedMethodRows.SET_ERROR,
+        SharedMethodRows.CLEAR_ERROR
+    ];
+
     private readonly SampleTextAreaModel _formSampleModel = new();
     private MaviTextArea? _liveTextArea;
     private string? _capturedText;
@@ -659,5 +456,4 @@
         _capturedText = _liveTextArea?.GetCurrentText() ?? string.Empty;
         Logger?.LogInformation("Captured textarea content ({Length} chars).", _capturedText.Length);
     }
-
 }
