@@ -154,7 +154,12 @@ app's `MaviToastr` shows its toasts inside it (see MaviToastr).
 - `Task Display(Func<DialogButtonClick, Task> onButtonClick)` — and overloads
   taking a title or parameters — register a per-open callback invoked with the
   clicked button (`Confirm`/`Cancel`/`Close`); latest `Display` wins.
-- `Task Hide()`
+- `Task Hide()` — closes the dialog and drops the callback.
+
+**Follow-up questions.** A `Display` from the callback or from
+`DialogButtonClick` keeps the dialog open after that button, whichever button it
+was, and a callback passed to it runs on the next click. `Hide` from either
+closes the dialog.
 - `Task SetBusy()` / `Task SetIdle()` — toggle the in-dialog busy spinner.
 
 ```razor

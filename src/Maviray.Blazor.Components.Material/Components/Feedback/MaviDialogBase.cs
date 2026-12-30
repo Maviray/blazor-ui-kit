@@ -16,6 +16,16 @@ public abstract class MaviDialogBase : MaviComponentBase
     /// </summary>
     private Func<DialogButtonClick, Task>? _onButtonClick;
 
+    // Counts the callbacks passed to Display, to tell one registered while a click is handled from the click's own, also
+    // when both are the same delegate.
+    private int _callbacksRegistered;
+
+    // The click being handled. Hide takes it away: the click then has nothing left to answer or to close.
+    private object? _handledClick;
+
+    // Display was called since that click, so the dialog has something new to show and stays open.
+    private bool _displayedDuringClick;
+
     protected bool Visible;
 
     protected bool Busy;
@@ -26,33 +36,48 @@ public abstract class MaviDialogBase : MaviComponentBase
     [Parameter]
     public EventCallback<DialogButtonClickEventArgs> DialogButtonClick { get; set; }
 
+    /// <summary>
+    ///     Runs <see cref="DialogButtonClick" /> and then the callback passed to <c>Display</c>, and closes the dialog, as
+    ///     <see cref="MaviDialogBaseParameters.CloseOnUserAction" /> says for Confirm and Cancel. The dialog stays open when
+    ///     either of them calls <c>Display</c>, or throws. <see cref="Hide" /> from either closes it and drops the callback.
+    /// </summary>
     protected async Task HandleButtonClick(MouseClickEventArgs mouseEventArgs, DialogButtonClick buttonClicked)
     {
+        var click = new object();
+
         try
         {
             Busy = true;
+            _handledClick = click;
+            _displayedDuringClick = false;
 
             if (EnableLifeCycleLogging)
             {
                 Logger?.LogDebugLifeCycle(GetType(), Id, $"DialogButtonClick: {buttonClicked}");
             }
 
+            // This click answers the callback registered before it. One registered from here on is for the next click.
+            var onButtonClick = _onButtonClick;
+            var callbacksRegistered = _callbacksRegistered;
+
             if (DialogButtonClick.HasDelegate)
             {
                 await DialogButtonClick.InvokeAsync(new(Id, buttonClicked, mouseEventArgs));
             }
 
-            // Capture and clear the callback before invoking so its lifetime ends with this user reaction.
-            // Clearing first lets the callback itself re-open the dialog with a fresh delegate without it being wiped.
-            var onButtonClick = _onButtonClick;
-            _onButtonClick = null;
-
-            if (onButtonClick is not null)
+            if (_handledClick == click && onButtonClick is not null)
             {
+                // Its lifetime ends with this user reaction. Clearing before invoking lets the callback register another.
+                if (callbacksRegistered == _callbacksRegistered)
+                {
+                    _onButtonClick = null;
+                }
+
                 await onButtonClick(buttonClicked);
             }
 
-            if (buttonClicked == Core.Enums.DialogButtonClick.Close || MaviDialogBaseParameters.CloseOnUserAction)
+            if (_handledClick == click && !_displayedDuringClick &&
+                (buttonClicked == Core.Enums.DialogButtonClick.Close || MaviDialogBaseParameters.CloseOnUserAction))
             {
                 Visible = false;
             }
@@ -63,6 +88,11 @@ public abstract class MaviDialogBase : MaviComponentBase
         }
         finally
         {
+            if (_handledClick == click)
+            {
+                _handledClick = null;
+            }
+
             Busy = false;
         }
     }
@@ -100,7 +130,7 @@ public abstract class MaviDialogBase : MaviComponentBase
     /// </summary>
     public async Task Display(MaviDialogBaseParameters parameters, Func<DialogButtonClick, Task> onButtonClick)
     {
-        _onButtonClick = onButtonClick;
+        Register(onButtonClick);
         MaviDialogBaseParameters.Update(parameters);
         await Display();
     }
@@ -111,7 +141,7 @@ public abstract class MaviDialogBase : MaviComponentBase
     /// </summary>
     public async Task Display(string title, Func<DialogButtonClick, Task> onButtonClick)
     {
-        _onButtonClick = onButtonClick;
+        Register(onButtonClick);
         MaviDialogBaseParameters.Title = title;
         await Display();
     }
@@ -122,12 +152,18 @@ public abstract class MaviDialogBase : MaviComponentBase
     /// </summary>
     public async Task Display(Func<DialogButtonClick, Task> onButtonClick)
     {
-        _onButtonClick = onButtonClick;
+        Register(onButtonClick);
         await Display();
     }
 
+    /// <summary>
+    ///     Displays the dialog; every <c>Display</c> overload ends here. Called while a button is handled, such as for a
+    ///     follow-up question, it keeps the dialog open after that button.
+    /// </summary>
     public Task Display()
     {
+        _displayedDuringClick = true;
+
         if (Visible)
         {
             return Task.CompletedTask;
@@ -154,6 +190,7 @@ public abstract class MaviDialogBase : MaviComponentBase
 
         // The dialog is closing without a button reaction; end the pending callback's lifetime.
         _onButtonClick = null;
+        _handledClick = null;
 
         Visible = false;
 
@@ -165,6 +202,12 @@ public abstract class MaviDialogBase : MaviComponentBase
         }
 
         return Task.CompletedTask;
+    }
+
+    private void Register(Func<DialogButtonClick, Task> onButtonClick)
+    {
+        _onButtonClick = onButtonClick;
+        _callbacksRegistered++;
     }
 
     public async Task SetBusy()

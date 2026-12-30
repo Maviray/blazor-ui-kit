@@ -332,7 +332,8 @@
         ["CloseOnBackdropClick"] = "A click outside the box closes the dialog as the close button does, except while it is " +
                                    "busy. The press and the release must both be outside the box.",
         ["CloseOnUserAction"] = "Closes the dialog after Confirm or Cancel. With `false`, call `Hide` yourself. The close " +
-                                "button and Escape still close it.",
+                                "button and Escape still close it. A `Display` while a button is handled keeps the dialog " +
+                                "open after that button.",
         ["DisplayConfirmButton"] = "Shows the Confirm button.",
         ["DisplayCancelButton"] = "Shows the Cancel button.",
         ["DisplayCloseButton"] = "Shows the close button at the top. Escape closes the dialog without it too.",
@@ -357,7 +358,8 @@
         [
             "`Task Display(Func<DialogButtonClick, Task> onButtonClick)`",
             "Opens the dialog and runs `onButtonClick` once, on the user's next button, after `DialogButtonClick`. A later " +
-            "`Display` with a callback replaces it, and `Hide` drops it."
+            "`Display` with a callback replaces it, and `Hide` drops it. Call `Display` from the callback to ask a " +
+            "follow-up question: the dialog stays open."
         ],
         [
             "`Task Display(string title, Func<DialogButtonClick, Task> onButtonClick)`",
