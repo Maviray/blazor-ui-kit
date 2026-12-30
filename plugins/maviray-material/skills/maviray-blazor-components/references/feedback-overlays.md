@@ -64,6 +64,7 @@ the item from its list**. Toasts are described by the immutable record
 | `NewestOnTop` | `bool` | `true` | Ordering. |
 | `MaxVisible` | `int` | 5 | Max shown at once (0 = unlimited). |
 | `OnClose` | `EventCallback<string>` | — | Fires with the toast `Id` on close/timeout — parent must remove it. |
+| `AriaLabel` | `string` | `"Notifications"` | Accessible name of the region that holds the toasts; set it to translate it. |
 
 `MaviToastNotification` (record):
 `Id, Title, Message, ThemeColorScheme = Default, ElementVariant = Filled,

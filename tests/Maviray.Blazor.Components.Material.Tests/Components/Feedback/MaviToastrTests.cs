@@ -245,6 +245,16 @@ public class MaviToastrTests : ComponentTestBase
     }
 
     [Fact]
+    public void Region_IsNamed_SoItIsALandmark()
+    {
+        var cut = RenderToastr(Toast("t1"));
+        cut.Find("[role=region]").GetAttribute("aria-label").Should().Be("Notifications");
+
+        var translated = Render<Toastr>(p => p.Add(x => x.Notifications, []).Add(x => x.AriaLabel, "Meldungen"));
+        translated.Find("[role=region]").GetAttribute("aria-label").Should().Be("Meldungen");
+    }
+
+    [Fact]
     public void CloseButton_UsesXMarkIcon()
     {
         var cut = RenderToastr(Toast("t1"));
