@@ -305,7 +305,7 @@ Loading placeholder (Material-style shimmer). Standalone (no base component).
 | `MinWidth` / `MinHeight` / `MaxWidth` / `MaxHeight` | `string?` | — | Constraints. |
 | `Lines` | `int` | 1 | For `Text`: number of shimmer lines. |
 | `LineHeight` / `LineGap` | `string` | `"0.9rem"` / `"0.5rem"` | Multiline metrics. |
-| `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`. |
+| `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`, with or without `FullWidth`; `"100%"` makes it as wide as the others. |
 | `BorderRadius` | `string?` | — | Override default per variant. |
 | `FullWidth` | `bool` | `false` | Quick `100%` width. |
 | `Class` / `Style` | `string?` | — | |

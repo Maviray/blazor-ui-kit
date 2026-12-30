@@ -135,7 +135,7 @@
 
     private string BuildLineStyle(string width) =>
         string.Join("; ",
-            $"width:{(FullWidth ? "100%" : width)}",
+            $"width:{width}",
             $"height:{LineHeight}",
             $"border-radius:{BorderRadius ?? "0.375rem"}"
         );

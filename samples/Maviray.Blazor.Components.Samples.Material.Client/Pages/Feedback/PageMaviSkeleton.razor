@@ -388,11 +388,11 @@
         ["Lines"] = "The number of lines of the `Text` variant. The other variants ignore it.",
         ["LineHeight"] = "CSS height of each line of the `Text` variant. A single line uses `Height` instead when it's set.",
         ["LineGap"] = "CSS space between the lines, when `Text` has more than one.",
-        ["LastLineWidth"] = "CSS width of the last line, when `Text` has more than one. It has no effect with `FullWidth`.",
+        ["LastLineWidth"] = "CSS width of the last line, when `Text` has more than one. `100%` makes it as wide as the others.",
         ["BorderRadius"] = "CSS corner radius. Without it: 0.5rem for `Text` and `Rectangular`, 0.75rem for `Rounded`, a full " +
                            "circle for `Circular`, and 0.375rem for each of several lines.",
         ["FullWidth"] = "Makes the skeleton 100% wide when `Width` isn't set; a circle ignores it. With several lines of " +
-                        "text, it makes every line full width, the last one too.",
+                        "text, the lines are full width without it, and the last one follows `LastLineWidth`.",
         ["Class"] = "Extra CSS classes for the skeleton.",
         ["Style"] = "Inline CSS for the skeleton, added after its own, so it can override it."
     };
