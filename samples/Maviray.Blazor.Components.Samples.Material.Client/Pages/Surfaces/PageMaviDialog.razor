@@ -11,7 +11,8 @@
                     <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">This is sample dialog content.</p>
                     <p class="@Tailwind.Theme.Typography.BODY_SMALL text-(--theme-default-text)">You can configure various parameters using the form below.</p>
                     <p class="@Tailwind.Theme.Typography.BODY_SMALL text-(--theme-default-text)">
-                        While the dialog is busy it shows a spinner, disables its buttons and ignores Escape. The page
+                        While the dialog is busy it shows a spinner, disables its buttons, ignores Escape and its
+                        content can't be used. The page
                         behind the dialog can't be used while it is open, so the busy state is tried from here.
                     </p>
                     <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
@@ -306,6 +307,8 @@
         "Escape acts like the close button, also when that button is hidden, and is ignored while the dialog is busy.",
         "While the dialog is busy its Confirm, Cancel and close buttons are disabled. Focus goes back to the pressed " +
         "one when the dialog stays open.",
+        "While the dialog is busy its content can't be used either. A field or button there that had focus gets it back " +
+        "afterwards, unless the user has focused something else meanwhile.",
         "When the dialog closes, focus returns to the control that opened it.",
         "`MaviDialogBaseParameters.Title` names the dialog for screen readers, so set it."
     ];

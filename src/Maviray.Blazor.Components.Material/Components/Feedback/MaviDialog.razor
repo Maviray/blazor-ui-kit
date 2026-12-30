@@ -19,6 +19,7 @@
     write @oncancel:preventDefault: its compiler offers oncancel's stopPropagation in its place and emits the directive
     as a plain attribute. Only a modal dialog gets a cancel event from Escape, and only the script makes it modal.
     Before Escape's cancel event, the script also commits a field bound on change, so the handler sees what was typed.
+    While the dialog is busy its content is inert; the script keeps the focus on the dialog meanwhile and gives it back.
 *@
 <dialog @ref="_dialogRef"
         id="@Id"
@@ -57,7 +58,11 @@
                                   Visible="Busy">
                         <MaviProgressCircular ThemeColorScheme="MaviDialogBaseParameters.ThemeColorScheme" ElementSize="MaviDialogBaseParameters.ProgressSize" />
                     </MaviBackdrop>
-                    @ChildContent
+                    @* Inert while busy, so the keyboard can't use what the spinner covers. The element is always there,
+                       so the content isn't built again when the state changes, and adds no box of its own. *@
+                    <div class="contents" inert="@Busy" data-mavi-content="@(Visible ? "open" : "closed")">
+                        @ChildContent
+                    </div>
                 </div>
                 @if (MaviDialogBaseParameters.DisplayConfirmButton || MaviDialogBaseParameters.DisplayCancelButton)
                 {

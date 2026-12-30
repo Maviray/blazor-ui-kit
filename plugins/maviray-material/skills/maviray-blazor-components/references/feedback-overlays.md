@@ -177,7 +177,10 @@ either closes the dialog.
 **Busy.** The dialog is busy while `DialogButtonClick` and the callback run, until
 one of them calls `Display`, and between `SetBusy` and `SetIdle`. It then shows
 the spinner, disables Confirm, Cancel and ×, and ignores Escape and backdrop
-clicks.
+clicks. `ChildContent` is `inert` meanwhile (keyboard, mouse and screen readers
+can't use it), and the element that had focus there gets it back afterwards unless
+the user focused something else. `ChildContent` sits in a `display: contents`
+element, so it lays out as before but CSS `>` selectors see that element.
 
 ```razor
 <MaviDialog @ref="_dialog" ChildContent="@_body" DialogButtonClick="OnDialogButton" />
@@ -224,7 +227,7 @@ width up to `Width`, so it fills a narrow screen; it has a 1px
 | `CloseOnBackdropClick` | `bool` | `false` | A click beside the panel asks to close. The press and the release must both land there. |
 | `ZIndex` | `ZIndex` | `Forty` | Stacking, only when the script can't load. |
 | `CloseButtonTitle` | `string` | `"Close"` | The ×'s title and accessible name. |
-| `Busy` | `bool` | `false` | Shows a spinner over the body, and ignores close requests. |
+| `Busy` | `bool` | `false` | Shows a spinner over the body, makes the body `inert` (as in a busy `MaviDialog`; the header and footer stay usable) and ignores close requests. |
 | `CanClose` | `Func<Task<bool>>?` | — | Answers a close request; `false` keeps the drawer open. Without it, every request closes. |
 | `OnClosed` | `EventCallback` | — | Raised once each time the drawer closes. |
 | `ChildContent` | `RenderFragment?` | — | The body. |

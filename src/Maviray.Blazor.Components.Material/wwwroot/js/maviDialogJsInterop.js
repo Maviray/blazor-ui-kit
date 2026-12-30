@@ -8,6 +8,7 @@ export function showModal(dialog) {
     commitFieldOnEscape(dialog);
     closeOnBackdropClick(dialog);
     restoreFocusToButton(dialog);
+    keepFocusWhileBusy(dialog);
     dialog.showModal();
 }
 
@@ -79,6 +80,58 @@ function restoreFocusToButton(dialog) {
         }
     }).observe(dialog, { attributes: true, attributeFilter: ['disabled'], subtree: true });
     dialog._maviRestoresFocus = true;
+}
+
+// The content, marked data-mavi-content, is inert while the dialog is busy, and the browser takes the focus from an
+// inert element. The dialog holds it meanwhile, and the element gets it back when the busy state ends, unless the user
+// has focused something else or the dialog is closing. It watches the attribute, not a call from .NET: in Blazor Server
+// the render arrives first. Only this dialog's own content: a dialog shown inside it has its own listeners.
+function keepFocusWhileBusy(dialog) {
+    if (dialog._maviKeepsFocusWhileBusy) return;
+
+    let held = null;
+
+    // Focus in a dialog shown inside this one's content doesn't count: closing that dialog brings the focus back here.
+    dialog.addEventListener('focusin', (event) => {
+        if (event.target !== dialog && event.target.closest('dialog') === dialog) held = null;
+    });
+    dialog.addEventListener('close', () => held = null);
+
+    const giveBack = (content) => {
+        const active = document.activeElement;
+        const nowhere = !active || active === document.body || active === dialog;
+
+        if (nowhere && held?.isConnected && content.dataset.maviContent === 'open') {
+            held.focus({ preventScroll: true });
+        }
+        held = null;
+    };
+
+    new MutationObserver((records) => {
+        for (const { target: content } of records) {
+            if (!content.hasAttribute('data-mavi-content') || content.closest('dialog') !== dialog) continue;
+
+            const active = document.activeElement;
+
+            if (content.inert) {
+                // Still the active element here: the browser moves the focus away only later. A field of a dialog
+                // shown inside the content stays usable, and keeps the focus.
+                if (content.contains(active) && active.closest('dialog') === dialog) {
+                    held = active;
+                    dialog.focus({ preventScroll: true });
+                }
+            } else if (held) {
+                // A dialog shown inside the content may still be open, about to close: the focus comes back after it.
+                const above = active?.closest('dialog');
+                if (above && above !== dialog && dialog.contains(above)) {
+                    above.addEventListener('close', () => giveBack(content), { once: true });
+                } else {
+                    giveBack(content);
+                }
+            }
+        }
+    }).observe(dialog, { attributes: true, attributeFilter: ['inert'], subtree: true });
+    dialog._maviKeepsFocusWhileBusy = true;
 }
 
 // A click on the backdrop sends the dialog the cancel event that Escape sends, so .NET closes it the same way (and
