@@ -70,6 +70,10 @@
     [Parameter]
     public bool ShowClearButton { get; set; } = true;
 
+    // Immediate: the value bound before the current edit, restored when the typed text can't be bound.
+    private bool _isTyping;
+    private TValue? _valueBeforeTyping;
+
     private string FieldName => string.IsNullOrEmpty(EffectiveLabel) ? "date" : EffectiveLabel;
 
     // A field that accepts typed text and has no helper text of its own says how to write the date.
@@ -108,6 +112,7 @@
 
             var hadRejection = ClearRejection();
             _rawInputValue = null;
+            _isTyping = false;
             CurrentValue = FromDate(value);
             RememberValue();
 
@@ -140,6 +145,7 @@
         {
             // Set from outside (code, a reset, another field): show it, and drop what the user had typed.
             _rawInputValue = null;
+            _isTyping = false;
             DiscardRejectedInput();
         }
         else if (Disabled || Readonly)
@@ -167,32 +173,48 @@
             return true;
         }
 
-        var text = value.Trim();
+        if (!TryReadDate(value.Trim(), out var date))
+        {
+            result = default!;
+            validationErrorMessage = $"The {FieldName} field must be a valid date.";
+            return false;
+        }
 
+        // Compared by day, as the calendar does.
+        if (Min is { } min && date.Date < min.Date)
+        {
+            result = default!;
+            validationErrorMessage = $"The {FieldName} field must be on or after {min.ToString(LimitFormat, TextFormat)}.";
+            return false;
+        }
+
+        if (Max is { } max && date.Date > max.Date)
+        {
+            result = default!;
+            validationErrorMessage = $"The {FieldName} field must be on or before {max.ToString(LimitFormat, TextFormat)}.";
+            return false;
+        }
+
+        result = FromDate(date)!;
+        return true;
+    }
+
+    // Min and Max are days, so their messages show a date alone, in the app's format when the field shows one.
+    private string LimitFormat =>
+        EffectiveDateInputType == DateInputType.Date && !string.IsNullOrEmpty(DisplayFormat) ? DisplayFormat : "d";
+
+    private bool TryReadDate(string text, out DateTime date)
+    {
         foreach (var format in GetParseFormats())
         {
-            if (DateTime.TryParseExact(text, format, TextFormat, DateTimeStyles.None, out var parsed))
+            if (DateTime.TryParseExact(text, format, TextFormat, DateTimeStyles.None, out date))
             {
-                result = FromDate(parsed)!;
                 return true;
             }
         }
 
-        if (EffectiveDateInputType == DateInputType.Week && IsoWeekFormat.TryParse(text, out var monday))
-        {
-            result = FromDate(monday)!;
-            return true;
-        }
-
-        if (DateTime.TryParse(text, TextFormat, DateTimeStyles.None, out var fallback))
-        {
-            result = FromDate(fallback)!;
-            return true;
-        }
-
-        result = default!;
-        validationErrorMessage = $"The {FieldName} field must be a valid date.";
-        return false;
+        return (EffectiveDateInputType == DateInputType.Week && IsoWeekFormat.TryParse(text, out date))
+               || DateTime.TryParse(text, TextFormat, DateTimeStyles.None, out date);
     }
 
     protected override Task HandleInput(ChangeEventArgs e)
@@ -210,12 +232,16 @@
 
         _rawInputValue = e.Value?.ToString();
 
-        // Follow the typing without validating; text that can't be bound leaves the value as it was.
-        if (TryParseValueFromString(_rawInputValue, out var parsedValue, out _))
+        if (!_isTyping)
         {
-            SetValueWhileTyping(parsedValue);
-            RememberValue();
+            _isTyping = true;
+            _valueBeforeTyping = Value;
         }
+
+        // Follow the typing without validating; validation waits for the commit. Text that can't be bound
+        // (unreadable or out of range) puts back the value from before the edit, never a partial one.
+        SetValueWhileTyping(TryParseValueFromString(_rawInputValue, out var parsedValue, out _) ? parsedValue : _valueBeforeTyping);
+        RememberValue();
 
         return Task.CompletedTask;
     }
@@ -250,9 +276,16 @@
         {
             // The text stays on screen with its error; the bound value keeps its last valid date.
             _rawInputValue = inputValue;
+
+            if (_isTyping)
+            {
+                SetValueWhileTyping(_valueBeforeTyping);
+            }
+
             RejectInput(message);
         }
 
+        _isTyping = false;
         RememberValue();
 
         return Task.CompletedTask;
@@ -267,6 +300,7 @@
 
         var hadRejection = ClearRejection();
         _rawInputValue = null;
+        _isTyping = false;
         CurrentValue = default;
         RememberValue();
         EditContext?.NotifyFieldChanged(FieldIdentifier);
@@ -290,6 +324,8 @@
         {
             _rawInputValue = null;
         }
+
+        _isTyping = false;
 
         base.OnBlur();
     }

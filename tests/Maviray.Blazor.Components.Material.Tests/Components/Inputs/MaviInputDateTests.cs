@@ -275,6 +275,72 @@ public class MaviInputDateTests : ComponentTestBase
         cut.Find("input").GetAttribute("value").Should().Be("1/20/2026");
     }
 
+    [Theory]
+    [InlineData("09/03/2026", "must be on or after 10/03/2026")]
+    [InlineData("21/03/2026", "must be on or before 20/03/2026")]
+    public void TypedDate_OutsideMinAndMax_IsRejectedAndKeepsTheValue(string text, string message)
+    {
+        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15));
+
+        cut.Find("input").Change(text);
+        cut.Find("input").Blur();
+
+        value().Should().Be(new DateTime(2026, 3, 15));
+        cut.Find("input").GetAttribute("value").Should().Be(text);
+        editContext.GetValidationMessages().Should().ContainSingle().Which.Should().Contain(message);
+    }
+
+    // Min and Max are days, as in the calendar: a time of day doesn't push a date out of the range.
+    [Theory]
+    [InlineData("10/03/2026 00:00", 10, 0)]
+    [InlineData("20/03/2026 18:45", 20, 18)]
+    public void TypedDateTime_OnTheMinOrMaxDay_IsAccepted(string text, int day, int hour)
+    {
+        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15), DateInputType.DateTime);
+
+        cut.Find("input").Change(text);
+
+        value().Should().Be(new DateTime(2026, 3, day, hour, hour == 0 ? 0 : 45, 0));
+        editContext.GetValidationMessages().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ImmediateTyping_OfARejectedDate_KeepsTheValueFromBeforeTheEdit()
+    {
+        var (value, _, cut) = RenderBounded(new DateTime(2026, 3, 15), immediate: true);
+
+        cut.Find("input").Focus();
+        cut.Find("input").Input("12/03/2026");
+        value().Should().Be(new DateTime(2026, 3, 12), "Immediate binds each date in the range");
+
+        cut.Find("input").Input("12/04/2026");
+        value().Should().Be(new DateTime(2026, 3, 15), "no part of a rejected date stays bound");
+
+        cut.Find("input").Change("12/04/2026");
+
+        value().Should().Be(new DateTime(2026, 3, 15));
+    }
+
+    // A field limited to 10 to 20 March 2026.
+    private (Func<DateTime> Value, EditContext EditContext, IRenderedComponent<MaviInputDate<DateTime>> Cut) RenderBounded(
+        DateTime start, DateInputType type = DateInputType.Date, bool immediate = false)
+    {
+        var model = new DateModel { Start = start };
+        var editContext = new EditContext(model);
+        var cut = Render<MaviInputDate<DateTime>>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.Value, model.Start)
+            .Add(x => x.ValueChanged, EventCallback.Factory.Create<DateTime>(this, v => model.Start = v))
+            .Add(x => x.ValueExpression, () => model.Start)
+            .Add(x => x.Min, new DateTime(2026, 3, 10, 12, 0, 0))
+            .Add(x => x.Max, new DateTime(2026, 3, 20))
+            .Add(x => x.DateInputType, type)
+            .Add(x => x.Immediate, immediate)
+            .Add(x => x.FormatCulture, BritishEnglish));
+
+        return (() => model.Start, editContext, cut);
+    }
+
     private sealed class DateModel
     {
         public DateTime Start { get; set; }

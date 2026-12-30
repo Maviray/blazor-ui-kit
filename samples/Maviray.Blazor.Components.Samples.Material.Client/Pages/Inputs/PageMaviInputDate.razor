@@ -128,8 +128,8 @@
         </SampleSection>
 
         <SampleSection Title="Date range" Columns="2"
-                       Description="`Min` and `Max` limit the days that can be picked in the calendar. A typed date isn't checked against them. A `[Range]` attribute on the model property can check it: inside an `EditForm` with a `DataAnnotationsValidator`, a date outside the range is still bound, and the field is marked invalid.">
-            <SampleExample Title="Future dates only" Description="The calendar offers today to a year ahead. A typed date outside that is accepted." Code="@FUTURE_CODE">
+                       Description="`Min` and `Max` limit the days that can be picked in the calendar, and a typed date outside them is rejected: the value stays as it was and the field shows an error. A `[Range]` attribute on the model property can also check the value: inside an `EditForm` with a `DataAnnotationsValidator`, a date outside the range is still bound, and the field is marked invalid.">
+            <SampleExample Title="Future dates only" Description="The calendar offers today to a year ahead, and a typed date outside that is rejected." Code="@FUTURE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateTwelve"
                                Min="@DateTime.Today"
                                Max="@DateTime.Today.AddYears(1)"
@@ -138,7 +138,7 @@
                                Width="w-full"/>
             </SampleExample>
 
-            <SampleExample Title="Birth date (past only)" Description="The calendar offers ages 18 to 100, and a validation attribute on the model checks the same limits." Code="@BIRTH_CODE">
+            <SampleExample Title="Birth date (past only)" Description="Ages 18 to 100: a typed date outside that is rejected. A validation attribute on the model checks the same limits." Code="@BIRTH_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateThirteen"
                                Min="@DateTime.Today.AddYears(-100)"
                                Max="@DateTime.Today.AddYears(-18)"
@@ -458,8 +458,10 @@
         ["DateInputType"] = "`Date`, `DateTime`, `Time`, `Month` or `Week`: how the value shows and which text is read. While " +
             "it's `Date`, a `[DataType]` attribute on the model property sets `DateTime` or `Time`, unless " +
             "`InferFromModelAttributes` is off.",
-        ["Min"] = "The first day that can be picked in the calendar. A typed date isn't checked against it.",
-        ["Max"] = "The last day that can be picked in the calendar. A typed date isn't checked against it.",
+        ["Min"] = "The first day allowed. The calendar offers no earlier one, and an earlier typed date is rejected with an " +
+            "error.",
+        ["Max"] = "The last day allowed. The calendar offers no later one, and a later typed date is rejected with an " +
+            "error.",
         ["DisplayFormat"] = "A .NET date format that shows the value in place of the culture's pattern, and is tried first when " +
             "typed text is read.",
         ["FormatCulture"] = "The culture that formats and reads the date and names the calendar's days and months, the current " +

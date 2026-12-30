@@ -169,13 +169,15 @@ public abstract class MaviInputDateBase<TValue,
     public DateInputType DateInputType { get; set; } = DateInputType.Date;
 
     /// <summary>
-    ///     Minimum allowed date value.
+    ///     The first day allowed: the calendar offers no earlier one, and an earlier typed date is rejected with an
+    ///     error. Compared by day, so the time of day is ignored.
     /// </summary>
     [Parameter]
     public DateTime? Min { get; set; }
 
     /// <summary>
-    ///     Maximum allowed date value.
+    ///     The last day allowed: the calendar offers no later one, and a later typed date is rejected with an
+    ///     error. Compared by day, so the time of day is ignored.
     /// </summary>
     [Parameter]
     public DateTime? Max { get; set; }
