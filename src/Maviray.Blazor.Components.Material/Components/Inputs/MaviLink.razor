@@ -3,6 +3,7 @@
 @using Microsoft.Extensions.Logging
 @inherits NavLink
 
+@* A middle click raises auxclick, not click. Blazor has no @onauxclick, so its preventDefault is written by name. *@
 <a @attributes="AdditionalAttributes"
    id="@Id"
    href="@Href"
@@ -14,7 +15,8 @@
    aria-disabled="@(Disabled ? "true" : null)"
    tabindex="@(Disabled ? -1 : 0)"
    @onclick="HandleClick"
-   @onclick:preventDefault="Disabled">
+   @onclick:preventDefault="Disabled"
+   __internal_preventDefault_onauxclick="@Disabled">
     @if (LeftIcon != null)
     {
         <span class="@Tailwind.Theme.NavLink.ICON_CONTAINER">
@@ -155,14 +157,14 @@
     {
         var set = ThemeRoleClasses.For(ThemeColorScheme);
 
-        return $"{set.Text} {set.TonalHover} {GetSurroundSizeClass()} {Tailwind.Theme.NavLink.SURROUND}";
+        return $"{set.Text} {Hover(set.TonalHover)} {GetSurroundSizeClass()} {Tailwind.Theme.NavLink.SURROUND}";
     }
 
     private string GetOutlinedCssClass()
     {
         var set = ThemeRoleClasses.For(ThemeColorScheme);
 
-        return $"{set.Text} {GetSurroundSizeClass()} {Tailwind.Theme.NavLink.LINK_UNDERLINE} {Tailwind.Theme.NavLink.SURROUND}";
+        return $"{set.Text} {GetSurroundSizeClass()} {Hover(Tailwind.Theme.NavLink.LINK_UNDERLINE)} {Tailwind.Theme.NavLink.SURROUND}";
     }
 
     private string GetTextCssClass()
@@ -176,8 +178,11 @@
             _ => Tailwind.Theme.Typography.LABEL_MEDIUM
         };
 
-        return $"{set.Text} {size} {Tailwind.Theme.NavLink.LINK_TEXT}";
+        return $"{set.Text} {size} {Hover(Tailwind.Theme.NavLink.LINK_TEXT)}";
     }
+
+    // A disabled link still takes the pointer, for its tooltip and cursor, but doesn't answer to it.
+    private string Hover(string classes) => Disabled ? string.Empty : classes;
 
     private string GetSurroundSizeClass()
     {

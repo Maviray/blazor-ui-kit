@@ -30,6 +30,15 @@ public class MaviButtonIconTests : ComponentTestBase
         cut.Find("button > i").GetAttribute("aria-hidden").Should().Be("true");
     }
 
+    // Without pointer events a control shows neither its tooltip nor its not-allowed cursor.
+    [Fact]
+    public void DisabledButton_StillTakesThePointer()
+    {
+        var classes = Render<MaviButtonIcon>(parameters => parameters.Add(p => p.Disabled, true)).Find("button").ClassList;
+
+        classes.Should().Contain("cursor-not-allowed").And.NotContain("pointer-events-none");
+    }
+
     [Theory]
     [InlineData(ButtonRole.Button, "button")]
     [InlineData(ButtonRole.Submit, "submit")]

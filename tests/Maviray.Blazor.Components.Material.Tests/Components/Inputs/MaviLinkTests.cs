@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using Maviray.Blazor.Components.Core.Enums;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -99,6 +100,36 @@ public class MaviLinkTests : ComponentTestBase
         cut.Find("a").Click();
 
         clicks.Should().Be(expected);
+    }
+
+    // Without pointer events a control shows neither its tooltip nor its not-allowed cursor.
+    [Theory]
+    [InlineData(ElementVariant.Filled)]
+    [InlineData(ElementVariant.Outlined)]
+    [InlineData(ElementVariant.Text)]
+    public void DisabledLink_TakesThePointer_WithoutReactingToIt(ElementVariant variant)
+    {
+        var classes = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "reports")
+            .Add(p => p.ElementVariant, variant)
+            .Add(p => p.Disabled, true)).Find("a").ClassList;
+
+        classes.Should().Contain("cursor-not-allowed").And.NotContain("pointer-events-none");
+        classes.Should().NotContain(name => name.StartsWith("hover:", StringComparison.Ordinal));
+    }
+
+    // A middle click opens a new tab without raising click.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DisabledLink_PreventsEveryKindOfClick(bool disabled)
+    {
+        var link = Render<MaviLink>(parameters => parameters
+            .Add(p => p.Href, "reports")
+            .Add(p => p.Disabled, disabled)).Find("a");
+
+        link.HasAttribute("blazor:onclick:preventdefault").Should().Be(disabled);
+        link.HasAttribute("blazor:onauxclick:preventdefault").Should().Be(disabled);
     }
 
     [Fact]

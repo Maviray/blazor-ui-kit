@@ -3866,7 +3866,7 @@ public static class Tailwind
 
             public const string SURROUND = "overflow-hidden";
 
-            public const string DISABLED = "opacity-38 cursor-not-allowed pointer-events-none";
+            public const string DISABLED = "opacity-38 cursor-not-allowed";
 
             public const string LINK_UNDERLINE = "hover:border-b";
             public const string LINK_TEXT = "hover:underline";
