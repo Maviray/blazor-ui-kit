@@ -184,8 +184,9 @@ public abstract class MaviInputDateBase<TValue,
 
     /// <summary>
     ///     The first day allowed: the calendar offers no earlier one, and an earlier typed date is rejected with an
-    ///     error. Compared by day, so the time of day is ignored. When unset, the calendar takes the minimum of a
-    ///     <see cref="RangeAttribute" /> on the model property, which then checks typed dates itself.
+    ///     error. Compared by day, so the time of day is ignored; a typed month or week is accepted when any of its days
+    ///     is allowed. When unset, the calendar takes the minimum of a <see cref="RangeAttribute" /> on the model
+    ///     property, which then checks typed dates itself.
     /// </summary>
     [Parameter]
     public DateTime? Min { get; set; }

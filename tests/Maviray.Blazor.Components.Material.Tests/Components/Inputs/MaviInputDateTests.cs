@@ -304,6 +304,49 @@ public class MaviInputDateTests : ComponentTestBase
         editContext.GetValidationMessages().Should().BeEmpty();
     }
 
+    // The range is 10 to 20 March 2026, a Tuesday and a Friday. A month or week counts when part of it is in the range,
+    // as "this month" does for a field whose Min is today.
+    [Theory]
+    [InlineData(DateInputType.Month, "2026-03", 1)]
+    [InlineData(DateInputType.Week, "2026-W11", 9)]
+    [InlineData(DateInputType.Week, "2026-W12", 16)]
+    public void TypedMonthOrWeek_PartlyInTheRange_IsAccepted(DateInputType type, string text, int day)
+    {
+        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15), type);
+
+        cut.Find("input").Change(text);
+
+        value().Should().Be(new DateTime(2026, 3, day));
+        editContext.GetValidationMessages().Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(DateInputType.Month, "2026-02")]
+    [InlineData(DateInputType.Month, "2026-04")]
+    [InlineData(DateInputType.Week, "2026-W10")]
+    [InlineData(DateInputType.Week, "2026-W13")]
+    public void TypedMonthOrWeek_OutsideTheRange_IsRejected(DateInputType type, string text)
+    {
+        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15), type);
+
+        cut.Find("input").Change(text);
+
+        value().Should().Be(new DateTime(2026, 3, 15));
+        editContext.GetValidationMessages().Should().ContainSingle();
+    }
+
+    // The user didn't type the date, so today's isn't held against a range that doesn't include it.
+    [Fact]
+    public void TypedTime_InAnEmptyField_IsNotCheckedAgainstTheDateRange()
+    {
+        var (value, editContext, cut) = RenderBounded(default, DateInputType.Time);
+
+        cut.Find("input").Change("14:30");
+
+        value().TimeOfDay.Should().Be(new TimeSpan(14, 30, 0));
+        editContext.GetValidationMessages().Should().BeEmpty();
+    }
+
     [Fact]
     public void ImmediateTyping_OfARejectedDate_KeepsTheValueFromBeforeTheEdit()
     {

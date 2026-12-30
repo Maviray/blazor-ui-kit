@@ -197,24 +197,24 @@
 
         // A time typed without a date edits only the time: the field keeps its date, the one from before the edit
         // while typing, or gets today's when it holds none.
-        var dateKept = false;
+        var dateTyped = true;
 
         if (EffectiveDateInputType == DateInputType.Time && date.Date == default)
         {
             var held = Held(_isTyping ? _valueBeforeTyping : CurrentValue);
-            dateKept = held is not null;
+            dateTyped = false;
             date = WithTimeOf(held ?? DateTime.Today, date, held?.Kind ?? DateTimeKind.Unspecified);
         }
 
-        // Compared by day, as the calendar does. A date the user didn't type isn't checked again.
-        if (!dateKept && Min is { } min && date.Date < min.Date)
+        // Compared by day, as the calendar does. A date the user didn't type isn't checked.
+        if (dateTyped && Min is { } min && date.Date < FirstDayAllowed(min))
         {
             result = default!;
             validationErrorMessage = $"The {FieldName} field must be on or after {min.ToString(LimitFormat, TextFormat)}.";
             return false;
         }
 
-        if (!dateKept && Max is { } max && date.Date > max.Date)
+        if (dateTyped && Max is { } max && date.Date > max.Date)
         {
             result = default!;
             validationErrorMessage = $"The {FieldName} field must be on or before {max.ToString(LimitFormat, TextFormat)}.";
@@ -224,6 +224,15 @@
         result = FromDate(date)!;
         return true;
     }
+
+    // A typed month or week stands for its first day, so the one that Min falls in counts from its start.
+    private DateTime FirstDayAllowed(DateTime min) =>
+        EffectiveDateInputType switch
+        {
+            DateInputType.Month => new DateTime(min.Year, min.Month, 1),
+            DateInputType.Week => min.Date.AddDays(-(((int)min.DayOfWeek + 6) % 7)),
+            _ => min.Date
+        };
 
     // Min and Max are days, so their messages show a date alone, in the app's format when the field shows one.
     private string LimitFormat =>

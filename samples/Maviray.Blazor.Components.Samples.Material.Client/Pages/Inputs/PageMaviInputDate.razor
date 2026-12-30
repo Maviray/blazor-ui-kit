@@ -459,7 +459,7 @@
             "it's `Date`, a `[DataType]` attribute on the model property sets `DateTime` or `Time`, unless " +
             "`InferFromModelAttributes` is off.",
         ["Min"] = "The first day allowed. The calendar offers no earlier one, and an earlier typed date is rejected with an " +
-            "error.",
+            "error. A typed month or week is accepted when any of its days is allowed.",
         ["Max"] = "The last day allowed. The calendar offers no later one, and a later typed date is rejected with an " +
             "error.",
         ["DisplayFormat"] = "A .NET date format that shows the value in place of the culture's pattern, and is tried first when " +
