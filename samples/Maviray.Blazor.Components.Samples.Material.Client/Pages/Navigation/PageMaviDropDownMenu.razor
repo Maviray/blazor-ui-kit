@@ -122,13 +122,13 @@
         ["Hidden"] = "The item is not shown. A menu with every item hidden doesn't open.",
         ["Key"] = "Your own name for the item. The menu doesn't read it; `ItemClicked` gives you the item.",
         ["Title"] = "The item's text. One longer than `TrimToLength` is cut, and the full text is its tooltip.",
-        ["Icon"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Icon"] = "Icon font classes for the icon before the title. When any item has one, the titles of the others line up with it.",
         ["Disabled"] = "The item can be focused, but choosing it does nothing.",
-        ["Selected"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Selected"] = "Shows the item as the current one, and marks it so for screen readers. The menu doesn't set it.",
         ["NavigateTo"] = "An address. The item is then a link to it.",
         ["RequireFullPageReload"] = "With `NavigateTo`, the link loads the whole page.",
-        ["BadgeText"] = SharedParameterDescriptions.NO_EFFECT,
-        ["BadgeColor"] = SharedParameterDescriptions.NO_EFFECT
+        ["BadgeText"] = "The text of a pill after the title.",
+        ["BadgeColor"] = "The theme color of the `BadgeText` pill."
     };
 
     private readonly IEnumerable<MenuItem> _menuItems =

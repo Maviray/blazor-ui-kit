@@ -217,14 +217,17 @@ browser loads the page. A `Disabled` item can be focused but does nothing.
 A `Hidden` item is not shown, and a menu with nothing to show doesn't open.
 Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
-to the next match. Choosing an item closes the menu and refocuses the button;
+to the next match. An item shows its `Icon`, its `BadgeText` pill in
+`BadgeColor` and, when `Selected`, an emphasis with `aria-current="true"`; the
+menu doesn't set `Selected` itself. Choosing an item closes the menu and refocuses the button;
 Escape does too, and Tab or an outside click closes it. A small script places
 the open menu from its button, where a scrolling container can't clip it; a menu
 taller than the room on its side is cut to that room and scrolls inside, and the
 menu moves sideways to stay inside the window. The
 button is `{Id}-button` and the menu `{Id}-menu`. It is drawn by `MaviMenuPopup`, which
 apps can use directly with a list of `MenuPopupItem` (`Text`, `Href`,
-`RequireFullPageReload`, `Disabled`, `Title`) and `OnItemSelected` (the chosen
+`RequireFullPageReload`, `Disabled`, `Title`, `Icon`, `Selected`, `BadgeText`,
+`BadgeColor`) and `OnItemSelected` (the chosen
 index).
 
 | Parameter | Type | Default | Purpose |
