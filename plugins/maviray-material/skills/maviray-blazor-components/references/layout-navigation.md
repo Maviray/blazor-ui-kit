@@ -97,7 +97,8 @@ selects `[role="tablist"] [role="tab"]`, not `[role="tablist"] > [role="tab"]`.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
-| `ChildContent` *(required)* | `RenderFragment` | — | The `MaviTab`s (and optionally content). |
+| `ChildContent` *(required)* | `RenderFragment` | — | The `MaviTab`s. |
+| `Context` | `MaviTabContext` | the bar's own | The state shared with the tabs and panels. Create one and give it to the bar and its panels, one context per bar. |
 | `InitialActiveTabId` | `string?` | — | Tab selected on first render. |
 | `ElementSize` | `ElementSize` | `Regular` | Cascaded to tabs. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Cascaded accent. |
@@ -119,17 +120,27 @@ tab is active.
 | Parameter | Type | Purpose |
 |-----------|------|---------|
 | `BoundToTabId` | `string?` | The `MaviTab.Id` this panel belongs to. |
-| `Context` | `MaviTabContext?` | The nav bar's context (cascade or pass explicitly). |
+| `Context` | `MaviTabContext?` | The nav bar's context, passed explicitly (panels don't receive it by cascade). |
 | `ChildContent` | `RenderFragment?` | Panel content. |
 
 ```razor
-<MaviTabNavBar InitialActiveTabId="tab-a" ThemeColorScheme="ThemeColorScheme.Primary">
+<MaviTabNavBar Context="_tabs" InitialActiveTabId="tab-a" ThemeColorScheme="ThemeColorScheme.Primary">
     <MaviTab Id="tab-a" Title="Overview" Icon="lni lni-home-2" />
     <MaviTab Id="tab-b" Title="Details" />
 </MaviTabNavBar>
 
-<MaviTabContent BoundToTabId="tab-a" Context="_navBar.Context">Overview…</MaviTabContent>
+<MaviTabContent BoundToTabId="tab-a" Context="_tabs">Overview…</MaviTabContent>
+<MaviTabContent BoundToTabId="tab-b" Context="_tabs">Details…</MaviTabContent>
+
+@code {
+    private readonly MaviTabContext _tabs = new();
+}
 ```
+
+A panel follows the selected tab by itself. `Context="_navBar?.Context"` with
+`@ref="_navBar"` on the bar works too, but the reference is set after the first
+render, so those panels show only once the page renders again (an `OnTabClick`
+handler on the bar, even an empty one, renders it at each selection).
 
 > `MaviTabContext` (cascaded) carries `SelectedTabId`, `ElementSize`,
 > `ThemeColorScheme`; clicking a tab sets `SelectedTabId` and raises `OnTabClicked`.

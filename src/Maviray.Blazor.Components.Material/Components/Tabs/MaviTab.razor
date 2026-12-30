@@ -55,26 +55,43 @@
 
     internal ElementReference ButtonReference => _button;
 
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-
-        // Subscribe once: OnParametersSet runs on every parent re-render.
-        if (Context is not null)
-        {
-            Context.Register(this);
-            Context.OnTabClicked += HandleTabClicked;
-            Context.TabsRendered += HandleTabsRendered;
-        }
-    }
+    private MaviTabContext? _joinedContext;
 
     protected override void OnParametersSet()
     {
+        JoinContext();
         _inTabOrder = InTabOrder;
 
         if (EnableLifeCycleLogging)
         {
             Logger?.LogDebugLifeCycle(Id, GetType());
+        }
+    }
+
+    // Once per context: OnParametersSet runs on every parent re-render, and the bar can be given another context.
+    private void JoinContext()
+    {
+        if (ReferenceEquals(Context, _joinedContext))
+            return;
+
+        LeaveContext();
+        _joinedContext = Context;
+
+        if (_joinedContext is not null)
+        {
+            _joinedContext.Register(this);
+            _joinedContext.OnTabClicked += HandleTabClicked;
+            _joinedContext.TabsRendered += HandleTabsRendered;
+        }
+    }
+
+    private void LeaveContext()
+    {
+        if (_joinedContext is not null)
+        {
+            _joinedContext.OnTabClicked -= HandleTabClicked;
+            _joinedContext.TabsRendered -= HandleTabsRendered;
+            _joinedContext.Unregister(this);
         }
     }
 
@@ -290,12 +307,7 @@
 
         _disposed = true;
 
-        if (Context is not null)
-        {
-            Context.OnTabClicked -= HandleTabClicked;
-            Context.TabsRendered -= HandleTabsRendered;
-            Context.Unregister(this);
-        }
+        LeaveContext();
 
         if (EnableLifeCycleLogging)
         {

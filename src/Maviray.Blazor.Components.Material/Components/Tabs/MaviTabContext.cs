@@ -18,6 +18,12 @@ public class MaviTabContext
     /// <summary>Raised once the tabs of the nav bar have rendered, so each can tell whether it is the one in the tab order.</summary>
     internal event Action? TabsRendered;
 
+    /// <summary>
+    ///     Raised when a nav bar gave the context its id or its first selected tab, so a panel that rendered before the bar
+    ///     renders again.
+    /// </summary>
+    internal event Action? Changed;
+
     public void OnTabClick(MouseClickEventArgs args)
     {
         SelectedTabId = args.ButtonId;
@@ -56,6 +62,8 @@ public class MaviTabContext
 
         TabsRendered?.Invoke();
     }
+
+    internal void NotifyChanged() => Changed?.Invoke();
 
     internal void Register(MaviTab tab) => _tabs.Add(tab);
 
