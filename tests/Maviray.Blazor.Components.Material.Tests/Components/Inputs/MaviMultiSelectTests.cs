@@ -197,6 +197,14 @@ public class MaviMultiSelectTests : ComponentTestBase
         Blue
     }
 
+    [Fact]
+    public void Title_IsTheTooltipOfTheTrigger()
+    {
+        var cut = RenderFruits([], p => p.Add(x => x.Title, "Pick at least one"));
+
+        cut.Find($"#{ID}").GetAttribute("title").Should().Be("Pick at least one");
+    }
+
     private int _changes;
 
     private IRenderedComponent<MaviMultiSelect<string, string>> RenderBasket(
