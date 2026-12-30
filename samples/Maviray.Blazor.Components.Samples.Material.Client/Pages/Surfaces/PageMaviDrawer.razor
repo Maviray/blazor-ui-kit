@@ -287,7 +287,7 @@
                 return answer.Task;
             }
 
-            // A button among the fields runs this. While Busy, the drawer shows a spinner and ignores requests to close.
+            // A button among the fields runs this. While Busy, the drawer shows a spinner, its body is inert and it ignores requests to close.
             private async Task WorkForTwoSeconds()
             {
                 _settingsBusy = true;
@@ -379,7 +379,7 @@
         ["CloseOnBackdropClick"] = "A click beside the panel asks to close.",
         ["ZIndex"] = "The stacking order when the drawer's script can't load. An open modal dialog is above the whole page anyway.",
         ["CloseButtonTitle"] = "The tooltip and accessible name of the × button.",
-        ["Busy"] = "Shows a spinner over the body, and ignores requests to close. The footer's buttons and `Hide` still work.",
+        ["Busy"] = "Shows a spinner over the body, which can't be used meanwhile, and ignores requests to close. The footer's buttons and `Hide` still work.",
         ["CanClose"] = "Answers a request to close from the ×, Escape or the backdrop: `false` keeps the drawer open, as " +
                        "does an exception. Without it, every request closes.",
         ["OnClosed"] = "Runs once each time the drawer closes, whatever closed it. It doesn't run when an open drawer " +

@@ -38,6 +38,9 @@
                    aria-controls="@ListboxId"
                    aria-activedescendant="@ActiveDescendant"
                    data-val="@(!Disabled && !Readonly ? "true" : "false")"
+                   data-mavi-value-text="@EnterValueText"
+                   data-mavi-no-match="@_noMatchText"
+                   data-mavi-min-search="@EnterMinSearchLength"
                    @onfocus="OnInputFocusAsync"
                    @onblur="OnBlur"
                    @attributes="AdditionalAttributes"/>
@@ -146,6 +149,9 @@
     // pick with ClearOnSelect and after the value is emptied.
     private string _restingText = string.Empty;
     private bool _isTextTyped;
+
+    // The text the last search found nothing for; Enter submits the form with it, for a form that takes free text.
+    private string? _noMatchText;
     private bool _hasFocus;
     private bool _isEndIconLoading;
     private CancellationTokenSource? _debounceTokenSource;
@@ -304,7 +310,7 @@
     private ComboboxScript Script => _script ??= new(JsRuntime, LogScriptFailure);
 
     private void LogScriptFailure(JSException ex) =>
-        Logger?.LogWarning(ex, "A script of autocomplete {Id} failed; the list still works, but Enter may also submit an enclosing form, Escape may also close an enclosing dialog, the highlighted option may scroll out of view, and a scrolling container may clip it", Id);
+        Logger?.LogWarning(ex, "A script of autocomplete {Id} failed; the list still works, but Enter may also submit an enclosing form, also with text that isn't the value, Escape may also close an enclosing dialog, the highlighted option may scroll out of view, and a scrolling container may clip it", Id);
 
     #endregion
 
@@ -365,10 +371,10 @@
         await base.HandleEndIconClick(args);
     }
 
-    // Once per field, on its first focus: a small script cancels the browser default of Enter and Escape. A cancelled
-    // Enter does not submit an enclosing form, and a cancelled Escape keydown means an enclosing dialog sends no
-    // cancel event, so the dialog stays open. The event still propagates. The field works without the script, so a
-    // failure is logged and the next focus tries again.
+    // Once per field, on its first focus: a small script cancels the browser default of Enter and Escape where needed.
+    // A cancelled Enter does not submit an enclosing form, and a cancelled Escape keydown means an enclosing dialog
+    // sends no cancel event, so the dialog stays open. The event still propagates. The field works without the script,
+    // so a failure is logged and the next focus tries again.
     private async Task OnInputFocusAsync()
     {
         _hasFocus = true;
@@ -464,9 +470,7 @@
     // GetCurrentText.
     private void RestoreValueText()
     {
-        var hasValue = CurrentValue is not null && (_restingText.Length > 0 || !EqualityComparer<TItem>.Default.Equals(CurrentValue, default));
-
-        if (!hasValue || !_isTextTyped || Disabled || Readonly || string.IsNullOrEmpty(_searchText))
+        if (!HasBoundValue || !_isTextTyped || Disabled || Readonly || string.IsNullOrEmpty(_searchText))
             return;
 
         _searchText = _restingText;
@@ -474,6 +478,19 @@
         _isTextTyped = false;
         _status = string.Empty;
     }
+
+    private bool HasBoundValue =>
+        CurrentValue is not null && (_restingText.Length > 0 || !EqualityComparer<TItem>.Default.Equals(CurrentValue, default));
+
+    private bool IsSearchable => OnSearch != null && !Disabled && !Readonly;
+
+    // The text that stands for the value: what the component put in the field, or, once the user has typed over it,
+    // what leaving restores. Without it the script leaves Enter to the browser.
+    private string? EnterValueText => !IsSearchable ? null : _isTextTyped ? _restingText : GetDisplayText();
+
+    // Enter searches no text shorter than this. Without a value there is none to submit in its place, so the script
+    // lets such text submit the form.
+    private int? EnterMinSearchLength => IsSearchable && !HasBoundValue ? MinSearchLength : null;
 
     // The keys of the APG editable combobox with list autocomplete. Typing stays in the input, and Home and End
     // stay with its caret. A disabled or read-only field ignores them.
@@ -633,6 +650,7 @@
             _isKeyboardNavigating = false;
             _isDropdownOpen = true;
             _status = ResultStatus(_options.Count);
+            _noMatchText = _options.Count == 0 ? query : null;
         }
         catch (OperationCanceledException)
         {
@@ -644,6 +662,7 @@
             _options = [];
             _isDropdownOpen = false;
             _status = string.Empty;
+            _noMatchText = null;
         }
         finally
         {
@@ -670,11 +689,8 @@
 
         // Before the value is assigned: the parent can render during the assignment, which must change nothing here.
         _boundText = GetItemText(option);
-        CurrentValue = option;
+        CommitValue(option);
         RememberValue();
-
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
 
         await OnValueSelected.InvokeAsync(option);
         StateHasChanged();
@@ -801,13 +817,11 @@
         _isTextFromSetSelection = false;
         _restingText = string.Empty;
         _isTextTyped = false;
+        _noMatchText = null;
 
         _boundText = GetItemText(default!);
-        CurrentValue = default;
+        CommitValue(default);
         RememberValue();
-
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
 
         StateHasChanged();
     }

@@ -142,10 +142,29 @@ export function disposeCombobox(trigger) {
     }
 }
 
+// Whether Enter would submit an enclosing form while the field shows typed text that isn't the value: neither the
+// text that stands for the value, nor one a search found nothing for, nor one too short to search while there is no
+// value. Decided from the element alone, at the key press: in Blazor Server .NET may not have seen the typing yet.
+function submitsOtherText(event, input) {
+    if (event.key !== 'Enter' || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) {
+        return false;
+    }
+
+    const { maviValueText, maviNoMatch, maviMinSearch } = input.dataset;
+    if (maviValueText === undefined) return false;
+
+    const text = input.value;
+    // An input drops line breaks from its value.
+    const shows = (other) => other !== undefined && text === other.replace(/[\r\n]/g, '');
+    const tooShort = maviMinSearch !== undefined && (!text.trim() || text.length < Number(maviMinSearch));
+
+    return !shows(maviValueText) && !shows(maviNoMatch) && !tooShort;
+}
+
 // The autocomplete's input keeps every text-editing key: characters, Space, Home, End, Backspace and the arrows.
-// Only two keys are cancelled: Enter while an option is highlighted, which selects it and would also submit an
-// enclosing form, and Escape while the list is open, so an enclosing dialog stays open. Enter on a closed list
-// keeps its default.
+// Only two keys are ever cancelled. Enter while an option is highlighted, which selects it and would also submit an
+// enclosing form, and Enter while the typed text isn't the value, which then only searches. Escape while the list is
+// open, so an enclosing dialog stays open.
 export function initializeAutocompleteInput(input) {
     if (!input || input._maviAutocompleteCleanup) return;
 
@@ -153,7 +172,7 @@ export function initializeAutocompleteInput(input) {
         const selectsOption = event.key === 'Enter' && !!input.getAttribute('aria-activedescendant');
         const closesList = event.key === 'Escape' && input.getAttribute('aria-expanded') === 'true';
 
-        if (selectsOption || closesList) {
+        if (selectsOption || closesList || submitsOtherText(event, input)) {
             event.preventDefault();
         }
     };

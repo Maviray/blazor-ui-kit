@@ -50,7 +50,11 @@
                     <MaviProgressCircular />
                 </MaviBackdrop>
                 <div class="h-full overflow-y-auto px-4 pb-6 sm:px-6">
-                    @ChildContent
+                    @* Inert while busy, so the keyboard can't use what the spinner covers. The element is always there,
+                       so the content isn't built again when the state changes, and adds no box of its own. *@
+                    <div class="contents" inert="@Busy" data-mavi-content="@(_visible ? "open" : "closed")">
+                        @ChildContent
+                    </div>
                 </div>
             </div>
             @if (FooterContent is not null)
@@ -136,7 +140,7 @@
     [Parameter]
     public string CloseButtonTitle { get; set; } = "Close";
 
-    /// <summary>Shows a spinner over the body, and ignores close requests.</summary>
+    /// <summary>Shows a spinner over the body, makes the body inert and ignores close requests.</summary>
     [Parameter]
     public bool Busy { get; set; }
 
