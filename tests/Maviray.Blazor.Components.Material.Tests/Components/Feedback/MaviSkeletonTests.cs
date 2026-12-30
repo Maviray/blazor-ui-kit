@@ -27,4 +27,33 @@ public class MaviSkeletonTests : ComponentTestBase
         root.HasAttribute("aria-live").Should().BeFalse();
         root.HasAttribute("aria-busy").Should().BeFalse();
     }
+
+    [Fact]
+    public void Skeleton_PutsIdTitleAndOtherAttributesOnItsRoot()
+    {
+        var root = Render<MaviSkeleton>(p => p
+                .Add(x => x.Id, "row")
+                .Add(x => x.Title, "Orders")
+                .Add(x => x.Class, "mx-auto")
+                .Add(x => x.Style, "margin: 4px;")
+                .AddUnmatched("data-testid", "skeleton")
+                .AddUnmatched("aria-label", "Loading orders"))
+            .Find("div");
+
+        root.Id.Should().Be("row");
+        root.GetAttribute("title").Should().Be("Orders");
+        root.ClassList.Should().Contain("mx-auto");
+        root.GetAttribute("style").Should().Contain("margin: 4px");
+        root.GetAttribute("data-testid").Should().Be("skeleton");
+        root.GetAttribute("aria-label").Should().Be("Loading orders");
+    }
+
+    // An app that wants a block to be read can say so itself.
+    [Fact]
+    public void Skeleton_AppsAttribute_WinsOverItsOwn()
+    {
+        var root = Render<MaviSkeleton>(p => p.AddUnmatched("aria-hidden", "false")).Find("div");
+
+        root.GetAttribute("aria-hidden").Should().Be("false");
+    }
 }

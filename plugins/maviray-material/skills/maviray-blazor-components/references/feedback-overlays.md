@@ -293,9 +293,9 @@ parent to scope the overlay.
 
 ---
 
-## MaviSkeleton
+## MaviSkeleton  (`MaviComponentBase`)
 
-Loading placeholder (Material-style shimmer). Standalone (no base component).
+Loading placeholder (Material-style shimmer).
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
@@ -308,7 +308,7 @@ Loading placeholder (Material-style shimmer). Standalone (no base component).
 | `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`, with or without `FullWidth`; `"100%"` makes it as wide as the others. |
 | `BorderRadius` | `string?` | — | Override default per variant. |
 | `FullWidth` | `bool` | `false` | Quick `100%` width. |
-| `Class` / `Style` | `string?` | — | |
+| `Class`, `Style`, `Title`, `Id` | | | As base. Any other attribute, such as `data-testid`, goes on the root element too. |
 
 A skeleton is hidden from assistive technology (`aria-hidden="true"`, no role).
 Announce loading once, on the area's container, not per block: keep one status
