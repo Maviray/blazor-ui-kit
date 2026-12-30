@@ -642,6 +642,20 @@ public class MaviAutoCompleteTests : ComponentTestBase
         _searches.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Readonly_WithAValue_HasNoClearButton_AndTheEndButtonKeepsTheValue()
+    {
+        _value = "Apple";
+        var cut = RenderFruit(p => p.Add(x => x.Readonly, true));
+        cut.Find("button").GetAttribute("aria-label").Should().Be("Search");
+
+        await cut.Find("button").ClickAsync(new());
+
+        _value.Should().Be("Apple");
+        Input(cut).GetAttribute("value").Should().Be("Apple");
+        _resets.Should().Be(0);
+    }
+
     private static Task<IEnumerable<string>> SearchFruits(string query) =>
         Task.FromResult<IEnumerable<string>>(Fruits.Where(f => f.StartsWith(query.Trim(), StringComparison.OrdinalIgnoreCase)).ToList());
 

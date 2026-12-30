@@ -269,7 +269,7 @@ visually hidden `role="status"` region announces "{n} results", "1 result" or
 With no `EndIcon`, the end button draws the bundled search icon, and a clear
 (✕) icon while there is text; its name is "Search" or "Clear" unless
 `ButtonLabel` is set. An `EndIcon` string of your own renders as
-`<i class="…">`.
+`<i class="…">`. A `Readonly` field has no clear icon.
 
 ---
 

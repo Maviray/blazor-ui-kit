@@ -698,8 +698,8 @@
         StateHasChanged();
     }
 
-    // The end button shows a clear icon while there is text to clear, otherwise the search icon.
-    private bool IsClearIconShown => HasValue && !string.IsNullOrWhiteSpace(_searchText);
+    // The end button shows a clear icon while there is text the user may clear, otherwise the search icon.
+    private bool IsClearIconShown => !Readonly && HasValue && !string.IsNullOrWhiteSpace(_searchText);
 
     protected internal override bool HasEndIcon => true;
 

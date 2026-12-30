@@ -106,7 +106,7 @@
         </SampleSection>
 
         <SampleSection Title="States" Columns="3"
-                       Description="`Disabled` stops the user from changing the value. `Readonly` stops typing and searching, but its clear button still empties the field and its value.">
+                       Description="`Disabled` stops the user from changing the value. `Readonly` stops typing, searching and clearing.">
             <SampleExample Title="Disabled" Description="The user can't use a disabled input." Code="@DISABLED_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_selectedOccupationOne"
@@ -117,7 +117,7 @@
                                   Width="w-full"/>
             </SampleExample>
 
-            <SampleExample Title="Read-only" Description="The value can't be typed over, but the clear button removes it." Code="@READONLY_CODE">
+            <SampleExample Title="Read-only" Description="The user can't change or clear the value." Code="@READONLY_CODE">
                 <MaviAutoComplete TItem="string"
                                   @bind-Value="_selectedOccupationTwo"
                                   Label="Job Role"
@@ -856,7 +856,7 @@
                             "click starts no search.",
         ["ButtonLabel"] = "The accessible name and tooltip of the end button. The default is \"Clear\" while it shows the clear " +
                             "icon, and \"Search\" otherwise.",
-        ["Readonly"] = "Stops typing and searching. The clear button still works: a click empties the field and its value.",
+        ["Readonly"] = "Stops typing, searching and clearing: the field has no clear button. `Reset` still empties it.",
         ["ThemeColorScheme"] = "The color of the field while it has focus, and of the list's border and highlighted option.",
         ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
             " `[MaxLength]`, or else `[StringLength]`, sets `MaxLength` while it keeps its default.",
