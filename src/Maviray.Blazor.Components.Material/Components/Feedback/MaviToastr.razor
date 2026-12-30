@@ -134,7 +134,7 @@ else
         if (_disposed)
             return;
 
-        var wanted = AutoDismiss && OnClose.HasDelegate
+        var wanted = ClosesByItself
             ? VisibleToasts.Where(t => t.Duration is not null).ToDictionary(t => t.Id, StringComparer.Ordinal)
             : new Dictionary<string, MaviToastNotification>(StringComparer.Ordinal);
 
@@ -356,8 +356,11 @@ else
         _timers.Clear();
     }
 
-    private static bool ShouldShowProgress(MaviToastNotification toast)
-        => toast is { ShowProgress: true, Duration: not null };
+    // Whether a toast with a Duration closes when it is over. The timers and the progress bar go together.
+    private bool ClosesByItself => AutoDismiss && OnClose.HasDelegate;
+
+    private bool ShouldShowProgress(MaviToastNotification toast)
+        => ClosesByItself && toast is { ShowProgress: true, Duration: not null };
 
     private string ContainerClass =>
         Position switch

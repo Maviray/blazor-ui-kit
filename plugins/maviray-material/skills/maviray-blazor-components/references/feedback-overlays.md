@@ -68,8 +68,9 @@ the item from its list**. Toasts are described by the immutable record
 `MaviToastNotification` (record):
 `Id, Title, Message, ThemeColorScheme = Default, ElementVariant = Filled,
 ElementSize = Regular, CreatedAt = default, TimeSpan? Duration = null,
-Closable = true, ShowProgress = true`. A `Duration` enables the timed progress
-bar and auto-dismiss.
+Closable = true, ShowProgress = true`. A `Duration` enables auto-dismiss and
+the timed progress bar; with `AutoDismiss` off or no `OnClose`, nothing closes
+the toast and it shows no bar.
 
 **Order.** Toasts are ordered by `CreatedAt`. One without it counts as created
 when the toastr first sees its `Id`, and keeps that place; ones seen together

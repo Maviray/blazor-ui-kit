@@ -224,6 +224,26 @@ public class MaviToastrTests : ComponentTestBase
         ShownIds(cut).Should().Equal("later", "undated", "earlier");
     }
 
+    // A bar that runs down promises that the toast will close.
+    [Fact]
+    public void Toast_ThatIsNotAutoDismissed_HasNoProgressBar()
+    {
+        var cut = Render<Toastr>(p => p
+            .Add(x => x.Notifications, [Toast("t1")])
+            .Add(x => x.AutoDismiss, false)
+            .Add(x => x.OnClose, EventCallback.Factory.Create<string>(this, id => _closed.Add(id))));
+
+        cut.FindAll(".mavi-toast-progress").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Toast_OnAToastrWithoutOnClose_HasNoProgressBar()
+    {
+        var cut = Render<Toastr>(p => p.Add(x => x.Notifications, [Toast("t1")]));
+
+        cut.FindAll(".mavi-toast-progress").Should().BeEmpty();
+    }
+
     [Fact]
     public void CloseButton_UsesXMarkIcon()
     {
