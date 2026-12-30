@@ -1,6 +1,6 @@
 ﻿@using Microsoft.AspNetCore.Components
 
-<nav aria-label="Pagination" class="flex items-center gap-1">
+<nav aria-label="@NavigationName" class="flex items-center gap-1">
     <button type="button"
             aria-label="@FirstPageName"
             class="@ButtonCss"
@@ -44,6 +44,10 @@
     [Parameter]
     public EventCallback<int> PageChanged { get; set; }
 
+    /// <summary>The accessible name of the group of buttons. A null or blank one falls back to "Pagination".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
     [Parameter]
     public string? FirstPageText { get; set; }
 
@@ -55,6 +59,8 @@
 
     [Parameter]
     public string? LastPageText { get; set; }
+
+    private string NavigationName => NameOrDefault(Label, "Pagination");
 
     private string FirstPageName => NameOrDefault(FirstPageText, "First page");
 

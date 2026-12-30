@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Core.Components;
+﻿using System.Globalization;
+using Maviray.Blazor.Components.Core.Components;
 using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Extensions;
 using Maviray.Blazor.Components.Core.Models.Tables;
@@ -217,6 +218,18 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         // Filtering returns to page 1. Keep the collection's page, or its last page when the data no longer reaches it.
         Collection.CurrentPage = Math.Clamp(page, 1, Math.Max(Collection.TotalPages, 1));
     }
+
+    // The texts that are formatted or passed on. A null or blank one falls back to the default, so nothing loses its name.
+    private protected string GetRowCountText() => string.Format(CultureInfo.CurrentCulture,
+        TextOrDefault(EffectiveParameters.RowCountFormat, _defaultParameters.RowCountFormat),
+        Collection?.FirstRowIndex, Collection?.LastRowIndex, Collection?.TotalRows);
+
+    private protected string GetFilterLabel(string columnTitle) => string.Format(CultureInfo.CurrentCulture,
+        TextOrDefault(EffectiveParameters.FilterLabelFormat, _defaultParameters.FilterLabelFormat), columnTitle);
+
+    private protected string LoadingLabel => TextOrDefault(EffectiveParameters.LoadingLabel, _defaultParameters.LoadingLabel);
+
+    private static string TextOrDefault(string? text, string? fallback) => string.IsNullOrWhiteSpace(text) ? fallback! : text;
 
     protected virtual async Task BuildContextMenu()
     {

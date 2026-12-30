@@ -29,11 +29,13 @@ column title; activating it sorts by that column (again to reverse), and the
 header carries `aria-sort` (`none`, `ascending` or `descending`). The sorted
 column shows an up arrow that turns for descending. When `OnRowClick` is set,
 each cell's content is a button, so cells are tab stops. Pagination is a
-`<nav aria-label="Pagination">` with four buttons, disabled at the ends and
-named by the four page texts of `TableParameters` (below). The shared
+`<nav>` (named by `PaginationLabel`, default "Pagination") with four buttons,
+disabled at the ends and named by the four page texts of `TableParameters`
+(below). The shared
 `MaviTablePagination` takes them as `FirstPageText`, `PreviousPageText`,
 `NextPageText` and `LastPageText`; a null or blank text falls back to "First
-page", "Previous page", "Next page" or "Last page". The menus are covered under
+page", "Previous page", "Next page" or "Last page". Its `Label` names the
+`<nav>`, "Pagination" without one. The menus are covered under
 Context-menu models below.
 
 ## Parameters (both components)
@@ -60,7 +62,7 @@ Context-menu models below.
 
 | Property | Default | Purpose |
 |----------|---------|---------|
-| `EnableFilters` | `false` | Show a per-column filter row (debounced ~300ms, contains-match). Each filter is named "Filter {column title}" for screen readers. |
+| `EnableFilters` | `false` | Show a per-column filter row (debounced ~300ms, contains-match). Each filter is named by `FilterLabelFormat` for screen readers. |
 | `TableRowContextMenuDisplayStyle` | `DropDown` | `DropDown` (meatballs → menu button) or `Icons` (inline action icons). |
 | `PaginationHorizontalAlignment` | `Right` | `Left/Center/Right`. |
 | `Striped` | `false` | Zebra rows: every second row is `--theme-default-one`. |
@@ -70,6 +72,10 @@ Context-menu models below.
 | `ContentMenuTitle` | `"Actions"` | Name (`aria-label`) and title of the menu buttons. |
 | `NoDataAvailableTitle` | `"No data available to display"` | Empty state. |
 | `RowsPerPageText`, `SelectNumberOfRowsToDisplayText`, `FilterPlaceholderText` | (English defaults) | Pagination/filter localization strings. |
+| `RowCountFormat` | `"{0}–{1} of {2}"` | The row count: `{0}` first row shown, `{1}` last, `{2}` number of rows. |
+| `FilterLabelFormat` | `"Filter {0}"` | Accessible name of a filter box; `{0}` is the column title. |
+| `PaginationLabel` | `"Pagination"` | Accessible name of the group of paging buttons. |
+| `LoadingLabel` | `"Loading"` | Accessible name of the loading spinner. |
 | `GoToFirstPageText`, `GoToPreviousPageText`, `GoToNextPageText`, `GoToLastPageText` | `"First page"`, `"Previous page"`, `"Next page"`, `"Last page"` | The accessible names (`aria-label`) of the four pagination buttons. The arrows are `MaviIcon` chevrons. |
 
 ## The data model: `TableDataCollection`

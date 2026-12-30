@@ -13,7 +13,7 @@
                   CloseOnBackdropClick="false"
                   InitiallyActive="_backdropInitialState"
                   CenterContent="true">
-        <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Default" ElementSize="ElementSize.Regular"/>
+        <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Default" ElementSize="ElementSize.Regular" Label="@LoadingLabel"/>
     </MaviBackdrop>
 
     @if (Collection != null && Collection.Rows.Any())
@@ -72,7 +72,7 @@
                                id="@($"filter-{column.Key}-{Id}")"
                                class="@GetSearchInputCss()"
                                placeholder="@EffectiveParameters.FilterPlaceholderText"
-                               aria-label="@($"Filter {column.Title}")"
+                               aria-label="@GetFilterLabel(column.Title)"
                                @bind:get="GetFilterText(column.Key)"
                                @bind:set="text => UpdateColumnFilter(column.Key, new ChangeEventArgs { Value = text })"
                                @bind:event="oninput"/>
@@ -178,7 +178,7 @@
                     @if (Collection is { FilteredRows.Count: > 0 })
                     {
                         <span class="@GetPaginationTextCss()">
-                            @Collection?.FirstRowIndex–@Collection?.LastRowIndex of @Collection?.TotalRows
+                            @GetRowCountText()
                         </span>
                         <MaviTablePagination CurrentPage="Collection!.CurrentPage"
                                              PageCount="Collection!.TotalPages"
@@ -186,6 +186,7 @@
                                              PreviousPageText="@EffectiveParameters.GoToPreviousPageText"
                                              NextPageText="@EffectiveParameters.GoToNextPageText"
                                              LastPageText="@EffectiveParameters.GoToLastPageText"
+                                             Label="@EffectiveParameters.PaginationLabel"
                                              PageChanged="GoToPage"/>
                     }
                 </div>

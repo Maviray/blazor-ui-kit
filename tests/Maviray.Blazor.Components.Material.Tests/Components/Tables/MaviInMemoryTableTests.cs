@@ -268,6 +268,43 @@ public class MaviInMemoryTableTests : ComponentTestBase
     }
 
     [Fact]
+    public void OwnTexts_ReplaceTheEnglishOnes()
+    {
+        var cut = Render<MaviInMemoryTable>(p => p
+            .Add(x => x.Parameters, new TableParameters
+            {
+                EnableFilters = true,
+                RowCountFormat = "{2} Zeilen, {0} bis {1}",
+                FilterLabelFormat = "{0} filtern",
+                PaginationLabel = "Seiten"
+            })
+            .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Contact { Name = "Ada" }]))));
+
+        cut.Find("[id^=pagination-] nav").GetAttribute("aria-label").Should().Be("Seiten");
+        cut.Find("[id^=pagination-] nav").PreviousElementSibling!.TextContent.Trim().Should().Be("1 Zeilen, 1 bis 1");
+        cut.FindAll("input[type=text]").Select(f => f.GetAttribute("aria-label")).Should().Equal("Name filtern", "Home city filtern");
+    }
+
+    [Theory]
+    [InlineData("Lädt", "Lädt")]
+    [InlineData(null, "Loading")]
+    public void TheLoadingSpinner_IsNamedByTheParameters(string? label, string expected)
+    {
+        var loading = new TaskCompletionSource<TableDataCollection>();
+        var parameters = new TableParameters();
+        if (label != null)
+        {
+            parameters.LoadingLabel = label;
+        }
+
+        var cut = Render<MaviInMemoryTable>(p => p
+            .Add(x => x.Parameters, parameters)
+            .Add(x => x.FetchData, () => loading.Task));
+
+        cut.Find("[role=progressbar]").GetAttribute("aria-label").Should().Be(expected);
+    }
+
+    [Fact]
     public void Table_PassesPaginationTexts()
     {
         var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters

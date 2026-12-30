@@ -78,7 +78,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Custom text labels" Description="`TableParameters` holds most of the texts of the table, so you can translate them. Four stay in English: the `of` in the row count, `Filter` in the accessible name of each filter box, and the accessible names `Pagination` of the group of paging buttons and `Loading` of the progress indicator.">
+    <SampleSection Title="Custom text labels" Description="`TableParameters` holds the texts of the table, so you can translate them.">
         <SampleExample Code="@LABELS_CODE">
             <MaviInMemoryTable FetchData="FetchDataCustomLabels"
                                Parameters="_customLabelsParameters"
@@ -350,6 +350,10 @@
                 GoToPreviousPageText = "Previous page",
                 GoToNextPageText = "Next page",
                 FilterPlaceholderText = "🔍 Type to filter...",
+                RowCountFormat = "Rows {0} to {1} of {2}",
+                FilterLabelFormat = "Filter by {0}",
+                PaginationLabel = "Pages",
+                LoadingLabel = "Loading the records",
                 EnableFilters = true,
                 PaginationHorizontalAlignment = ElementHorizontalAlignment.Center
             };
@@ -552,6 +556,10 @@
         ["GoToNextPageText"] = "The accessible name of the next page button.",
         ["GoToLastPageText"] = "The accessible name of the last page button.",
         ["FilterPlaceholderText"] = "With `EnableFilters`, the placeholder of the filter boxes.",
+        ["RowCountFormat"] = "The row count beside the paging buttons: `{0}` is the first row shown, `{1}` the last and `{2}` the number of rows.",
+        ["FilterLabelFormat"] = "With `EnableFilters`, the accessible name of a filter box: `{0}` is the column's title.",
+        ["PaginationLabel"] = "The accessible name of the group of paging buttons.",
+        ["LoadingLabel"] = "The accessible name of the spinner shown while the data loads.",
         ["TableRowContextMenuDisplayStyle"] = "How a row shows its actions: `DropDown`, a menu, or `Icons`, one button per action. The menu uses only an action's `Title` and `Disabled`.",
         ["EnableFilters"] = "Adds a filter box under each column title. A filter applies shortly after you stop typing.",
         ["PaginationHorizontalAlignment"] = "Where the paging controls sit: `Left`, `Center` or `Right`.",
@@ -646,6 +654,10 @@
         GoToPreviousPageText = "Previous page",
         GoToNextPageText = "Next page",
         FilterPlaceholderText = "🔍 Type to filter...",
+        RowCountFormat = "Rows {0} to {1} of {2}",
+        FilterLabelFormat = "Filter by {0}",
+        PaginationLabel = "Pages",
+        LoadingLabel = "Loading the records",
         EnableFilters = true,
         PaginationHorizontalAlignment = ElementHorizontalAlignment.Center
     };

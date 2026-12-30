@@ -13,7 +13,7 @@
                   CloseOnBackdropClick="false"
                   InitiallyActive="_backdropInitialState"
                   CenterContent="true">
-        <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Default" ElementSize="ElementSize.Regular"/>
+        <MaviProgressCircular ThemeColorScheme="ThemeColorScheme.Default" ElementSize="ElementSize.Regular" Label="@LoadingLabel"/>
     </MaviBackdrop>
     <table id="@Id" class="@Class min-w-full border-collapse divide-y divide-(--theme-table-border)" style="@Style">
         <thead class="@HEADER_BACKGROUND_CLASS">
@@ -71,7 +71,7 @@
                                    id="@($"filter-{column.Key}-{Id}")"
                                    class="@GetSearchInputCss()"
                                    placeholder="@EffectiveParameters.FilterPlaceholderText"
-                                   aria-label="@($"Filter {column.Title}")"
+                                   aria-label="@GetFilterLabel(column.Title)"
                                    @bind:get="GetFilterText(column.Key)"
                                    @bind:set="text => UpdateColumnFilter(column.Key, new ChangeEventArgs { Value = text })"
                                    @bind:event="oninput"/>
@@ -198,7 +198,7 @@
                         @if (Collection is { FilteredRows.Count: > 0 })
                         {
                             <span class="@Tailwind.Theme.Typography.BODY_MEDIUM @HEADER_TEXT_CLASS">
-                                @Collection?.FirstRowIndex–@Collection?.LastRowIndex of @Collection?.TotalRows
+                                @GetRowCountText()
                             </span>
                             <MaviTablePagination CurrentPage="Collection!.CurrentPage"
                                                  PageCount="Collection!.TotalPages"
@@ -206,6 +206,7 @@
                                                  PreviousPageText="@EffectiveParameters.GoToPreviousPageText"
                                                  NextPageText="@EffectiveParameters.GoToNextPageText"
                                                  LastPageText="@EffectiveParameters.GoToLastPageText"
+                                                 Label="@EffectiveParameters.PaginationLabel"
                                                  PageChanged="GoToPage"/>
                         }
                     </div>
