@@ -90,8 +90,10 @@ Inherits `MaviAttributesComponent`. Heights and label sizes match `MaviButton`
 | `OnClick` | `EventCallback<MouseGroupClickEventArgs>` | — | Fires with the group id + clicked button id. |
 
 `ButtonModel` (`…Core.Models.Buttons`): `Id`, `Title`, `AriaLabel`, `StartIcon`,
-`EndIcon`, `Disabled`. Icons are hidden from screen readers, so set `AriaLabel`
-on a button with only an icon.
+`EndIcon`, `Disabled`, `ButtonRole` (`Button, Submit, Reset` → HTML `type`).
+Icons are hidden from screen readers, so set `AriaLabel` on a button with only an
+icon. The group styles every button: the model's `ButtonType`, `ElementSize`,
+`TextTransform`, `ElementVariant` and `Width` are obsolete and do nothing.
 
 ```razor
 <MaviButtonGroup ElementVariant="ElementVariant.Outlined"

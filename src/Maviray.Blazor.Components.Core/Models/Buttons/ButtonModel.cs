@@ -14,18 +14,26 @@ public class ButtonModel
     /// </summary>
     public string? AriaLabel { get; set; }
 
+    /// <summary>
+    ///     The HTML type of the button: button, submit or reset.
+    /// </summary>
     public ButtonRole ButtonRole { get; set; }
 
+    [Obsolete("It has no effect: the group's own ThemeColorScheme styles every button.")]
     public ThemeColorScheme ButtonType { get; set; }
 
+    [Obsolete("It has no effect: the group's own ElementSize styles every button.")]
     public ElementSize ElementSize { get; set; }
 
+    [Obsolete("It has no effect: the group's own TextTransform styles every button.")]
     public TextTransform TextTransform { get; set; }
 
+    [Obsolete("It has no effect: the group's own ElementVariant styles every button.")]
     public ElementVariant ElementVariant { get; set; }
 
     public bool Disabled { get; set; }
 
+    [Obsolete("It has no effect: the group's own styling applies to every button. Set Class on MaviButtonGroup instead.")]
     public string Width { get; set; } = "min-w-16";
 
     public string? StartIcon { get; set; }

@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Core.Models.Buttons;
+﻿using Maviray.Blazor.Components.Core.Enums;
+using Maviray.Blazor.Components.Core.Models.Buttons;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
@@ -18,6 +19,18 @@ public class MaviButtonGroupTests : ComponentTestBase
 
         cut.FindAll("button > i").Should().HaveCount(2)
             .And.OnlyContain(icon => icon.GetAttribute("aria-hidden") == "true");
+    }
+
+    [Theory]
+    [InlineData(ButtonRole.Button, "button")]
+    [InlineData(ButtonRole.Submit, "submit")]
+    [InlineData(ButtonRole.Reset, "reset")]
+    public void ButtonRole_SetsTheButtonsType(ButtonRole role, string type)
+    {
+        var cut = Render<MaviButtonGroup>(parameters => parameters
+            .Add(p => p.Buttons, [new ButtonModel { Title = "Delete", ButtonRole = role }]));
+
+        cut.Find("button").GetAttribute("type").Should().Be(type);
     }
 
     [Fact]

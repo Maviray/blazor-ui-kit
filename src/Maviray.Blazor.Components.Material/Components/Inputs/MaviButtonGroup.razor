@@ -8,7 +8,7 @@
         @foreach (var (button, index) in Buttons.Select((b, i) => (b, i)))
         {
             <button id="@button.Id"
-                    type="button"
+                    type="@button.ButtonRole.ToString().ToLowerInvariant()"
                     display="@button.Title"
                     aria-label="@button.AriaLabel"
                     class="@GetButtonClasses(index)"
