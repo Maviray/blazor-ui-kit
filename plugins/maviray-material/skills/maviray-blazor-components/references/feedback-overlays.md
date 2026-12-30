@@ -12,7 +12,7 @@ Several of these are **imperatively driven** — hold an `@ref` and call methods
 ## MaviAlert  (`MaviComponentBase`)
 
 Inline alert banner with icon, title, body, and optional dismiss button. Hidden
-until shown via a method (or after `Display`).
+until a `Display` method is called; setting `Title` and `Text` in markup shows nothing by itself.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
@@ -25,6 +25,7 @@ until shown via a method (or after `Display`).
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled` (role fill + on color), `Outlined` (text token for text and border), `Text` (tonal pair). |
 
 **Methods (via `@ref`):**
+- `Task Display()`: shows the current `Title` and `Text` parameters, in the configured `ThemeColorScheme` and `ElementVariant`
 - `Task Display(string? title, string? text)`
 - `Task Display(string? title, string? text, ElementVariant variant, ThemeColorScheme colorScheme)`
 - `Task Hide()`
@@ -63,12 +64,18 @@ the item from its list**. Toasts are described by the immutable record
 | `NewestOnTop` | `bool` | `true` | Ordering. |
 | `MaxVisible` | `int` | 5 | Max shown at once (0 = unlimited). |
 | `OnClose` | `EventCallback<string>` | — | Fires with the toast `Id` on close/timeout — parent must remove it. |
+| `AriaLabel` | `string` | `"Notifications"` | Accessible name of the region that holds the toasts; set it to translate it. |
 
 `MaviToastNotification` (record):
 `Id, Title, Message, ThemeColorScheme = Default, ElementVariant = Filled,
 ElementSize = Regular, CreatedAt = default, TimeSpan? Duration = null,
-Closable = true, ShowProgress = true`. A `Duration` enables the timed progress
-bar and auto-dismiss.
+Closable = true, ShowProgress = true`. A `Duration` enables auto-dismiss and
+the timed progress bar; with `AutoDismiss` off or no `OnClose`, nothing closes
+the toast and it shows no bar.
+
+**Order.** Toasts are ordered by `CreatedAt`. One without it counts as created
+when the toastr first sees its `Id`, and keeps that place; ones seen together
+count in list order, a later one as newer.
 
 **Timing.** Each toast has its own timer, which starts only when the toast is
 shown (toasts waiting beyond `MaxVisible` don't expire unseen). Hovering over a
@@ -309,9 +316,9 @@ parent to scope the overlay.
 
 ---
 
-## MaviSkeleton
+## MaviSkeleton  (`MaviComponentBase`)
 
-Loading placeholder (Material-style shimmer). Standalone (no base component).
+Loading placeholder (Material-style shimmer).
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
@@ -321,14 +328,24 @@ Loading placeholder (Material-style shimmer). Standalone (no base component).
 | `MinWidth` / `MinHeight` / `MaxWidth` / `MaxHeight` | `string?` | — | Constraints. |
 | `Lines` | `int` | 1 | For `Text`: number of shimmer lines. |
 | `LineHeight` / `LineGap` | `string` | `"0.9rem"` / `"0.5rem"` | Multiline metrics. |
-| `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`. |
+| `LastLineWidth` | `string?` | `"60%"` | Last line width when `Lines > 1`, with or without `FullWidth`; `"100%"` makes it as wide as the others. |
 | `BorderRadius` | `string?` | — | Override default per variant. |
 | `FullWidth` | `bool` | `false` | Quick `100%` width. |
-| `Class` / `Style` | `string?` | — | |
+| `Class`, `Style`, `Title`, `Id` | | | As base. Any other attribute, such as `data-testid`, goes on the root element too. |
+
+A skeleton is hidden from assistive technology (`aria-hidden="true"`, no role).
+Announce loading once, on the area's container, not per block: keep one status
+region in it and change its text.
 
 ```razor
-<MaviSkeleton Variant="SkeletonVariant.Text" Lines="3" FullWidth="true" />
-<MaviSkeleton Variant="SkeletonVariant.Circular" Width="48px" />
+<div aria-busy="@(_loading ? "true" : "false")">
+    <span role="status" class="sr-only">@(_loading ? "Loading orders" : "")</span>
+    @if (_loading)
+    {
+        <MaviSkeleton Variant="SkeletonVariant.Circular" Width="48px" />
+        <MaviSkeleton Variant="SkeletonVariant.Text" Lines="3" FullWidth="true" />
+    }
+</div>
 ```
 
 ---
@@ -378,19 +395,20 @@ setting every spinner keeps moving, three times slower
 | `MaviSpinnerRoller` | Eight dots that roll around the centre | 80px, scaled |
 | `MaviSpinnerGrid` | A 3×3 grid of dots that pulse corner to corner | 80px, scaled |
 | `MaviSpinnerStar` | Eight star rays that pulse in turn | 48px, scaled |
-| `MaviSpinnerEqualizer` | Bars that rise and fall, with an optional label | Sized bars, not scaled |
+| `MaviSpinnerEqualizer` | Bars that rise and fall, with an optional label | Sized bars, not transformed |
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `ElementSize` | `ElementSize` | `Regular` | Scales the drawing: Small 0.5, Regular 0.75, Large 1. The equalizer sizes its bars instead. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | The role whose six shade draws the spinner. |
-| `Scale` | `double` | `0` | A scale from 0 to 1 that replaces `ElementSize`'s. Not used by the equalizer. |
+| `Scale` | `double` | `0` | A scale from 0 to 1 that replaces `ElementSize`'s. The equalizer multiplies its large bar sizes by it, not its label. |
 | `AriaLabel` | `string` | `"Loading"` | Accessible name. |
 | `Lines` | `int` | `7` | Equalizer only: the number of bars. |
 | `Label` | `string?` | — | Equalizer only: text shown below the bars. |
 
 The scale is a CSS transform, so a scaled spinner still takes its full drawing
-size (80 or 48px) in the layout.
+size (80 or 48px) in the layout. The equalizer's bars are sized instead, so they
+take only the room they are drawn in.
 
 ```razor
 <MaviSpinnerStar ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Small" />

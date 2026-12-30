@@ -76,7 +76,7 @@ public static class SharedParameterDescriptions
         [(typeof(MaviSpinnerBase), "ElementSize")] = "The size of the spinner: small, regular or large.",
         [(typeof(MaviSpinnerBase), "ThemeColorScheme")] = "The theme color of the spinner.",
         [(typeof(MaviSpinnerBase), "Scale")] =
-            "On spinners that scale their drawing, a factor from -1 to 1 used instead of the one from `ElementSize`; " +
+            "A factor from -1 to 1 used instead of the size from `ElementSize`; " +
             "0 or a value outside that range keeps the size's own.",
         [(typeof(MaviSpinnerBase), "AriaLabel")] = "The accessible name of the spinner.",
         [(typeof(MaviSpinnerBase), "AdditionalAttributes")] =

@@ -129,4 +129,41 @@ public class MaviAlertTests : ComponentTestBase
         cut.Markup.Trim().Should().BeEmpty();
         cut.Instance.Text.Should().Be("p");
     }
+
+    [Fact]
+    public async Task ParameterlessDisplay_ShowsTheTitleAndTextParameters()
+    {
+        var cut = Render<MaviAlert>(p => p.Add(x => x.Title, "Heads up").Add(x => x.Text, "Your trial ends soon."));
+        cut.Markup.Trim().Should().BeEmpty();
+
+        await cut.InvokeAsync(() => cut.Instance.Display());
+
+        cut.Find("[role=alert]").TextContent.Should().Contain("Heads up").And.Contain("Your trial ends soon.");
+    }
+
+    [Fact]
+    public async Task ParameterlessDisplay_AfterAnotherDisplay_ShowsTheParametersAndConfiguredLookAgain()
+    {
+        var cut = RenderAlert();
+        await DisplayShown(cut);
+
+        await cut.InvokeAsync(() => cut.Instance.Display());
+
+        var alert = cut.Find("[role=alert]");
+        alert.TextContent.Should().Contain("p").And.NotContain("shown");
+        alert.ClassName.Should().NotContain(AlertFilledClasses());
+        alert.GetAttribute("title").Should().BeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task ParameterlessDisplay_AfterDismiss_ShowsTheParametersAgain()
+    {
+        var cut = RenderAlert(true);
+        await cut.InvokeAsync(() => cut.Instance.Display());
+
+        await cut.Find("button[aria-label=Close]").ClickAsync(new());
+        await cut.InvokeAsync(() => cut.Instance.Display());
+
+        cut.Find("[role=alert]").TextContent.Trim().Should().Be("p");
+    }
 }

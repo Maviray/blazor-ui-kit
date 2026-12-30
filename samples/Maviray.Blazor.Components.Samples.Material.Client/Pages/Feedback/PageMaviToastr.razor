@@ -119,7 +119,7 @@
         <SampleExample Title="Position, order and limit" Code="@POSITION_CODE"/>
 
         <SampleExample Title="Several toasts at once"
-                       Description="The toasts are ordered by `CreatedAt`, so give ones that you add together different times."
+                       Description="The toasts are ordered by `CreatedAt`, so give ones that you add together different times. Ones without it keep the order of your list, a later one counting as newer."
                        Code="@MULTIPLE_CODE"/>
 
         <SampleExample Title="Sizes" Code="@SIZE_CODE"/>
@@ -343,14 +343,15 @@
     {
         ["Notifications"] = "The toasts to show. You own the list: add to it to show a toast, and remove from it in `OnClose`.",
         ["Position"] = "Where on the screen the toasts are fixed.",
-        ["AutoDismiss"] = "Calls `OnClose` when a toast's `Duration` is over. With `false`, toasts stay until closed, though " +
-                          "a progress bar still runs.",
+        ["AutoDismiss"] = "Calls `OnClose` when a toast's `Duration` is over. With `false`, toasts stay until closed, and show " +
+                          "no progress bar.",
         ["NewestOnTop"] = "Orders the toasts by `CreatedAt`: newest first, or oldest first with `false`. The first one is at " +
                           "the top, at every position.",
         ["MaxVisible"] = "The most toasts shown at once, taken from the start of that order. The rest wait in the list. " +
                          "0 or less means no limit.",
         ["OnClose"] = "Runs with the toast's `Id` when the user clicks its close button or its time is over. Remove the toast " +
                       "from the list here. Without it, neither removes a toast.",
+        ["AriaLabel"] = "The accessible name of the region that holds the toasts, by which screen reader users jump to it.",
         ["Class"] = SharedParameterDescriptions.NO_EFFECT,
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
         ["Title"] = SharedParameterDescriptions.NO_EFFECT
@@ -364,11 +365,12 @@
         ["ThemeColorScheme"] = "The theme color of the toast.",
         ["ElementVariant"] = "The style: `Filled`, `Outlined` on white, or `Text`, which has a light background.",
         ["ElementSize"] = "Small, regular or large: the size of the text, the padding and the close button.",
-        ["CreatedAt"] = "Orders the toasts. Set it to `DateTimeOffset.UtcNow`: a toast without it counts as created at the " +
-                        "moment of each sort, so its place isn't reliable.",
+        ["CreatedAt"] = "Orders the toasts. A toast without it counts as created when `MaviToastr` first sees its `Id`; " +
+                        "ones seen together count in list order, a later one as newer.",
         ["Duration"] = "How long the toast shows before `OnClose` runs, if `AutoDismiss` is on. Without it, there's no time limit.",
         ["Closable"] = "Shows the close button.",
-        ["ShowProgress"] = "Shows a bar that shrinks over the `Duration`. Without a `Duration`, there's no bar."
+        ["ShowProgress"] = "Shows a bar that shrinks over the `Duration`. There's no bar without a `Duration`, or when nothing " +
+                           "closes the toast: with `AutoDismiss` off or without `OnClose`."
     };
 
     private readonly SampleToastrDemoModel _sampleToastrDemoModel = new();
