@@ -217,7 +217,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Titles by screen width" Description="`ShowTitleOnBreakpoint` hides a tab's title on screens narrower than the breakpoint, and leaves its icon. The default, `Small`, hides it below 640px, so give each tab an `Icon`. Resize the window to see it.">
+    <SampleSection Title="Titles by screen width" Description="A tab shows its title at every width, and a bar whose tabs don't fit scrolls sideways. `ShowTitleOnBreakpoint` hides the title on screens narrower than the breakpoint and leaves the icon, so give such a tab an `Icon`. Resize the window to see it.">
         <SampleExample Title="Titles from Small (640px)" Code="@SMALL_CODE">
             <MaviTabNavBar OnTabClick="OnTabClick"
                            ThemeColorScheme="ThemeColorScheme.Primary"
@@ -474,7 +474,7 @@
     {
         ["Disabled"] = "Disables the tab. The arrow keys skip it.",
         ["Icon"] = "Icon font classes for the icon before the title.",
-        ["ShowTitleOnBreakpoint"] = "The screen width from which the title shows. Below it only the icon does, and `Title` is still the tooltip.",
+        ["ShowTitleOnBreakpoint"] = "The screen width from which the title shows. Below it only the icon does, and `Title` is still the tooltip. Without it, the title shows at every width.",
         ["Id"] = "The tab's key, which `InitialActiveTabId`, `BoundToTabId` and `OnTabClick` use. A unique one is generated when you don't set it.",
         ["Title"] = "The tab's text and tooltip.",
         ["Class"] = SharedParameterDescriptions.NO_EFFECT

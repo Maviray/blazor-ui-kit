@@ -111,7 +111,7 @@ selects `[role="tablist"] [role="tab"]`, not `[role="tablist"] > [role="tab"]`.
 | `Title` | `string?` | — | Tab label. |
 | `Icon` | `string?` | — | Leading icon CSS class. |
 | `Disabled` | `bool` | `false` | |
-| `ShowTitleOnBreakpoint` | `ScreenSizeBreakpoint` | (always) | Hide the title below this breakpoint (icon-only on small screens). |
+| `ShowTitleOnBreakpoint` | `ScreenSizeBreakpoint?` | `null` (always shown) | Hide the title below this breakpoint (icon-only on small screens; give such a tab an `Icon`). |
 | `Id` | `string?` | GUID | The tab's key — reference it from `MaviTabContent.BoundToTabId` and `InitialActiveTabId`. The button's element id is `{NavBarId}-tab-{Id}`. |
 
 **`MaviTabContent`** (`MaviComponentBase`): shows its `ChildContent` only when its
