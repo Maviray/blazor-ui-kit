@@ -215,10 +215,10 @@
                 </div>
                 @if (_capturedText is not null)
                 {
-                    <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "mt-3 bg-(--theme-table-header) p-3 rounded-md")">
-                        <span class="font-semibold">Captured (@_capturedText.Length chars):</span>
-                        <p class="whitespace-pre-wrap break-words mt-1">@(_capturedText.Length == 0 ? "(empty)" : _capturedText)</p>
-                    </div>
+                    <SampleValue>
+                        <span>Captured (@_capturedText.Length chars):</span>
+                        <p class="whitespace-pre-wrap">@(_capturedText.Length == 0 ? "(empty)" : _capturedText)</p>
+                    </SampleValue>
                 }
             </SampleExample>
         </SampleSection>
@@ -353,10 +353,24 @@
         """;
 
     private const string INFERENCE_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviTextArea @bind-Value="_model.Description"
             ShowCharacterCount="true"
             Rows="4"
             Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Required]
+                [StringLength(500, MinimumLength = 10, ErrorMessage = "Description must be between 10 and 500 characters")]
+                [Display(Name = "Description", Description = "Describe the item in detail")]
+                public string? Description { get; set; }
+            }
+        }
         """;
 
     private const string MANUAL_CODE = """
@@ -414,8 +428,8 @@
             "Text set in code isn't cut.",
         ["Resizable"] = "Lets the user drag the field taller or shorter. A disabled or read-only field can't be resized.",
         ["ShowCharacterCount"] = "Shows the length and the maximum below the field. The bound value then updates on each keystroke.",
-        ["InferFromModelAttributes"] = "Takes the label, the required mark and `MaxLength` from the bound model property, where you haven't " +
-            "set them.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[MaxLength]`, or else `[StringLength]`, sets `MaxLength` while it keeps its default.",
         ["Immediate"] = "Updates the bound value on each keystroke instead of when the user leaves the field. Validation " +
             "still waits for that. `ShowCharacterCount` also updates it on each keystroke.",
         ["StartIcon"] = SharedParameterDescriptions.NO_EFFECT,

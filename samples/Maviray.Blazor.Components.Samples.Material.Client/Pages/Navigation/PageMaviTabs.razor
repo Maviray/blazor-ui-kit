@@ -82,20 +82,6 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Initial tab">
-        <SampleExample Description="`InitialActiveTabId` selects a tab when the bar is first shown." Code="@INITIAL_CODE">
-            <MaviTabNavBar OnTabClick="OnTabClick"
-                           ThemeColorScheme="ThemeColorScheme.Secondary"
-                           ElementSize="ElementSize.Regular"
-                           InitialActiveTabId="InitialTabId">
-                <MaviTab Id="InitialTabId" Title="Tab One" Icon="lni lni-alarm-1"/>
-                <MaviTab Title="Tab Two" Icon="lni lni-android-old"/>
-                <MaviTab Title="Tab Three" Icon="lni lni-angle-double-right"/>
-                <MaviTab Title="Tab Four" Icon="lni lni-home-2"/>
-            </MaviTabNavBar>
-        </SampleExample>
-    </SampleSection>
-
     <SampleSection Title="Colors" Columns="2" Description="`ThemeColorScheme` colors the selected tab and the hover." Code="@COLORS_CODE">
         <SampleExample Title="Success">
             <MaviTabNavBar OnTabClick="OnTabClick"
@@ -186,6 +172,33 @@
         </SampleExample>
     </SampleSection>
 
+    <SampleSection Title="States">
+        <SampleExample Title="Disabled" Description="A `Disabled` tab can't be selected, and the arrow keys skip it." Code="@DISABLED_CODE">
+            <MaviTabNavBar OnTabClick="OnTabClick"
+                           ThemeColorScheme="ThemeColorScheme.Primary"
+                           ElementSize="ElementSize.Regular">
+                <MaviTab Title="Active Tab" Icon="lni lni-alarm-1" Disabled="false"/>
+                <MaviTab Title="Disabled Tab" Icon="lni lni-android-old" Disabled="true"/>
+                <MaviTab Title="Another Active" Icon="lni lni-angle-double-right" Disabled="false"/>
+                <MaviTab Title="Also Disabled" Icon="lni lni-home-2" Disabled="true"/>
+            </MaviTabNavBar>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="Initial tab">
+        <SampleExample Description="`InitialActiveTabId` selects a tab when the bar is first shown." Code="@INITIAL_CODE">
+            <MaviTabNavBar OnTabClick="OnTabClick"
+                           ThemeColorScheme="ThemeColorScheme.Secondary"
+                           ElementSize="ElementSize.Regular"
+                           InitialActiveTabId="InitialTabId">
+                <MaviTab Id="InitialTabId" Title="Tab One" Icon="lni lni-alarm-1"/>
+                <MaviTab Title="Tab Two" Icon="lni lni-android-old"/>
+                <MaviTab Title="Tab Three" Icon="lni lni-angle-double-right"/>
+                <MaviTab Title="Tab Four" Icon="lni lni-home-2"/>
+            </MaviTabNavBar>
+        </SampleExample>
+    </SampleSection>
+
     <SampleSection Title="Titles by screen width" Description="`ShowTitleOnBreakpoint` hides a tab's title on screens narrower than the breakpoint, and leaves its icon. The default, `Small`, hides it below 640px, so give each tab an `Icon`. Resize the window to see it.">
         <SampleExample Title="Titles from Small (640px)" Code="@SMALL_CODE">
             <MaviTabNavBar OnTabClick="OnTabClick"
@@ -221,20 +234,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Disabled tabs">
-        <SampleExample Description="A `Disabled` tab can't be selected, and the arrow keys skip it." Code="@DISABLED_CODE">
-            <MaviTabNavBar OnTabClick="OnTabClick"
-                           ThemeColorScheme="ThemeColorScheme.Primary"
-                           ElementSize="ElementSize.Regular">
-                <MaviTab Title="Active Tab" Icon="lni lni-alarm-1" Disabled="false"/>
-                <MaviTab Title="Disabled Tab" Icon="lni lni-android-old" Disabled="true"/>
-                <MaviTab Title="Another Active" Icon="lni lni-angle-double-right" Disabled="false"/>
-                <MaviTab Title="Also Disabled" Icon="lni lni-home-2" Disabled="true"/>
-            </MaviTabNavBar>
-        </SampleExample>
-    </SampleSection>
-
-    <SampleSection Title="Tab click events">
+    <SampleSection Title="Event handling">
         <SampleExample Description="`OnTabClick` gives the tab's `Id` and the bar's `Id`." Code="@EVENTS_CODE">
             <MaviTabNavBar OnTabClick="OnTabClickWithNotification"
                            ThemeColorScheme="ThemeColorScheme.Info"
@@ -246,15 +246,14 @@
 
             @if (!string.IsNullOrEmpty(_lastClickedTab))
             {
-                <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "mt-4 break-words")">
-                    <strong>Last clicked tab:</strong> @_lastClickedTab
-                </p>
+                <SampleValue>Last clicked tab: @_lastClickedTab</SampleValue>
             }
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Keyboard and accessibility"
-                   Description="Tab enters the tab list on the selected tab, or on the first enabled one while none is selected. Left and Right move to the previous and next enabled tab and select it, wrapping at the ends, and Home and End go to the first and last enabled tab. Enter and Space select a tab. The bar has the `tablist` role, and each panel has the `tabpanel` role and is named by its tab."/>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviTabNavBar)" Title="MaviTabNavBar" Descriptions="NAV_BAR_DESCRIPTIONS"/>
@@ -308,20 +307,6 @@
         }
         """;
 
-    private const string INITIAL_CODE = """
-        <MaviTabNavBar OnTabClick="OnTabClick"
-            ThemeColorScheme="ThemeColorScheme.Secondary"
-            ElementSize="ElementSize.Regular"
-            InitialActiveTabId="InitialTabId">
-            <MaviTab Id="InitialTabId" Title="Tab One" Icon="lni lni-alarm-1"/>
-            <MaviTab Title="Tab Two" Icon="lni lni-android-old"/>
-        </MaviTabNavBar>
-
-        @code {
-            private Task OnTabClick(TabClickEventArgs args) => Task.CompletedTask;
-        }
-        """;
-
     private const string COLORS_CODE = """
         <MaviTabNavBar OnTabClick="OnTabClick"
             ThemeColorScheme="ThemeColorScheme.Success"
@@ -331,6 +316,33 @@
         </MaviTabNavBar>
 
         @* The other schemes: Warning, Alert, Tertiary, Accent, Highlight, Info, Dark and Light *@
+
+        @code {
+            private Task OnTabClick(TabClickEventArgs args) => Task.CompletedTask;
+        }
+        """;
+
+    private const string DISABLED_CODE = """
+        <MaviTabNavBar OnTabClick="OnTabClick"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Regular">
+            <MaviTab Title="Active Tab" Icon="lni lni-alarm-1" Disabled="false"/>
+            <MaviTab Title="Disabled Tab" Icon="lni lni-android-old" Disabled="true"/>
+        </MaviTabNavBar>
+
+        @code {
+            private Task OnTabClick(TabClickEventArgs args) => Task.CompletedTask;
+        }
+        """;
+
+    private const string INITIAL_CODE = """
+        <MaviTabNavBar OnTabClick="OnTabClick"
+            ThemeColorScheme="ThemeColorScheme.Secondary"
+            ElementSize="ElementSize.Regular"
+            InitialActiveTabId="InitialTabId">
+            <MaviTab Id="InitialTabId" Title="Tab One" Icon="lni lni-alarm-1"/>
+            <MaviTab Title="Tab Two" Icon="lni lni-android-old"/>
+        </MaviTabNavBar>
 
         @code {
             private Task OnTabClick(TabClickEventArgs args) => Task.CompletedTask;
@@ -378,19 +390,6 @@
         }
         """;
 
-    private const string DISABLED_CODE = """
-        <MaviTabNavBar OnTabClick="OnTabClick"
-            ThemeColorScheme="ThemeColorScheme.Primary"
-            ElementSize="ElementSize.Regular">
-            <MaviTab Title="Active Tab" Icon="lni lni-alarm-1" Disabled="false"/>
-            <MaviTab Title="Disabled Tab" Icon="lni lni-android-old" Disabled="true"/>
-        </MaviTabNavBar>
-
-        @code {
-            private Task OnTabClick(TabClickEventArgs args) => Task.CompletedTask;
-        }
-        """;
-
     private const string EVENTS_CODE = """
         <MaviTabNavBar OnTabClick="OnTabClickWithNotification"
             ThemeColorScheme="ThemeColorScheme.Info"
@@ -399,7 +398,7 @@
             <MaviTab Id="event-tab-2" Title="Or Me" Icon="lni lni-android-old"/>
         </MaviTabNavBar>
 
-        <p><strong>Last clicked tab:</strong> @_lastClickedTab</p>
+        <p>Last clicked tab: @_lastClickedTab</p>
 
         @code {
             private string _lastClickedTab = string.Empty;
@@ -411,6 +410,15 @@
             }
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab enters the tab list on the selected tab, or on the first enabled one while none is selected.",
+        "Left and Right move to the previous and next enabled tab and select it, wrapping at the ends.",
+        "Home and End go to the first and last enabled tab and select it.",
+        "Enter and Space select a tab.",
+        "The bar has the `tablist` role. Each panel has the `tabpanel` role and is named by its tab."
+    ];
 
     private static readonly IReadOnlyDictionary<string, string> NAV_BAR_DESCRIPTIONS = new Dictionary<string, string>
     {

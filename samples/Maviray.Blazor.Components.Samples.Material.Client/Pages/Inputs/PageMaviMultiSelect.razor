@@ -17,9 +17,9 @@
                                  OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-world"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Selected: @(_formSampleModel.Countries?.Count ?? 0) countries
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
@@ -30,9 +30,9 @@
                                  OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-map"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Selected: @(_formSampleModel.States?.Count ?? 0) states
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Large" Code="@LARGE_CODE">
@@ -43,9 +43,9 @@
                                  OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-home"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Selected: @(_formSampleModel.Cities?.Count ?? 0) cities
-                </div>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -155,9 +155,9 @@
                                  OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-bar-chart"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Selected: @(_formSampleModel.SkillLevels?.Count ?? 0) skill levels
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Statuses" Code="@STATUSES_CODE">
@@ -191,9 +191,9 @@
                                  OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-world"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Selected codes: @string.Join(", ", _formSampleModel.CountryCodes ?? [])
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Combined text" Description="The text joins the name and the description." Code="@DEPARTMENT_NAMES_CODE">
@@ -228,9 +228,9 @@
                                  OnSelectionChanged="HandleThemeChange"
                                  StartIcon="lni lni-paint-bucket"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Last change: @_lastThemeChange
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Without Select All" Description="The list has no Select All and Clear All buttons, and Ctrl+A doesn't select all the options." Code="@NO_SELECT_ALL_CODE">
@@ -257,15 +257,7 @@
     </EditForm>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="On a closed list, Down, Up, Enter and Space open it on the first selected option, or on the first one. Home and End open it at either end, and typing a character opens it and jumps to a matching option."/></li>
-            <li><SampleText Text="On an open list, Down and Up move and stop at the ends, Home and End jump, and typed characters jump to the option that starts with them. Enter or Space selects or unselects the highlighted option, and the list stays open."/></li>
-            <li><SampleText Text="On an open list, Ctrl+A or Cmd+A selects all, or clears all when all are selected, unless `ShowSelectAllOption` is off."/></li>
-            <li><SampleText Text="Escape, Alt+Up, Tab or a click outside closes the list. The selection stays."/></li>
-            <li><SampleText Text="Unless the field is disabled or read-only, each chip has a remove button named &quot;Remove&quot; and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All."/></li>
-            <li><SampleText Text="Tab skips a disabled field. A read-only one takes focus, but its list doesn't open."/></li>
-            <li><SampleText Text="The field is a combobox named by its label. Without a label, give it an `aria-label`."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -628,6 +620,17 @@
         }
         """;
 
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "On a closed list, Down, Up, Enter and Space open it on the first selected option, or on the first one. Home and End open it at either end, and typing a character opens it and jumps to a matching option.",
+        "On an open list, Down and Up move and stop at the ends, Home and End jump, and typed characters jump to the option that starts with them. Enter or Space selects or unselects the highlighted option, and the list stays open.",
+        "On an open list, Ctrl+A or Cmd+A selects all, or clears all when all are selected, unless `ShowSelectAllOption` is off.",
+        "Escape, Alt+Up, Tab or a click outside closes the list. The selection stays.",
+        "Unless the field is disabled or read-only, each chip has a remove button named \"Remove\" and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All.",
+        "Tab skips a disabled field. A read-only one takes focus, but its list doesn't open.",
+        "The field is a combobox named by its label. Without a label, give it an `aria-label`."
+    ];
+
     private static readonly Dictionary<string, string> MULTI_SELECT_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "The selected values. Picking or removing one changes this list itself, so `ValueChanged` and " +
@@ -653,12 +656,12 @@
                             "It gets the input's id and the list. It doesn't run when your code changes the list.",
         ["ThemeColorScheme"] = "The color of the chips, of the field while it has focus or its list is open, and of the list's " +
                             "border, highlighted option, check boxes and buttons.",
-        ["Title"] = "A tooltip on the label only, so it does nothing without a label.",
+        ["Title"] = "Has no visible effect: it's the tooltip of the label, which ignores the pointer.",
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Required"] = "Shows the required mark on a labelled field that is neither disabled nor read-only. It validates " +
-                            "nothing, and `[Required]` accepts an empty list; use `[MinLength(1)]` on the model.",
-        ["InferFromModelAttributes"] = "Takes the label and the required mark from the bound model property, and lists an enum's values when" +
-                            " `Items` isn't set.",
+        ["Required"] = "Shows the required mark on a labelled field that is neither disabled nor read-only, and sets `aria-required`. It " +
+            "validates nothing by itself, and `[Required]` on the model accepts an empty list: use `[MinLength(1)]` there.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " For an enum, its values are listed when `Items` isn't set.",
         ["EndIcon"] = SharedParameterDescriptions.NO_EFFECT,
         ["EndIconAlternative"] = SharedParameterDescriptions.NO_EFFECT,
         ["EndIconDisabled"] = SharedParameterDescriptions.NO_EFFECT,

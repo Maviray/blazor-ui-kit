@@ -156,9 +156,9 @@
                        Description="Grouped fields with actions in the footer. With unsaved changes, `CanClose` asks in a dialog before the drawer closes."
                        Code="@SETTINGS_CODE">
             <MaviButton Id="open-settings" Title="Settings" ThemeColorScheme="ThemeColorScheme.Primary" OnClick="OpenSettings"/>
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-default-text) mt-3")">
+            <SampleValue>
                 Saved settings: @_saved.Name, @_saved.Language, visible to @_saved.Visibility.ToLowerInvariant().
-            </p>
+            </SampleValue>
         </SampleExample>
 
         <SampleExample Title="Left side"
@@ -174,8 +174,9 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Keyboard and accessibility"
-                   Description="The drawer is a native `<dialog>` opened as a modal dialog: focus moves into it, Tab stays inside, and the page behind it can't be used or scrolled. The ×, Escape and, with `CloseOnBackdropClick`, a click beside the panel ask to close. `CanClose` can refuse, and a busy drawer ignores them. `Hide` closes without asking. When the drawer closes, focus returns to the control that opened it. `Heading` names the drawer for screen readers, and `Description` describes it. For a user who asks for reduced motion, the panel doesn't slide."/>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviDrawer)" Title="Parameters" Descriptions="DRAWER_DESCRIPTIONS"/>
@@ -354,6 +355,18 @@
             private MaviDrawer? _shadowDrawer;
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "The drawer is a native `<dialog>` opened as a modal dialog.",
+        "Focus moves into the drawer, and Tab stays inside.",
+        "The page behind the drawer can't be used or scrolled.",
+        "The ×, Escape and, with `CloseOnBackdropClick`, a click beside the panel ask to close. `CanClose` can refuse, and a busy drawer ignores them.",
+        "`Hide` closes without asking.",
+        "When the drawer closes, focus returns to the control that opened it.",
+        "`Heading` names the drawer for screen readers, and `Description` describes it.",
+        "For a user who asks for reduced motion, the panel doesn't slide."
+    ];
 
     private static readonly Dictionary<string, string> DRAWER_DESCRIPTIONS = new()
     {

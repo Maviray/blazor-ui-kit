@@ -155,18 +155,16 @@
     <SampleSection Title="Event handling"
                    Description="@("Run code after each change with `@bind-Value:after`. `ValueChanged` is the switch's only change callback, and `@bind-Value` already uses it.")">
         <SampleExample Code="@EVENT_CODE">
-            <div class="flex flex-col items-start gap-4">
-                <MaviSwitch @bind-Value="_eventDemo"
-                            @bind-Value:after="HandleEventDemo"
-                            Label="Toggle me to see events"
-                            ThemeColorScheme="ThemeColorScheme.Primary"
-                            ElementSize="ElementSize.Large"/>
+            <MaviSwitch @bind-Value="_eventDemo"
+                        @bind-Value:after="HandleEventDemo"
+                        Label="Toggle me to see events"
+                        ThemeColorScheme="ThemeColorScheme.Primary"
+                        ElementSize="ElementSize.Large"/>
 
-                @if (!string.IsNullOrEmpty(_lastEvent))
-                {
-                    <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "w-full break-words rounded p-4 bg-(--theme-table-header)")">@_lastEvent</div>
-                }
-            </div>
+            @if (!string.IsNullOrEmpty(_lastEvent))
+            {
+                <SampleValue>@_lastEvent</SampleValue>
+            }
         </SampleExample>
     </SampleSection>
 
@@ -220,14 +218,7 @@
     </SampleSection>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="Tab moves to the switch, and Space turns it on or off. A disabled switch is skipped."/></li>
-            <li><SampleText Text="It's a native checkbox with the `switch` role, so screen readers announce it as on or off. The drawn track gets a focus outline for keyboard users."/></li>
-            <li><SampleText Text="`Label` names it. Without a `Label`, `Title` does, through `aria-label`. Give it one of the two."/></li>
-            <li><SampleText Text="The helper text, or the error messages that replace it, are linked with `aria-describedby`."/></li>
-            <li><SampleText Text="`aria-invalid` is `true` while an enabled, editable switch in an `EditForm` has validation messages."/></li>
-            <li><SampleText Text="A read-only switch takes focus and is marked with `aria-readonly`."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -365,6 +356,16 @@
             ElementSize="ElementSize.Regular"/>
         """;
 
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the switch, and Space turns it on or off. A disabled switch is skipped.",
+        "It's a native checkbox with the `switch` role, so screen readers announce it as on or off. The drawn track gets a focus outline for keyboard users.",
+        "`Label` names it. Without a `Label`, `Title` does, through `aria-label`. Give it one of the two.",
+        "The helper text, or the error messages that replace it, are linked with `aria-describedby`.",
+        "`aria-invalid` is `true` while an enabled, editable switch in an `EditForm` has validation messages.",
+        "A read-only switch takes focus and is marked with `aria-readonly`."
+    ];
+
     private static readonly Dictionary<string, string> SWITCH_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "Whether the switch is on, bound both ways.",
@@ -375,8 +376,9 @@
         ["ThemeColorScheme"] = "The color of the switch while it's on. A disabled switch stays grey.",
         ["ElementSize"] = "The size of the switch and its text: small, regular or large.",
         ["Label"] = "The text beside the switch, which the user can also click. It names the switch.",
-        ["Required"] = "Shows an asterisk after the `Label` and sets the browser's `required` attribute. Unless the form has " +
-                       "`novalidate`, the browser then blocks submitting it while an enabled switch is off.",
+        ["Required"] = "Shows the required mark on a labelled switch and sets the browser's `required`. Unless the form has `novalidate`, " +
+            "the browser then blocks submitting it while an enabled switch is off. It doesn't validate the model, and `[Required]` " +
+            "there accepts a switch that is off.",
         ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to its visually hidden native checkbox."
     };
 

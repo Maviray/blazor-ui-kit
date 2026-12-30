@@ -25,7 +25,7 @@
         <SampleExample Title="Small">
             <MaviMenuVertical AriaLabel="Small dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Small" ItemClicked="ItemClicked" DarkMode="true"/>
         </SampleExample>
-        <SampleExample Title="Regular">
+        <SampleExample Title="Regular (default)">
             <MaviMenuVertical AriaLabel="Regular dark menu" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Regular" ItemClicked="ItemClicked" DarkMode="true"/>
         </SampleExample>
         <SampleExample Title="Large">
@@ -33,12 +33,13 @@
         </SampleExample>
     </SampleSection>
 
-    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "break-words mb-12")">
-        @_message
-    </p>
+    <div class="mb-12">
+        <SampleValue>@_message</SampleValue>
+    </div>
 
-    <SampleSection Title="Keyboard and accessibility"
-                   Description="The menu is a `nav` named by `AriaLabel`. Each item is a link or a button, reached with Tab; Enter follows a link, and Enter or Space presses a button. A group's button reports whether it is open. The link to the current page is marked as such for screen readers while no item or group is selected. A collapsed menu keeps each title for screen readers and as a tooltip."/>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviMenuVertical)" Title="MaviMenuVertical" Descriptions="MENU_DESCRIPTIONS"/>
@@ -113,6 +114,16 @@
             private Task ItemClicked(IMenuItem item) => Task.CompletedTask;
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "The menu is a `nav` named by `AriaLabel`.",
+        "Each item is a link or a button, reached with Tab.",
+        "Enter follows a link, and Enter or Space presses a button.",
+        "A group's button reports whether it is open.",
+        "The link to the current page is marked as such for screen readers while no item or group is selected.",
+        "A collapsed menu keeps each title for screen readers and as a tooltip."
+    ];
 
     private static readonly IReadOnlyDictionary<string, string> MENU_DESCRIPTIONS = new Dictionary<string, string>
     {

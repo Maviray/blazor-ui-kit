@@ -114,25 +114,23 @@
 
     <SampleSection Title="Event handling" Description="@("Run code after each change with `@bind-Value:after`.")">
         <SampleExample Code="@EVENT_CODE">
-            <div class="flex flex-col items-start gap-4">
-                <MaviCheckbox @bind-Value="_eventCheckbox"
-                              Label="Toggle me and check the log below"
-                              ThemeColorScheme="ThemeColorScheme.Primary"
-                              ElementSize="ElementSize.Large"
-                              @bind-Value:after="HandleCheckboxChange"/>
+            <MaviCheckbox @bind-Value="_eventCheckbox"
+                          Label="Toggle me and check the log below"
+                          ThemeColorScheme="ThemeColorScheme.Primary"
+                          ElementSize="ElementSize.Large"
+                          @bind-Value:after="HandleCheckboxChange"/>
 
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "w-full rounded p-4 bg-(--theme-table-header)")">
-                    <div class="font-semibold mb-2">Event log</div>
-                    @foreach (var entry in _eventLog.Take(5))
-                    {
-                        <div>@entry</div>
-                    }
-                    @if (_eventLog.Count == 0)
-                    {
-                        <div class="text-(--theme-default-text)">No events yet.</div>
-                    }
-                </div>
-            </div>
+            <SampleValue>
+                <div>Event log:</div>
+                @foreach (var entry in _eventLog.Take(5))
+                {
+                    <div>@entry</div>
+                }
+                @if (_eventLog.Count == 0)
+                {
+                    <div>No events yet.</div>
+                }
+            </SampleValue>
         </SampleExample>
     </SampleSection>
 
@@ -233,15 +231,7 @@
     </SampleSection>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="Tab moves to the checkbox, and Space checks or unchecks it. A disabled checkbox is skipped."/></li>
-            <li><SampleText Text="It's a native checkbox, visually hidden. The drawn box gets a focus outline for keyboard users."/></li>
-            <li><SampleText Text="`Label` names it. Without a `Label`, `Title` does, through `aria-label`. Give it one of the two."/></li>
-            <li><SampleText Text="The helper text, or the error messages that replace it, are linked with `aria-describedby`."/></li>
-            <li><SampleText Text="`aria-required` follows `Required`. `aria-invalid` is `true` while an enabled, editable checkbox in an `EditForm` has validation messages."/></li>
-            <li><SampleText Text="A read-only checkbox takes focus and is marked with `aria-readonly`."/></li>
-            <li><SampleText Text="Screen readers hear whether it's checked, not the `Indeterminate` dash."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -445,6 +435,17 @@
         }
         """;
 
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the checkbox, and Space checks or unchecks it. A disabled checkbox is skipped.",
+        "It's a native checkbox, visually hidden. The drawn box gets a focus outline for keyboard users.",
+        "`Label` names it. Without a `Label`, `Title` does, through `aria-label`. Give it one of the two.",
+        "The helper text, or the error messages that replace it, are linked with `aria-describedby`.",
+        "`aria-required` follows `Required`. `aria-invalid` is `true` while an enabled, editable checkbox in an `EditForm` has validation messages.",
+        "A read-only checkbox takes focus and is marked with `aria-readonly`.",
+        "Screen readers hear whether it's checked, not the `Indeterminate` dash."
+    ];
+
     private static readonly Dictionary<string, string> CHECKBOX_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "Whether the box is checked, bound both ways.",
@@ -456,8 +457,8 @@
         ["ThemeColorScheme"] = "The color of the box while it's checked or indeterminate.",
         ["ElementSize"] = "The size of the box and its text: small, regular or large.",
         ["Label"] = "The text beside the box, which the user can also click. It names the checkbox.",
-        ["Required"] = "Sets `aria-required`, and shows an asterisk after the `Label` unless the checkbox is disabled. It " +
-                       "doesn't check the value.",
+        ["Required"] = "Shows the required mark on a labelled checkbox that isn't disabled, and sets `aria-required`. It validates nothing by " +
+            "itself, and `[Required]` on the model accepts an unchecked box.",
         ["AdditionalAttributes"] = "Any other HTML attributes, which the component adds to its visually hidden native checkbox."
     };
 

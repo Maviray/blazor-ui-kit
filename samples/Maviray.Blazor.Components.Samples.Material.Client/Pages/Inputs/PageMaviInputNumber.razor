@@ -5,17 +5,7 @@
 <SamplePage Title="MaviInputNumber"
             Intro="`MaviInputNumber` is one number field for `short`, `int`, `long`, `float`, `double`, `decimal` and their nullable forms. The type comes from the bound property, so the markup is the same for every type.">
     <SampleSection Title="Rules for every type">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="`short`, `int` and `long` use the browser's number input, with a `Step` of 1 unless you set another. With a `FormatMask` the field is a text input that shows the formatted value. With an N, D, G or F mask it turns into a number input while it has focus, unless `ShowFormattedWhileFocused` is on."/></li>
-            <li><SampleText Text="Known issue: on `short`, `int` and `long` with an N mask, a value with thousands separators shows as an empty field after the field loses focus. The value is kept, and `ShowFormattedWhileFocused` avoids it."/></li>
-            <li><SampleText Text="`float`, `double` and `decimal` use a text input with a decimal keyboard. `DecimalPlaces` and `AllowScientificNotation` apply to these three only."/></li>
-            <li><SampleText Text="`Min`, `Max` and `Step` are `decimal?` for every type. Write fractions with the `m` suffix, as in `Min=&quot;0.5m&quot;`. A `[Range]` on the model property fills in `Min` and `Max` where you haven't set them, unless `InferFromModelAttributes` is off."/></li>
-            <li><SampleText Text="Text that isn't a number of the type, or a number outside `Min` and `Max`, is rejected when it's committed: the text stays in the field and the bound value doesn't change. Inside an `EditForm` the field also says why."/></li>
-            <li><SampleText Text="One exception: in the browser's number input, text the browser can't read, such as `-` or `1e`, counts as empty. It binds `0`, or `null` for a nullable type, and the field itself reports no error. Inside an `EditForm` with a `DataAnnotationsValidator`, an attribute such as `[Range]` still checks the bound value, and its message appears at the field."/></li>
-            <li><SampleText Text="Emptying the field binds `0`, or `null` for a nullable type. `Min` and `Max` don't apply to an empty field."/></li>
-            <li><SampleText Text="A non-nullable number shows `0` when its value is 0, and a nullable number shows an empty field for `null`."/></li>
-            <li><SampleText Text="The value is committed when the user leaves the field or presses Enter. With `Immediate` it also follows the typing."/></li>
-        </ul>
+        <SampleList Items="NUMBER_RULES"/>
     </SampleSection>
 
     <EditForm Model="@_model" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInvalidFormSubmit" novalidate>
@@ -25,9 +15,9 @@
             <SampleExample Title="Range from the model" Description="The label, the required mark and the 0 to 150 range come from the model's attributes." Code="@AGE_CODE">
                 <MaviInputNumber @bind-Value="_model.Age"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Age</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Age</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Padded with a mask" Description="A `D4` mask writes at least four digits. The range is set on the component." Code="@YEAR_CODE">
@@ -36,9 +26,9 @@
                                  Min="1900"
                                  Max="2100"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Year</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Year</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -48,27 +38,27 @@
                                  Step="5"
                                  StartIcon="lni lni-calculator-1"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Quantity</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Quantity</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Thousands separators" Description="Focus the field to edit the plain number. After you leave the field, a value with a thousands separator shows empty: see the known issue above." Code="@SEPARATORS_CODE">
                 <MaviInputNumber @bind-Value="_model.StockCount"
                                  FormatMask="@InputFormatMasks.NUMBER"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.StockCount</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.StockCount</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Zero" Code="@ZERO_CODE">
                 <MaviInputNumber @bind-Value="_model.Retries"
                                  HelperText="A non-nullable 0 shows 0, not an empty field."
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Retries</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Retries</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -79,9 +69,9 @@
                                  Min="1"
                                  Max="5"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_model.Rating?.ToString(CultureInfo.CurrentCulture) ?? "null")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_model.Rating?.ToString(CultureInfo.CurrentCulture) ?? "null")</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -90,9 +80,9 @@
                 <MaviInputNumber @bind-Value="_model.FileSize"
                                  FormatMask="@InputFormatMasks.BYTES"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.FileSize</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.FileSize</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Zero-padded identifier" Description="Eight digits, at least 1. An emptied field still binds 0." Code="@ORDER_CODE">
@@ -100,9 +90,9 @@
                                  FormatMask="@InputFormatMasks.DECIMAL_PADDED8"
                                  Min="1"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.OrderNumber</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.OrderNumber</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -111,9 +101,9 @@
                 <MaviInputNumber @bind-Value="_model.Opacity"
                                  DecimalPlaces="2"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Opacity.ToString(CultureInfo.CurrentCulture)</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Opacity.ToString(CultureInfo.CurrentCulture)</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -125,9 +115,9 @@
                                  DecimalPlaces="1"
                                  StartIcon="lni lni-world"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Temperature.ToString(CultureInfo.CurrentCulture)</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Temperature.ToString(CultureInfo.CurrentCulture)</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Scientific notation" Description="Type `2.5e4`." Code="@SCIENTIFIC_CODE">
@@ -135,9 +125,9 @@
                                  AllowScientificNotation="true"
                                  FormatMask="E3"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Distance.ToString(CultureInfo.CurrentCulture)</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Distance.ToString(CultureInfo.CurrentCulture)</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -149,9 +139,9 @@
                                  Max="500"
                                  DecimalPlaces="1"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_model.Weight?.ToString(CultureInfo.CurrentCulture) ?? "null")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_model.Weight?.ToString(CultureInfo.CurrentCulture) ?? "null")</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -162,9 +152,9 @@
                                  FormatMask="@InputFormatMasks.UNIT_PRICE"
                                  DecimalPlaces="2"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@_model.Price.ToString(CultureInfo.CurrentCulture)</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@_model.Price.ToString(CultureInfo.CurrentCulture)</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Optional percentage"
@@ -178,9 +168,9 @@
                                  ButtonLabel="Clear discount"
                                  OnEndIconClick="ClearDiscount"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_model.Discount?.ToString(CultureInfo.CurrentCulture) ?? "null")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_model.Discount?.ToString(CultureInfo.CurrentCulture) ?? "null")</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -247,8 +237,22 @@
 
 @code {
     private const string AGE_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviInputNumber @bind-Value="_model.Age"
             Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Required]
+                [Range(0, 150, ErrorMessage = "Age must be between 0 and 150")]
+                [Display(Name = "Age")]
+                public short Age { get; set; } = 25;
+            }
+        }
         """;
 
     private const string YEAR_CODE = """
@@ -260,10 +264,23 @@
         """;
 
     private const string STEP_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviInputNumber @bind-Value="_model.Quantity"
             Step="5"
             StartIcon="lni lni-calculator-1"
             Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Range(1, 999, ErrorMessage = "Quantity must be between 1 and 999")]
+                [Display(Name = "Quantity")]
+                public int Quantity { get; set; } = 10;
+            }
+        }
         """;
 
     private const string SEPARATORS_CODE = """
@@ -299,9 +316,22 @@
         """;
 
     private const string OPACITY_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviInputNumber @bind-Value="_model.Opacity"
             DecimalPlaces="2"
             Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Range(0.0, 1.0, ErrorMessage = "Opacity must be between 0 and 1")]
+                [Display(Name = "Opacity")]
+                public float Opacity { get; set; } = 0.75f;
+            }
+        }
         """;
 
     private const string TEMPERATURE_CODE = """
@@ -329,10 +359,24 @@
         """;
 
     private const string PRICE_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviInputNumber @bind-Value="_model.Price"
             FormatMask="@InputFormatMasks.UNIT_PRICE"
             DecimalPlaces="2"
             Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Required]
+                [Range(typeof(decimal), "0", "99999.99", ParseLimitsInInvariantCulture = true, ErrorMessage = "Price must be between 0 and 99,999.99")]
+                [Display(Name = "Price")]
+                public decimal Price { get; set; } = 19.99m;
+            }
+        }
         """;
 
     private const string DISCOUNT_CODE = """
@@ -395,6 +439,19 @@
             Width="w-full"/>
         """;
 
+    private static readonly string[] NUMBER_RULES =
+    [
+        "`short`, `int` and `long` use the browser's number input, with a `Step` of 1 unless you set another. With a `FormatMask` the field is a text input that shows the formatted value. With an N, D, G or F mask it turns into a number input while it has focus, unless `ShowFormattedWhileFocused` is on.",
+        "Known issue: on `short`, `int` and `long` with an N mask, a value with thousands separators shows as an empty field after the field loses focus. The value is kept, and `ShowFormattedWhileFocused` avoids it.",
+        "`float`, `double` and `decimal` use a text input with a decimal keyboard. `DecimalPlaces` and `AllowScientificNotation` apply to these three only.",
+        "`Min`, `Max` and `Step` are `decimal?` for every type. Write fractions with the `m` suffix, as in `Min=\"0.5m\"`. A `[Range]` on the model property fills in `Min` and `Max` where you haven't set them, unless `InferFromModelAttributes` is off.",
+        "Text that isn't a number of the type, or a number outside `Min` and `Max`, is rejected when it's committed: the text stays in the field and the bound value doesn't change. Inside an `EditForm` the field also says why.",
+        "One exception: in the browser's number input, text the browser can't read, such as `-` or `1e`, counts as empty. It binds `0`, or `null` for a nullable type, and the field itself reports no error. Inside an `EditForm` with a `DataAnnotationsValidator`, an attribute such as `[Range]` still checks the bound value, and its message appears at the field when the value breaks the rule.",
+        "Emptying the field binds `0`, or `null` for a nullable type. `Min` and `Max` don't apply to an empty field.",
+        "A non-nullable number shows `0` when its value is 0, and a nullable number shows an empty field for `null`.",
+        "The value is committed when the user leaves the field or presses Enter. With `Immediate` it also follows the typing."
+    ];
+
     private static readonly Dictionary<string, string> INPUT_NUMBER_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "The number, bound both ways. `TValue` is `short`, `int`, `long`, `float`, `double`, `decimal` or a " +
@@ -417,8 +474,8 @@
                             "focus. Integer types ignore it.",
         ["AllowScientificNotation"] = "For `float`, `double` and `decimal`: accepts text such as `1.5e3`, and lets very large and very " +
                                       "small values show with an exponent. Integer types ignore it.",
-        ["InferFromModelAttributes"] = "Takes the label, the required mark, `Min` and `Max` from the bound model property, where you " +
-                                       "haven't set them.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[Range]` sets `Min` and `Max` where you haven't set them.",
         ["Immediate"] = "Updates the bound value on each keystroke instead of when the user leaves the field or presses Enter. " +
                         "While the text can't be bound, the value from before the edit is put back; text the browser can't read in its number " +
                         "input, such as `-` or `1e`, binds `0` or `null` instead. Validation still waits for the commit."

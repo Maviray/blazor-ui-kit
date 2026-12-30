@@ -207,9 +207,9 @@
                                StartIcon="lni lni-alarm-1"
                                HelperText="Click the X to clear the date"
                                Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_formSampleModel.DateTwentyTwo?.ToString("d") ?? "null")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.DateTwentyTwo?.ToString("d") ?? "null")</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Without clear button" Description="Delete the text to empty the field." Code="@NO_CLEAR_BUTTON_CODE">
@@ -218,9 +218,9 @@
                                StartIcon="lni lni-alarm-1"
                                HelperText="No clear button available"
                                Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_formSampleModel.DateTwentyThree?.ToString("d") ?? "null")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.DateTwentyThree?.ToString("d") ?? "null")</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Starts empty" Description="The model property is `null` at first." Code="@EMPTY_CODE">
@@ -228,9 +228,9 @@
                                StartIcon="lni lni-alarm-1"
                                HelperText="This field started with null value"
                                Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_formSampleModel.DateTwentyFour?.ToString("d") ?? "null")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.DateTwentyFour?.ToString("d") ?? "null")</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -247,15 +247,7 @@
     </EditForm>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="Tab moves into the field, where you can type a date. That doesn't open the calendar."/></li>
-            <li><SampleText Text="On an editable field with a calendar button, the next Tab reaches that button, and Enter or Space opens the calendar on the chosen day, or on today. A day outside `Min` and `Max` is replaced by the nearest one inside."/></li>
-            <li><SampleText Text="The arrows move a day or a week, Home and End go to the start and end of the week, and Page Up and Page Down move a month, with Shift a year. Enter or Space picks the day."/></li>
-            <li><SampleText Text="Escape closes the calendar. After a pick, Escape or OK, focus returns to the calendar button, or to the field when there is none."/></li>
-            <li><SampleText Text="The calendar is a dialog named &quot;Choose date&quot;, and Tab stays inside it while it is open."/></li>
-            <li><SampleText Text="With your own `EndIcon` there is no calendar button: only a click in the field opens the calendar, so keyboard users type the date."/></li>
-            <li><SampleText Text="Tab skips the clear button and the end icon. To empty a field from the keyboard, delete its text."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -445,6 +437,17 @@
             Width="w-full"/>
         """;
 
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves into the field, where you can type a date. That doesn't open the calendar.",
+        "On an editable field with a calendar button, the next Tab reaches that button, and Enter or Space opens the calendar on the chosen day, or on today. A day outside `Min` and `Max` is replaced by the nearest one inside.",
+        "The arrows move a day or a week, Home and End go to the start and end of the week, and Page Up and Page Down move a month, with Shift a year. Enter or Space picks the day.",
+        "Escape closes the calendar. After a pick, Escape or OK, focus returns to the calendar button, or to the field when there is none.",
+        "The calendar is a dialog named \"Choose date\", and Tab stays inside it while it is open.",
+        "With your own `EndIcon` there is no calendar button: only a click in the field opens the calendar, so keyboard users type the date.",
+        "Tab skips the clear button and the end icon. To empty a field from the keyboard, delete its text."
+    ];
+
     private static readonly Dictionary<string, string> INPUT_DATE_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "The date, bound both ways. `TValue` is `DateTime` or `DateTime?`; any other type throws when the " +
@@ -469,8 +472,8 @@
         ["DisplayHelperText"] = "Set to `false` to hide the helper text, or the format hint, without clearing `HelperText`.",
         ["ThemeColorScheme"] = "The theme color of the field while it has focus. The calendar stays in the primary colors.",
         ["Readonly"] = "Shows the value but stops the user from changing it. The calendar can't be opened.",
-        ["InferFromModelAttributes"] = "Takes the label, the required mark and, from `[DataType]`, `DateInputType` from the bound model " +
-            "property. A `[Range]` doesn't set `Min` or `Max`.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[DataType]` sets `DateInputType` while it's `Date`. A `[Range]` doesn't set `Min` or `Max`.",
         ["Immediate"] = "Updates the bound value while the user types, as soon as the text reads as a date. With the calendar " +
             "on, the field then rewrites the text mid-typing, so use it with `UseCalendarPicker` off."
     };

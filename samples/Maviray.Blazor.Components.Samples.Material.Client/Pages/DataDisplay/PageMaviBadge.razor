@@ -33,16 +33,6 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Clickable and static"
-                   Description="With `OnClick` the badge is a `button`; without it, it's a `span`. Click the first badge to count up.">
-        <SampleExample Code="@CLICKABLE_CODE">
-            <div class="flex flex-wrap items-center gap-2">
-                <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"/>
-                <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"/>
-            </div>
-        </SampleExample>
-    </SampleSection>
-
     <SampleSection Title="Colors"
                    Description="`ThemeColorScheme` sets the color of the count pill. `Title` names the badge for screen readers.">
         <SampleExample Code="@COLOR_CODE">
@@ -66,6 +56,16 @@
                 <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large" Class="text-orange-600"/>
                 <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large" Class="text-cyan-600"/>
                 <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large" Class="text-green-600"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="Clickable and static"
+                   Description="With `OnClick` the badge is a `button`; without it, it's a `span`. Click the first badge to count up.">
+        <SampleExample Code="@CLICKABLE_CODE">
+            <div class="flex flex-wrap items-center gap-2">
+                <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"/>
+                <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"/>
             </div>
         </SampleExample>
     </SampleSection>
@@ -138,17 +138,6 @@
             ElementSize="ElementSize.Large"/>
         """;
 
-    private const string CLICKABLE_CODE = """
-        <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"/>
-        <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"/>
-
-        @code {
-            private int _clicks;
-
-            private void HandleBadgeClick() => _clicks++;
-        }
-        """;
-
     private const string COLOR_CODE = """
         <MaviBadge Icon="lni lni-home-2" Text="2" Title="Primary" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Primary"/>
         """;
@@ -158,6 +147,17 @@
         <MaviBadge Icon="lni lni-paint-roller-1" Text="Ab" ElementSize="ElementSize.Large" Class="text-orange-600"/>
         <MaviBadge Icon="lni lni-bike" Text="T" ElementSize="ElementSize.Large" Class="text-cyan-600"/>
         <MaviBadge Icon="lni lni-books-2" Text="22,33" ElementSize="ElementSize.Large" Class="text-green-600"/>
+        """;
+
+    private const string CLICKABLE_CODE = """
+        <MaviBadge Icon="lni lni-home-2" Text="@_clicks.ToString()" Title="Clickable badge (button)" ElementSize="ElementSize.Large" OnClick="HandleBadgeClick"/>
+        <MaviBadge Icon="lni lni-home-2" Text="5" Title="Static badge (span)" ElementSize="ElementSize.Large"/>
+
+        @code {
+            private int _clicks;
+
+            private void HandleBadgeClick() => _clicks++;
+        }
         """;
 
     private const string STYLE_CODE = """

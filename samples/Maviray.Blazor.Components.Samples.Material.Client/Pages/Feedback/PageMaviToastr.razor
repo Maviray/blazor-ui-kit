@@ -1,5 +1,4 @@
 ﻿@page "/PageMaviToastr"
-@using Maviray.Blazor.Components.Material.Components.DataDisplay
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
@@ -129,8 +128,9 @@
     <SampleSection Title="Time limits"
                    Description="With `AutoDismiss` on and `OnClose` set, a toast with a `Duration` calls `OnClose` when its time is over. The time runs only while the toast is shown: one that waits beyond `MaxVisible` doesn't expire, and one that newer toasts push out gets its full time when it shows again. Pointing at a toast or focusing its close button pauses the time and the progress bar, which continue when neither is the case. `OnClose` only tells you: the toast stays until you remove it from your list."/>
 
-    <SampleSection Title="Keyboard and accessibility"
-                   Description="A toast doesn't take focus, and the component doesn't move focus when one closes. Tab reaches the close button, named Close notification, and Enter or Space presses it. The toasts are in a polite live region and each one has the `status` role, whatever its color, so a screen reader can announce it without interrupting. Leave out `Duration` for a message that the user must not miss."/>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviToastr)" Title="MaviToastr" Descriptions="TOASTR_DESCRIPTIONS"/>
@@ -330,6 +330,14 @@
             }
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "A toast doesn't take focus, and the component doesn't move focus when one closes.",
+        "Tab reaches the close button, named Close notification, and Enter or Space presses it.",
+        "The toasts are in a polite live region and each one has the `status` role, whatever its color, so a screen reader can announce it without interrupting.",
+        "Leave out `Duration` for a message that the user must not miss."
+    ];
 
     private static readonly Dictionary<string, string> TOASTR_DESCRIPTIONS = new()
     {

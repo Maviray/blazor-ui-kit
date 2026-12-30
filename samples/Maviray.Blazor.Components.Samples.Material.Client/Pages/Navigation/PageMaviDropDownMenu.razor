@@ -17,21 +17,13 @@
                               IconCss="lni lni-menu-kebab-1 text-xl"/>
         </SampleExample>
 
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "md:col-span-2")">
-            Last click: @_action
-        </p>
+        <div class="md:col-span-2">
+            <SampleValue>Last click: @_action</SampleValue>
+        </div>
     </SampleSection>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="Tab moves to the menu button."/></li>
-            <li><SampleText Text="Enter, Space or Down opens the menu on its first item, and Up on its last."/></li>
-            <li><SampleText Text="Down and Up cycle through the items. Home and End go to the first and last."/></li>
-            <li><SampleText Text="A typed letter jumps to the next item that starts with it."/></li>
-            <li><SampleText Text="Enter or Space chooses the item. A disabled item can be focused, but choosing it does nothing."/></li>
-            <li><SampleText Text="Escape closes the menu and returns to the button. Tab and a click outside close it."/></li>
-            <li><SampleText Text="An item with `NavigateTo` is a link and navigates by itself, so `ItemClicked` only reports the choice."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -96,6 +88,17 @@
             private Task OnItemClicked(MenuItem item) => Task.CompletedTask;
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the menu button.",
+        "Enter, Space or Down opens the menu on its first item, and Up on its last.",
+        "Down and Up cycle through the items. Home and End go to the first and last.",
+        "A typed letter jumps to the next item that starts with it.",
+        "Enter or Space chooses the item. A disabled item can be focused, but choosing it does nothing.",
+        "Escape closes the menu and returns to the button. Tab and a click outside close it.",
+        "An item with `NavigateTo` is a link and navigates by itself, so `ItemClicked` only reports the choice."
+    ];
 
     private static readonly IReadOnlyDictionary<string, string> MENU_DESCRIPTIONS = new Dictionary<string, string>
     {

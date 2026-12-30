@@ -12,21 +12,25 @@
         </p>
     }
 
-    <div class="rounded-lg border border-(--theme-table-border)">
-        @if (ChildContent is not null)
-        {
+    @if (ChildContent is not null)
+    {
+        <div class="rounded-lg border border-(--theme-table-border)">
             <div class="@CssManager.Combine("bg-white p-4", Code is null ? "rounded-lg" : "rounded-t-lg")">
                 @ChildContent
             </div>
-        }
 
-        @if (Code is not null)
-        {
-            <div class="@(ChildContent is null ? null : "border-t border-(--theme-table-border)")">
-                <SampleCode Code="@Code" Attached="true"/>
-            </div>
-        }
-    </div>
+            @if (Code is not null)
+            {
+                <div class="border-t border-(--theme-table-border)">
+                    <SampleCode Code="@Code" Attached="true"/>
+                </div>
+            }
+        </div>
+    }
+    else if (Code is not null)
+    {
+        <SampleCode Code="@Code"/>
+    }
 </div>
 
 @code {

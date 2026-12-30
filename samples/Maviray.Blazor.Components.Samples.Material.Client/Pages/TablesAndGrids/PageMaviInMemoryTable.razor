@@ -101,9 +101,7 @@
                                Parameters="_mainMenuParameters"
                                OnRowClick="OnRowClick"/>
 
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "mt-4 break-words")">
-                <strong>Last action:</strong> @_lastMainMenuAction
-            </p>
+            <SampleValue>Last action: @_lastMainMenuAction</SampleValue>
         </SampleExample>
     </SampleSection>
 
@@ -114,27 +112,16 @@
                                OnRowClick="OnRowClickWithLogging"
                                OnRowContextMenuClick="OnRowContextMenuClickWithLogging"/>
 
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "mt-4 break-words")">
-                <strong>Last row click:</strong> @_lastRowClick
-            </p>
+            <SampleValue>Last row click: @_lastRowClick</SampleValue>
 
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "mt-2 break-words")">
-                <strong>Last row action:</strong> @_lastRowAction
-            </p>
+            <SampleValue>Last row action: @_lastRowAction</SampleValue>
         </SampleExample>
     </SampleSection>
 
     <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. Cells show text: a `bool` shows the two labels you give and is empty without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@DATA_MODEL_CODE"/>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="A column title is a button: Enter or Space sorts by it, and again reverses the order. The header reports the order to screen readers."/></li>
-            <li><SampleText Text="Each filter box is named after its column. With `OnRowClick`, each cell is a button."/></li>
-            <li><SampleText Text="The paging buttons are named by the `GoTo` texts of `TableParameters`."/></li>
-            <li><SampleText Text="The table's menu and each row's menu open with Enter, Space or Down on the first item, and with Up on the last."/></li>
-            <li><SampleText Text="Down and Up cycle through the items, Home and End go to the first and last, and Enter chooses."/></li>
-            <li><SampleText Text="Escape closes a menu and returns to its button."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -397,7 +384,7 @@
             Parameters="_mainMenuParameters"
             OnRowClick="OnRowClick"/>
 
-        <p><strong>Last action:</strong> @_lastMainMenuAction</p>
+        <p>Last action: @_lastMainMenuAction</p>
 
         @code {
             // Product is the class under "Data model".
@@ -439,8 +426,8 @@
             OnRowClick="OnRowClickWithLogging"
             OnRowContextMenuClick="OnRowContextMenuClickWithLogging"/>
 
-        <p><strong>Last row click:</strong> @_lastRowClick</p>
-        <p><strong>Last row action:</strong> @_lastRowAction</p>
+        <p>Last row click: @_lastRowClick</p>
+        <p>Last row action: @_lastRowAction</p>
 
         @code {
             // Product is the class under "Data model".
@@ -528,6 +515,16 @@
                 Task.FromResult(TableDataCollectionFactory.FromDataSource(_products));
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "A column title is a button: Enter or Space sorts by it, and again reverses the order. The header reports the order to screen readers.",
+        "Each filter box is named after its column. With `OnRowClick`, each cell is a button.",
+        "The paging buttons are named by the `GoTo` texts of `TableParameters`.",
+        "The table's menu and each row's menu open with Enter, Space or Down on the first item, and with Up on the last.",
+        "Down and Up cycle through the items, Home and End go to the first and last, and Enter or Space chooses.",
+        "Escape closes a menu and returns to its button."
+    ];
 
     private static readonly IReadOnlyDictionary<string, string> TABLE_DESCRIPTIONS = new Dictionary<string, string>
     {

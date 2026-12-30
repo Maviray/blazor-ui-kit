@@ -13,6 +13,13 @@ public static class SharedParameterDescriptions
 {
     public const string NO_EFFECT = "Has no effect on this component.";
 
+    /// <summary>
+    ///     What <c>InferFromModelAttributes</c> does on every field. A page adds what its field reads besides.
+    /// </summary>
+    public const string INFERENCE =
+        "Reads the attributes of the bound model property. While `Label` is empty, the label is the name from `[Display]` " +
+        "or `[DisplayName]`, or else the property's name split into words. `[Required]` has the same effect as `Required`.";
+
     private static readonly Dictionary<(Type DeclaringType, string RowName), string> DESCRIPTIONS = new()
     {
         [(typeof(MaviComponentBase), "Id")] = "The component's id. A unique one is generated when you don't set it.",
@@ -26,7 +33,8 @@ public static class SharedParameterDescriptions
         [(typeof(MaviInputBase<>), "Id")] = "The id of the input's control. A unique one is generated when you don't set it.",
         [(typeof(MaviInputBase<>), "Width")] = "CSS classes that set the input's width, such as `w-full`.",
         [(typeof(MaviInputBase<>), "Style")] = "Inline CSS for the input.",
-        [(typeof(MaviInputBase<>), "Title")] = "Text shown as the input's tooltip.",
+        [(typeof(MaviInputBase<>), "Title")] =
+            "Text shown as the input's tooltip. When it's empty, the tooltip shows the `HelperText`.",
         [(typeof(MaviInputBase<>), "ThemeColorScheme")] = "The theme color of the input, such as its focused or checked state.",
         [(typeof(MaviInputBase<>), "ElementSize")] = "The size of the input: small, regular or large.",
         [(typeof(MaviInputBase<>), "Label")] =
@@ -34,7 +42,9 @@ public static class SharedParameterDescriptions
             "`InferFromModelAttributes` is off.",
         [(typeof(MaviInputBase<>), "HelperText")] = "A hint shown below the input while it shows no error message.",
         [(typeof(MaviInputBase<>), "DisplayHelperText")] = "Set to `false` to hide the helper text without clearing `HelperText`.",
-        [(typeof(MaviInputBase<>), "Required")] = "Marks the input as required.",
+        [(typeof(MaviInputBase<>), "Required")] =
+            "Shows the required mark on a labelled field that is neither disabled nor read-only, and sets `aria-required`. " +
+            "It validates nothing by itself: for that, the model needs `[Required]` on a nullable or reference property.",
         [(typeof(MaviInputBase<>), "Disabled")] = "Disables the input, so the user can't use it.",
         [(typeof(MaviInputBase<>), "Readonly")] = "Shows the value but stops the user from changing it.",
         [(typeof(MaviInputBase<>), "Class")] = NO_EFFECT,
@@ -49,8 +59,7 @@ public static class SharedParameterDescriptions
         [(typeof(MaviMaterialInputBase<>), "EndIconDisabled")] = "Disables the end icon's button while the field stays usable.",
         [(typeof(MaviMaterialInputBase<>), "ButtonLabel")] =
             "The accessible name and tooltip of the end icon's button. The default is \"Action\".",
-        [(typeof(MaviMaterialInputBase<>), "InferFromModelAttributes")] =
-            "Takes the label, the required mark and the settings the field supports from the bound model property.",
+        [(typeof(MaviMaterialInputBase<>), "InferFromModelAttributes")] = INFERENCE,
         [(typeof(MaviMaterialInputBase<>), "Immediate")] =
             "On text, number, date and text area inputs, updates the bound value on each keystroke instead of on commit.",
         [(typeof(MaviMaterialInputBase<>), "ShowErrorText")] =

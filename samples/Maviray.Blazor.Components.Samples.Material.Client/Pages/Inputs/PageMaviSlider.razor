@@ -7,7 +7,7 @@
     <SampleSection Title="Basic use" Description="Without other parameters, the range is 0 to 100 in steps of 1.">
         <SampleExample Code="@BASIC_CODE">
             <MaviSlider @bind-Value="_basicValue"/>
-            <p class="@VALUE_CLASS">Value: <strong>@_basicValue</strong></p>
+            <SampleValue>Value: @_basicValue</SampleValue>
         </SampleExample>
     </SampleSection>
 
@@ -16,21 +16,21 @@
             <MaviSlider @bind-Value="_smallSize"
                         ElementSize="ElementSize.Small"
                         ThemeColorScheme="ThemeColorScheme.Primary"/>
-            <p class="@VALUE_CLASS">Value: @_smallSize</p>
+            <SampleValue>Value: @_smallSize</SampleValue>
         </SampleExample>
 
         <SampleExample Title="Regular (default)" Code="@REGULAR_CODE">
             <MaviSlider @bind-Value="_regularSize"
                         ElementSize="ElementSize.Regular"
                         ThemeColorScheme="ThemeColorScheme.Primary"/>
-            <p class="@VALUE_CLASS">Value: @_regularSize</p>
+            <SampleValue>Value: @_regularSize</SampleValue>
         </SampleExample>
 
         <SampleExample Title="Large" Code="@LARGE_CODE">
             <MaviSlider @bind-Value="_largeSize"
                         ElementSize="ElementSize.Large"
                         ThemeColorScheme="ThemeColorScheme.Primary"/>
-            <p class="@VALUE_CLASS">Value: @_largeSize</p>
+            <SampleValue>Value: @_largeSize</SampleValue>
         </SampleExample>
     </SampleSection>
 
@@ -43,63 +43,63 @@
                     <p class="@CAPTION_CLASS">Default</p>
                     <MaviSlider @bind-Value="_defaultColor"
                                 ThemeColorScheme="ThemeColorScheme.Default"/>
-                    <p class="@VALUE_CLASS">Value: @_defaultColor</p>
+                    <SampleValue>Value: @_defaultColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Primary</p>
                     <MaviSlider @bind-Value="_primaryColor"
                                 ThemeColorScheme="ThemeColorScheme.Primary"/>
-                    <p class="@VALUE_CLASS">Value: @_primaryColor</p>
+                    <SampleValue>Value: @_primaryColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Secondary</p>
                     <MaviSlider @bind-Value="_secondaryColor"
                                 ThemeColorScheme="ThemeColorScheme.Secondary"/>
-                    <p class="@VALUE_CLASS">Value: @_secondaryColor</p>
+                    <SampleValue>Value: @_secondaryColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Success</p>
                     <MaviSlider @bind-Value="_successColor"
                                 ThemeColorScheme="ThemeColorScheme.Success"/>
-                    <p class="@VALUE_CLASS">Value: @_successColor</p>
+                    <SampleValue>Value: @_successColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Alert</p>
                     <MaviSlider @bind-Value="_alertColor"
                                 ThemeColorScheme="ThemeColorScheme.Alert"/>
-                    <p class="@VALUE_CLASS">Value: @_alertColor</p>
+                    <SampleValue>Value: @_alertColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Warning</p>
                     <MaviSlider @bind-Value="_warningColor"
                                 ThemeColorScheme="ThemeColorScheme.Warning"/>
-                    <p class="@VALUE_CLASS">Value: @_warningColor</p>
+                    <SampleValue>Value: @_warningColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Info</p>
                     <MaviSlider @bind-Value="_infoColor"
                                 ThemeColorScheme="ThemeColorScheme.Info"/>
-                    <p class="@VALUE_CLASS">Value: @_infoColor</p>
+                    <SampleValue>Value: @_infoColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Dark</p>
                     <MaviSlider @bind-Value="_darkColor"
                                 ThemeColorScheme="ThemeColorScheme.Dark"/>
-                    <p class="@VALUE_CLASS">Value: @_darkColor</p>
+                    <SampleValue>Value: @_darkColor</SampleValue>
                 </div>
 
                 <div>
                     <p class="@CAPTION_CLASS">Light</p>
                     <MaviSlider @bind-Value="_lightColor"
                                 ThemeColorScheme="ThemeColorScheme.Light"/>
-                    <p class="@VALUE_CLASS">Value: @_lightColor</p>
+                    <SampleValue>Value: @_lightColor</SampleValue>
                 </div>
             </div>
         </SampleExample>
@@ -110,18 +110,20 @@
             <MaviSlider @bind-Value="_disabledValue"
                         Disabled="true"
                         ThemeColorScheme="ThemeColorScheme.Primary"/>
-            <p class="@VALUE_CLASS">Value: @_disabledValue (cannot be changed)</p>
+            <SampleValue>Value: @_disabledValue (cannot be changed)</SampleValue>
         </SampleExample>
 
         <SampleExample Title="Toggle disabled" Code="@TOGGLE_CODE">
             <MaviSlider @bind-Value="_toggleDisabledValue"
                         Disabled="_isDisabled"
                         ThemeColorScheme="ThemeColorScheme.Warning"/>
-            <p class="@CssManager.Combine(VALUE_CLASS, "mb-2")">Value: @_toggleDisabledValue</p>
-            <MaviButton OnClick="ToggleDisabled"
-                        ThemeColorScheme="ThemeColorScheme.Primary"
-                        ElementSize="ElementSize.Small"
-                        Title="@(_isDisabled ? "Enable slider" : "Disable slider")"/>
+            <SampleValue>Value: @_toggleDisabledValue</SampleValue>
+            <div class="mt-2">
+                <MaviButton OnClick="ToggleDisabled"
+                            ThemeColorScheme="ThemeColorScheme.Primary"
+                            ElementSize="ElementSize.Small"
+                            Title="@(_isDisabled ? "Enable slider" : "Disable slider")"/>
+            </div>
         </SampleExample>
     </SampleSection>
 
@@ -132,7 +134,7 @@
                         Max="10"
                         Step="0.5"
                         ThemeColorScheme="ThemeColorScheme.Info"/>
-            <p class="@VALUE_CLASS">Value: @_customRange1</p>
+            <SampleValue>Value: @_customRange1</SampleValue>
         </SampleExample>
 
         <SampleExample Title="-50 to 50, step 5" Code="@NEGATIVE_CODE">
@@ -141,7 +143,7 @@
                         Max="50"
                         Step="5"
                         ThemeColorScheme="ThemeColorScheme.Secondary"/>
-            <p class="@VALUE_CLASS">Value: @_customRange2</p>
+            <SampleValue>Value: @_customRange2</SampleValue>
         </SampleExample>
 
         <SampleExample Title="100 to 1000, step 25" Code="@WIDE_RANGE_CODE">
@@ -150,7 +152,7 @@
                         Max="1000"
                         Step="25"
                         ThemeColorScheme="ThemeColorScheme.Success"/>
-            <p class="@VALUE_CLASS">Value: @_customRange3</p>
+            <SampleValue>Value: @_customRange3</SampleValue>
         </SampleExample>
     </SampleSection>
 
@@ -161,8 +163,8 @@
                         @bind-Value:after="HandleEventValueChange"
                         Label="Event value"
                         ThemeColorScheme="ThemeColorScheme.Info"/>
-            <p class="@VALUE_CLASS">Current value: @_eventValue</p>
-            <p class="@VALUE_CLASS">Last changed: @_lastValueChanged</p>
+            <SampleValue>Current value: @_eventValue</SampleValue>
+            <SampleValue>Last changed: @_lastValueChanged</SampleValue>
         </SampleExample>
     </SampleSection>
 
@@ -173,14 +175,14 @@
                         Label="Volume"
                         ValueText="@(v => $"{v:F0} percent")"
                         ThemeColorScheme="ThemeColorScheme.Success"/>
-            <p class="@VALUE_CLASS">Current value: @_spokenValue</p>
+            <SampleValue>Current value: @_spokenValue</SampleValue>
         </SampleExample>
     </SampleSection>
 
     <SampleSection Title="More examples" Columns="2">
         <SampleExample Title="Volume (0 to 100)" Code="@VOLUME_CODE">
             <div class="flex items-center gap-4">
-                <span class="@VALUE_CLASS">0</span>
+                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-default-text)")">0</span>
                 <div class="flex-1">
                     <MaviSlider @bind-Value="_volume"
                                 Min="0"
@@ -188,9 +190,9 @@
                                 Step="1"
                                 ThemeColorScheme="ThemeColorScheme.Primary"/>
                 </div>
-                <span class="@VALUE_CLASS">100</span>
+                <span class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-default-text)")">100</span>
             </div>
-            <p class="@VALUE_CLASS">Volume: @_volume%</p>
+            <SampleValue>Volume: @_volume%</SampleValue>
         </SampleExample>
 
         <SampleExample Title="Temperature (16 to 30 °C)" Description="The color follows the value." Code="@TEMPERATURE_CODE">
@@ -199,7 +201,7 @@
                         Max="30"
                         Step="0.5"
                         ThemeColorScheme="GetTemperatureColor()"/>
-            <p class="@VALUE_CLASS">Temperature: @_temperature°C</p>
+            <SampleValue>Temperature: @_temperature°C</SampleValue>
         </SampleExample>
 
         <SampleExample Title="Brightness (0 to 100%)" Code="@BRIGHTNESS_CODE">
@@ -211,7 +213,7 @@
             <div class="h-20 rounded-lg transition-all duration-300"
                  style="background-color: rgba(255, 193, 7, @((_brightness / 100.0).ToString(CultureInfo.InvariantCulture)))">
             </div>
-            <p class="@VALUE_CLASS">Brightness: @_brightness%</p>
+            <SampleValue>Brightness: @_brightness%</SampleValue>
         </SampleExample>
 
         <SampleExample Title="Price ($0 to $1000)" Code="@PRICE_CODE">
@@ -220,18 +222,12 @@
                         Max="1000"
                         Step="10"
                         ThemeColorScheme="ThemeColorScheme.Success"/>
-            <p class="@VALUE_CLASS">Price: $@_price.ToString("N2")</p>
+            <SampleValue>Price: $@_price.ToString("N2")</SampleValue>
         </SampleExample>
     </SampleSection>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="Tab moves to the slider. The arrow keys change the value by one `Step`, Page Up and Page Down by at least as much, and Home and End go to the lowest and highest values."/></li>
-            <li><SampleText Text="It's a native range input, so screen readers announce it as a slider with its value and limits, or with the text from `ValueText`."/></li>
-            <li><SampleText Text="Set `Label`, or an `aria-label`, to name it."/></li>
-            <li><SampleText Text="A focused slider gets the kit's focus outline, and its thumb a halo."/></li>
-            <li><SampleText Text="A disabled slider is skipped by Tab."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -379,6 +375,15 @@
             ThemeColorScheme="ThemeColorScheme.Success"/>
         """;
 
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "Tab moves to the slider. The arrow keys change the value by one `Step`, Page Up and Page Down by at least as much, and Home and End go to the lowest and highest values.",
+        "It's a native range input, so screen readers announce it as a slider with its value and limits, or with the text from `ValueText`.",
+        "Set `Label`, or an `aria-label`, to name it.",
+        "A focused slider gets the kit's focus outline, and its thumb a halo.",
+        "A disabled slider is skipped by Tab."
+    ];
+
     private static readonly Dictionary<string, string> SLIDER_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "The slider's value, bound both ways. It updates while the user drags. Without a binding, the thumb " +
@@ -401,9 +406,6 @@
     };
 
     private static readonly string CAPTION_CLASS = CssManager.Combine(Tailwind.Theme.Typography.LABEL_SMALL, "mb-2");
-
-    private static readonly string VALUE_CLASS =
-        CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text)");
 
     private double _basicValue = 50;
 

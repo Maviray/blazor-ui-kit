@@ -9,7 +9,7 @@
         <SampleSection Title="@spinner.Type.Name" Description="@spinner.Description" Code="@spinner.Code">
             @foreach (var size in SIZES)
             {
-                <SampleExample Title="@size.ToString()">
+                <SampleExample Title="@(size == ElementSize.Regular ? "Regular (default)" : size.ToString())">
                     <div class="flex gap-4 flex-wrap items-center">
                         @foreach (var scheme in Enum.GetValues<ThemeColorScheme>())
                         {

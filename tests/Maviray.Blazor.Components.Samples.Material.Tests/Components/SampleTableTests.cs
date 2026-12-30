@@ -41,6 +41,16 @@ public class SampleTableTests : SampleTestBase
     }
 
     [Fact]
+    public void Title_NamesTheTable_OnlyWhenSet()
+    {
+        Render<SampleTable>(p => p.Add(x => x.Columns, COLUMNS).Add(x => x.Rows, ROWS))
+            .Find("table").HasAttribute("aria-label").Should().BeFalse();
+
+        Render<SampleTable>(p => p.Add(x => x.Title, "Methods").Add(x => x.Columns, COLUMNS).Add(x => x.Rows, ROWS))
+            .Find("table").GetAttribute("aria-label").Should().Be("Methods");
+    }
+
+    [Fact]
     public void KeepCellsOnOneLine_LetsOnlyTheLastColumnWrap()
     {
         string[] columns = ["Name", "Type", "Description"];

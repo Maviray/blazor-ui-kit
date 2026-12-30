@@ -194,9 +194,9 @@
                               ElementSize="ElementSize.Regular"
                               StartIcon="lni lni-gears-3"
                               Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Current value: @(_formSampleModel.Country ?? "None")
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Combined text" Description="The text joins the name and the description." Code="@DEPARTMENT_CODE">
@@ -219,9 +219,9 @@
                               ElementSize="ElementSize.Regular"
                               StartIcon="lni lni-gears-3"
                               Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Current value: @(_formSampleModel.ExperienceLevel?.ToString() ?? "None")
-                </div>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -255,9 +255,9 @@
                               OnSelectionChanged="HandleThemeChange"
                               StartIcon="lni lni-gears-3"
                               Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words text-(--theme-default-text) mt-2")">
+                <SampleValue>
                     Last selection: @_lastThemeChange
-                </div>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Attribute inference" Description="The label, the required mark and the missing placeholder option come from the model's `[Display]` and `[Required]`. This is on by default." Code="@INFERENCE_CODE">
@@ -328,13 +328,7 @@
     </EditForm>
 
     <SampleSection Title="Keyboard and accessibility">
-        <ul class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "list-disc pl-5 space-y-1 text-(--theme-default-text)")">
-            <li><SampleText Text="On a closed list, Down, Up, Enter and Space open it on the selected option, or on the first one. Home and End open it at either end, and typing a character opens it and jumps to a matching option."/></li>
-            <li><SampleText Text="On an open list, Down and Up move and stop at the ends, Home and End jump to the first and last option, and typed characters jump to the option that starts with them."/></li>
-            <li><SampleText Text="Enter, Space, Tab or Alt+Up picks the highlighted option and closes the list. Escape or a click outside closes it without a change."/></li>
-            <li><SampleText Text="Tab skips a disabled dropdown. A read-only one takes focus, but its list doesn't open."/></li>
-            <li><SampleText Text="The field is a combobox named by its label. Without a label, give it an `aria-label`."/></li>
-        </ul>
+        <SampleList Items="KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
@@ -682,6 +676,8 @@
         """;
 
     private const string INFERENCE_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviDropdown TItem="string" TValue="string"
             @bind-Value="_model.Country"
             Items="@_countries.Select(c => c.Name)"
@@ -691,12 +687,21 @@
             Width="w-full"/>
 
         @code {
+            private readonly Model _model = new();
+
             private readonly List<Country> _countries =
             [
                 new() { Code = "US",
                     Name = "United States" },
                 new() { Code = "CA", Name = "Canada" }
             ];
+
+            private sealed class Model
+            {
+                [Required]
+                [Display(Name = "Country", Description = "Select your country")]
+                public string? Country { get; set; }
+            }
         }
         """;
 
@@ -760,6 +765,15 @@
         }
         """;
 
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "On a closed list, Down, Up, Enter and Space open it on the selected option, or on the first one. Home and End open it at either end, and typing a character opens it and jumps to a matching option.",
+        "On an open list, Down and Up move and stop at the ends, Home and End jump to the first and last option, and typed characters jump to the option that starts with them.",
+        "Enter, Space, Tab or Alt+Up picks the highlighted option and closes the list. Escape or a click outside closes it without a change.",
+        "Tab skips a disabled dropdown. A read-only one takes focus, but its list doesn't open.",
+        "The field is a combobox named by its label. Without a label, give it an `aria-label`."
+    ];
+
     private static readonly Dictionary<string, string> DROPDOWN_DESCRIPTIONS = new()
     {
         ["@bind-Value"] = "The value of the picked option. A reference or nullable type is `null` while nothing is picked. " +
@@ -784,11 +798,11 @@
                             "new value. It doesn't run when your code sets the value.",
         ["ThemeColorScheme"] = "The color of the field while it has focus or its list is open, and of the list's border, highlighted" +
                             " option and check mark.",
-        ["Required"] = "Shows the required mark on a labelled dropdown that is neither disabled nor read-only, and leaves " +
-                            "out the placeholder option. It validates nothing by itself; use `[Required]` on a nullable or " +
-                            "reference property.",
-        ["InferFromModelAttributes"] = "Takes the label and the required mark from the bound model property, and lists an enum's values when" +
-                            " `Items` isn't set.",
+        ["Required"] = "Shows the required mark on a labelled field that is neither disabled nor read-only, sets `aria-required`, and leaves " +
+            "out the placeholder option. It validates nothing by itself: for that, the model needs `[Required]` on a nullable or " +
+            "reference property.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " For an enum, its values are listed when `Items` isn't set.",
         ["EndIcon"] = SharedParameterDescriptions.NO_EFFECT,
         ["EndIconAlternative"] = SharedParameterDescriptions.NO_EFFECT,
         ["EndIconDisabled"] = SharedParameterDescriptions.NO_EFFECT,

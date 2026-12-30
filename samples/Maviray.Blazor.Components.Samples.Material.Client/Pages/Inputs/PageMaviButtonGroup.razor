@@ -4,7 +4,7 @@
 
 <SamplePage Title="MaviButtonGroup"
             Intro="`MaviButtonGroup` joins related buttons into one bar. You give it a list of `ButtonModel`, one for each button.">
-    <SampleSection Title="Basic usage" Description="Each button takes its text from `Title`. `OnClick` passes the clicked button's `Id` as `ButtonId`: set an `Id` to tell the buttons apart.">
+    <SampleSection Title="Basic use" Description="Each button takes its text from `Title`. `OnClick` passes the clicked button's `Id` as `ButtonId`: set an `Id` to tell the buttons apart.">
         <SampleExample Code="@BASIC_CODE">
             <div class="flex flex-wrap gap-4">
                 <MaviButtonGroup ElementVariant="ElementVariant.Filled"
@@ -17,29 +17,6 @@
                                  ThemeColorScheme="ThemeColorScheme.Secondary"
                                  OnClick="OnButtonGroupClick"
                                  Buttons="@GenerateTextButtonGroup()"/>
-            </div>
-        </SampleExample>
-    </SampleSection>
-
-    <SampleSection Title="Icons"
-                   Description="`StartIcon` and `EndIcon` take icon font classes. A button without a `Title` has no readable name for screen readers.">
-        <SampleExample Code="@ICON_CODE">
-            <div class="flex flex-wrap gap-4">
-                <MaviButtonGroup ElementVariant="ElementVariant.Filled"
-                                 ElementSize="ElementSize.Regular"
-                                 ThemeColorScheme="ThemeColorScheme.Primary"
-                                 OnClick="OnButtonGroupClick"
-                                 Buttons="@GenerateIconButtonGroup()"/>
-                <MaviButtonGroup ElementVariant="ElementVariant.Outlined"
-                                 ElementSize="ElementSize.Regular"
-                                 ThemeColorScheme="ThemeColorScheme.Primary"
-                                 OnClick="OnButtonGroupClick"
-                                 Buttons="@GenerateIconButtonGroup()"/>
-                <MaviButtonGroup ElementVariant="ElementVariant.Text"
-                                 ElementSize="ElementSize.Regular"
-                                 ThemeColorScheme="ThemeColorScheme.Primary"
-                                 OnClick="OnButtonGroupClick"
-                                 Buttons="@GenerateIconButtonGroup()"/>
             </div>
         </SampleExample>
     </SampleSection>
@@ -109,7 +86,7 @@
     <SampleSection Title="Colors" Description="`ThemeColorScheme` colors all buttons in the group." Code="@COLOR_CODE">
         @foreach (var variant in Enum.GetValues<ElementVariant>())
         {
-            <SampleExample Title="@variant.ToString()">
+            <SampleExample Title="@(variant == ElementVariant.Filled ? "Filled (default)" : variant.ToString())">
                 <div class="flex flex-wrap gap-4">
                     @foreach (var (color, label) in COLORS)
                     {
@@ -132,7 +109,7 @@
                    Code="@STATE_CODE">
         @foreach (var variant in Enum.GetValues<ElementVariant>())
         {
-            <SampleExample Title="@variant.ToString()">
+            <SampleExample Title="@(variant == ElementVariant.Filled ? "Filled (default)" : variant.ToString())">
                 <div class="flex flex-wrap gap-4">
                     <div class="flex flex-col gap-2 items-center">
                         <MaviButtonGroup ElementVariant="variant"
@@ -156,6 +133,29 @@
         }
     </SampleSection>
 
+    <SampleSection Title="Icons"
+                   Description="`StartIcon` and `EndIcon` take icon font classes. A button without a `Title` has no readable name for screen readers.">
+        <SampleExample Code="@ICON_CODE">
+            <div class="flex flex-wrap gap-4">
+                <MaviButtonGroup ElementVariant="ElementVariant.Filled"
+                                 ElementSize="ElementSize.Regular"
+                                 ThemeColorScheme="ThemeColorScheme.Primary"
+                                 OnClick="OnButtonGroupClick"
+                                 Buttons="@GenerateIconButtonGroup()"/>
+                <MaviButtonGroup ElementVariant="ElementVariant.Outlined"
+                                 ElementSize="ElementSize.Regular"
+                                 ThemeColorScheme="ThemeColorScheme.Primary"
+                                 OnClick="OnButtonGroupClick"
+                                 Buttons="@GenerateIconButtonGroup()"/>
+                <MaviButtonGroup ElementVariant="ElementVariant.Text"
+                                 ElementSize="ElementSize.Regular"
+                                 ThemeColorScheme="ThemeColorScheme.Primary"
+                                 OnClick="OnButtonGroupClick"
+                                 Buttons="@GenerateIconButtonGroup()"/>
+            </div>
+        </SampleExample>
+    </SampleSection>
+
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviButtonGroup)" Title="MaviButtonGroup" Descriptions="GROUP_DESCRIPTIONS"/>
         <SampleParameterTable Type="typeof(ButtonModel)" Title="ButtonModel" Descriptions="BUTTON_MODEL_DESCRIPTIONS"/>
@@ -175,26 +175,6 @@
                 new() { Title = "Left" },
                 new() { Title = "Middle" },
                 new() { Title = "Right" }
-            ];
-
-            private Task OnButtonGroupClick(MouseGroupClickEventArgs args) => Task.CompletedTask;
-        }
-        """;
-
-    private const string ICON_CODE = """
-        <MaviButtonGroup ElementVariant="ElementVariant.Filled" ElementSize="ElementSize.Regular" ThemeColorScheme="ThemeColorScheme.Primary"
-            OnClick="OnButtonGroupClick" Buttons="@GenerateIconButtonGroup()"/>
-        <MaviButtonGroup ElementVariant="ElementVariant.Outlined" ElementSize="ElementSize.Regular" ThemeColorScheme="ThemeColorScheme.Primary"
-            OnClick="OnButtonGroupClick" Buttons="@GenerateIconButtonGroup()"/>
-        <MaviButtonGroup ElementVariant="ElementVariant.Text" ElementSize="ElementSize.Regular" ThemeColorScheme="ThemeColorScheme.Primary"
-            OnClick="OnButtonGroupClick" Buttons="@GenerateIconButtonGroup()"/>
-
-        @code {
-            private static List<ButtonModel> GenerateIconButtonGroup() =>
-            [
-                new() { StartIcon = "lni lni-chevron-left" },
-                new() { StartIcon = "lni lni-shield-2-check" },
-                new() { EndIcon = "lni lni-check-square-2" }
             ];
 
             private Task OnButtonGroupClick(MouseGroupClickEventArgs args) => Task.CompletedTask;
@@ -279,6 +259,26 @@
                 new() { Title = "Middle", Disabled = true },
                 new() { Title = "Right" }
             ];
+        }
+        """;
+
+    private const string ICON_CODE = """
+        <MaviButtonGroup ElementVariant="ElementVariant.Filled" ElementSize="ElementSize.Regular" ThemeColorScheme="ThemeColorScheme.Primary"
+            OnClick="OnButtonGroupClick" Buttons="@GenerateIconButtonGroup()"/>
+        <MaviButtonGroup ElementVariant="ElementVariant.Outlined" ElementSize="ElementSize.Regular" ThemeColorScheme="ThemeColorScheme.Primary"
+            OnClick="OnButtonGroupClick" Buttons="@GenerateIconButtonGroup()"/>
+        <MaviButtonGroup ElementVariant="ElementVariant.Text" ElementSize="ElementSize.Regular" ThemeColorScheme="ThemeColorScheme.Primary"
+            OnClick="OnButtonGroupClick" Buttons="@GenerateIconButtonGroup()"/>
+
+        @code {
+            private static List<ButtonModel> GenerateIconButtonGroup() =>
+            [
+                new() { StartIcon = "lni lni-chevron-left" },
+                new() { StartIcon = "lni lni-shield-2-check" },
+                new() { EndIcon = "lni lni-check-square-2" }
+            ];
+
+            private Task OnButtonGroupClick(MouseGroupClickEventArgs args) => Task.CompletedTask;
         }
         """;
 

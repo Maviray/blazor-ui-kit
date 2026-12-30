@@ -29,6 +29,58 @@
             </SampleExample>
         </SampleSection>
 
+        <SampleSection Title="Colors" Columns="3"
+                       Description="`ThemeColorScheme` sets the color of the field while it has focus."
+                       Code="@COLOR_CODE">
+            <SampleExample Title="Primary">
+                <MaviInputString @bind-Value="_formSampleModel.Username"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Primary"
+                                 StartIcon="lni lni-android-old"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Secondary">
+                <MaviInputString @bind-Value="_formSampleModel.Email"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Secondary"
+                                 StartIcon="lni lni-angle-double-right"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Success">
+                <MaviInputString @bind-Value="_formSampleModel.PhoneNumber"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Success"
+                                 StartIcon="lni lni-adobe"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Alert">
+                <MaviInputString @bind-Value="_formSampleModel.Password"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Alert"
+                                 StartIcon="lni lni-euro"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Warning">
+                <MaviInputString @bind-Value="_formSampleModel.WebsiteUrl"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Warning"
+                                 StartIcon="lni lni-euro"
+                                 Width="w-full"/>
+            </SampleExample>
+
+            <SampleExample Title="Info">
+                <MaviInputString @bind-Value="_formSampleModel.Notes"
+                                 ElementSize="ElementSize.Small"
+                                 ThemeColorScheme="ThemeColorScheme.Info"
+                                 StartIcon="lni lni-euro"
+                                 Width="w-full"/>
+            </SampleExample>
+        </SampleSection>
+
         <SampleSection Title="States" Columns="3" Description="`Disabled` and `Readonly` stop the user from changing the value.">
             <SampleExample Title="Disabled" Description="The user can't use a disabled input." Code="@DISABLED_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.CompanyName"
@@ -135,7 +187,7 @@
                                  Width="w-full"/>
             </SampleExample>
 
-            <SampleExample Title="With action button" Description="The end icon runs your own action." Code="@ACTION_CODE">
+            <SampleExample Title="End icon action" Description="The end icon runs your own action." Code="@ACTION_CODE">
                 <MaviInputString @bind-Value="_formSampleModel.PortfolioUrl"
                                  ElementSize="ElementSize.Regular"
                                  StringInputType="StringInputType.Url"
@@ -197,58 +249,6 @@
             </SampleExample>
         </SampleSection>
 
-        <SampleSection Title="Colors" Columns="3"
-                       Description="`ThemeColorScheme` sets the color of the field while it has focus."
-                       Code="@COLOR_CODE">
-            <SampleExample Title="Primary">
-                <MaviInputString @bind-Value="_formSampleModel.Username"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Primary"
-                                 StartIcon="lni lni-android-old"
-                                 Width="w-full"/>
-            </SampleExample>
-
-            <SampleExample Title="Secondary">
-                <MaviInputString @bind-Value="_formSampleModel.Email"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Secondary"
-                                 StartIcon="lni lni-angle-double-right"
-                                 Width="w-full"/>
-            </SampleExample>
-
-            <SampleExample Title="Success">
-                <MaviInputString @bind-Value="_formSampleModel.PhoneNumber"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Success"
-                                 StartIcon="lni lni-adobe"
-                                 Width="w-full"/>
-            </SampleExample>
-
-            <SampleExample Title="Alert">
-                <MaviInputString @bind-Value="_formSampleModel.Password"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Alert"
-                                 StartIcon="lni lni-euro"
-                                 Width="w-full"/>
-            </SampleExample>
-
-            <SampleExample Title="Warning">
-                <MaviInputString @bind-Value="_formSampleModel.WebsiteUrl"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Warning"
-                                 StartIcon="lni lni-euro"
-                                 Width="w-full"/>
-            </SampleExample>
-
-            <SampleExample Title="Info">
-                <MaviInputString @bind-Value="_formSampleModel.Notes"
-                                 ElementSize="ElementSize.Small"
-                                 ThemeColorScheme="ThemeColorScheme.Info"
-                                 StartIcon="lni lni-euro"
-                                 Width="w-full"/>
-            </SampleExample>
-        </SampleSection>
-
         <SampleSection Title="Empty text as null" Columns="2"
                        Description="By default an emptied field binds an empty string. With `ConvertEmptyToNull`, empty or whitespace-only text binds `null`, for `string?` properties that mean &quot;not set&quot;.">
             <SampleExample Title="Optional field" Description="The value starts as `null`." Code="@OPTIONAL_CODE">
@@ -258,9 +258,9 @@
                                  HelperText="This field can be null or empty"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_formSampleModel.OptionalField1 == null ? "null" : $"\"{_formSampleModel.OptionalField1}\"")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.OptionalField1 == null ? "null" : $"\"{_formSampleModel.OptionalField1}\"")</code>
+                </SampleValue>
             </SampleExample>
 
             <SampleExample Title="Clears to null" Description="Delete all the text to set the value to `null`." Code="@CLEARS_CODE">
@@ -270,9 +270,9 @@
                                  HelperText="Delete all text to set value to null"
                                  StartIcon="lni lni-angle-double-right"
                                  Width="w-full"/>
-                <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "break-words mt-2")">
-                    Current value: <code class="bg-(--theme-table-header) px-2 py-1 rounded">@(_formSampleModel.OptionalField2 == null ? "null" : $"\"{_formSampleModel.OptionalField2}\"")</code>
-                </div>
+                <SampleValue>
+                    Current value: <code>@(_formSampleModel.OptionalField2 == null ? "null" : $"\"{_formSampleModel.OptionalField2}\"")</code>
+                </SampleValue>
             </SampleExample>
         </SampleSection>
 
@@ -313,6 +313,14 @@
         <MaviInputString @bind-Value="_model.Biography"
             ElementSize="ElementSize.Large"
             StartIcon="lni lni-adobe"
+            Width="w-full"/>
+        """;
+
+    private const string COLOR_CODE = """
+        <MaviInputString @bind-Value="_model.Username"
+            ElementSize="ElementSize.Small"
+            ThemeColorScheme="ThemeColorScheme.Primary"
+            StartIcon="lni lni-android-old"
             Width="w-full"/>
         """;
 
@@ -468,10 +476,24 @@
         """;
 
     private const string INFERENCE_CODE = """
+        @using System.ComponentModel.DataAnnotations
+
         <MaviInputString @bind-Value="_model.Username"
             ElementSize="ElementSize.Regular"
             InferFromModelAttributes="true"
             Width="w-full"/>
+
+        @code {
+            private readonly Model _model = new();
+
+            private sealed class Model
+            {
+                [Required]
+                [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 50 characters")]
+                [Display(Name = "Username", Description = "Enter your username", Prompt = "Choose a unique username")]
+                public string? Username { get; set; }
+            }
+        }
         """;
 
     private const string MANUAL_CODE = """
@@ -482,14 +504,6 @@
             MaxLength="30"
             InferFromModelAttributes="false"
             HelperText="Custom helper text"
-            Width="w-full"/>
-        """;
-
-    private const string COLOR_CODE = """
-        <MaviInputString @bind-Value="_model.Username"
-            ElementSize="ElementSize.Small"
-            ThemeColorScheme="ThemeColorScheme.Primary"
-            StartIcon="lni lni-android-old"
             Width="w-full"/>
         """;
 
@@ -517,6 +531,9 @@
                         "attribute on the model property sets it, unless `InferFromModelAttributes` is off.",
         ["StringInputType"] = "The HTML input type: `Text`, `Password`, `Email`, `Tel`, `Url` or `Search`. While it's `Text`, a " +
                               "`[DataType]` attribute on the model property sets it, unless `InferFromModelAttributes` is off.",
+        ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
+            " `[MaxLength]`, or else `[StringLength]`, sets `MaxLength` while it keeps its default. `[DataType]`, " +
+            "`[EmailAddress]`, `[Phone]` or `[Url]` sets `StringInputType` while it's `Text`.",
         ["TogglePasswordOnClick"] = "On a password input, a click on the end icon shows or hides the text. Set `EndIcon` to get the button.",
         ["ConvertEmptyToNull"] = "Binds `null` instead of an empty string when the text is empty or only whitespace.",
         ["Immediate"] = "Updates the bound value on each keystroke instead of when the user leaves the field or presses Enter. " +

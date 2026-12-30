@@ -65,9 +65,7 @@
                     <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-default-text)")">
                         Configure the backdrop settings above and click "Display Backdrop" to see the effect.
                     </p>
-                    <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "text-(--theme-default-text) mt-2")">
-                        Click count: @_backdropClickCount
-                    </p>
+                    <SampleValue>Click count: @_backdropClickCount</SampleValue>
                 </div>
                 <MaviBackdrop @ref="_maviBackdrop"
                               Opacity="_demoModel.BackdropOpacity"

@@ -146,8 +146,9 @@
                        Code="@SHARED_CODE"/>
     </SampleSection>
 
-    <SampleSection Title="Keyboard and accessibility"
-                   Description="The dialog is a native `<dialog>` opened as a modal dialog: focus moves into it, Tab stays inside, and the page behind it can't be used or scrolled. Escape acts like the close button, also when that button is hidden, and is ignored while the dialog is busy. When the dialog closes, focus returns to the control that opened it. `MaviDialogBaseParameters.Title` names the dialog for screen readers, so set it."/>
+    <SampleSection Title="Keyboard and accessibility">
+        <SampleList Items="KEYBOARD_NOTES"/>
+    </SampleSection>
 
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviDialog)" Title="MaviDialog" Descriptions="DIALOG_DESCRIPTIONS"/>
@@ -296,6 +297,16 @@
             private Task DeleteItemAsync() => Task.CompletedTask;
         }
         """;
+
+    private static readonly string[] KEYBOARD_NOTES =
+    [
+        "The dialog is a native `<dialog>` opened as a modal dialog.",
+        "Focus moves into the dialog, and Tab stays inside.",
+        "The page behind the dialog can't be used or scrolled.",
+        "Escape acts like the close button, also when that button is hidden, and is ignored while the dialog is busy.",
+        "When the dialog closes, focus returns to the control that opened it.",
+        "`MaviDialogBaseParameters.Title` names the dialog for screen readers, so set it."
+    ];
 
     private static readonly Dictionary<string, string> DIALOG_DESCRIPTIONS = new()
     {

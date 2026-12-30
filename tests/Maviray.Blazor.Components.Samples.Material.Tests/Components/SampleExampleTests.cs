@@ -42,6 +42,20 @@ public class SampleExampleTests : SampleTestBase
     }
 
     [Fact]
+    public void CodeBelowALiveExample_RoundsOnlyTheBottomCorners() =>
+        Render<SampleExample>(p => p.Add(x => x.Code, "<A/>").AddChildContent(LIVE))
+            .Find("pre").ClassList.Should().Contain("rounded-b-lg").And.NotContain("rounded-lg");
+
+    [Fact]
+    public void CodeWithoutALiveExample_RoundsAllCorners_AndDrawsOneBorder()
+    {
+        var cut = Render<SampleExample>(p => p.Add(x => x.Code, "<A/>"));
+
+        cut.Find("pre").ClassList.Should().Contain("rounded-lg").And.NotContain("rounded-b-lg");
+        cut.FindAll(".border").Should().ContainSingle();
+    }
+
+    [Fact]
     public void LongDescription_CanWrap() =>
         Render<SampleExample>(p => p.Add(x => x.Description, "Set `Disabled`"))
             .Find("p").ClassList.Should().Contain("break-words");
