@@ -145,8 +145,8 @@
         ["Title"] = "The item's text and tooltip.",
         ["Icon"] = "Icon font classes for the icon before the title. A collapsed menu shows only the icon.",
         ["Disabled"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Selected"] = "Shows the item as the current one. A click on an item without `NavigateTo` sets it and clears it on the others, and a click on a group clears it. While any item or group has it, no link is marked by its address.",
-        ["NavigateTo"] = "An address. The item is then a link, marked as current while the browser is at its path and no item or group is `Selected`.",
+        ["Selected"] = "Shows the item as the current one. A click on an item without `NavigateTo` sets it and clears it on the others, and a click on a group clears it. While any item or group has it, no link is marked by its address. A mark that a click set goes when a link is clicked or the browser reaches a link's address; one that your app set stays.",
+        ["NavigateTo"] = "An address. The item is then a link, marked as current while the browser is at its path and no item or group is `Selected`. Your app's own `Selected` marks come before the address; those a click set give way to it.",
         ["RequireFullPageReload"] = "With `NavigateTo`, the link loads the whole page.",
         ["BadgeText"] = "The text of a pill after the title.",
         ["BadgeColor"] = "The theme color of the `BadgeText` pill."

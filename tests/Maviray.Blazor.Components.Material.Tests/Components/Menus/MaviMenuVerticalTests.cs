@@ -6,6 +6,7 @@ using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components.Menus;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Menus;
@@ -213,6 +214,105 @@ public class MaviMenuVerticalTests : ComponentTestBase
         cut.Find("li > button").Click();
 
         cut.Find("li > button span.font-semibold").Should().NotBeNull();
+    }
+
+    // The icon's box is emphasised only for a current item; the title's typography is bold either way.
+    private static bool Emphasised(IRenderedComponent<MaviMenuVertical> cut, string title) =>
+        cut.Find($"[title='{title}'] > span").ClassList.Contains("font-semibold");
+
+    [Fact]
+    public void ClickingButtonItemThenLink_LetsTheUrlMarkTheLink()
+    {
+        GoTo("/home");
+        var cut = RenderClickable(Items(), []);
+        cut.Find("[title='Help']").Click();
+
+        cut.Find("[title='Reports']").Click();
+        GoTo("/reports");
+
+        cut.WaitForAssertion(() => Current(cut).Should().Be("Reports"));
+        Emphasised(cut, "Help").Should().BeFalse();
+    }
+
+    // Back, a link on the page or the app's own code.
+    [Fact]
+    public void NavigatingToALinksAddressWithoutTheMenu_LetsTheUrlMarkTheLink()
+    {
+        var cut = RenderClickable(Items(), []);
+        cut.Find("[title='Help']").Click();
+
+        GoTo("/reports");
+
+        cut.WaitForAssertion(() => Current(cut).Should().Be("Reports"));
+        Emphasised(cut, "Help").Should().BeFalse();
+    }
+
+    [Fact]
+    public void ClickingTheLinkOfTheCurrentPage_MarksItAgain()
+    {
+        GoTo("/home");
+        var cut = RenderClickable(Items(), []);
+        cut.Find("[title='Help']").Click();
+
+        cut.Find("[title='Home']").Click();
+
+        Current(cut).Should().Be("Home");
+        Emphasised(cut, "Help").Should().BeFalse();
+    }
+
+    // The page doesn't change: the link opens in another tab or window.
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public void ClickingALinkWithAModifier_KeepsTheMark(bool ctrl, bool meta, bool shift)
+    {
+        var cut = RenderClickable(Items(), []);
+        cut.Find("[title='Help']").Click();
+
+        cut.Find("[title='Home']").Click(new MouseEventArgs { CtrlKey = ctrl, MetaKey = meta, ShiftKey = shift });
+
+        Emphasised(cut, "Help").Should().BeTrue();
+    }
+
+    // An item without an address whose handler navigates stays marked on a page no link leads to.
+    [Fact]
+    public void NavigatingToAnAddressNoLinkHas_KeepsTheMark()
+    {
+        var cut = RenderClickable(Items(), []);
+        cut.Find("[title='Help']").Click();
+
+        GoTo("/help/topics");
+
+        cut.WaitForAssertion(() => Emphasised(cut, "Help").Should().BeTrue());
+    }
+
+    [Fact]
+    public void ItemTheAppSelectsAfterAClick_KeepsPrecedence()
+    {
+        var items = Items();
+        var cut = RenderClickable(items, []);
+        cut.Find("[title='Help']").Click();
+        items[0].Selected = true;
+
+        GoTo("/reports");
+
+        cut.WaitForAssertion(() => Current(cut).Should().Be("Home"));
+    }
+
+    [Fact]
+    public void ClickingAGroupThenItsLink_MarksTheLinkAndKeepsTheGroupOpen()
+    {
+        var group = Group("More", false, false, new MenuItem { Title = "Sub", NavigateTo = "/sub" });
+        var cut = RenderClickable([group], []);
+        cut.Find("[title='More']").Click();
+
+        cut.Find("[title='Sub']").Click();
+        GoTo("/sub");
+
+        cut.WaitForAssertion(() => Current(cut).Should().Be("Sub"));
+        group.Selected.Should().BeFalse();
+        cut.Find("[title='More']").GetAttribute("aria-expanded").Should().Be("true");
     }
 
     [Fact]

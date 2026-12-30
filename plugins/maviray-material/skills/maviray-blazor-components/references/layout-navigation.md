@@ -198,7 +198,9 @@ adds `Expanded` and `List<MenuItem> Items` for nested groups. A link with
 `RequireFullPageReload` has `target="_top"`, so Blazor's router leaves it to
 the browser, which loads the page. Clicking a link
 doesn't set `Selected` (the address decides which link is current); items
-without `NavigateTo` are marked `Selected` when clicked. Count pills
+without `NavigateTo` are marked `Selected` when clicked. The menu removes that
+mark of its own when a link is clicked or the address becomes a link's, so the
+link is current again; a `Selected` the app set stays and takes precedence. Count pills
 (`BadgeText`) use the role's tonal pair, or the fill pair in `DarkMode`.
 
 ### MaviDropDownMenu  (`MenuBase` : `MaviComponentBase`)

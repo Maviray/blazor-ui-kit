@@ -18,7 +18,7 @@
                 {
                     var listId = GetGroupListId(index);
 
-                    <button type="button" class="@GetItemBoxCss(item)" title="@item.Title" aria-expanded="@(menuGroup.Expanded ? "true" : "false")" aria-controls="@listId" @onclick="async () => { await ItemClick(item); }">
+                    <button type="button" class="@GetItemBoxCss(item)" title="@item.Title" aria-expanded="@(menuGroup.Expanded ? "true" : "false")" aria-controls="@listId" @onclick="e => ItemClick(item, e)">
                         @ItemContent(item)
                     </button>
 
@@ -52,6 +52,9 @@
     public bool Expanded { get; set; } = true;
 
     private bool _anySelected;
+
+    // The items the last click marked Selected, as opposed to those the app marked.
+    private readonly List<IMenuItem> _markedByMenu = [];
 
     private IEnumerable<IMenuItem> _menuItems = [];
 
@@ -104,7 +107,31 @@
         }
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+    // At a link's address the menu's own mark gives way, so that link is the current one. Elsewhere it stays: an item
+    // without an address may itself have navigated there.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(() =>
+    {
+        if (AllItems().Any(item => IsLink(item) && MatchesCurrentPath(item.NavigateTo!)))
+        {
+            ClearOwnMarks();
+        }
+
+        StateHasChanged();
+    });
+
+    private IEnumerable<IMenuItem> AllItems() =>
+        _menuItems.SelectMany(item => item is MenuItemGroup group ? group.Items.Prepend(item) : [item]);
+
+    // Only the mark goes: whether a group is open stays as it is.
+    private void ClearOwnMarks()
+    {
+        foreach (var item in _markedByMenu)
+        {
+            item.Selected = false;
+        }
+
+        _markedByMenu.Clear();
+    }
 
     private RenderFragment ItemControl(IMenuItem item) => builder =>
     {
@@ -128,7 +155,7 @@
 
         builder.AddAttribute(4, "class", GetItemBoxCss(item));
         builder.AddAttribute(5, "title", item.Title);
-        builder.AddAttribute(6, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => ItemClick(item)));
+        builder.AddAttribute(6, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, e => ItemClick(item, e)));
         builder.AddContent(7, ItemContent(item));
         builder.CloseElement();
     };
@@ -308,7 +335,7 @@
         return $"{baseCss} {size}";
     }
 
-    private async Task ItemClick(IMenuItem item)
+    private async Task ItemClick(IMenuItem item, MouseEventArgs e)
     {
         // A link navigates on its own, a full page reload included, and the address decides which item is current;
         // only other items are marked.
@@ -318,6 +345,14 @@
             {
                 menuItem.MarkActive(item.Guid);
             }
+
+            _markedByMenu.Clear();
+            _markedByMenu.AddRange(AllItems().Where(marked => marked.Selected));
+        }
+        // With a modifier the link opens somewhere else, and this page stays as it is.
+        else if (e is { CtrlKey: false, MetaKey: false, ShiftKey: false })
+        {
+            ClearOwnMarks();
         }
 
         if (item is MenuItem individual && ItemClicked.HasDelegate)
