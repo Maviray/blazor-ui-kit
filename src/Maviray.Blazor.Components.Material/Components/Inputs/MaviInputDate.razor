@@ -102,12 +102,18 @@
     // The calendar's value. A DateTime field has no empty state, so default(DateTime) shows nothing selected.
     private DateTime? PickerValue
     {
-        get => DateValue is { } date && (IsNullable || date != default) ? date : null;
+        get => Held(CurrentValue);
         set
         {
             if (Disabled || Readonly || (!value.HasValue && !IsNullable))
             {
                 return;
+            }
+
+            // The calendar picks a day, so a field that shows a time keeps the one it has.
+            if (value is { } day && ShowsTime && Held(CurrentValue) is { } current)
+            {
+                value = WithTimeOf(day, current, current.Kind);
             }
 
             var hadRejection = ClearRejection();
@@ -122,6 +128,15 @@
             }
         }
     }
+
+    private bool ShowsTime => EffectiveDateInputType is DateInputType.DateTime or DateInputType.Time;
+
+    // The date a value holds, or null for an empty field, which for a DateTime is default.
+    private static DateTime? Held(TValue? value) =>
+        ToDate(value) is { } date && (IsNullable || date != default) ? date : null;
+
+    private static DateTime WithTimeOf(DateTime day, DateTime time, DateTimeKind kind) =>
+        DateTime.SpecifyKind(day.Date + time.TimeOfDay, kind);
 
     protected override bool HasValue =>
         (DateValue is { } date && (IsNullable || date != default)) || !string.IsNullOrWhiteSpace(_rawInputValue);
@@ -180,15 +195,26 @@
             return false;
         }
 
-        // Compared by day, as the calendar does.
-        if (Min is { } min && date.Date < min.Date)
+        // A time typed without a date edits only the time: the field keeps its date, the one from before the edit
+        // while typing, or gets today's when it holds none.
+        var dateKept = false;
+
+        if (EffectiveDateInputType == DateInputType.Time && date.Date == default)
+        {
+            var held = Held(_isTyping ? _valueBeforeTyping : CurrentValue);
+            dateKept = held is not null;
+            date = WithTimeOf(held ?? DateTime.Today, date, held?.Kind ?? DateTimeKind.Unspecified);
+        }
+
+        // Compared by day, as the calendar does. A date the user didn't type isn't checked again.
+        if (!dateKept && Min is { } min && date.Date < min.Date)
         {
             result = default!;
             validationErrorMessage = $"The {FieldName} field must be on or after {min.ToString(LimitFormat, TextFormat)}.";
             return false;
         }
 
-        if (Max is { } max && date.Date > max.Date)
+        if (!dateKept && Max is { } max && date.Date > max.Date)
         {
             result = default!;
             validationErrorMessage = $"The {FieldName} field must be on or before {max.ToString(LimitFormat, TextFormat)}.";
@@ -203,18 +229,21 @@
     private string LimitFormat =>
         EffectiveDateInputType == DateInputType.Date && !string.IsNullOrEmpty(DisplayFormat) ? DisplayFormat : "d";
 
+    // A Time field reads text that names no date as a time on 1 January 0001, so it can tell that no date was typed.
     private bool TryReadDate(string text, out DateTime date)
     {
+        var styles = EffectiveDateInputType == DateInputType.Time ? DateTimeStyles.NoCurrentDateDefault : DateTimeStyles.None;
+
         foreach (var format in GetParseFormats())
         {
-            if (DateTime.TryParseExact(text, format, TextFormat, DateTimeStyles.None, out date))
+            if (DateTime.TryParseExact(text, format, TextFormat, styles, out date))
             {
                 return true;
             }
         }
 
         return (EffectiveDateInputType == DateInputType.Week && IsoWeekFormat.TryParse(text, out date))
-               || DateTime.TryParse(text, TextFormat, DateTimeStyles.None, out date);
+               || DateTime.TryParse(text, TextFormat, styles, out date);
     }
 
     protected override Task HandleInput(ChangeEventArgs e)

@@ -395,6 +395,87 @@ public class MaviInputDateTests : ComponentTestBase
             more?.Invoke(p);
         });
 
+    [Theory]
+    [InlineData(DateInputType.DateTime)]
+    [InlineData(DateInputType.Time)]
+    public void CalendarPick_KeepsTheTimeOfDayAndKind(DateInputType type)
+    {
+        var value = new DateTime(2026, 3, 15, 14, 30, 45, DateTimeKind.Utc);
+        var cut = Render<MaviInputDate<DateTime>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, type));
+
+        cut.Find("button[aria-label='Choose date']").Click();
+        cut.Find("[role=dialog] [role=gridcell] button[aria-label='Friday, 20 March 2026']").Click();
+
+        value.Should().Be(new DateTime(2026, 3, 20, 14, 30, 45));
+        value.Kind.Should().Be(DateTimeKind.Utc);
+    }
+
+    [Fact]
+    public void TypedTime_KeepsTheDateAndKind()
+    {
+        DateTime? value = new DateTime(2026, 3, 15, 14, 30, 0, DateTimeKind.Local);
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, DateInputType.Time)
+            .Add(x => x.FormatCulture, BritishEnglish));
+
+        cut.Find("input").Change("16:00");
+
+        value.Should().Be(new DateTime(2026, 3, 15, 16, 0, 0));
+        value!.Value.Kind.Should().Be(DateTimeKind.Local);
+
+        // Text that names a date is an edit of the date too.
+        cut.Find("input").Change("20/03/2026 17:00");
+
+        value.Should().Be(new DateTime(2026, 3, 20, 17, 0, 0));
+    }
+
+    [Fact]
+    public void TypedTime_OnAnEmptyField_GetsToday()
+    {
+        DateTime? value = null;
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, DateInputType.Time)
+            .Add(x => x.FormatCulture, BritishEnglish));
+
+        cut.Find("input").Change("16:00");
+
+        value.Should().Be(DateTime.Today.AddHours(16));
+    }
+
+    [Fact]
+    public void ImmediateTime_RetypedFromEmpty_KeepsTheDateFromBeforeTheEdit()
+    {
+        DateTime? value = new DateTime(2026, 3, 15, 14, 30, 0);
+        var cut = Render<MaviInputDate<DateTime?>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.DateInputType, DateInputType.Time)
+            .Add(x => x.FormatCulture, BritishEnglish)
+            .Add(x => x.Immediate, true));
+
+        cut.Find("input").Focus();
+        cut.Find("input").Input(string.Empty);
+        cut.Find("input").Input("16:00");
+        cut.Find("input").Change("16:00");
+
+        value.Should().Be(new DateTime(2026, 3, 15, 16, 0, 0));
+    }
+
+    // The user didn't type the date, so a typed time is not refused for it.
+    [Fact]
+    public void TypedTime_DoesNotCheckTheKeptDateAgainstMinAndMax()
+    {
+        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 4, 15, 14, 30, 0), DateInputType.Time);
+
+        cut.Find("input").Change("16:00");
+
+        value().Should().Be(new DateTime(2026, 4, 15, 16, 0, 0));
+        editContext.GetValidationMessages().Should().BeEmpty();
+    }
+
     private sealed class RangedModel
     {
         [System.ComponentModel.DataAnnotations.Range(typeof(DateTime), "2000-01-10", "2010-12-31",

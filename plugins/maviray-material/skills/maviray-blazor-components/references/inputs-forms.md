@@ -289,6 +289,11 @@ other `TValue` throws `InvalidOperationException` on first render.
 | `UseCalendarPicker` | `bool` | `true` | Use the custom calendar; `false` = plain text input with parsing. |
 | `ShowClearButton` | `bool` | `true` | A `DateTime?` field with a value shows a clear button (never for `DateTime`). |
 
+A field edits only the part the user changes: on a `DateTime` or `Time` field a calendar pick
+keeps the time of day and the `DateTime.Kind`, and a time typed into a `Time` field keeps the
+date (today's when the field is empty) and the kind. `Min`/`Max` don't re-check a date kept
+that way.
+
 A `Week` field shows and reads the ISO 8601 week (`2026-W20`, `System.Globalization.ISOWeek`,
 the same in every culture); a typed week binds its Monday, and a week the year doesn't have is
 rejected. A `DisplayFormat` replaces the week number.
