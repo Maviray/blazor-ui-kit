@@ -148,12 +148,29 @@ app's `MaviToastr` shows its toasts inside it (see MaviToastr).
 | `DialogBoxCss` / `ContainerOverrideCss` | — | Extra box classes / classes that replace the `<dialog>`'s `fixed inset-0`. |
 
 **Methods (via `@ref`):**
-- `Task Display()` / `Display(string title)` / `Display(MaviDialogBaseParameters parameters)`
+- `Task Display()` / `Display(string title)` / `Display(MaviDialogBaseParameters parameters)`.
+  The last copies every property into the dialog's own object, so one you leave
+  out goes back to its default.
 - `Task Display(Func<DialogButtonClick, Task> onButtonClick)` — and overloads
   taking a title or parameters — register a per-open callback invoked with the
   clicked button (`Confirm`/`Cancel`/`Close`); latest `Display` wins.
-- `Task Hide()`
-- `Task SetBusy()` / `Task SetIdle()` — toggle the in-dialog busy spinner.
+- `Task Hide()` — closes the dialog and drops the callback.
+- `Task SetBusy()` / `Task SetIdle()` — the app's own busy state. Outside a
+  button's handling it lasts from one to the other, so call `SetIdle` in a
+  `finally`: the user can't close a busy dialog. Called by a handler, it ends
+  with the handler at the latest.
+
+**Follow-up questions.** A `Display` from the callback or from
+`DialogButtonClick` keeps the dialog open after that button, whichever button it
+was, and a callback passed to it runs on the next click. The dialog takes clicks
+again at once, so a handler can wait for the answer, for example through a
+`TaskCompletionSource` that the follow-up's callback completes. `Hide` from
+either closes the dialog.
+
+**Busy.** The dialog is busy while `DialogButtonClick` and the callback run, until
+one of them calls `Display`, and between `SetBusy` and `SetIdle`. It then shows
+the spinner, disables Confirm, Cancel and ×, and ignores Escape and backdrop
+clicks.
 
 ```razor
 <MaviDialog @ref="_dialog" ChildContent="@_body" DialogButtonClick="OnDialogButton" />

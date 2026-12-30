@@ -51,7 +51,7 @@
         StateHasChanged();
     }
 
-    internal string GetItemFrameClasses(bool isFirst, bool isLast)
+    internal string GetItemFrameClasses(bool isLast)
     {
         var border = Dividers ? $"border-b {RoleSet.TonalBorder}" : "";
         if (isLast) border = ""; // no divider on last

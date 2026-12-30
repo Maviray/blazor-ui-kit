@@ -4043,9 +4043,9 @@ public static class Tailwind
             public const string WIDTH_MEDIUM = "w-4xl";
             public const string WIDTH_LARGE = "w-7xl";
 
-            public const string WIDTH_SMALL_FLUID = "min-w-md max-w-xl";
-            public const string WIDTH_MEDIUM_FLUID = "min-w-md max-w-4xl";
-            public const string WIDTH_LARGE_FLUID = "min-w-md max-w-7xl";
+            public const string WIDTH_SMALL_FLUID = "min-w-[min(var(--container-md),100%)] max-w-[min(var(--container-xl),100%)]";
+            public const string WIDTH_MEDIUM_FLUID = "min-w-[min(var(--container-md),100%)] max-w-[min(var(--container-4xl),100%)]";
+            public const string WIDTH_LARGE_FLUID = "min-w-[min(var(--container-md),100%)] max-w-[min(var(--container-7xl),100%)]";
         }
 
         public static class Badge

@@ -24,7 +24,10 @@
     [Parameter]
     public BackdropOpacity Opacity { get; set; } = BackdropOpacity.Darken;
 
-    /// <summary>If true, clicking on the backdrop (outside content) triggers OnBackdropClick.</summary>
+    /// <summary>
+    ///     A click on the backdrop, outside the content, hides it, unless <see cref="Visible" /> shows it.
+    ///     <see cref="OnBackdropClick" /> runs on such a click either way.
+    /// </summary>
     [Parameter]
     public bool CloseOnBackdropClick { get; set; }
 
@@ -35,13 +38,14 @@
     [Parameter]
     public bool CenterContent { get; set; } = true;
 
-    /// <summary>Optional: set z-index (e.g., 50, 100). If null, uses z-50.</summary>
+    /// <summary>The stacking order of the backdrop. The default, <c>ZIndex.Zero</c>, is <c>z-0</c>.</summary>
     [Parameter]
     public ZIndex ZIndex { get; set; }
 
     [Parameter]
     public bool Visible { get; set; }
 
+    /// <summary>Shows the backdrop from the start. Read only when it is first rendered.</summary>
     [Parameter]
     public bool InitiallyActive { get; set; }
 
@@ -60,9 +64,10 @@
     // Keep content above overlay
     private string ContentClass => "relative";
 
-    protected override void OnParametersSet()
+    // Only the starting state: setting it again would bring back a backdrop that was hidden since.
+    protected override void OnInitialized()
     {
-        base.OnParametersSet();
+        base.OnInitialized();
 
         if (InitiallyActive)
         {

@@ -11,8 +11,8 @@
                     <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">This is sample dialog content.</p>
                     <p class="@Tailwind.Theme.Typography.BODY_SMALL text-(--theme-default-text)">You can configure various parameters using the form below.</p>
                     <p class="@Tailwind.Theme.Typography.BODY_SMALL text-(--theme-default-text)">
-                        While the dialog is busy it shows a spinner and ignores Escape. The page behind the dialog can't be
-                        used while it is open, so the busy state is tried from here.
+                        While the dialog is busy it shows a spinner, disables its buttons and ignores Escape. The page
+                        behind the dialog can't be used while it is open, so the busy state is tried from here.
                     </p>
                     <MaviButton ThemeColorScheme="ThemeColorScheme.Success"
                                 ElementSize="ElementSize.Regular"
@@ -304,6 +304,8 @@
         "Focus moves into the dialog, and Tab stays inside.",
         "The page behind the dialog can't be used or scrolled.",
         "Escape acts like the close button, also when that button is hidden, and is ignored while the dialog is busy.",
+        "While the dialog is busy its Confirm, Cancel and close buttons are disabled. Focus goes back to the pressed " +
+        "one when the dialog stays open.",
         "When the dialog closes, focus returns to the control that opened it.",
         "`MaviDialogBaseParameters.Title` names the dialog for screen readers, so set it."
     ];
@@ -313,7 +315,8 @@
         ["ChildContent"] = "The dialog's body, between the heading and the buttons.",
         ["MaviDialogBaseParameters"] = "The dialog's settings. `Display` with a title or with parameters writes into this object.",
         ["DialogButtonClick"] = "Runs when the user presses Confirm, Cancel or the close button. Escape and a backdrop " +
-                                "click count as the close button. The dialog is busy until it finishes, and stays open if it throws.",
+                                "click count as the close button. The dialog is busy, with its buttons disabled, until it " +
+                                "finishes or calls `Display`, and stays open if it throws.",
         ["Id"] = "The id of the `<dialog>` element. A unique one is generated when you don't set it.",
         ["Class"] = "Extra CSS classes for the `<dialog>` element, which covers the screen around the box. " +
                     "For the box, set `DialogBoxCss`.",
@@ -332,19 +335,19 @@
         ["CloseOnBackdropClick"] = "A click outside the box closes the dialog as the close button does, except while it is " +
                                    "busy. The press and the release must both be outside the box.",
         ["CloseOnUserAction"] = "Closes the dialog after Confirm or Cancel. With `false`, call `Hide` yourself. The close " +
-                                "button and Escape still close it.",
+                                "button and Escape still close it. A `Display` while a button is handled keeps the dialog " +
+                                "open after that button.",
         ["DisplayConfirmButton"] = "Shows the Confirm button.",
         ["DisplayCancelButton"] = "Shows the Cancel button.",
         ["DisplayCloseButton"] = "Shows the close button at the top. Escape closes the dialog without it too.",
-        ["HideOverflow"] = "Cuts off what reaches past the box. `Display` with parameters doesn't copy it.",
+        ["HideOverflow"] = "Cuts off what reaches past the box.",
         ["ConfirmButtonTitle"] = "The text of the Confirm button.",
         ["CancelButtonTitle"] = "The text of the Cancel button.",
         ["CloseButtonTitle"] = "The tooltip and accessible name of the close button.",
         ["Width"] = "CSS classes for the box's width, such as `max-w-md`.",
         ["BackgroundColor"] = "The background class of the box.",
         ["DialogBoxCss"] = "Extra CSS classes for the box.",
-        ["ContainerOverrideCss"] = "CSS classes for the `<dialog>` element, in place of `fixed inset-0`. `Display` with " +
-                                   "parameters doesn't copy it."
+        ["ContainerOverrideCss"] = "CSS classes for the `<dialog>` element, in place of `fixed inset-0`."
     };
 
     private static readonly IReadOnlyList<string>[] DIALOG_METHODS =
@@ -353,13 +356,13 @@
         ["`Task Display(string title)`", "Sets `Title` in the dialog's parameters, where it stays, and opens the dialog."],
         [
             "`Task Display(MaviDialogBaseParameters parameters)`",
-            "Copies the parameters into the dialog's own object, except `HideOverflow` and `ContainerOverrideCss`, and " +
-            "opens the dialog."
+            "Copies every parameter into the dialog's own object, defaults included, and opens the dialog."
         ],
         [
             "`Task Display(Func<DialogButtonClick, Task> onButtonClick)`",
             "Opens the dialog and runs `onButtonClick` once, on the user's next button, after `DialogButtonClick`. A later " +
-            "`Display` with a callback replaces it, and `Hide` drops it."
+            "`Display` with a callback replaces it, and `Hide` drops it. Call `Display` from the callback to ask a " +
+            "follow-up question: the dialog stays open and takes the answer at once, so the callback can wait for it."
         ],
         [
             "`Task Display(string title, Func<DialogButtonClick, Task> onButtonClick)`",
@@ -372,10 +375,15 @@
         ["`Task Hide()`", "Closes the dialog without running `DialogButtonClick` or the callback."],
         [
             "`Task SetBusy()`",
-            "Shows a spinner over the body, and ignores Escape and backdrop clicks. The heading's and footer's buttons " +
-            "still work, and the busy state ends once a press on one is handled."
+            "Shows a spinner over the body, disables the heading's and footer's buttons and ignores Escape and backdrop " +
+            "clicks, until `SetIdle`. Outside a button's handling, call that in a `finally`: the user can't close a busy " +
+            "dialog. Called while a button is handled, it ends with the handler at the latest."
         ],
-        ["`Task SetIdle()`", "Removes the spinner."]
+        [
+            "`Task SetIdle()`",
+            "Ends what `SetBusy` started. A dialog that is handling a button stays busy until that is done, or until the " +
+            "handler calls `Display`."
+        ]
     ];
 
     private readonly MaviDialogBaseParameters _dialogParameters = new()

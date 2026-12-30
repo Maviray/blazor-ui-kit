@@ -81,10 +81,10 @@
 
     private static readonly Dictionary<string, string> CARD_DESCRIPTIONS = new()
     {
-        ["Width"] = "CSS classes for the card's width; `w-full` fills the space. The default is 24rem wide, which doesn't " +
-                    "fit a narrow screen. Changes after the first render do nothing.",
-        ["ElementVariant"] = "`Filled`, `Outlined` or `Text`. Changes after the first render do nothing.",
-        ["ThemeColorScheme"] = "The theme color of the card. Changes after the first render do nothing.",
+        ["Width"] = "CSS classes for the card's width; `w-full` fills the space. The default is 24rem wide. A card is " +
+                    "never wider than its container.",
+        ["ElementVariant"] = "`Filled`, `Outlined` or `Text`.",
+        ["ThemeColorScheme"] = "The theme color of the card.",
         ["ChildContent"] = "The content below the heading band.",
         ["Class"] = SharedParameterDescriptions.NO_EFFECT,
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
