@@ -2,17 +2,19 @@
 @using Maviray.Blazor.Components.Material.Components.ErrorHandlers
 @using Maviray.Blazor.Components.Material.Components.Menus
 @using Maviray.Blazor.Components.Material.Components.NavBars
+@using Microsoft.AspNetCore.Components.Routing
 @inherits Maviray.Blazor.Components.Core.Components.MavirayLayoutBase
+@implements IDisposable
 
-<div class="w-full h-dvh flex">
+<div class="relative w-full h-dvh flex">
     <MaviErrorHandler>
         <CascadingValue Value="@(this)">
             <!-- 1) Left side nav -->
-            <aside class="@GetSideNavContainerCss()">
+            <aside id="@SIDE_MENU_ID" class="@GetSideNavContainerCss()">
                 <div class="h-[48px] flex items-center justify-center">
                     <div>BUIK</div>
                 </div>
-                <div class="h-[80dvh] overflow-y-auto overflow-x-hidden">
+                <div class="h-[80dvh] max-md:h-auto! max-md:min-h-0 max-md:flex-1 overflow-y-auto overflow-x-hidden">
                     <MaviMenuVertical @ref="_maviMenuVertical" PullMenuItems="GetMenuItems" ElementSize="ElementSize.Large" ItemClicked="ItemClicked" DarkMode="true" HighLightColorHex="#F54927"/>
                 </div>
             </aside>
@@ -27,8 +29,17 @@
                                             ID="@ElementConstants.Button.TOGGLE_SIDE_NAV_BAR"
                                             ElementSize="ElementSize.Regular"
                                             ElementVariant="ElementVariant.Text"
+                                            Class="max-md:hidden!"
                                             OnClick="OnHamburgerButtonClick"
                                             Title="Toggle Side Nav Bar"/>
+                            <MaviButtonIcon Icon="lni lni-menu-hamburger-1"
+                                            ElementSize="ElementSize.Regular"
+                                            ElementVariant="ElementVariant.Text"
+                                            Class="md:hidden!"
+                                            OnClick="OnPhoneMenuButtonClick"
+                                            Title="Menu"
+                                            aria-controls="@SIDE_MENU_ID"
+                                            aria-expanded="@(_phoneMenuOpen ? "true" : "false")"/>
                         </LeftContent>
                         <CenterContent>
                             <div class="hidden md:block!">
@@ -64,7 +75,35 @@
 
 @code
 {
+    private const string SIDE_MENU_ID = "side-menu";
+
     private MaviMenuVertical? _maviMenuVertical;
+
+    // Below the md breakpoint the side menu covers the page, so it opens on demand and closes after a navigation.
+    private bool _phoneMenuOpen;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        NavigationManager?.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose()
+    {
+        NavigationManager?.LocationChanged -= OnLocationChanged;
+        GC.SuppressFinalize(this);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (!_phoneMenuOpen) return;
+
+        _phoneMenuOpen = false;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnPhoneMenuButtonClick() => _phoneMenuOpen = !_phoneMenuOpen;
 
     private Task OnHamburgerButtonClick(MouseClickEventArgs args)
     {
@@ -96,6 +135,10 @@
 
         var width = expanded ? "w-64" : "w-[64px]";
 
-        return $"{width} shrink-0 flex flex-col bg-(--theme-dark-eight) text-(--theme-light-two)";
+        var phone = _phoneMenuOpen
+            ? "max-md:absolute max-md:top-[48px] max-md:bottom-0 max-md:left-0 max-md:z-50"
+            : "max-md:hidden!";
+
+        return $"{width} {phone} shrink-0 flex flex-col bg-(--theme-dark-eight) text-(--theme-light-two)";
     }
 }
