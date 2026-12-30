@@ -22,9 +22,9 @@
             @foreach (var column in VisibleColumns)
             {
                 <th class="@GetCellSpacing() text-left" @key="column.Key" aria-sort="@GetAriaSort(column.Key)">
-                    <div class="@HEADER_TEXT_CLASS flex items-center justify-start">
+                    <div class="@HEADER_TEXT_CLASS flex items-center @GetTitleJustification(column)">
                         <button type="button"
-                                class="@COLUMN_TITLE_CLASS cursor-pointer select-none transition-colors @Tailwind.Theme.Colors.Text.Hover.THEME_DEFAULT_TEN_TEXT_HOVER flex items-center gap-2"
+                                class="@COLUMN_TITLE_CLASS cursor-pointer select-none transition-colors @Tailwind.Theme.Colors.Text.Hover.THEME_DEFAULT_TEN_TEXT_HOVER flex items-center gap-2 @GetTextAlignment(column)"
                                 @onclick="() => SortByColumn(column.Key)">
                             <span>@column.Title</span>
                             @if (Collection?.SortColumnKey == column.Key)
@@ -98,7 +98,7 @@
                             @if (OnRowClick.HasDelegate)
                             {
                                 <button type="button"
-                                        class="@GetCellTextCss(column) @GetContextTextSize() @Tailwind.Theme.Colors.Text.THEME_DEFAULT_NINE_TEXT w-full text-left cursor-pointer truncate"
+                                        class="@GetCellTextCss(column) @GetContextTextSize() @Tailwind.Theme.Colors.Text.THEME_DEFAULT_NINE_TEXT w-full @(column.IsHorizontalTextAlignmentSet ? null : "text-left") cursor-pointer truncate"
                                         title="@cell?.Value"
                                         @onclick="async () => { await RowClick(row, column); }">
                                     @TrimCellValue(cell)
@@ -222,6 +222,30 @@
     // The menu buttons look like a regular text MaviButtonIcon in the default role, but darken on hover: they sit on the
     // header band and on rows that turn default-two on hover, which the lighter tonal hover would not show against.
     private const string MENU_TRIGGER_CLASS = "inline-flex w-10 h-10 items-center justify-center rounded-full border border-transparent bg-transparent text-(--theme-default-text) hover:bg-(--theme-default-three) active:bg-(--theme-default-four) transition-all duration-200 ease-in-out select-none cursor-pointer";
+
+    protected override string GetCellTextCss(MaviTableColumn column) =>
+        $"{GetTextAlignment(column)} {(column.IsNavigational ? NAVIGATIONAL_CELL_CLASS : null)}".Trim();
+
+    // A column that sets no alignment gets no class of its own and stays at the left.
+    private static string? GetTextAlignment(MaviTableColumn column) =>
+        !column.IsHorizontalTextAlignmentSet
+            ? null
+            : column.HorizontalTextAlignment switch
+            {
+                HorizontalPosition.Center => "text-center",
+                HorizontalPosition.Right => "text-right",
+                _ => "text-left"
+            };
+
+    private static string GetTitleJustification(MaviTableColumn column) =>
+        !column.IsHorizontalTextAlignmentSet
+            ? "justify-start"
+            : column.HorizontalTextAlignment switch
+            {
+                HorizontalPosition.Center => "justify-center",
+                HorizontalPosition.Right => "justify-end",
+                _ => "justify-start"
+            };
 
     private string GetCellSpacing() => EffectiveParameters.Condensed ? "px-2 py-1.5" : "px-6 py-4";
 

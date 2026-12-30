@@ -229,7 +229,7 @@
 
     private string GetCellBoxClassWithAlignment(MaviTableColumn column, int rowIndex)
     {
-        var cellText = column.IsNavigational ? "cursor-pointer font-semibold" : string.Empty;
+        var cellText = column.IsNavigational ? NAVIGATIONAL_CELL_CLASS : string.Empty;
 
         return $"{GetCellBoxClass(rowIndex, GetCellContentAlignment(column))} {cellText}";
     }

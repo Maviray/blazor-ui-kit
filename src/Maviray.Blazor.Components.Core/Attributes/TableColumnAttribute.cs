@@ -7,12 +7,24 @@ public class TableColumnAttribute : Attribute
 {
     private string? _boolNegative; // resource key, e.g. nameof(SampleResources.No)
     private string? _boolPositive; // resource key, e.g. nameof(SampleResources.Yes)
+    private HorizontalPosition? _horizontalTextAlignment;
 
     public int Sequence { get; init; }
     public bool IsNavigational { get; init; }
     public string DatTimeFormat { get; init; } = "dd.MM.yyyy";
 
-    public HorizontalPosition HorizontalTextAlignment { get; init; }
+    /// <summary>
+    ///     How the column's title and cells are aligned. It reads <see cref="HorizontalPosition.Center" /> when it isn't
+    ///     set; then <c>MaviCssGridTable</c> centres the column and <c>MaviInMemoryTable</c> leaves it at the left.
+    /// </summary>
+    public HorizontalPosition HorizontalTextAlignment
+    {
+        get => _horizontalTextAlignment ?? HorizontalPosition.Center;
+        init => _horizontalTextAlignment = value;
+    }
+
+    /// <summary>Whether an alignment was set, which tells an unset column from a centred one.</summary>
+    public bool IsHorizontalTextAlignmentSet => _horizontalTextAlignment.HasValue;
 
     public string BoolPositive
     {

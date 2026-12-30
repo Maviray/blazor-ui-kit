@@ -135,9 +135,9 @@ concrete row type.
 | Option | Type | Default | Purpose |
 |--------|------|---------|---------|
 | `Sequence` | `int` | — | Column order (required). |
-| `IsNavigational` | `bool` | `false` | Marks a link/navigation column. |
+| `IsNavigational` | `bool` | `false` | Marks a link/navigation column: its cells are semibold with a pointer cursor. |
 | `DatTimeFormat` | `string` | `"dd.MM.yyyy"` | Date/time format. |
-| `HorizontalTextAlignment` | `HorizontalPosition` | `Center` | Cell alignment. |
+| `HorizontalTextAlignment` | `HorizontalPosition` | not set | Alignment of the column's title and cells. Without one, `MaviInMemoryTable` leaves the column at the left and `MaviCssGridTable` centres it. |
 | `boolPositive` / `boolNegative` | `string` | `""` | Text for `true`/`false` bool cells. |
 
 `TableDataCollectionFactory.ExportToCsv(collection)` returns a CSV string of the
@@ -150,6 +150,10 @@ Construct `TableDataCollection { Columns = [...], Rows = [...] }` yourself, wher
 `HorizontalTextAlignment`, and `MaviTableRow` has `Id`, `Guid`, `Cells`
 (`MaviTableCell { ColumnKey, Value, OriginalValue, ColumnType }`), and
 `ContextActions`.
+
+`HorizontalTextAlignment` reads `Center` on a column or attribute that sets
+none; `IsHorizontalTextAlignmentSet` tells the two apart. Assigning the
+property, `Center` included, sets it.
 
 **Reading a row's cells** (e.g. in `OnRowClick`): `row.GetCell("Email")` returns
 that column's `MaviTableCell?` (`Value` is the display text), and

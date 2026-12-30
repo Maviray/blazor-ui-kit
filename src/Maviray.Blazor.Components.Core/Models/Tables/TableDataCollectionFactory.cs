@@ -29,16 +29,26 @@ public class TableDataCollectionFactory
             .OrderBy(p => p.Attribute.Sequence)
             .ToList();
 
-        var columns = properties.Select(property => new MaviTableColumn
+        var columns = properties.Select(property =>
         {
-            Metadata = property.Attribute,
-            Key = property.Property.Name,
-            Title = property.Display,
-            Sequence = property.Attribute.Sequence,
-            Visible = true,
-            DataType = property.Property.PropertyType,
-            IsNavigational = property.Attribute.IsNavigational,
-            HorizontalTextAlignment = property.Attribute.HorizontalTextAlignment
+            var column = new MaviTableColumn
+            {
+                Metadata = property.Attribute,
+                Key = property.Property.Name,
+                Title = property.Display,
+                Sequence = property.Attribute.Sequence,
+                Visible = true,
+                DataType = property.Property.PropertyType,
+                IsNavigational = property.Attribute.IsNavigational
+            };
+
+            // Only a set alignment is copied, so that the column stays unset too.
+            if (property.Attribute.IsHorizontalTextAlignmentSet)
+            {
+                column.HorizontalTextAlignment = property.Attribute.HorizontalTextAlignment;
+            }
+
+            return column;
         }).ToList();
 
         var rows = new List<MaviTableRow>();

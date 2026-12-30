@@ -118,7 +118,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. Cells show text: a `bool` shows the two labels you give and is empty without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@DATA_MODEL_CODE"/>
+    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. A `HorizontalPosition` aligns the column's title and cells; without one they stay at the left (`MaviCssGridTable` centres them), and `true` makes the column navigational, with semibold cells. Cells show text: a `bool` shows the two labels you give and is empty without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@DATA_MODEL_CODE"/>
 
     <SampleSection Title="Keyboard and accessibility">
         <SampleList Items="KEYBOARD_NOTES"/>

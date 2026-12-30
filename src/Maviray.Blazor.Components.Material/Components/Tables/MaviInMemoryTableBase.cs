@@ -20,6 +20,9 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     // A column's title in the header: small, uppercase and letter-spaced.
     private protected const string COLUMN_TITLE_CLASS = "text-xs font-semibold uppercase tracking-wider leading-5 font-ui";
 
+    // The cells of a navigational column.
+    private protected const string NAVIGATIONAL_CELL_CLASS = "cursor-pointer font-semibold";
+
     private Timer? _filterDebounceTimer;
 
     private bool _needsRender = true;

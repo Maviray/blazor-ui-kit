@@ -436,6 +436,62 @@ public class MaviInMemoryTableTests : ComponentTestBase
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AlignedColumns_AlignTitleAndCells(bool clickableRows)
+    {
+        var cut = RenderAligned(clickableRows);
+
+        var titles = cut.FindAll("thead tr:first-child th[aria-sort]");
+        var cells = cut.FindAll("tbody tr:first-child td > :first-child");
+
+        // The unset column looks as a table without any alignment does.
+        titles[0].QuerySelector("div")!.ClassList.Should().Contain("justify-start");
+        titles[0].QuerySelector("button")!.ClassList.Should().NotContain(["text-left", "text-center", "text-right"]);
+        cells[0].ClassList.Should().NotContain(["text-center", "text-right"]);
+
+        titles[1].QuerySelector("div")!.ClassList.Should().Contain("justify-start");
+        cells[1].ClassList.Should().Contain("text-left");
+
+        titles[2].QuerySelector("div")!.ClassList.Should().Contain("justify-center").And.NotContain("justify-start");
+        titles[2].QuerySelector("button")!.ClassList.Should().Contain("text-center");
+        cells[2].ClassList.Should().Contain("text-center").And.NotContain("text-left");
+
+        titles[3].QuerySelector("div")!.ClassList.Should().Contain("justify-end").And.NotContain("justify-start");
+        titles[3].QuerySelector("button")!.ClassList.Should().Contain("text-right");
+        cells[3].ClassList.Should().Contain("text-right").And.NotContain("text-left");
+    }
+
+    [Fact]
+    public void UnsetColumn_InAClickableRow_StaysLeftAligned()
+    {
+        var cut = RenderAligned(clickableRows: true);
+
+        cut.Find("tbody td > button").ClassList.Should().Contain("text-left");
+    }
+
+    [Fact]
+    public void NavigationalColumn_IsStyledAsInTheGridTable()
+    {
+        var cut = RenderAligned(clickableRows: false);
+
+        var cells = cut.FindAll("tbody tr:first-child td > :first-child");
+
+        cells[0].ClassList.Should().Contain(["cursor-pointer", "font-semibold"]);
+        cells[1].ClassList.Should().NotContain(["cursor-pointer", "font-semibold"]);
+    }
+
+    private IRenderedComponent<MaviInMemoryTable> RenderAligned(bool clickableRows) =>
+        Render<MaviInMemoryTable>(p =>
+        {
+            p.Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Aligned()])));
+            if (clickableRows)
+            {
+                p.Add(x => x.OnRowClick, _ => { });
+            }
+        });
+
     private static double Luminance(string variable) => ContrastRatio.Luminance(ThemeVariables.ResolveHex(variable));
 
     private IRenderedComponent<MaviInMemoryTable> RenderPagedTable(Action<ComponentParameterCollectionBuilder<MaviInMemoryTable>>? configure = null) =>
@@ -463,6 +519,25 @@ public class MaviInMemoryTableTests : ComponentTestBase
     {
         await Task.Yield();
         return new();
+    }
+
+    private sealed class Aligned : ITableDataItem
+    {
+        public int Id { get; init; }
+        public string? Guid { get; init; }
+        public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1, true)]
+        public string Unset { get; init; } = "a";
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(2, HorizontalPosition.Left)]
+        public string Start { get; init; } = "b";
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(3, HorizontalTextAlignment = HorizontalPosition.Center)]
+        public string Middle { get; init; } = "c";
+
+        [Maviray.Blazor.Components.Core.Attributes.TableColumn(4, HorizontalPosition.Right)]
+        public string End { get; init; } = "d";
     }
 
     private sealed class Item : ITableDataItem
