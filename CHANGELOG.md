@@ -2,6 +2,224 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## 1.4.0 (2026-12-31)
+
+This release fixes about 90 faults in the form fields, buttons, menus, dialogs, tables and the WYSIWYG editor, and adds
+a few parameters. Nothing is removed, but many parameters that had no effect now work, and some behavior changes: read
+the upgrade notes before you update.
+
+### Upgrade notes
+
+Check these when you update an app:
+
+- **Rebuild.** An app or library that uses `MaviTabNavBar.Context` or `MaviTab.ShowTitleOnBreakpoint` has to be compiled
+  again. `ShowTitleOnBreakpoint` is nullable now, so code that reads it must handle null.
+- **Obsolete properties.** `ButtonType`, `ElementSize`, `TextTransform`, `ElementVariant` and `Width` of `ButtonModel`,
+  and `MaviAccordionItem.IsFirst`, give a compiler warning. They never had an effect: remove them (#218, #256).
+- **Values that were ignored now apply.** Look for ones your app already passes:
+  - `Class`, `Style` and `Id` on the inputs and other components listed under Fixed;
+  - content between the tags of `MaviButton` and `MaviLink`;
+  - `ButtonModel.ButtonRole`: a group button with `Submit` or `Reset` acts on the form around it;
+  - `MaviMultiSelect.MaxVisibleChips`: by default the field shows three chips, then "+N". `0` shows them all;
+  - `Hidden` and `Disabled` on menu items, and the icons, badges and selected state of a drop-down menu's items;
+  - the alignment and `IsNavigational` of `MaviInMemoryTable`'s columns;
+  - `Scale` on `MaviSpinnerEqualizer`, and `LastLineWidth` on a `FullWidth` skeleton, whose last line is now 60% wide.
+- **Fields reject more.**
+  - A date typed outside `Min` and `Max` shows an error. A typed month or week counts as inside when any of its days is.
+  - `[Required]` fails for a `MaviMultiSelect` whose list is `null`. Emptying a selection that started as `null` binds
+    `null` again.
+  - Text an integer field can't read is an error and keeps the value. It used to bind `0` or `null`.
+- **`MaviAutoComplete` follows its value.** Setting the bound value replaces the text, also while the user types, and
+  deleting the text clears the value. If an app passes `Value` but ignores `ValueChanged`, the old value returns.
+  - With a value bound, text that matches no option gives way to the value's text when the user leaves the field.
+  - Enter submits the form only when the text is the value's own, was deleted, or found nothing in the last search.
+    Other text is searched first. The [migration guide](docs/migration-1.0.md) has the details.
+- **`MaviLink` marks the current page** by prefix, as Blazor's `NavLink` does. Give a link to `/`
+  `Match="NavLinkMatch.All"`, or it is marked on every page.
+- **`MaviSwitch` with `Required`** no longer makes the browser refuse to submit the form while the switch is off.
+  Validate the value, or pass the HTML attribute `required`.
+- **`MaviDialog` while busy.**
+  - Its buttons are disabled, so the user can't press Cancel to leave a long-running handler.
+  - `SetBusy` called outside a handler lasts until `SetIdle`: call `SetIdle` in a `finally`.
+  - `Display` called from a handler ends the busy state, and its callback runs on the next click. A handler that goes on
+    working calls `SetBusy` after it.
+- **`MaviBackdrop.InitiallyActive`** is read once. To show the backdrop later, use `Visible`.
+- **Tooltips.** A field's tooltip is its `Title` only, no longer its helper text.
+- **Row actions.** `OnRowContextMenuClick` gets the row's own copy of the action, so don't compare it by reference with
+  your object. A change to that object after the data was fetched shows after `Refresh`.
+- **Vertical menu groups.** A click on a group's header only opens or closes it: it no longer sets `Selected` on the
+  group or calls `MarkActive` on items of your own `IMenuItem` type.
+- **`WysiwygEditor`.** A registered `IHtmlSanitizer` also gets pasted and dropped HTML. `OnEditorBlurAsync` can't be
+  called from JavaScript any more.
+- **Accessible names.** Screen readers no longer read an icon font's glyph, so an icon-only button needs a `Title` or an
+  `aria-label`, or an `AriaLabel` on its `ButtonModel`. `MaviRadioGroup` is a `radiogroup` itself: remove one you
+  wrapped around it.
+- **CSS and test selectors.**
+  - Buttons have no `role` attribute, so `[role=button]` doesn't find them.
+  - Skeletons have no `role="status"`, and read-only radio buttons aren't `:disabled`.
+  - The content of `MaviDialog` and `MaviDrawer` sits in a `<div class="contents">`, so it is no direct child of the
+    body.
+  - `Tailwind.Theme.NavLink.DISABLED` no longer has `pointer-events-none`: an element of your own that uses it reacts to
+    clicks.
+- **bUnit tests in strict mode** need a setup for the script that an integer `MaviInputNumber` loads on focus, and for
+  the one of an indeterminate `MaviCheckbox`.
+
+### Look and feel
+
+- Tab titles show on phones, so a tab bar is wider there and may scroll sideways (#267).
+- `HEADING_LARGE` and `HEADING_XLARGE` are 30px on phones, where they were larger than on desktops (#245). All four
+  `HEADING_*` constants take their color from `--theme-dark-text` (#246).
+- A `MaviBadge` with a count is wider: the count sits beside the icon instead of covering it (#244).
+- `MaviCard` is never wider than its container (#258), and the `WIDTH_*_FLUID` dialog sizes fit a phone (#264).
+- The icon in `MaviDropDownMenu`'s round button is centered, about 2px lower than before (#193).
+
+### Added
+
+- `MaviDropDownMenu`: `ElementSize`, `ElementVariant` and `ThemeColorScheme` make the round `ShowIconAsTitle` button
+  match a `MaviButtonIcon` beside it. Without them it stays the 36px grey circle (#193).
+- `MaviTabNavBar.Context` is a parameter. Give the bar and its `MaviTabContent` panels one `MaviTabContext`, and the
+  first panel shows at once (#266).
+- `MenuPopupItem` has `Icon`, `BadgeText`, `BadgeColor` and `Selected` (#270).
+- `MaviRadioGroup`: `Label`, visible text that also names the group, and other HTML attributes (#228).
+- `MaviSkeleton` takes `Id`, `Title` and other HTML attributes. `Id` or `data-testid` used to throw at render (#251).
+- `MaviButton` shows its child content in place of the `Title` text (#232).
+- `MaviAlert.Display()` shows the `Title` and `Text` set in markup (#243).
+- `MaviToastr.AriaLabel` names the notification area, "Notifications" by default (#254).
+- `ButtonModel.AriaLabel` names a group button that shows only an icon (#217).
+- `TableParameters`: `RowCountFormat`, `FilterLabelFormat`, `PaginationLabel` and `LoadingLabel` translate the tables'
+  last four fixed English texts. `MaviTablePagination` has a `Label` (#279).
+- `MaviTableColumn` and `TableColumnAttribute`: `IsHorizontalTextAlignmentSet` tells whether a column sets its alignment
+  (#271).
+
+### Fixed
+
+**All fields**
+
+- `Class` works on every input, not only on `MaviSwitch`, and goes on the element that `Width` sizes. `Style` also works
+  on `MaviCheckbox` and `MaviMultiSelect` (#240).
+- Tab reaches the button at the end of a text, number or date field, such as the password toggle, and the button of a
+  `MaviAutoComplete` with `OnEndIconClick`. While that handler runs, the button keeps the focus (#211).
+- The helper text no longer appears as a tooltip (#215).
+- Error messages about unreadable input name the field's `DisplayName`, or else its label (#242).
+
+**`MaviInputNumber`**
+
+- An integer with a thousands separator no longer turns into an empty field when the user leaves it (#203).
+- Text the browser can't read in an integer field, such as `1-2`, shows an error (#204), also when Enter submits a
+  `novalidate` form (#306).
+
+**`MaviInputDate`**
+
+- A week field shows and reads ISO weeks, such as `2026-W20` (#205).
+- Typed dates are checked against `Min` and `Max` (#206), and a `[Range]` on the model limits the calendar (#207).
+- Picking a day keeps the time, and typing a time keeps the date (#208).
+- With `Immediate` and the calendar on, the text is no longer rewritten while the user types (#209).
+- Retyping the same date in another form puts the field's format back. `MaviInputNumber` does the same (#210).
+- With its own `EndIcon`, Alt+Down in the field opens the calendar (#211).
+
+**`MaviAutoComplete`, `MaviDropdown` and `MaviMultiSelect`**
+
+- `MaviAutoComplete`: a read-only field has no clear button (#212). The text follows a value set in code, and
+  `ClearOnSelect` leaves the field empty (#213). Deleting the text clears the bound value (#214). Enter no longer
+  submits a form with the old value while other text shows (#305).
+- `MaviMultiSelect`: `MaxVisibleChips` works (#233). `ValueChanged` runs when an option is chosen or removed (#234). A
+  `null` list stays `null` until the user chooses something (#235). Enum options show their `[Display]` names (#236).
+  `Title` is the field's tooltip (#239).
+- `MaviDropdown` and `MaviMultiSelect`: `int` items bind to an `int?` value without a `ValueSelector`. The drop-down
+  bound `null` (#237).
+- `MaviAutoComplete` and `MaviDropdown`: choosing an option raises `EditContext.OnFieldChanged` once, not twice (#304).
+
+**Switch, checkbox, radio group and slider**
+
+- `MaviSwitch`: `Required` is announced as on the other inputs and no longer blocks the form (#216).
+- `MaviCheckbox`: screen readers announce the indeterminate state (#227).
+- `MaviSwitch` and `MaviCheckbox` show no required mark while disabled or read-only (#238).
+- `MaviRadioGroup` has the `radiogroup` role and links its helper text (#228). Tab reaches a read-only group (#229).
+- `MaviSlider` calls `ValueChanged` once per value, not again when the user lets go (#230). A disabled slider is dimmed
+  as a whole (#231).
+
+**Buttons and links**
+
+- Icon font glyphs are no longer part of a button's name (#217), and submit and reset buttons have no invalid role
+  (#222).
+- `MaviButton`: while `OnClick` runs, another click or Enter no longer submits the form again (#223). On Blazor Server a
+  second click can still get through before the browser has the new render.
+- `MaviButtonGroup`: `ButtonModel.ButtonRole` works (#218), a single button is round on both sides (#224), and a button
+  disabled through its model doesn't react to hover (#225).
+- `MaviLink`: `ActiveClass`, `Match` and child content work, and the current page's link has `aria-current="page"`
+  (#219). A disabled link is announced as disabled (#220) and doesn't run `OnClick` (#221).
+- Disabled icon buttons and links show their tooltip and the not-allowed cursor (#226).
+
+**Menus and tabs**
+
+- `MaviDropDownMenu` and `MaviMenuPopup`: after a choice, the focus goes back to the button only if the item's handler
+  hasn't moved it, such as into a row it added (#192).
+- `MaviDropDownMenu` shows its items' icons, badges and selected state (#270). With no items to show, its button and
+  that of `MaviMenuPopup` are disabled (#302).
+- `Hidden` items are left out of `MaviMenuVertical` and `MaviDropDownMenu`, and `Disabled` items of the vertical menu do
+  nothing (#269).
+- `MaviMenuVertical`: the current page's link stays marked after a click on an item without an address (#268) or on a
+  group's header (#301).
+- `MaviTabContent` switches with its tab without a new render of the page (#266).
+- `MaviTab`: titles show at every width unless `ShowTitleOnBreakpoint` is set (#267).
+
+**Dialog, drawer and backdrop**
+
+- `MaviDialog`: `Display(parameters)` applies `HideOverflow` and `ContainerOverrideCss` (#261), and `Display` called
+  from a button's handler keeps the dialog open for a follow-up question (#262).
+- While a `MaviDialog` is busy, its buttons are disabled (#263). While it or a `MaviDrawer` is busy, the keyboard can't
+  reach the content behind the spinner, and the focus returns to its field afterwards (#307).
+- `MaviDialog` and `MaviDrawer`: the focus also returns to its field when Chrome closes a busy dialog on a second Escape
+  and it opens again, and in a drawer whose `CanClose` refuses.
+- `MaviBackdrop`: with `InitiallyActive`, a backdrop the user closed stays closed (#259). The comments on `ZIndex` and
+  clicks are corrected (#260).
+
+**Tables** (`MaviInMemoryTable` and `MaviCssGridTable`)
+
+- `MaviInMemoryTable` applies a column's `HorizontalTextAlignment` and `IsNavigational` (#271).
+- The filters stay after `Refresh` (#274), and typing in a second filter box soon after the first keeps both (#275).
+- A `bool` column without labels shows `True` or `False` instead of empty cells (#272).
+- `OnRowContextMenuClick` gets an action that names its row in `RowId` and `RowGuid` (#273).
+- The rows-per-page list shows the collection's page size, also one that isn't 10, 25, 50 or 100 (#303). A
+  `TableDataCollection.PageSize` below 1 sets the default, 10. Zero used to throw.
+- `MaviCssGridTable`: the footer wraps in a narrow container, so no paging button is cut off (#248).
+
+**`WysiwygEditor`**
+
+- On Blazor Server, content over 32 KB no longer drops the connection (#298). Content over 64 MB isn't read:
+  `GetContentAsync` and `GetTextAsync` throw `InvalidOperationException`.
+- Pasted and dropped HTML is sanitized before it is inserted, so nothing shows that won't be saved. Over 10 MB, only the
+  plain text is inserted (#281).
+- Save and `GetContentAsync` use the HTML in an open code view (#286). `ReadOnly` applies and closes the code view, and
+  `Disabled` switches it off (#280). The formatting buttons are disabled while it is open (#300).
+- A disabled editor's toolbar can't be used with the keyboard (#277), and disabling the editor while it has the focus
+  keeps the last edits (#278).
+- The user can always leave fullscreen, also when the editor becomes read-only or disabled (#299).
+- The toolbar's popovers stay inside a narrow window (#276).
+- Known limitation: in WebAssembly the page doesn't respond while a large paste is sanitized. 5,000 styled spreadsheet
+  cells took about 9 seconds.
+
+**Other components**
+
+- These pass on parameters they ignored (#241):
+  - `Class` and `Style`: `MaviCard`, `MaviPanel`, `MaviChip`, `MaviRadioGroup`, `MaviRadioGroupItem`, `MaviToastr`,
+    `MaviMenuVertical`, `MaviAccordionItem` and `MaviCssGridTable`;
+  - `Id`: `MaviPanel` and `MaviCssGridTable`;
+  - `Style`: `MaviAccordion` and `MaviSlider`;
+  - `Class`: `MaviTab`;
+  - `Title`, as a tooltip: `MaviChip` and `MaviRadioGroupItem`.
+- `MaviAccordionItem`: screen readers hear whether a section is open (#255).
+- `MaviCard` and `MaviPanel` follow later changes of color, variant and width (#257).
+- `MaviSkeleton`: `LastLineWidth` works with `FullWidth` (#249), screen readers skip the placeholders (#250), and a
+  circle stays round in a narrow row (#265).
+- `MaviSpinnerEqualizer`: `Scale` works (#247).
+- `MaviToastr`: toasts without `CreatedAt` keep their order (#252), and a toast that nothing closes shows no progress
+  bar (#253).
+
+### Dependencies
+
+- HtmlSanitizer moves to 11.0.103.
+
 ## 1.3.0 (2026-12-17)
 
 ### Added
