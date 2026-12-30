@@ -96,6 +96,8 @@ internally as the user interacts:
   ignoring case and accents in the current culture. Missing cells and `null`
   values sort after all values when ascending; descending reverses the whole
   order, so they come first.
+- **Rows per page.** The list offers 10, 25, 50 and 100, and the collection's
+  `PageSize` when that is another number; the current size is the one selected.
 - **New parameters re-render the table.** Passing a new `Parameters` object
   re-renders it without `Refresh()`; call `Refresh()` only to re-fetch data.
 

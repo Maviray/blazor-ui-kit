@@ -462,6 +462,49 @@ public class MaviCssGridTableTests : ComponentTestBase
             configure(p);
         });
 
+    [Theory]
+    [InlineData(10, "10,25,50,100")]
+    [InlineData(50, "10,25,50,100")]
+    [InlineData(5, "5,10,25,50,100")]
+    [InlineData(20, "10,20,25,50,100")]
+    [InlineData(500, "10,25,50,100,500")]
+    [InlineData(-1, "10,25,50,100")]
+    public void PageSizeList_ShowsTheCollectionsPageSize(int pageSize, string options)
+    {
+        var cut = Render<MaviCssGridTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+
+        PageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(options.Split(','));
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(pageSize > 0 ? [$"{pageSize}"] : []);
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(20)]
+    public async Task PageSizeList_FollowsTheNewCollectionAfterRefresh(int pageSize)
+    {
+        var cut = Render<MaviCssGridTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+        cut.Find("select[id^=select-row-number]").Change("25");
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal("25");
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal($"{pageSize}");
+    }
+
+    private static Task<TableDataCollection> LoadWithPageSize(int pageSize)
+    {
+        var collection = TableDataCollectionFactory.FromDataSource(
+            Enumerable.Range(1, 60).Select(i => new Item { Name = $"Item {i:00}" }).ToList());
+        collection.PageSize = pageSize;
+        return Task.FromResult(collection);
+    }
+
+    private static IEnumerable<string?> PageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        options.Select(option => option.GetAttribute("value"));
+
+    private static IEnumerable<string?> SelectedPageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        PageSizes(options.Where(option => option.HasAttribute("selected")).ToList());
+
     private static AngleSharp.Dom.IElement Button(IRenderedComponent<MaviCssGridTable> cut, string label) =>
         cut.Find($"nav[aria-label=Pagination] button[aria-label='{label}']");
 

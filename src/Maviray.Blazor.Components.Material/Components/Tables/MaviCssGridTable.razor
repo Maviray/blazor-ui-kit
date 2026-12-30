@@ -167,10 +167,10 @@
                             @onchange="UpdatePageSize"
                             @onclick:stopPropagation="true"
                             title="@EffectiveParameters.SelectNumberOfRowsToDisplayText">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
+                        @foreach (var size in PageSizeOptions)
+                        {
+                            <option @key="size" value="@size" selected="@(Collection?.PageSize == size)">@size</option>
+                        }
                     </select>
                 </div>
 

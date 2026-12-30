@@ -541,6 +541,49 @@ public class MaviInMemoryTableTests : ComponentTestBase
             configure?.Invoke(p);
         });
 
+    [Theory]
+    [InlineData(10, "10,25,50,100")]
+    [InlineData(50, "10,25,50,100")]
+    [InlineData(5, "5,10,25,50,100")]
+    [InlineData(20, "10,20,25,50,100")]
+    [InlineData(500, "10,25,50,100,500")]
+    [InlineData(-1, "10,25,50,100")]
+    public void PageSizeList_ShowsTheCollectionsPageSize(int pageSize, string options)
+    {
+        var cut = Render<MaviInMemoryTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+
+        PageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(options.Split(','));
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal(pageSize > 0 ? [$"{pageSize}"] : []);
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(20)]
+    public async Task PageSizeList_FollowsTheNewCollectionAfterRefresh(int pageSize)
+    {
+        var cut = Render<MaviInMemoryTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
+        cut.Find("select[id^=select-row-number]").Change("25");
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal("25");
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+
+        SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal($"{pageSize}");
+    }
+
+    private static Task<TableDataCollection> LoadWithPageSize(int pageSize)
+    {
+        var collection = TableDataCollectionFactory.FromDataSource(
+            Enumerable.Range(1, 60).Select(i => new Item { Name = $"Item {i:00}" }).ToList());
+        collection.PageSize = pageSize;
+        return Task.FromResult(collection);
+    }
+
+    private static IEnumerable<string?> PageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        options.Select(option => option.GetAttribute("value"));
+
+    private static IEnumerable<string?> SelectedPageSizes(IReadOnlyList<AngleSharp.Dom.IElement> options) =>
+        PageSizes(options.Where(option => option.HasAttribute("selected")).ToList());
+
     // The button that opens a row's menu, by the row's place on the page.
     private static AngleSharp.Dom.IElement RowMenuTrigger(IRenderedComponent<MaviInMemoryTable> cut, int rowIndex) =>
         cut.FindAll("tbody tr")[rowIndex].QuerySelector("[aria-haspopup=menu]")!;
