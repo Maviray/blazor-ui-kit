@@ -371,9 +371,19 @@
         if (item.Disabled)
             return;
 
+        // A group's header opens or closes it, and one group is open at a time. The marks stay as they are.
+        if (item is MenuItemGroup clicked)
+        {
+            foreach (var other in _menuItems.OfType<MenuItemGroup>().Where(group => group != clicked))
+            {
+                other.Expanded = false;
+            }
+
+            clicked.MarkActive(clicked.Guid);
+        }
         // A link navigates on its own, a full page reload included, and the address decides which item is current;
         // only other items are marked.
-        if (!IsLink(item))
+        else if (!IsLink(item))
         {
             foreach (var menuItem in _menuItems)
             {

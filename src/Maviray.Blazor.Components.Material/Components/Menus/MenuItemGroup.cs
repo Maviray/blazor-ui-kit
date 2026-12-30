@@ -7,29 +7,20 @@ public class MenuItemGroup : MenuItemBase
 
     public override void MarkActive(string? guid)
     {
-        var clickPartOfGroup = false;
-
-        // click on group title
+        // The group's header only opens and closes it: looking inside changes no mark.
         if (Guid == guid)
         {
-            Selected = true;
             Expanded = !Expanded;
+            return;
+        }
 
-            clickPartOfGroup = true;
+        // click on one of group sub-items
+        if (Items.Any(x => x.Guid == guid))
+        {
+            Selected = true;
+            Expanded = true;
         }
         else
-        {
-            // click on one of group sub-items
-            if (Items.Any(x => x.Guid == guid))
-            {
-                Selected = true;
-                Expanded = true;
-
-                clickPartOfGroup = true;
-            }
-        }
-
-        if (!clickPartOfGroup)
         {
             Selected = false;
             Expanded = false;

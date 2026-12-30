@@ -315,6 +315,75 @@ public class MaviMenuVerticalTests : ComponentTestBase
         cut.Find("[title='More']").GetAttribute("aria-expanded").Should().Be("true");
     }
 
+    // Looking inside a group doesn't change which page the user is on.
+    [Fact]
+    public void OpeningAndClosingAGroup_LeavesTheCurrentLinkMarked()
+    {
+        GoTo("/home");
+        var group = Group("More", false, false, new MenuItem { Title = "Sub", NavigateTo = "/sub" });
+        var cut = RenderClickable([.. Items(), group], []);
+
+        cut.Find("[title='More']").Click();
+
+        cut.Find("[title='More']").GetAttribute("aria-expanded").Should().Be("true");
+        Current(cut).Should().Be("Home");
+        Emphasised(cut, "More").Should().BeFalse();
+
+        cut.Find("[title='More']").Click();
+
+        cut.Find("[title='More']").GetAttribute("aria-expanded").Should().Be("false");
+        Current(cut).Should().Be("Home");
+        group.Selected.Should().BeFalse();
+    }
+
+    [Fact]
+    public void OpeningAGroup_KeepsTheAppsOwnMarks()
+    {
+        var items = Items();
+        items[0].Selected = true;
+        var selected = Group("Admin", false, true, new MenuItem { Title = "Users", NavigateTo = "/users", Selected = true });
+        var cut = RenderClickable([.. items, selected, Group("More", false, false, new MenuItem { Title = "Sub" })], []);
+
+        cut.Find("[title='More']").Click();
+        cut.Find("[title='Admin']").Click();
+
+        items[0].Selected.Should().BeTrue();
+        selected.Selected.Should().BeTrue();
+        selected.Items[0].Selected.Should().BeTrue();
+        Emphasised(cut, "Home").Should().BeTrue();
+        Emphasised(cut, "Admin").Should().BeTrue();
+    }
+
+    // A mark that a click set stays through a look inside a group, and still gives way to a link's address.
+    [Fact]
+    public void OpeningAGroup_KeepsTheMarkOfAClickedItem()
+    {
+        var cut = RenderClickable([.. Items(), Group("More", false, false, new MenuItem { Title = "Sub" })], []);
+        cut.Find("[title='Help']").Click();
+
+        cut.Find("[title='More']").Click();
+
+        Emphasised(cut, "Help").Should().BeTrue();
+
+        GoTo("/reports");
+
+        cut.WaitForAssertion(() => Current(cut).Should().Be("Reports"));
+        Emphasised(cut, "Help").Should().BeFalse();
+    }
+
+    // As before, one group is open at a time.
+    [Fact]
+    public void OpeningAGroup_ClosesTheOtherOne()
+    {
+        var cut = RenderClickable(
+            [Group("A", true, false, new MenuItem { Title = "One" }), Group("B", false, false, new MenuItem { Title = "Two" })], []);
+
+        cut.Find("[title='B']").Click();
+
+        cut.Find("[title='A']").GetAttribute("aria-expanded").Should().Be("false");
+        cut.Find("[title='B']").GetAttribute("aria-expanded").Should().Be("true");
+    }
+
     [Fact]
     public void ClickingLink_RaisesItemClickedAndLeavesNavigationToTheAnchor()
     {

@@ -205,7 +205,10 @@ the browser, which loads the page. Clicking a link
 doesn't set `Selected` (the address decides which link is current); items
 without `NavigateTo` are marked `Selected` when clicked. The menu removes that
 mark of its own when a link is clicked or the address becomes a link's, so the
-link is current again; a `Selected` the app set stays and takes precedence. Count pills
+link is current again; a `Selected` the app set stays and takes precedence. A
+click on a group's header only opens or closes the group (one group is open at a
+time) and changes no `Selected`; a click on an item without `NavigateTo` inside
+it marks the group too. Count pills
 (`BadgeText`) use the role's tonal pair, or the fill pair in `DarkMode`.
 
 ### MaviDropDownMenu  (`MenuBase` : `MaviComponentBase`)
