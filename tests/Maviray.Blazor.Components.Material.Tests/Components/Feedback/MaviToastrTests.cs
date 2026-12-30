@@ -155,6 +155,76 @@ public class MaviToastrTests : ComponentTestBase
     }
 
     [Fact]
+    public void UndatedToasts_AddedTogether_KeepTheirPlacesAcrossRenders()
+    {
+        MaviToastNotification[] toasts = [Undated("z"), Undated("a"), Undated("m")];
+        var cut = RenderToastr(toasts);
+
+        for (var render = 0; render < 500; render++)
+        {
+            cut.Render(p => p.Add(x => x.Notifications, toasts.ToArray()));
+
+            ShownIds(cut).Should().Equal("m", "a", "z");
+        }
+    }
+
+    [Theory]
+    [InlineData(true, "a", "b")]
+    [InlineData(false, "b", "a")]
+    public void UndatedToast_AddedLater_IsTheNewer_WhereverTheListHasIt(bool newestOnTop, string first, string second)
+    {
+        var b = Undated("b");
+        var cut = Render<Toastr>(p => p.Add(x => x.Notifications, [b]).Add(x => x.NewestOnTop, newestOnTop));
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        cut.Render(p => p.Add(x => x.Notifications, [Undated("a"), b]));
+
+        ShownIds(cut).Should().Equal(first, second);
+    }
+
+    [Fact]
+    public void UndatedToasts_KeepTheirOrder_WhenOthersComeAndGo()
+    {
+        var (c, a) = (Undated("c"), Undated("a"));
+        var cut = RenderToastr(c);
+        cut.Render(p => p.Add(x => x.Notifications, [c, a]));
+
+        cut.Render(p => p.Add(x => x.Notifications, [a, Undated("b"), c]));
+        ShownIds(cut).Should().Equal("b", "a", "c");
+
+        cut.Render(p => p.Add(x => x.Notifications, [a, c]));
+        ShownIds(cut).Should().Equal("a", "c");
+    }
+
+    // What was remembered about a toast goes with it, so its Id can be used again for a new one.
+    [Fact]
+    public void UndatedToast_RemovedAndAddedAgain_IsNew()
+    {
+        var (a, b) = (Undated("a"), Undated("b"));
+        var cut = RenderToastr(a);
+        cut.Render(p => p.Add(x => x.Notifications, [a, b]));
+
+        cut.Render(p => p.Add(x => x.Notifications, [b]));
+        cut.Render(p => p.Add(x => x.Notifications, [a, b]));
+
+        ShownIds(cut).Should().Equal("a", "b");
+    }
+
+    [Fact]
+    public void UndatedToast_CountsAsCreatedWhenFirstShown()
+    {
+        var undated = Undated("undated");
+        var cut = RenderToastr(undated);
+        var later = Undated("later") with { CreatedAt = _time.GetUtcNow() + TimeSpan.FromSeconds(1) };
+        var earlier = Undated("earlier") with { CreatedAt = _time.GetUtcNow() - TimeSpan.FromSeconds(1) };
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        cut.Render(p => p.Add(x => x.Notifications, [earlier, undated, later]));
+
+        ShownIds(cut).Should().Equal("later", "undated", "earlier");
+    }
+
+    [Fact]
     public void CloseButton_UsesXMarkIcon()
     {
         var cut = RenderToastr(Toast("t1"));
@@ -191,6 +261,11 @@ public class MaviToastrTests : ComponentTestBase
 
     private static MaviToastNotification Toast(string id) =>
         new(id, "Saved", "All good", Duration: Duration, ShowProgress: true);
+
+    private static MaviToastNotification Undated(string id) => new(id, "Saved", "All good");
+
+    private static IEnumerable<string?> ShownIds(IRenderedComponent<Toastr> cut) =>
+        cut.FindAll("[data-toast-id]").Select(toast => toast.GetAttribute("data-toast-id"));
 
     private static AngleSharp.Dom.IElement ToastElement(IRenderedComponent<Toastr> cut, string id) =>
         cut.Find($"[data-toast-id='{id}']");

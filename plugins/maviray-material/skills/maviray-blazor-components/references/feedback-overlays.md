@@ -71,6 +71,10 @@ ElementSize = Regular, CreatedAt = default, TimeSpan? Duration = null,
 Closable = true, ShowProgress = true`. A `Duration` enables the timed progress
 bar and auto-dismiss.
 
+**Order.** Toasts are ordered by `CreatedAt`. One without it counts as created
+when the toastr first sees its `Id`, and keeps that place; ones seen together
+count in list order, a later one as newer.
+
 **Timing.** Each toast has its own timer, which starts only when the toast is
 shown (toasts waiting beyond `MaxVisible` don't expire unseen). Hovering over a
 toast, or focusing something inside it, pauses its timer and progress bar;

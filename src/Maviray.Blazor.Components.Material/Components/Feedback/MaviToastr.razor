@@ -67,6 +67,12 @@ else
 
     private bool _disposed;
 
+    // When each toast without a CreatedAt was first seen, and in which turn among those seen at the same time. Without
+    // this it would count as created "now" at every render, and toasts would swap places.
+    private readonly Dictionary<string, (DateTimeOffset At, long Turn)> _firstSeen = new(StringComparer.Ordinal);
+
+    private long _turn;
+
     private sealed class ToastTimer
     {
         public required TimeSpan Duration { get; init; }
@@ -250,12 +256,38 @@ else
         }
     </div>;
 
-    private IEnumerable<MaviToastNotification> OrderToasts(IEnumerable<MaviToastNotification> toasts)
+    private IEnumerable<MaviToastNotification> OrderToasts(IReadOnlyList<MaviToastNotification> toasts)
     {
+        RememberFirstSeen(toasts);
+
         return NewestOnTop
-            ? toasts.OrderByDescending(t => t.CreatedAtOrNow).ThenByDescending(t => t.Id, StringComparer.Ordinal)
-            : toasts.OrderBy(t => t.CreatedAtOrNow).ThenBy(t => t.Id, StringComparer.Ordinal);
+            ? toasts.OrderByDescending(SortKey).ThenByDescending(t => t.Id, StringComparer.Ordinal)
+            : toasts.OrderBy(SortKey).ThenBy(t => t.Id, StringComparer.Ordinal);
     }
+
+    // Remembers the new toasts without a CreatedAt in list order, so a later one is the newer, and forgets the gone ones.
+    private void RememberFirstSeen(IReadOnlyList<MaviToastNotification> toasts)
+    {
+        var undated = toasts.Where(t => t.CreatedAt == default).Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var id in _firstSeen.Keys.Where(id => !undated.Contains(id)).ToArray())
+        {
+            _firstSeen.Remove(id);
+        }
+
+        var now = Time.GetUtcNow();
+
+        foreach (var toast in toasts)
+        {
+            if (toast.CreatedAt == default && !_firstSeen.ContainsKey(toast.Id))
+            {
+                _firstSeen[toast.Id] = (now, ++_turn);
+            }
+        }
+    }
+
+    private (DateTimeOffset At, long Turn) SortKey(MaviToastNotification toast) =>
+        toast.CreatedAt == default ? _firstSeen[toast.Id] : (toast.CreatedAt, 0);
 
     private async Task RunTimerAsync(string id, ToastTimer timer, CancellationTokenSource cts)
     {

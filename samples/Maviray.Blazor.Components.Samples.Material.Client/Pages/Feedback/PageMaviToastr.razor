@@ -119,7 +119,7 @@
         <SampleExample Title="Position, order and limit" Code="@POSITION_CODE"/>
 
         <SampleExample Title="Several toasts at once"
-                       Description="The toasts are ordered by `CreatedAt`, so give ones that you add together different times."
+                       Description="The toasts are ordered by `CreatedAt`, so give ones that you add together different times. Ones without it keep the order of your list, a later one counting as newer."
                        Code="@MULTIPLE_CODE"/>
 
         <SampleExample Title="Sizes" Code="@SIZE_CODE"/>
@@ -364,8 +364,8 @@
         ["ThemeColorScheme"] = "The theme color of the toast.",
         ["ElementVariant"] = "The style: `Filled`, `Outlined` on white, or `Text`, which has a light background.",
         ["ElementSize"] = "Small, regular or large: the size of the text, the padding and the close button.",
-        ["CreatedAt"] = "Orders the toasts. Set it to `DateTimeOffset.UtcNow`: a toast without it counts as created at the " +
-                        "moment of each sort, so its place isn't reliable.",
+        ["CreatedAt"] = "Orders the toasts. A toast without it counts as created when `MaviToastr` first sees its `Id`; " +
+                        "ones seen together count in list order, a later one as newer.",
         ["Duration"] = "How long the toast shows before `OnClose` runs, if `AutoDismiss` is on. Without it, there's no time limit.",
         ["Closable"] = "Shows the close button.",
         ["ShowProgress"] = "Shows a bar that shrinks over the `Duration`. Without a `Duration`, there's no bar."
