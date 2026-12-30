@@ -10,8 +10,9 @@
          aria-label="Editor toolbar"
          hidden="@ReadOnly">
         @* A disabled fieldset takes the toolbar's controls and their popovers out of the tab order and tells
-           screen readers they are unavailable. "contents" leaves the toolbar's layout to the element around it. *@
-        <fieldset class="contents" disabled="@Disabled">
+           screen readers they are unavailable. "contents" leaves the toolbar's layout to the element around it.
+           The formatting controls have one of their own: they work on the surface, which the code view hides. *@
+        <fieldset class="contents @(_codeView ? "*:opacity-40 *:pointer-events-none" : "")" disabled="@(!CanFormat)">
             <div class="relative pr-1">
                 <button type="button" class="@ToolbarButtonCss()" title="Style"
                         data-mavi-popover-toggle="style" @onmousedown:preventDefault="true" @onclick='() => TogglePopover("style")'>
@@ -211,6 +212,8 @@
                     </div>
                 }
             </div>
+        </fieldset>
+        <fieldset class="contents" disabled="@Disabled">
             @if (ShowRefreshButton)
             {
                 <button type="button"

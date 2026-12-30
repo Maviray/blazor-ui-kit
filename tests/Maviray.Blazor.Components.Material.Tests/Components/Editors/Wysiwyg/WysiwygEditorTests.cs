@@ -967,6 +967,46 @@ public class WysiwygEditorTests : ComponentTestBase
         JSInterop.Invocations["setHtml"].Last().Arguments[1].Should().Be("<p>edited</p>");
     }
 
+    // The commands work on the surface, which the code view hides, so they would do nothing.
+    [Fact]
+    public async Task CodeView_DisablesTheFormattingControls_UntilItIsLeft()
+    {
+        var cut = Render<WysiwygEditor>(p => p.Add(x => x.ShowSaveButton, true).Add(x => x.ShowRefreshButton, true));
+        string[] stay = ["Refresh", "Save", "Code view", "Fullscreen"];
+        var all = cut.FindAll(TOOLBAR_CONTROLS).Count;
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        cut.FindAll(TOOLBAR_CONTROLS).Where(control => !IsDisabled(control)).Select(control => control.GetAttribute("title"))
+            .Should().Equal(stay);
+        string[] dimmed = ["*:opacity-40", "*:pointer-events-none"];
+        cut.Find("[data-mavi-cmd='bold']").Closest("fieldset")!.ClassList.Should().Contain(dimmed);
+        foreach (var className in dimmed)
+            LibraryStylesheet.Minified().Should().Contain(LibraryStylesheet.ClassSelector(className));
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        cut.FindAll(TOOLBAR_CONTROLS).Where(control => !IsDisabled(control)).Should().HaveCount(all).And.HaveCountGreaterThan(stay.Length);
+    }
+
+    [Fact]
+    public async Task CodeView_ClosesAnOpenPopover_AndRunsNoCommand()
+    {
+        var cut = Render<WysiwygEditor>();
+        await cut.Find("[data-mavi-popover-toggle='table']").ClickAsync(new());
+
+        await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
+
+        cut.FindAll("[data-mavi-popover]").Should().BeEmpty();
+
+        // A click made before the page has heard that the button is disabled.
+        await cut.Find("[data-mavi-cmd='bold']").ClickAsync(new());
+        await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
+
+        JSInterop.Invocations.Identifiers.Should().NotContain("exec");
+        cut.FindAll("[data-mavi-popover]").Should().BeEmpty();
+    }
+
     // The script reports a long source only when the user pauses, so reading it asks for what is still missing.
     [Fact]
     public async Task CodeView_GetContentAsync_IncludesTypingNotReportedYet()

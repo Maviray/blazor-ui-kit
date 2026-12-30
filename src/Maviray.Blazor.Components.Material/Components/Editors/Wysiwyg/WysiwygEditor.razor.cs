@@ -296,9 +296,12 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     private bool IsInteractive => !ReadOnly && !Disabled;
 
+    // The formatting commands work on the surface, which the code view hides.
+    private bool CanFormat => IsInteractive && !_codeView;
+
     private void TogglePopover(string name)
     {
-        _openPopover = _openPopover == name ? null : name;
+        _openPopover = _openPopover == name || !CanFormat ? null : name;
     }
 
     private bool IsPopoverOpen(string name) => _openPopover == name;
@@ -411,7 +414,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     // Runs a toolbar command on the surface and takes over the content it leaves.
     private async Task RunCommandAsync(string identifier, params object?[] args)
     {
-        if (_jsModule is null || !IsInteractive) return;
+        if (_jsModule is null || !CanFormat) return;
         await ReceiveContentAsync(await ReadAsync(_jsModule, identifier, args));
     }
 
@@ -554,6 +557,7 @@ public partial class WysiwygEditor : IAsyncDisposable
 
             // ReadOnly can be switched on while the surface is read.
             _codeView = !ReadOnly;
+            _openPopover = null;
         }
         else
         {
@@ -608,7 +612,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     private async Task InsertLinkAsync()
     {
         _openPopover = null;
-        if (_jsModule is null || !IsInteractive || string.IsNullOrWhiteSpace(_linkUrl) || !IsSafeLinkUrl(_linkUrl)) return;
+        if (_jsModule is null || !CanFormat || string.IsNullOrWhiteSpace(_linkUrl) || !IsSafeLinkUrl(_linkUrl)) return;
         await RunCommandAsync("insertLink", _linkUrl, _linkText);
         _linkUrl = string.Empty;
         _linkText = string.Empty;
@@ -657,7 +661,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     private async Task HandleImageSelectedAsync(InputFileChangeEventArgs e)
     {
         var file = e.File;
-        if (file is null || _jsModule is null || !IsInteractive) return;
+        if (file is null || _jsModule is null || !CanFormat) return;
         if (file.Size > MaxImageBytes) return;
 
         try

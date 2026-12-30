@@ -31,6 +31,8 @@ available in the host.
 - Optional **Refresh**, **Save**, **Code view** (edit raw HTML), and
   **Fullscreen** buttons. While the code view is open, Save and
   `GetContentAsync()` use the HTML in it, and content set from code shows there.
+  The formatting controls work on the formatted text, so they are disabled until
+  it is left.
 
 A toolbar popover that would run past the window's right edge is shifted left to
 stay inside it.
