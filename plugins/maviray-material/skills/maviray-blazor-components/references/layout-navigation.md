@@ -98,7 +98,8 @@ selects `[role="tablist"] [role="tab"]`, not `[role="tablist"] > [role="tab"]`.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
-| `ChildContent` *(required)* | `RenderFragment` | — | The `MaviTab`s (and optionally content). |
+| `ChildContent` *(required)* | `RenderFragment` | — | The `MaviTab`s. |
+| `Context` | `MaviTabContext` | the bar's own | The state shared with the tabs and panels. Create one and give it to the bar and its panels, one context per bar. |
 | `InitialActiveTabId` | `string?` | — | Tab selected on first render. |
 | `ElementSize` | `ElementSize` | `Regular` | Cascaded to tabs. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Cascaded accent. |
@@ -111,7 +112,7 @@ selects `[role="tablist"] [role="tab"]`, not `[role="tablist"] > [role="tab"]`.
 | `Title` | `string?` | — | Tab label. |
 | `Icon` | `string?` | — | Leading icon CSS class. |
 | `Disabled` | `bool` | `false` | |
-| `ShowTitleOnBreakpoint` | `ScreenSizeBreakpoint` | (always) | Hide the title below this breakpoint (icon-only on small screens). |
+| `ShowTitleOnBreakpoint` | `ScreenSizeBreakpoint?` | `null` (always shown) | Hide the title below this breakpoint (icon-only on small screens; give such a tab an `Icon`). |
 | `Id` | `string?` | GUID | The tab's key — reference it from `MaviTabContent.BoundToTabId` and `InitialActiveTabId`. The button's element id is `{NavBarId}-tab-{Id}`. |
 
 **`MaviTabContent`** (`MaviComponentBase`): shows its `ChildContent` only when its
@@ -120,17 +121,27 @@ tab is active.
 | Parameter | Type | Purpose |
 |-----------|------|---------|
 | `BoundToTabId` | `string?` | The `MaviTab.Id` this panel belongs to. |
-| `Context` | `MaviTabContext?` | The nav bar's context (cascade or pass explicitly). |
+| `Context` | `MaviTabContext?` | The nav bar's context, passed explicitly (panels don't receive it by cascade). |
 | `ChildContent` | `RenderFragment?` | Panel content. |
 
 ```razor
-<MaviTabNavBar InitialActiveTabId="tab-a" ThemeColorScheme="ThemeColorScheme.Primary">
+<MaviTabNavBar Context="_tabs" InitialActiveTabId="tab-a" ThemeColorScheme="ThemeColorScheme.Primary">
     <MaviTab Id="tab-a" Title="Overview" Icon="lni lni-home-2" />
     <MaviTab Id="tab-b" Title="Details" />
 </MaviTabNavBar>
 
-<MaviTabContent BoundToTabId="tab-a" Context="_navBar.Context">Overview…</MaviTabContent>
+<MaviTabContent BoundToTabId="tab-a" Context="_tabs">Overview…</MaviTabContent>
+<MaviTabContent BoundToTabId="tab-b" Context="_tabs">Details…</MaviTabContent>
+
+@code {
+    private readonly MaviTabContext _tabs = new();
+}
 ```
+
+A panel follows the selected tab by itself. `Context="_navBar?.Context"` with
+`@ref="_navBar"` on the bar works too, but the reference is set after the first
+render, so those panels show only once the page renders again (an `OnTabClick`
+handler on the bar, even an empty one, renders it at each selection).
 
 > `MaviTabContext` (cascaded) carries `SelectedTabId`, `ElementSize`,
 > `ThemeColorScheme`; clicking a tab sets `SelectedTabId` and raises `OnTabClicked`.
@@ -152,7 +163,11 @@ any other item is a `<button type="button">`, and a group is a button with
 carries `aria-current="page"`: the item with `Selected` set, or, while none is,
 the link whose path matches the current page (it follows
 `NavigationManager.LocationChanged`). Items are ordinary tab stops (no arrow
-keys). When collapsed, each item's text stays in the DOM as `sr-only`, so
+keys). A `Disabled` item is muted, carries `aria-disabled="true"`, has no
+`href` and ignores clicks, so `ItemClicked` doesn't fire; it stays a tab stop.
+A disabled group stays closed. `Hidden` items are not shown, nor is a group
+whose items are all hidden (`Hidden` is on `MenuItemBase`, not `IMenuItem`, so
+an app's own `IMenuItem` type is always shown). When collapsed, each item's text stays in the DOM as `sr-only`, so
 items keep their names. In `DarkMode` it sets `--mavi-focus-color` to
 light-one, so the focus outline stays visible on its dark surface.
 
@@ -177,7 +192,7 @@ inject the same service and call
 | `DarkMode` | `bool` | `false` | Dark palette (and a light focus outline). |
 | `AriaLabel` | `string` | `"Main"` | Names the `<nav>`; give each menu on a page its own. |
 | `HighLightColorHex` | `string?` | — | Highlight color for the selected item (hex). |
-| `ItemClicked` | `EventCallback<MenuItem>` | — | Fires when a (non-group) item is clicked, links included. A link navigates by itself, so the handler must not call `NavigationManager.NavigateTo` for an item with `NavigateTo` (it would navigate twice). |
+| `ItemClicked` | `EventCallback<MenuItem>` | — | Fires when a (non-group, not disabled) item is clicked, links included. A link navigates by itself, so the handler must not call `NavigationManager.NavigateTo` for an item with `NavigateTo` (it would navigate twice). |
 
 **Method:** `Task Refresh()` — re-pull items and re-render.
 
@@ -188,7 +203,9 @@ adds `Expanded` and `List<MenuItem> Items` for nested groups. A link with
 `RequireFullPageReload` has `target="_top"`, so Blazor's router leaves it to
 the browser, which loads the page. Clicking a link
 doesn't set `Selected` (the address decides which link is current); items
-without `NavigateTo` are marked `Selected` when clicked. Count pills
+without `NavigateTo` are marked `Selected` when clicked. The menu removes that
+mark of its own when a link is clicked or the address becomes a link's, so the
+link is current again; a `Selected` the app set stays and takes precedence. Count pills
 (`BadgeText`) use the role's tonal pair, or the fill pair in `DarkMode`.
 
 ### MaviDropDownMenu  (`MenuBase` : `MaviComponentBase`)
@@ -198,16 +215,20 @@ A menu button (WAI-ARIA APG) that opens a menu of `MenuItem`s. An item with
 handler must not call `NavigationManager.NavigateTo` for it (it would navigate
 twice); with `RequireFullPageReload` the link has `target="_top"` and the
 browser loads the page. A `Disabled` item can be focused but does nothing.
+A `Hidden` item is not shown, and a menu with nothing to show doesn't open.
 Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
-to the next match. Choosing an item closes the menu and refocuses the button;
+to the next match. An item shows its `Icon`, its `BadgeText` pill in
+`BadgeColor` and, when `Selected`, an emphasis with `aria-current="true"`; the
+menu doesn't set `Selected` itself. Choosing an item closes the menu and refocuses the button;
 Escape does too, and Tab or an outside click closes it. A small script places
 the open menu from its button, where a scrolling container can't clip it; a menu
 taller than the room on its side is cut to that room and scrolls inside, and the
 menu moves sideways to stay inside the window. The
 button is `{Id}-button` and the menu `{Id}-menu`. It is drawn by `MaviMenuPopup`, which
 apps can use directly with a list of `MenuPopupItem` (`Text`, `Href`,
-`RequireFullPageReload`, `Disabled`, `Title`) and `OnItemSelected` (the chosen
+`RequireFullPageReload`, `Disabled`, `Title`, `Icon`, `Selected`, `BadgeText`,
+`BadgeColor`) and `OnItemSelected` (the chosen
 index).
 
 | Parameter | Type | Default | Purpose |

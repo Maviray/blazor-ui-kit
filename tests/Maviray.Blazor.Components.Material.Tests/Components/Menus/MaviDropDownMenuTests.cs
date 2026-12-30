@@ -2,6 +2,7 @@
 using Bunit.TestDoubles;
 using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Material.Components.Menus;
+using Maviray.Blazor.Components.Material.Constants;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -733,6 +734,129 @@ public class MaviDropDownMenuTests : ComponentTestBase
         var cut = RenderMenu();
         cut.Find(TRIGGER).Click();
         return cut;
+    }
+
+    [Fact]
+    public void HiddenItem_IsNotShown_AndTheNextOneIsStillTheOneChosen()
+    {
+        _items[1].Hidden = true;
+        var cut = RenderMenu();
+        cut.Find(TRIGGER).Click();
+
+        cut.FindAll($"{MENU} [role=menuitem]").Select(item => item.TextContent.Trim()).Should().Equal("Copy", "Paste", "Help");
+
+        cut.Find(TRIGGER).KeyDown(Key.Down);
+        _references.LastFocused(JSInterop).Should().Be("Paste", "the keys move over the items the menu shows");
+
+        _items[1].Hidden = false;
+        _items[0].Hidden = true;
+        cut.Render(p => p.Add(x => x.MenuItems, _items));
+        Item(cut, "Cut").Click();
+
+        _clicked.Should().ContainSingle().Which.Should().BeSameAs(_items[1]);
+    }
+
+    // There is nothing to open: an open menu without items would be an empty box.
+    [Fact]
+    public void EveryItemHidden_TheMenuDoesNotOpen()
+    {
+        foreach (var item in _items)
+            item.Hidden = true;
+        var cut = RenderMenu();
+
+        cut.Find(TRIGGER).Click();
+        cut.Find(TRIGGER).KeyDown(Key.Down);
+        cut.Find(TRIGGER).KeyDown(Key.Up);
+
+        cut.Find(TRIGGER).GetAttribute("aria-expanded").Should().Be("false");
+        cut.FindAll(MENU).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void EveryItemHiddenWhileOpen_TheMenuCloses()
+    {
+        var cut = RenderMenu();
+        cut.Find(TRIGGER).Click();
+
+        foreach (var item in _items)
+            item.Hidden = true;
+        cut.Render(p => p.Add(x => x.MenuItems, _items));
+
+        cut.Find(TRIGGER).GetAttribute("aria-expanded").Should().Be("false");
+        cut.FindAll(MENU).Should().BeEmpty();
+        _references.LastFocused(JSInterop).Should().Be(TRIGGER[1..], "the focused item is gone, so the button takes focus back");
+    }
+
+    private IRenderedComponent<MaviDropDownMenu> OpenDecorated()
+    {
+        var cut = RenderMenu(items:
+        [
+            new() { Title = "Inbox", Icon = "lni lni-envelope-1", BadgeText = "3", BadgeColor = ThemeColorScheme.Alert },
+            new() { Title = "Archive" },
+            new() { Title = "Help", Icon = "lni lni-question-mark-circle", Selected = true, NavigateTo = "/help" }
+        ]);
+        cut.Find(TRIGGER).Click();
+        return cut;
+    }
+
+    private static IElement Titled(IRenderedComponent<MaviDropDownMenu> cut, string title) =>
+        cut.Find($"{MENU} [role=menuitem][title='{title}']");
+
+    [Fact]
+    public void ItemsIconAndBadge_AreInTheOpenMenu()
+    {
+        var cut = OpenDecorated();
+
+        var inbox = Titled(cut, "Inbox");
+        inbox.QuerySelector("i")!.ClassList.Should().Contain(["lni", "lni-envelope-1"]);
+        inbox.QuerySelector("i")!.GetAttribute("aria-hidden").Should().Be("true");
+        inbox.TextContent.Should().Contain("Inbox").And.Contain("3");
+        var set = ThemeRoleClasses.For(ThemeColorScheme.Alert);
+        inbox.QuerySelectorAll("span").Single(span => span.TextContent == "3").ClassName.Should().Contain(set.Tonal).And.Contain(set.OnTonal);
+        Titled(cut, "Help").QuerySelector("i")!.ClassList.Should().Contain("lni-question-mark-circle");
+        RoleShadeGuard.ShouldUseRoleTokensOnly(cut.Markup);
+    }
+
+    // Icons keep the titles in one column.
+    [Fact]
+    public void ItemWithoutAnIcon_KeepsTheIconsSpace()
+    {
+        var cut = OpenDecorated();
+
+        var archive = Titled(cut, "Archive");
+        archive.Children.Should().HaveCount(2, "the empty icon box and the title");
+        archive.QuerySelector("i").Should().BeNull();
+    }
+
+    [Fact]
+    public void SelectedItem_IsMarkedForAssistiveTechnology_AndVisibly()
+    {
+        var cut = OpenDecorated();
+
+        var help = Titled(cut, "Help");
+        help.GetAttribute("aria-current").Should().Be("true");
+        help.ClassList.Should().Contain("font-semibold");
+        Titled(cut, "Inbox").HasAttribute("aria-current").Should().BeFalse();
+        Titled(cut, "Inbox").ClassList.Should().NotContain("font-semibold");
+    }
+
+    // The letters and the chosen item follow the titles, not the badges.
+    [Fact]
+    public void ItemWithABadge_IsChosenAsBefore()
+    {
+        var cut = OpenDecorated();
+
+        Titled(cut, "Inbox").Click();
+
+        _clicked.Should().ContainSingle().Which.Title.Should().Be("Inbox");
+    }
+
+    [Fact]
+    public void PlainItems_ShowOnlyTheirText()
+    {
+        var cut = Open();
+
+        cut.FindAll($"{MENU} [role=menuitem]").Should().OnlyContain(item => item.Children.Length == 0 && item.ClassList.Contains("block"));
     }
 
     private static bool IsOpen(IRenderedComponent<MaviDropDownMenu> cut) =>

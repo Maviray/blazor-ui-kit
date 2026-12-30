@@ -91,7 +91,7 @@
     {
         base.OnParametersSet();
 
-        _menuItems = MenuItems?.ToList() ?? [];
+        _menuItems = MenuItems?.Where(item => !item.Hidden).ToList() ?? [];
         _popupItems = _menuItems.Select(ToPopupItem).ToList();
     }
 
@@ -103,7 +103,11 @@
             Href = string.IsNullOrEmpty(item.NavigateTo) ? null : item.NavigateTo,
             RequireFullPageReload = item.RequireFullPageReload,
             Disabled = item.Disabled,
-            Title = item.Title
+            Title = item.Title,
+            Icon = item.Icon,
+            Selected = item.Selected,
+            BadgeText = item.BadgeText,
+            BadgeColor = item.BadgeColor
         };
 
     private async Task ChooseItemAsync(int index)

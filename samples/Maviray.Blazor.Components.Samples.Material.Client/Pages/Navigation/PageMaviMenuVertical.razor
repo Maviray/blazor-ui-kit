@@ -121,6 +121,7 @@
         "Each item is a link or a button, reached with Tab.",
         "Enter follows a link, and Enter or Space presses a button.",
         "A group's button reports whether it is open.",
+        "A disabled item is reached with Tab and announced as disabled, and does nothing.",
         "The link to the current page is marked as such for screen readers while no item or group is selected.",
         "A collapsed menu keeps each title for screen readers and as a tooltip."
     ];
@@ -131,7 +132,7 @@
         ["ElementSize"] = "The size of the icons and titles: small, regular or large.",
         ["DarkMode"] = "Draws the menu on a dark background, with light text and filled badges.",
         ["AriaLabel"] = "The accessible name of the menu's `nav`.",
-        ["ItemClicked"] = "Runs when the user clicks a `MenuItem`, links and items with `Disabled` included. A click on a group doesn't run it.",
+        ["ItemClicked"] = "Runs when the user clicks a `MenuItem`, links included. A disabled item and a click on a group don't run it.",
         ["HighLightColorHex"] = "A hex color, such as `#e03131`, for the icon and title of an item with `Selected`, and for the edge of an open group.",
         ["Class"] = SharedParameterDescriptions.NO_EFFECT,
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
@@ -140,13 +141,13 @@
 
     private static readonly IReadOnlyDictionary<string, string> ITEM_DESCRIPTIONS = new Dictionary<string, string>
     {
-        ["Hidden"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Hidden"] = "The item is not shown.",
         ["Key"] = "Your own name for the item. The menu doesn't read it; `ItemClicked` gives you the item.",
         ["Title"] = "The item's text and tooltip.",
         ["Icon"] = "Icon font classes for the icon before the title. A collapsed menu shows only the icon.",
-        ["Disabled"] = SharedParameterDescriptions.NO_EFFECT,
-        ["Selected"] = "Shows the item as the current one. A click on an item without `NavigateTo` sets it and clears it on the others, and a click on a group clears it. While any item or group has it, no link is marked by its address.",
-        ["NavigateTo"] = "An address. The item is then a link, marked as current while the browser is at its path and no item or group is `Selected`.",
+        ["Disabled"] = "The item is muted and does nothing: a link has no address and `ItemClicked` doesn't run. It can still be focused.",
+        ["Selected"] = "Shows the item as the current one. A click on an item without `NavigateTo` sets it and clears it on the others, and a click on a group clears it. While any item or group has it, no link is marked by its address. A mark that a click set goes when a link is clicked or the browser reaches a link's address; one that your app set stays.",
+        ["NavigateTo"] = "An address. The item is then a link, marked as current while the browser is at its path and no item or group is `Selected`. Your app's own `Selected` marks come before the address; those a click set give way to it.",
         ["RequireFullPageReload"] = "With `NavigateTo`, the link loads the whole page.",
         ["BadgeText"] = "The text of a pill after the title.",
         ["BadgeColor"] = "The theme color of the `BadgeText` pill."
@@ -156,11 +157,11 @@
     {
         ["Expanded"] = "Whether the group shows its items. A click on the group switches it. A click on another group, or on an item without `NavigateTo` outside it, closes it.",
         ["Items"] = "The group's items. Groups don't nest.",
-        ["Hidden"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Hidden"] = "The group and its items are not shown. A group whose items are all hidden isn't shown either.",
         ["Key"] = "Your own name for the group. The menu doesn't read it.",
         ["Title"] = "The group's text and tooltip.",
         ["Icon"] = "Icon font classes for the icon before the title. A collapsed menu shows only the icon.",
-        ["Disabled"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Disabled"] = "The group is muted and stays closed. It can still be focused.",
         ["Selected"] = "Shows the group as the current one. A click on the group or on one of its items without `NavigateTo` sets it.",
         ["NavigateTo"] = SharedParameterDescriptions.NO_EFFECT,
         ["RequireFullPageReload"] = SharedParameterDescriptions.NO_EFFECT,

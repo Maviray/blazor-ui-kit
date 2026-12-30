@@ -4,8 +4,26 @@
 
 <SamplePage Title="Tabs"
             Intro="Use tabs to switch between views of one place. `MaviTabNavBar` is the bar, `MaviTab` is one tab in it, and `MaviTabContent` is the panel that shows while its tab is selected.">
-    <SampleSection Title="Tabs and content" Description="A panel is bound to a tab by the tab's `Id`, and takes the `Context` of the bar, from a component reference to it. Set `OnTabClick` on the bar, even to an empty handler: the page then renders again, and the panels follow the selected tab. No tab is selected until the first click.">
-        <SampleExample Code="@BASIC_CODE">
+    <SampleSection Title="Tabs and content" Description="A panel is bound to a tab by the tab's `Id`, and takes the same `Context` as the bar. A panel follows the selected tab by itself.">
+        <SampleExample Title="A context of your own" Description="Create a `MaviTabContext` and give it to the bar and to each panel. The panel of `InitialActiveTabId` shows at once." Code="@CONTEXT_CODE">
+            <MaviTabNavBar Context="_tabContext"
+                           InitialActiveTabId="SharedTabOne"
+                           ThemeColorScheme="ThemeColorScheme.Primary">
+                <MaviTab Title="Overview" Id="SharedTabOne"/>
+                <MaviTab Title="Details" Id="SharedTabTwo"/>
+            </MaviTabNavBar>
+
+            <div class="p-4">
+                <MaviTabContent BoundToTabId="SharedTabOne" Context="_tabContext">
+                    <p>This is the overview.</p>
+                </MaviTabContent>
+                <MaviTabContent BoundToTabId="SharedTabTwo" Context="_tabContext">
+                    <p>These are the details.</p>
+                </MaviTabContent>
+            </div>
+        </SampleExample>
+
+        <SampleExample Title="The bar's context" Description="A panel can take the context from a component reference to the bar instead. The reference is set after the first render, so set `OnTabClick` on the bar, even to an empty handler: the page then renders again, and the panels get the context." Code="@BASIC_CODE">
             <MaviTabNavBar @ref="_tabNavBar"
                            OnTabClick="OnTabClick"
                            ThemeColorScheme="ThemeColorScheme.Primary"
@@ -199,7 +217,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Titles by screen width" Description="`ShowTitleOnBreakpoint` hides a tab's title on screens narrower than the breakpoint, and leaves its icon. The default, `Small`, hides it below 640px, so give each tab an `Icon`. Resize the window to see it.">
+    <SampleSection Title="Titles by screen width" Description="A tab shows its title at every width, and a bar whose tabs don't fit scrolls sideways. `ShowTitleOnBreakpoint` hides the title on screens narrower than the breakpoint and leaves the icon, so give such a tab an `Icon`. Resize the window to see it.">
         <SampleExample Title="Titles from Small (640px)" Code="@SMALL_CODE">
             <MaviTabNavBar OnTabClick="OnTabClick"
                            ThemeColorScheme="ThemeColorScheme.Primary"
@@ -263,6 +281,26 @@
 </SamplePage>
 
 @code {
+    private const string CONTEXT_CODE = """
+        <MaviTabNavBar Context="_tabContext"
+            InitialActiveTabId="SharedTabOne"
+            ThemeColorScheme="ThemeColorScheme.Primary">
+            <MaviTab Title="Overview" Id="SharedTabOne"/>
+            <MaviTab Title="Details" Id="SharedTabTwo"/>
+        </MaviTabNavBar>
+
+        <MaviTabContent BoundToTabId="SharedTabOne" Context="_tabContext">
+            This is the overview.
+        </MaviTabContent>
+        <MaviTabContent BoundToTabId="SharedTabTwo" Context="_tabContext">
+            These are the details.
+        </MaviTabContent>
+
+        @code {
+            private readonly MaviTabContext _tabContext = new();
+        }
+        """;
+
     private const string BASIC_CODE = """
         <MaviTabNavBar @ref="_tabNavBar"
             OnTabClick="OnTabClick"
@@ -423,7 +461,8 @@
     private static readonly IReadOnlyDictionary<string, string> NAV_BAR_DESCRIPTIONS = new Dictionary<string, string>
     {
         ["ChildContent"] = "The `MaviTab` components.",
-        ["InitialActiveTabId"] = "The `Id` of the tab selected at first. Without it, no tab is selected until the user picks one. A `MaviTabContent` shows the initial tab's content only after the page has rendered again.",
+        ["InitialActiveTabId"] = "The `Id` of the tab selected at first. Without it, no tab is selected until the user picks one. A `MaviTabContent` that takes the context from a component reference to the bar shows the initial tab's content only after the page has rendered again.",
+        ["Context"] = "The state the bar shares with its tabs and panels. The bar has its own. Give the bar and each `MaviTabContent` one `MaviTabContext` that you create, and the first panel shows without the page rendering again. One context serves one bar.",
         ["ElementSize"] = "The size of the tabs: small, regular or large.",
         ["ThemeColorScheme"] = "The theme color of the selected tab and of the hover.",
         ["OnTabClick"] = "Runs when a click or an arrow, Home or End key selects a tab. `ButtonId` is the tab's `Id` and `TabNavBarId` the bar's. The bar doesn't wait for it.",
@@ -435,7 +474,7 @@
     {
         ["Disabled"] = "Disables the tab. The arrow keys skip it.",
         ["Icon"] = "Icon font classes for the icon before the title.",
-        ["ShowTitleOnBreakpoint"] = "The screen width from which the title shows. Below it only the icon does, and `Title` is still the tooltip.",
+        ["ShowTitleOnBreakpoint"] = "The screen width from which the title shows. Below it only the icon does, and `Title` is still the tooltip. Without it, the title shows at every width.",
         ["Id"] = "The tab's key, which `InitialActiveTabId`, `BoundToTabId` and `OnTabClick` use. A unique one is generated when you don't set it.",
         ["Title"] = "The tab's text and tooltip.",
         ["Class"] = SharedParameterDescriptions.NO_EFFECT
@@ -444,13 +483,14 @@
     private static readonly IReadOnlyDictionary<string, string> CONTENT_DESCRIPTIONS = new Dictionary<string, string>
     {
         ["BoundToTabId"] = "The `Id` of the tab that this panel belongs to.",
-        ["Context"] = "The bar's `Context`, taken from a component reference to it. That is set after the first render, so the panel follows once the page renders again.",
+        ["Context"] = "The context of the bar: the `MaviTabContext` you also give the bar, or the bar's `Context` read from a component reference to it. A reference is set after the first render, so the panel gets that one when the page renders again.",
         ["ChildContent"] = "The panel's content. It's rendered from the start, and hidden while its tab isn't selected.",
         ["Id"] = SharedParameterDescriptions.NO_EFFECT,
         ["Class"] = "Extra CSS classes for the panel while it shows.",
         ["Title"] = SharedParameterDescriptions.NO_EFFECT
     };
 
+    private readonly MaviTabContext _tabContext = new();
     private MaviTabNavBar? _tabNavBar;
     private string _lastClickedTab = string.Empty;
 

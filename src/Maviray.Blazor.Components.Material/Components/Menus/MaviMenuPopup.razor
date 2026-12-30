@@ -51,13 +51,14 @@
                             type="button"
                             role="menuitem"
                             tabindex="-1"
-                            class="@(item.Disabled ? DISABLED_ITEM_CLASS : ITEM_CLASS)"
+                            class="@GetItemClass(item)"
                             title="@item.Title"
+                            aria-current="@(item.Selected ? "true" : null)"
                             aria-disabled="@(item.Disabled ? "true" : null)"
                             @onpointerdown="() => MakeActive(index)"
                             @onclick="() => ChooseAsync(index)"
                             @onkeydown="e => HandleItemKeyDownAsync(e, index)">
-                        @item.Text
+                        @ItemContent(item)
                     </button>
                 }
                 else
@@ -68,13 +69,14 @@
                        target="@(item.RequireFullPageReload ? "_top" : null)"
                        role="menuitem"
                        tabindex="-1"
-                       class="@(item.Disabled ? DISABLED_ITEM_CLASS : ITEM_CLASS)"
+                       class="@GetItemClass(item)"
                        title="@item.Title"
+                       aria-current="@(item.Selected ? "true" : null)"
                        aria-disabled="@(item.Disabled ? "true" : null)"
                        @onpointerdown="() => MakeActive(index)"
                        @onclick="() => ChooseAsync(index)"
                        @onkeydown="e => HandleItemKeyDownAsync(e, index)">
-                        @item.Text
+                        @ItemContent(item)
                     </a>
                 }
             }
@@ -90,8 +92,8 @@
     // The surface, and the items on it. Hover and focus change the background only, never the weight, so the text
     // doesn't move; keyboard focus also draws the library's focus outline.
     private const string MENU_CLASS = "absolute z-50 flex flex-col gap-0.5 rounded-lg border border-(--theme-default-three) bg-(--color-white) p-1 shadow-lg";
-    private const string ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " block w-full rounded-md px-3 py-2 text-left text-(--theme-default-ten) cursor-pointer transition-colors hover:bg-(--theme-default-two) focus:bg-(--theme-default-two)";
-    private const string DISABLED_ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " block w-full rounded-md px-3 py-2 text-left text-(--theme-default-seven) cursor-not-allowed focus:bg-(--theme-default-two)";
+    private const string ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " w-full rounded-md px-3 py-2 text-left text-(--theme-default-ten) cursor-pointer transition-colors hover:bg-(--theme-default-two) focus:bg-(--theme-default-two)";
+    private const string DISABLED_ITEM_CLASS = Tailwind.Theme.Typography.BODY_MEDIUM + " w-full rounded-md px-3 py-2 text-left text-(--theme-default-seven) cursor-not-allowed focus:bg-(--theme-default-two)";
 
     private readonly OutsideClickListener _outsideClick = new();
     private readonly PopupPlacement _placement = new();
@@ -100,6 +102,7 @@
     private ElementReference _triggerRef;
     private ElementReference[] _itemRefs = [];
     private List<string> _labels = [];
+    private bool _anyIcon;
     private bool _isOpen;
     private int? _pendingFocus;
     private bool _keysAttached;
@@ -175,6 +178,52 @@
         _ => "left"
     };
 
+    // An item with only text is a block of text. An icon or a badge puts its parts in a row.
+    private string GetItemClass(MenuPopupItem item)
+    {
+        var surface = item.Disabled ? DISABLED_ITEM_CLASS : ITEM_CLASS;
+        var layout = HasParts(item) ? "flex items-center gap-2" : "block";
+        var selected = item.Selected ? " font-semibold" : string.Empty;
+
+        return $"{surface} {layout}{selected}";
+    }
+
+    private bool HasParts(MenuPopupItem item) => _anyIcon || !string.IsNullOrWhiteSpace(item.BadgeText);
+
+    private static string GetBadgeClass(MenuPopupItem item)
+    {
+        var set = ThemeRoleClasses.For(item.BadgeColor);
+        var muted = item.Disabled ? " opacity-50" : string.Empty;
+
+        return $"inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold leading-4 font-ui {set.Tonal} {set.OnTonal}{muted}";
+    }
+
+    private RenderFragment ItemContent(MenuPopupItem item) => @<text>
+        @if (HasParts(item))
+        {
+            if (_anyIcon)
+            {
+                <span class="flex w-5 shrink-0 justify-center">
+                    @if (!string.IsNullOrWhiteSpace(item.Icon))
+                    {
+                        <i class="@item.Icon" aria-hidden="true"></i>
+                    }
+                </span>
+            }
+
+            <span class="min-w-0 flex-1">@item.Text</span>
+
+            if (!string.IsNullOrWhiteSpace(item.BadgeText))
+            {
+                <span class="@GetBadgeClass(item)">@item.BadgeText</span>
+            }
+        }
+        else
+        {
+            @item.Text
+        }
+    </text>;
+
     // Disabled items stay in the cycle: a menu's disabled items can be focused.
     private ListboxNavigator Navigator => _navigator ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System) { Wraps = true };
 
@@ -185,6 +234,7 @@
         base.OnParametersSet();
 
         _labels = Items.Select(item => item.Text).ToList();
+        _anyIcon = Items.Any(item => !string.IsNullOrWhiteSpace(item.Icon));
 
         // Grown, never replaced: an item the next render keeps keeps the reference it captured.
         if (_itemRefs.Length < Items.Count)
@@ -192,7 +242,12 @@
             Array.Resize(ref _itemRefs, Items.Count);
         }
 
-        if (_isOpen)
+        if (_isOpen && Items.Count == 0)
+        {
+            // The items went away, and with them whatever had focus.
+            Close(focusTrigger: true);
+        }
+        else if (_isOpen)
         {
             Navigator.Clamp(Items.Count);
         }
@@ -249,6 +304,10 @@
     // Opens the menu, or keeps it open, and focuses its first or last item.
     private void Open(bool atLastItem)
     {
+        // A menu without items would be an empty box.
+        if (Items.Count == 0)
+            return;
+
         _isOpen = true;
         Navigator.Reset(Items.Count, atLastItem ? Items.Count - 1 : 0);
         FocusActiveItem();

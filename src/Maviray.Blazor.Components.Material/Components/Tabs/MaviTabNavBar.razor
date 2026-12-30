@@ -31,8 +31,8 @@
 
 @code {
 
-    public readonly MaviTabContext Context = new();
-
+    private MaviTabContext? _attachedContext;
+    private bool _tabsPending;
     private ElementReference _tabListRef;
     private TabsScript? _script;
     private bool _keysAttached;
@@ -48,6 +48,14 @@
     [EditorRequired]
     public RenderFragment ChildContent { get; init; }
 
+    /// <summary>
+    ///     The state the bar shares with its tabs and panels. The bar has its own, which a component reference to it reads.
+    ///     Give the bar and each <see cref="MaviTabContent" /> one that you create, and the first panel shows without the
+    ///     page rendering again. One context serves one bar.
+    /// </summary>
+    [Parameter]
+    public MaviTabContext Context { get; set; } = new();
+
     [Parameter]
     public string? InitialActiveTabId { get; set; }
 
@@ -60,18 +68,16 @@
     [Parameter]
     public EventCallback<TabClickEventArgs> OnTabClick { get; set; }
 
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-
-        // Subscribe once: OnParametersSet runs on every parent re-render.
-        Context.OnTabClicked += HandleTabClicked;
-    }
-
     protected override void OnParametersSet()
     {
         // The parent rendered again, which may have inserted, removed or moved tabs.
         _orderStale = HasRendered;
+
+        // An app that passes null gets the bar's own context back.
+        Context ??= _attachedContext ?? new();
+        AttachContext();
+
+        var (navBarId, selectedTabId) = (Context.NavBarId, Context.SelectedTabId);
 
         Context.NavBarId = Id;
         Context.ElementSize = ElementSize;
@@ -80,6 +86,11 @@
         if (string.IsNullOrWhiteSpace(Context.SelectedTabId))
         {
             Context.SelectedTabId = InitialActiveTabId;
+        }
+
+        if (navBarId != Context.NavBarId || selectedTabId != Context.SelectedTabId)
+        {
+            Context.NotifyChanged();
         }
 
         if (EnableLifeCycleLogging)
@@ -92,9 +103,31 @@
     {
         base.OnAfterRender(firstRender);
 
-        if (firstRender)
+        if (_tabsPending)
         {
+            _tabsPending = false;
             Context.NotifyTabsRendered();
+        }
+    }
+
+    // Once per context: OnParametersSet runs on every parent re-render. The tabs of a new context have all joined it by
+    // the time the bar has rendered.
+    private void AttachContext()
+    {
+        if (ReferenceEquals(Context, _attachedContext))
+            return;
+
+        DetachContext();
+        _attachedContext = Context;
+        _attachedContext.OnTabClicked += HandleTabClicked;
+        _tabsPending = true;
+    }
+
+    private void DetachContext()
+    {
+        if (_attachedContext is not null)
+        {
+            _attachedContext.OnTabClicked -= HandleTabClicked;
         }
     }
 
@@ -183,7 +216,7 @@
 
         _disposed = true;
 
-        Context.OnTabClicked -= HandleTabClicked;
+        DetachContext();
 
         if (EnableLifeCycleLogging)
         {
