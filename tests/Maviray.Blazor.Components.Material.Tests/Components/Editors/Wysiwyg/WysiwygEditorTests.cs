@@ -74,7 +74,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task Refresh_WithProvider_LoadsReturnedHtml()
     {
-        JSInterop.SetupVoid("setHtml", _ => true);
+        JSInterop.SetupVoid("setHtml", _ => true).SetVoidResult();
 
         var cut = Render<WysiwygEditor>(p => p
             .Add(x => x.ShowRefreshButton, true)
@@ -90,7 +90,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task Refresh_WithNullProvider_ClearsSurface()
     {
-        JSInterop.SetupVoid("setHtml", _ => true);
+        JSInterop.SetupVoid("setHtml", _ => true).SetVoidResult();
 
         var cut = Render<WysiwygEditor>(p => p.Add(x => x.ShowRefreshButton, true));
 
@@ -273,7 +273,7 @@ public class WysiwygEditorTests : ComponentTestBase
     public async Task CodeView_Toggle_Shows_RawHtml_Textarea()
     {
         JSInterop.Setup<string>("getHtml", _ => true).SetResult("<p>raw</p>");
-        JSInterop.SetupVoid("setHtml", _ => true);
+        JSInterop.SetupVoid("setHtml", _ => true).SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         cut.FindAll("[data-mavi-wysiwyg-codearea]").Count.Should().Be(0);
@@ -289,7 +289,7 @@ public class WysiwygEditorTests : ComponentTestBase
     [Fact]
     public async Task Fullscreen_Toggle_Adds_FixedInset_Class()
     {
-        JSInterop.SetupVoid("toggleFullscreen", _ => true);
+        JSInterop.SetupVoid("toggleFullscreen", _ => true).SetVoidResult();
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-wysiwyg-fullscreen]").ClickAsync(new());
