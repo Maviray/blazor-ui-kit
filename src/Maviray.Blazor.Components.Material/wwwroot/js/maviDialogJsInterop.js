@@ -7,6 +7,7 @@ export function showModal(dialog) {
     keepOpenOnCancel(dialog);
     commitFieldOnEscape(dialog);
     closeOnBackdropClick(dialog);
+    restoreFocusToButton(dialog);
     dialog.showModal();
 }
 
@@ -52,6 +53,32 @@ function commitFieldOnEscape(dialog) {
         }
     });
     dialog._maviCommitsFieldOnEscape = true;
+}
+
+// MaviDialog disables its buttons while it is busy, and a disabled button loses focus to the page's body. When the
+// button is enabled again and focus is still nowhere, it goes back, so a keyboard user carries on where they were in a
+// dialog that stays open. Only the buttons marked data-mavi-actions, and only those of this dialog.
+function restoreFocusToButton(dialog) {
+    if (dialog._maviRestoresFocus) return;
+
+    let focused = null;
+    let disabledWhileFocused = null;
+
+    dialog.addEventListener('focusin', (event) => {
+        focused = event.target;
+    });
+    new MutationObserver(() => {
+        if (focused?.disabled && focused.closest('[data-mavi-actions]') && focused.closest('dialog') === dialog) {
+            disabledWhileFocused = focused;
+        } else if (disabledWhileFocused && !disabledWhileFocused.disabled) {
+            const active = document.activeElement;
+            if (!active || active === document.body || active === dialog) {
+                disabledWhileFocused.focus();
+            }
+            disabledWhileFocused = null;
+        }
+    }).observe(dialog, { attributes: true, attributeFilter: ['disabled'], subtree: true });
+    dialog._maviRestoresFocus = true;
 }
 
 // A click on the backdrop sends the dialog the cancel event that Escape sends, so .NET closes it the same way (and

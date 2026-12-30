@@ -16,19 +16,33 @@ public abstract class MaviDialogBase : MaviComponentBase
     /// </summary>
     private Func<DialogButtonClick, Task>? _onButtonClick;
 
-    // Counts the callbacks passed to Display, to tell one registered while a click is handled from the click's own, also
-    // when both are the same delegate.
+    // How many callbacks were passed to Display, and how often the dialog was hidden, to tell what a handler did.
     private int _callbacksRegistered;
+    private int _hides;
 
-    // The click being handled. Hide takes it away: the click then has nothing left to answer or to close.
+    // The latest click being handled. Hide takes it away: the click then has nothing left to close, and a dialog
+    // displayed after that is not busy with it. So does a later click, on what was displayed during this one.
     private object? _handledClick;
 
-    // Display was called since that click, so the dialog has something new to show and stays open.
+    // Display was called since that click, so the dialog has something new to show: it takes clicks again, and stays
+    // open after this one.
     private bool _displayedDuringClick;
+
+    // How many clicks are being handled now, those that Hide or a later click took over included.
+    private int _clicksRunning;
+
+    // Completed when the dialog is displayed while the press of one of its buttons is handled.
+    private TaskCompletionSource? _askedAgain;
+
+    private bool IsBusyNow => _busyByApp || (_handledClick is not null && !_displayedDuringClick);
 
     protected bool Visible;
 
+    // Whether the dialog is busy, as IsBusyNow says.
     protected bool Busy;
+
+    // SetBusy was called and SetIdle not yet. Called while a button is handled, it ends with that handling at the latest.
+    private bool _busyByApp;
 
     [Parameter]
     public MaviDialogBaseParameters MaviDialogBaseParameters { get; set; } = new();
@@ -40,14 +54,21 @@ public abstract class MaviDialogBase : MaviComponentBase
     ///     Runs <see cref="DialogButtonClick" /> and then the callback passed to <c>Display</c>, and closes the dialog, as
     ///     <see cref="MaviDialogBaseParameters.CloseOnUserAction" /> says for Confirm and Cancel. The dialog stays open when
     ///     either of them calls <c>Display</c>, or throws. <see cref="Hide" /> from either closes it and drops the callback.
+    ///     The dialog is busy until both are done, or until one of them calls <c>Display</c>, which asks something new. A
+    ///     <see cref="SetBusy" /> from either ends with them. Does nothing when the dialog is busy already.
     /// </summary>
     protected async Task HandleButtonClick(MouseClickEventArgs mouseEventArgs, DialogButtonClick buttonClicked)
     {
+        // A click that arrives before the buttons are shown as disabled, or while the app has the dialog busy.
+        if (Busy)
+            return;
+
         var click = new object();
 
         try
         {
             Busy = true;
+            _clicksRunning++;
             _handledClick = click;
             _displayedDuringClick = false;
 
@@ -56,23 +77,34 @@ public abstract class MaviDialogBase : MaviComponentBase
                 Logger?.LogDebugLifeCycle(GetType(), Id, $"DialogButtonClick: {buttonClicked}");
             }
 
-            // This click answers the callback registered before it. One registered from here on is for the next click.
+            // This click answers the callback registered before it, and takes it: one registered from here on is for the
+            // next click, which may come while this one is still handled.
             var onButtonClick = _onButtonClick;
+            _onButtonClick = null;
             var callbacksRegistered = _callbacksRegistered;
+            var hides = _hides;
 
-            if (DialogButtonClick.HasDelegate)
+            try
             {
-                await DialogButtonClick.InvokeAsync(new(Id, buttonClicked, mouseEventArgs));
-            }
-
-            if (_handledClick == click && onButtonClick is not null)
-            {
-                // Its lifetime ends with this user reaction. Clearing before invoking lets the callback register another.
-                if (callbacksRegistered == _callbacksRegistered)
+                if (DialogButtonClick.HasDelegate)
                 {
-                    _onButtonClick = null;
+                    await DialogButtonClick.InvokeAsync(new(Id, buttonClicked, mouseEventArgs));
+                }
+            }
+            catch
+            {
+                // Not answered: the callback waits for the next click, unless the handler replaced or dropped it first.
+                if (Visible && hides == _hides && callbacksRegistered == _callbacksRegistered)
+                {
+                    _onButtonClick = onButtonClick;
                 }
 
+                throw;
+            }
+
+            // Hide drops the callback, also one that was still waiting for this click.
+            if (onButtonClick is not null && hides == _hides)
+            {
                 await onButtonClick(buttonClicked);
             }
 
@@ -88,13 +120,37 @@ public abstract class MaviDialogBase : MaviComponentBase
         }
         finally
         {
+            var wasBusy = Busy;
+            _clicksRunning--;
+
             if (_handledClick == click)
             {
                 _handledClick = null;
             }
 
-            Busy = false;
+            // No click starts while the app has the dialog busy, so a SetBusy still on here came from a handler.
+            _busyByApp = false;
+            Busy = IsBusyNow;
+
+            // A button that was let go for a follow-up question renders nothing when its handling ends.
+            if (wasBusy != Busy)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
         }
+    }
+
+    // For the dialog's own buttons. A button takes no click while its OnClick runs, and the answer to a follow-up
+    // question may be the button that was pressed, so for the button the press ends once the dialog is displayed again.
+    private protected async Task PressButton(MouseClickEventArgs mouseEventArgs, DialogButtonClick buttonClicked)
+    {
+        if (Busy)
+            return;
+
+        var askedAgain = new TaskCompletionSource();
+        _askedAgain = askedAgain;
+
+        await await Task.WhenAny(HandleButtonClick(mouseEventArgs, buttonClicked), askedAgain.Task);
     }
 
     /// <summary>
@@ -158,15 +214,26 @@ public abstract class MaviDialogBase : MaviComponentBase
 
     /// <summary>
     ///     Displays the dialog; every <c>Display</c> overload ends here. Called while a button is handled, such as for a
-    ///     follow-up question, it keeps the dialog open after that button.
+    ///     follow-up question, it keeps the dialog open after that button, and the dialog takes clicks again at once: it
+    ///     ends the busy state, also one that a handler started with <see cref="SetBusy" />.
     /// </summary>
     public Task Display()
     {
         _displayedDuringClick = true;
+        var handling = _clicksRunning > 0;
+
+        if (handling)
+        {
+            // The user has to be able to answer, also when a handler called SetBusy before it asked.
+            _busyByApp = false;
+            Busy = IsBusyNow;
+        }
+
+        _askedAgain?.TrySetResult();
 
         if (Visible)
         {
-            return Task.CompletedTask;
+            return handling ? InvokeAsync(StateHasChanged) : Task.CompletedTask;
         }
 
         Visible = true;
@@ -190,7 +257,15 @@ public abstract class MaviDialogBase : MaviComponentBase
 
         // The dialog is closing without a button reaction; end the pending callback's lifetime.
         _onButtonClick = null;
-        _handledClick = null;
+        _hides++;
+
+        // What a handler set busy ends here too; what the app set outside one stays.
+        if (_handledClick is not null)
+        {
+            _handledClick = null;
+            _busyByApp = false;
+            Busy = false;
+        }
 
         Visible = false;
 
@@ -210,8 +285,15 @@ public abstract class MaviDialogBase : MaviComponentBase
         _callbacksRegistered++;
     }
 
+    /// <summary>
+    ///     Shows the spinner, disables the buttons and ignores Escape and backdrop clicks, until <see cref="SetIdle" />.
+    ///     Called while a button is handled, it ends with that handling at the latest, also when the handler throws or
+    ///     hides the dialog.
+    /// </summary>
     public async Task SetBusy()
     {
+        _busyByApp = true;
+
         if (!Busy)
         {
             Busy = true;
@@ -219,11 +301,17 @@ public abstract class MaviDialogBase : MaviComponentBase
         }
     }
 
+    /// <summary>
+    ///     Ends the busy state that <see cref="SetBusy" /> started. A dialog that is handling a button stays busy until
+    ///     that is done, or until the handler calls <c>Display</c>.
+    /// </summary>
     public async Task SetIdle()
     {
-        if (Busy)
+        _busyByApp = false;
+
+        if (Busy != IsBusyNow)
         {
-            Busy = false;
+            Busy = IsBusyNow;
             await InvokeAsync(StateHasChanged);
         }
     }
