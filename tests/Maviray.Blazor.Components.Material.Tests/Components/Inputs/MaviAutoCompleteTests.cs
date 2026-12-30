@@ -954,6 +954,48 @@ public class MaviAutoCompleteTests : ComponentTestBase
         Input(cut).HasAttribute("aria-activedescendant").Should().BeFalse("no option is active");
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Banana")]
+    [InlineData("Apple")]
+    public async Task ChoosingAnOption_NotifiesTheFieldOnce(string? bound)
+    {
+        var (cut, notifications) = RenderInForm(bound);
+        await Type(cut, "Apple");
+
+        await Input(cut).KeyDownAsync(Key.Enter);
+
+        notifications().Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData("Apple")]
+    [InlineData(null)]
+    public async Task Reset_NotifiesTheFieldOnce(string? bound)
+    {
+        var (cut, notifications) = RenderInForm(bound);
+
+        await cut.InvokeAsync(cut.Instance.Reset);
+
+        notifications().Should().Be(1);
+    }
+
+    private (IRenderedComponent<MaviAutoComplete<string>> Cut, Func<int> Notifications) RenderInForm(string? bound)
+    {
+        var model = new Basket { Fruit = bound };
+        var editContext = new EditContext(model);
+        var notifications = 0;
+        editContext.OnFieldChanged += (_, _) => notifications++;
+        var cut = Render<MaviAutoComplete<string>>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.Id, ID)
+            .Bind(x => x.Value, model.Fruit, v => model.Fruit = v, () => model.Fruit)
+            .Add(x => x.OnSearch, SearchFruits)
+            .Add(x => x.DebounceDelay, 0));
+
+        return (cut, () => notifications);
+    }
+
     private IRenderedComponent<MaviAutoComplete<string>> RenderFruit(
         Action<ComponentParameterCollectionBuilder<MaviAutoComplete<string>>>? configure = null,
         int debounceDelay = 0) =>

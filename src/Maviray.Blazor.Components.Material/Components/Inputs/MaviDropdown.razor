@@ -537,13 +537,9 @@
         if (Disabled || Readonly)
             return;
 
-        CurrentValue = value;
+        CommitValue(value);
         _isOpen = false;
         IsFocused = false;
-
-        // Trigger validation
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
 
         // Invoke custom callback
         if (OnSelectionChanged.HasDelegate)

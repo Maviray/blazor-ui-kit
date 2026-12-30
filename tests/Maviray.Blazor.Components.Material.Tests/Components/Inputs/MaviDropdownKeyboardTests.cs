@@ -567,6 +567,25 @@ public class MaviDropdownKeyboardTests : ComponentTestBase
             .ContainEquivalentOf("blazor:onmousedown:preventdefault", "pressing an option keeps focus on the trigger");
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Banana")]
+    [InlineData("Apple")]
+    public void ChoosingAnOption_NotifiesTheFieldOnce(string? bound)
+    {
+        _value = bound;
+        var editContext = new EditContext(new object());
+        var notifications = 0;
+        editContext.OnFieldChanged += (_, _) => notifications++;
+        var cut = RenderDropdown(p => p.AddCascadingValue(editContext));
+        Trigger(cut).KeyDown(Key.Down);
+
+        cut.FindAll("[role=option]")[0].Click();
+
+        _value.Should().Be("Apple");
+        notifications.Should().Be(1);
+    }
+
     // Without the placeholder option, an option's index is its item's index.
     private IRenderedComponent<MaviDropdown<string, string>> RenderDropdown(
         Action<ComponentParameterCollectionBuilder<MaviDropdown<string, string>>>? configure = null,

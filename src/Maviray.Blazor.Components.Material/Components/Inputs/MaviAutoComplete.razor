@@ -670,11 +670,8 @@
 
         // Before the value is assigned: the parent can render during the assignment, which must change nothing here.
         _boundText = GetItemText(option);
-        CurrentValue = option;
+        CommitValue(option);
         RememberValue();
-
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
 
         await OnValueSelected.InvokeAsync(option);
         StateHasChanged();
@@ -803,11 +800,8 @@
         _isTextTyped = false;
 
         _boundText = GetItemText(default!);
-        CurrentValue = default;
+        CommitValue(default);
         RememberValue();
-
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
 
         StateHasChanged();
     }
