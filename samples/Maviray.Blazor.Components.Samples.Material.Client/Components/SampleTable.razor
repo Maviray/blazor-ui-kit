@@ -23,7 +23,8 @@
                     @for (var i = 0; i < row.Count; i++)
                     {
                         @* The last column holds the longest text, which would shrink to a sliver on a phone. *@
-                        var widthCss = i == row.Count - 1 ? "min-w-64" : string.Empty;
+                        var isLast = i == row.Count - 1;
+                        var widthCss = isLast ? "min-w-64" : KeepCellsOnOneLine ? "whitespace-nowrap" : string.Empty;
 
                         <td class="@CssManager.Combine("px-4 py-2 align-top", widthCss, Tailwind.Theme.Typography.BODY_SMALL)">
                             <SampleText Text="@row[i]"/>
@@ -45,4 +46,8 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyList<IReadOnlyList<string>> Rows { get; set; } = [];
+
+    /// <summary>For short cells, such as type names. The last column still wraps, and the table scrolls when it is too wide.</summary>
+    [Parameter]
+    public bool KeepCellsOnOneLine { get; set; }
 }

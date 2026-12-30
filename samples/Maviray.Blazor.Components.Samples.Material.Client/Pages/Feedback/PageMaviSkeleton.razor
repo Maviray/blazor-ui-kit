@@ -240,7 +240,8 @@
         """;
 
     private const string SINGLE_LINE_CODE = """
-        <MaviSkeleton Variant="SkeletonVariant.Text" Width="14rem"/>
+        <MaviSkeleton Variant="SkeletonVariant.Text"
+            Width="14rem"/>
         """;
 
     private const string PARAGRAPH_CODE = """
@@ -260,7 +261,9 @@
         """;
 
     private const string SIZE_CODE = """
-        <MaviSkeleton Variant="SkeletonVariant.Rectangular" Width="160px" Height="96px"/>
+        <MaviSkeleton Variant="SkeletonVariant.Rectangular"
+            Width="160px"
+            Height="96px"/>
         """;
 
     private const string MIN_MAX_CODE = """
@@ -272,11 +275,15 @@
         """;
 
     private const string FULL_WIDTH_CODE = """
-        <MaviSkeleton Variant="SkeletonVariant.Rectangular" FullWidth="true" Height="56px"/>
+        <MaviSkeleton Variant="SkeletonVariant.Rectangular"
+            FullWidth="true"
+            Height="56px"/>
         """;
 
     private const string DEFAULT_RADIUS_CODE = """
-        <MaviSkeleton Variant="SkeletonVariant.Rectangular" Width="100%" Height="64px"/>
+        <MaviSkeleton Variant="SkeletonVariant.Rectangular"
+            Width="100%"
+            Height="64px"/>
         """;
 
     private const string LARGE_RADIUS_CODE = """
@@ -364,7 +371,7 @@
     {
         ["Variant"] = "The shape: `Text` for a line of text, `Rectangular`, `Rounded` with rounder corners, or `Circular`.",
         ["Animation"] = "`Pulse` fades in and out, `Wave` sweeps a highlight across, and `None` stays still.",
-        ["Width"] = "CSS width. Without it, one line of text is 10rem wide, a rectangle 12rem, and a circle as wide as its " +
+        ["Width"] = "CSS width. Without it, one line of text is 10rem wide, a `Rectangular` or `Rounded` shape 12rem, and a circle as wide as its " +
                     "`Height` or 2.5rem. Text with several lines ignores it and takes the width its container gives it.",
         ["Height"] = "CSS height. Without it, one line of text is `LineHeight` high, a circle as high as its `Width` or " +
                      "2.5rem, and the rest 2.5rem. Text with several lines ignores it.",

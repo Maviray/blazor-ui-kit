@@ -76,4 +76,8 @@ public class SampleParameterTableTests : SampleTestBase
         cut.Render(p => p.Add(x => x.Type, typeof(MaviDrawer)));
         Cells(cut, "Heading")[1].Should().Be("string");
     }
+
+    [Fact]
+    public void Table_KeepsItsShortCellsOnOneLine() =>
+        RenderTable(typeof(MaviBadge)).FindComponent<SampleTable>().Instance.KeepCellsOnOneLine.Should().BeTrue();
 }

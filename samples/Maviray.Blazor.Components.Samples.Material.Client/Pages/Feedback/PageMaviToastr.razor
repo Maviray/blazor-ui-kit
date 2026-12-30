@@ -81,7 +81,7 @@
     </SampleSection>
 
     <SampleSection Title="Toasts inside a dialog"
-                   Description="An open `MaviDialog` or `MaviDrawer` makes the page around it inert, so the toasts show inside the topmost one, where they can be clicked, paused and announced. When it closes, they move to the one below it, or back to the page. A move ends a pause and starts each toast's time again. Use one `MaviToastr` in an app: while a dialog is open, a second one's toasts don't show. `MaviDialog` and `MaviToastr` need `AddMaviComponents()`.">
+                   Description="An open `MaviDialog` or `MaviDrawer` makes the page around it inert, so the toasts show inside the topmost one, where they can be clicked, paused and announced. When it closes, they move to the one below it, or back to the page. A move ends a pause and starts each toast's time again. Use one `MaviToastr` in an app: while a dialog is open, only one toaster's toasts show. `MaviDialog`, `MaviDrawer` and `MaviToastr` need `AddMaviComponents()`.">
         <SampleExample Code="@DIALOG_CODE">
             <MaviDialog @ref="_dialog" MaviDialogBaseParameters="_dialogParameters">
                 <div class="space-y-4">
@@ -195,8 +195,16 @@
 
             private Task OpenDialog(MouseClickEventArgs args) => _dialog!.Display();
 
-            // DisplayToast is the method of the first example.
             private void DisplayToastFromDialog(MouseClickEventArgs args) => DisplayToast();
+
+            // A MaviToastr shows this list, as in the first example.
+            private List<MaviToastNotification> _toasts = [];
+
+            private void DisplayToast() => _toasts.Add(new MaviToastNotification(
+                Id: Guid.NewGuid().ToString("N"),
+                Title: null,
+                Message: "Shown from the dialog.",
+                CreatedAt: DateTimeOffset.UtcNow));
         }
         """;
 
@@ -294,12 +302,14 @@
 
             private void ShowSizes()
             {
+                var now = DateTimeOffset.UtcNow;
+
                 _toasts.Add(new MaviToastNotification(
                     Id: Guid.NewGuid().ToString("N"),
                     Title: null,
                     Message: "Small toast notification",
                     ElementSize: ElementSize.Small,
-                    CreatedAt: DateTimeOffset.UtcNow,
+                    CreatedAt: now,
                     Duration: TimeSpan.FromSeconds(3)));
 
                 _toasts.Add(new MaviToastNotification(
@@ -307,7 +317,7 @@
                     Title: "Regular Toast",
                     Message: "This is a regular-sized notification",
                     ElementSize: ElementSize.Regular,
-                    CreatedAt: DateTimeOffset.UtcNow,
+                    CreatedAt: now.AddTicks(1),
                     Duration: TimeSpan.FromSeconds(5)));
 
                 _toasts.Add(new MaviToastNotification(
@@ -315,7 +325,7 @@
                     Title: "Large Important Notice",
                     Message: "This is a large notification with more emphasis",
                     ElementSize: ElementSize.Large,
-                    CreatedAt: DateTimeOffset.UtcNow,
+                    CreatedAt: now.AddTicks(2),
                     Duration: TimeSpan.FromSeconds(7)));
             }
         }

@@ -1,6 +1,6 @@
 ﻿@* The section spaces itself: pages with an EditForm nest sections in a form, out of reach of the page's spacing. *@
 <section class="mb-12">
-    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, "mb-2")">@Title</h2>
+    <h2 class="@CssManager.Combine(Tailwind.Theme.Typography.HEADLINE_MEDIUM, Description is null ? "mb-4" : "mb-2")">@Title</h2>
 
     @if (Description is not null)
     {

@@ -39,4 +39,21 @@ public class SampleTableTests : SampleTestBase
         Render<SampleTable>(p => p.Add(x => x.Title, "Methods").Add(x => x.Columns, COLUMNS).Add(x => x.Rows, ROWS))
             .Find("h3").TextContent.Should().Be("Methods");
     }
+
+    [Fact]
+    public void KeepCellsOnOneLine_LetsOnlyTheLastColumnWrap()
+    {
+        var cut = Render<SampleTable>(p => p
+            .Add(x => x.Columns, COLUMNS)
+            .Add(x => x.Rows, ROWS)
+            .Add(x => x.KeepCellsOnOneLine, true));
+
+        cut.FindAll("tbody td:first-child").Should().OnlyContain(td => td.ClassList.Contains("whitespace-nowrap"));
+        cut.FindAll("tbody td:last-child").Should().OnlyContain(td => !td.ClassList.Contains("whitespace-nowrap"));
+    }
+
+    [Fact]
+    public void Cells_MayWrap_ByDefault() =>
+        Render<SampleTable>(p => p.Add(x => x.Columns, COLUMNS).Add(x => x.Rows, ROWS))
+            .FindAll("tbody td").Should().OnlyContain(td => !td.ClassList.Contains("whitespace-nowrap"));
 }

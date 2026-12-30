@@ -29,55 +29,52 @@
         <h2 class="@Tailwind.Theme.Typography.HEADLINE_LARGE">Section title</h2>
         """;
 
-    private static readonly TypeGroup[] GROUPS =
+    private static readonly (string Title, string? Description, (string Css, string Text, string Code)[] Styles)[] GROUPS =
     [
-        new("Display", "Big, expressive type for hero areas.",
+        ("Display", "Big, expressive type for hero areas.",
         [
-            new(nameof(Tailwind.Theme.Typography.DISPLAY_LARGE), Tailwind.Theme.Typography.DISPLAY_LARGE, "Display Large"),
-            new(nameof(Tailwind.Theme.Typography.DISPLAY_MEDIUM), Tailwind.Theme.Typography.DISPLAY_MEDIUM, "Display Medium"),
-            new(nameof(Tailwind.Theme.Typography.DISPLAY_SMALL), Tailwind.Theme.Typography.DISPLAY_SMALL, "Display Small")
+            Style(nameof(Tailwind.Theme.Typography.DISPLAY_LARGE), Tailwind.Theme.Typography.DISPLAY_LARGE, "Display Large"),
+            Style(nameof(Tailwind.Theme.Typography.DISPLAY_MEDIUM), Tailwind.Theme.Typography.DISPLAY_MEDIUM, "Display Medium"),
+            Style(nameof(Tailwind.Theme.Typography.DISPLAY_SMALL), Tailwind.Theme.Typography.DISPLAY_SMALL, "Display Small")
         ]),
-        new("Heading", "Heavy styles that set their own dark text color. X-Large and Large are bigger on a phone than from the `sm` breakpoint up.",
+        ("Heading", "Heavy styles that set their own dark text color. X-Large and Large are bigger on a phone than from the `sm` breakpoint up.",
         [
-            new(nameof(Tailwind.Theme.Typography.HEADING_XLARGE), Tailwind.Theme.Typography.HEADING_XLARGE, "Heading X-Large"),
-            new(nameof(Tailwind.Theme.Typography.HEADING_LARGE), Tailwind.Theme.Typography.HEADING_LARGE, "Heading Large"),
-            new(nameof(Tailwind.Theme.Typography.HEADING_MEDIUM), Tailwind.Theme.Typography.HEADING_MEDIUM, "Heading Medium"),
-            new(nameof(Tailwind.Theme.Typography.HEADING_SMALL), Tailwind.Theme.Typography.HEADING_SMALL, "Heading Small")
+            Style(nameof(Tailwind.Theme.Typography.HEADING_XLARGE), Tailwind.Theme.Typography.HEADING_XLARGE, "Heading X-Large"),
+            Style(nameof(Tailwind.Theme.Typography.HEADING_LARGE), Tailwind.Theme.Typography.HEADING_LARGE, "Heading Large"),
+            Style(nameof(Tailwind.Theme.Typography.HEADING_MEDIUM), Tailwind.Theme.Typography.HEADING_MEDIUM, "Heading Medium"),
+            Style(nameof(Tailwind.Theme.Typography.HEADING_SMALL), Tailwind.Theme.Typography.HEADING_SMALL, "Heading Small")
         ]),
-        new("Headline", "For page and section headings.",
+        ("Headline", "For page and section headings.",
         [
-            new(nameof(Tailwind.Theme.Typography.HEADLINE_LARGE), Tailwind.Theme.Typography.HEADLINE_LARGE, "Headline Large"),
-            new(nameof(Tailwind.Theme.Typography.HEADLINE_MEDIUM), Tailwind.Theme.Typography.HEADLINE_MEDIUM, "Headline Medium"),
-            new(nameof(Tailwind.Theme.Typography.HEADLINE_SMALL), Tailwind.Theme.Typography.HEADLINE_SMALL, "Headline Small")
+            Style(nameof(Tailwind.Theme.Typography.HEADLINE_LARGE), Tailwind.Theme.Typography.HEADLINE_LARGE, "Headline Large"),
+            Style(nameof(Tailwind.Theme.Typography.HEADLINE_MEDIUM), Tailwind.Theme.Typography.HEADLINE_MEDIUM, "Headline Medium"),
+            Style(nameof(Tailwind.Theme.Typography.HEADLINE_SMALL), Tailwind.Theme.Typography.HEADLINE_SMALL, "Headline Small")
         ]),
-        new("Title", "For cards, dialogs and lists.",
+        ("Title", "For cards, dialogs and lists.",
         [
-            new(nameof(Tailwind.Theme.Typography.TITLE_LARGE), Tailwind.Theme.Typography.TITLE_LARGE, "TITLE LARGE"),
-            new(nameof(Tailwind.Theme.Typography.TITLE_MEDIUM), Tailwind.Theme.Typography.TITLE_MEDIUM, "TITLE MEDIUM"),
-            new(nameof(Tailwind.Theme.Typography.TITLE_SMALL), Tailwind.Theme.Typography.TITLE_SMALL, "TITLE SMALL")
+            Style(nameof(Tailwind.Theme.Typography.TITLE_LARGE), Tailwind.Theme.Typography.TITLE_LARGE, "TITLE LARGE"),
+            Style(nameof(Tailwind.Theme.Typography.TITLE_MEDIUM), Tailwind.Theme.Typography.TITLE_MEDIUM, "TITLE MEDIUM"),
+            Style(nameof(Tailwind.Theme.Typography.TITLE_SMALL), Tailwind.Theme.Typography.TITLE_SMALL, "TITLE SMALL")
         ]),
-        new("Body", null,
+        ("Body", null,
         [
-            new(nameof(Tailwind.Theme.Typography.BODY_LARGE), Tailwind.Theme.Typography.BODY_LARGE, $"BODY_LARGE — {LOREM_IPSUM}", "BODY_LARGE"),
-            new(nameof(Tailwind.Theme.Typography.BODY_MEDIUM), Tailwind.Theme.Typography.BODY_MEDIUM, $"BODY_MEDIUM — {LOREM_IPSUM}", "BODY_MEDIUM"),
-            new(nameof(Tailwind.Theme.Typography.BODY_SMALL), Tailwind.Theme.Typography.BODY_SMALL, $"BODY_SMALL — {LOREM_IPSUM}", "BODY_SMALL")
+            Style(nameof(Tailwind.Theme.Typography.BODY_LARGE), Tailwind.Theme.Typography.BODY_LARGE, $"BODY_LARGE — {LOREM_IPSUM}", "BODY_LARGE"),
+            Style(nameof(Tailwind.Theme.Typography.BODY_MEDIUM), Tailwind.Theme.Typography.BODY_MEDIUM, $"BODY_MEDIUM — {LOREM_IPSUM}", "BODY_MEDIUM"),
+            Style(nameof(Tailwind.Theme.Typography.BODY_SMALL), Tailwind.Theme.Typography.BODY_SMALL, $"BODY_SMALL — {LOREM_IPSUM}", "BODY_SMALL")
         ]),
-        new("Label", "For buttons, chips and other UI labels.",
+        ("Label", "For buttons, chips and other UI labels.",
         [
-            new(nameof(Tailwind.Theme.Typography.LABEL_LARGE), Tailwind.Theme.Typography.LABEL_LARGE, "LABEL LARGE"),
-            new(nameof(Tailwind.Theme.Typography.LABEL_MEDIUM), Tailwind.Theme.Typography.LABEL_MEDIUM, "LABEL MEDIUM"),
-            new(nameof(Tailwind.Theme.Typography.LABEL_SMALL), Tailwind.Theme.Typography.LABEL_SMALL, "LABEL SMALL")
+            Style(nameof(Tailwind.Theme.Typography.LABEL_XL), Tailwind.Theme.Typography.LABEL_XL, "LABEL XL"),
+            Style(nameof(Tailwind.Theme.Typography.LABEL_LARGE), Tailwind.Theme.Typography.LABEL_LARGE, "LABEL LARGE"),
+            Style(nameof(Tailwind.Theme.Typography.LABEL_MEDIUM), Tailwind.Theme.Typography.LABEL_MEDIUM, "LABEL MEDIUM"),
+            Style(nameof(Tailwind.Theme.Typography.LABEL_SMALL), Tailwind.Theme.Typography.LABEL_SMALL, "LABEL SMALL")
         ])
     ];
 
-    private sealed record TypeGroup(string Title, string? Description, TypeStyle[] Styles);
-
-    private sealed record TypeStyle(string Constant, string Css, string Text, string? CodeText = null)
-    {
-        public string Code { get; } = $"""
-            <div class="@Tailwind.Theme.Typography.{Constant}">
-                {CodeText ?? Text}
+    private static (string Css, string Text, string Code) Style(string constant, string css, string text, string? codeText = null) =>
+        (css, text, $"""
+            <div class="@Tailwind.Theme.Typography.{constant}">
+                {codeText ?? text}
             </div>
-            """;
-    }
+            """);
 }

@@ -45,4 +45,14 @@ public class SampleSectionTests : SampleTestBase
     public void LongDescription_CanWrap() =>
         Render<SampleSection>(p => p.Add(x => x.Title, "Sizes").Add(x => x.Description, "Set `Size`"))
             .Find("p").ClassList.Should().Contain("break-words");
+
+    [Theory]
+    [InlineData(null, "mb-4")]
+    [InlineData("Set `Size`", "mb-2")]
+    public void Title_SpacesItselfFromWhatFollows(string? description, string expected)
+    {
+        var cut = Render<SampleSection>(p => p.Add(x => x.Title, "Sizes").Add(x => x.Description, description));
+
+        cut.Find("h2").ClassList.Should().Contain(expected);
+    }
 }
