@@ -1,6 +1,8 @@
 using Maviray.Blazor.Components.Core.Attributes;
 using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.Tables;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Tables;
 
@@ -9,6 +11,11 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
     where TTable : MaviInMemoryTableBase
 {
     private const string NAME = "filter-Name-";
+    private const string COLOUR = "filter-Colour-";
+
+    private static readonly TimeSpan DELAY = TimeSpan.FromMilliseconds(300);
+
+    private readonly FakeTimeProvider _time = new();
 
     private List<Fruit> _fruits =
     [
@@ -20,6 +27,65 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
     protected TableFilterTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddSingleton<TimeProvider>(_time);
+    }
+
+    [Fact]
+    public void TwoBoxesChangedWithinTheDelay_AreBothApplied()
+    {
+        var cut = RenderTable();
+
+        Type(cut, NAME, "Ap");
+        _time.Advance(DELAY / 2);
+        Type(cut, COLOUR, "Red");
+        _time.Advance(DELAY);
+
+        WaitForRows(cut, "Apple");
+    }
+
+    [Fact]
+    public void SeveralChangesInOneBox_ApplyTheLast()
+    {
+        var cut = RenderTable();
+
+        Type(cut, NAME, "Cher");
+        _time.Advance(DELAY / 2);
+        Type(cut, NAME, "Apr");
+        _time.Advance(DELAY - TimeSpan.FromMilliseconds(1));
+
+        RowNames(cut).Should().HaveCount(3, "the delay starts again with each change");
+
+        _time.Advance(TimeSpan.FromMilliseconds(1));
+
+        WaitForRows(cut, "Apricot");
+    }
+
+    [Fact]
+    public void ClearingABox_WhileAnotherIsPending_AppliesBoth()
+    {
+        var cut = RenderTable();
+        Type(cut, NAME, "Ap");
+        _time.Advance(DELAY);
+        WaitForRows(cut, "Apple", "Apricot");
+
+        Type(cut, NAME, "");
+        Type(cut, COLOUR, "Red");
+        _time.Advance(DELAY);
+
+        WaitForRows(cut, "Apple", "Cherry");
+    }
+
+    [Fact]
+    public async Task Disposing_WithAFilterPending_DoesNotFilterAnyMore()
+    {
+        var collection = TableDataCollectionFactory.FromDataSource(_fruits);
+        var cut = RenderTable(() => collection);
+        Type(cut, NAME, "Cher");
+
+        await DisposeComponentsAsync();
+        _time.Advance(DELAY);
+
+        collection.FilteredRows.Should().HaveCount(3);
     }
 
     [Fact]
@@ -27,6 +93,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
     {
         var cut = RenderTable();
         Type(cut, NAME, "Ap");
+        _time.Advance(DELAY);
         WaitForRows(cut, "Apple", "Apricot");
         _fruits = [.. _fruits, new() { Name = "Grape", Colour = "Green" }];
 
@@ -55,7 +122,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
             Enumerable.Range(1, 25).Select(i => new Fruit { Name = $"Apple {i:00}" }).ToList());
         var cut = RenderTable(() => collection);
         Type(cut, NAME, "Apple");
-        await Task.Delay(TimeSpan.FromMilliseconds(500), Xunit.TestContext.Current.CancellationToken);
+        _time.Advance(DELAY);
         cut.Find("button[aria-label='Last page']").Click();
         collection.Rows.RemoveRange(12, 13);
 
@@ -78,12 +145,32 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
             };
         });
         Type(cut, "filter-", "Cher");
+        _time.Advance(DELAY);
         WaitForRows(cut, "Cherry");
 
         await cut.InvokeAsync(cut.Instance.Refresh);
 
         RowNames(cut).Should().Equal("Cherry");
         Box(cut, "filter-").GetAttribute("value").Should().Be("Cher");
+    }
+
+    [Fact]
+    public async Task APendingFilter_AppliedByRefresh_DoesNotReturnToTheFirstPageLater()
+    {
+        var cut = RenderTable(() =>
+        {
+            var collection = TableDataCollectionFactory.FromDataSource(
+                Enumerable.Range(1, 25).Select(i => new Fruit { Name = $"Apple {i:00}" }).ToList());
+            collection.CurrentPage = 2;
+            return collection;
+        });
+        Type(cut, NAME, "Apple");
+
+        await cut.InvokeAsync(cut.Instance.Refresh);
+        _time.Advance(DELAY);
+        await cut.InvokeAsync(() => { });
+
+        RowNames(cut).First().Should().Be("Apple 11");
     }
 
     protected abstract IEnumerable<string> RowNames(IRenderedComponent<TTable> cut);

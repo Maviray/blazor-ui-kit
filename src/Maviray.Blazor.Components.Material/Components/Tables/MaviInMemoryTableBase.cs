@@ -5,6 +5,7 @@ using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.Menus;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Maviray.Blazor.Components.Material.Components.Tables;
 
@@ -23,7 +24,13 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     // The cells of a navigational column.
     private protected const string NAVIGATIONAL_CELL_CLASS = "cursor-pointer font-semibold";
 
-    private Timer? _filterDebounceTimer;
+    // A filter applies this long after the last change in a box.
+    private static readonly TimeSpan FILTER_DELAY = TimeSpan.FromMilliseconds(300);
+
+    // One timer for all boxes: it applies every column changed since it last did.
+    private ITimer? _filterDebounceTimer;
+    private readonly HashSet<string> _pendingFilters = [];
+    private TimeProvider? _timeProvider;
 
     // The texts of the filter boxes by column key. The table keeps them, so a new collection is filtered like the last one.
     private Dictionary<string, string> _filterTexts = new();
@@ -32,6 +39,12 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     private List<MaviTableColumn>? _visibleColumnsCache;
 
     private readonly TableParameters _defaultParameters = new();
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    // The app's TimeProvider when it registers one, so the delay of the filters can be driven in tests.
+    private TimeProvider Time => _timeProvider ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     protected TableDataCollection? Collection;
     protected IEnumerable<MaviTableContextMenuItem>? MainMenuItems;
@@ -154,6 +167,7 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         if (!EffectiveParameters.EnableFilters)
         {
             _filterTexts.Clear();
+            _pendingFilters.Clear();
             return;
         }
 
@@ -197,6 +211,8 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
         }
 
         _filterTexts = texts;
+        // All texts are applied now, the pending ones too.
+        _pendingFilters.Clear();
 
         // Filtering returns to page 1. Keep the collection's page, or its last page when the data no longer reaches it.
         Collection.CurrentPage = Math.Clamp(page, 1, Math.Max(Collection.TotalPages, 1));
@@ -301,25 +317,39 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
 
     protected virtual void UpdateColumnFilter(string columnKey, ChangeEventArgs args)
     {
-        _filterTexts[columnKey] = args.Value?.ToString() ?? string.Empty;
-
-        _filterDebounceTimer?.Dispose();
-
-        _filterDebounceTimer = new(_ =>
+        if (_disposed)
         {
-            InvokeAsync(() =>
-            {
-                Collection?.SetColumnFilter(columnKey, GetFilterText(columnKey));
+            return;
+        }
 
-                _needsRender = true;
-                StateHasChanged();
-            });
-        }, null, 300, Timeout.Infinite);
+        _filterTexts[columnKey] = args.Value?.ToString() ?? string.Empty;
+        _pendingFilters.Add(columnKey);
+
+        _filterDebounceTimer ??= Time.CreateTimer(_ => InvokeAsync(ApplyPendingFilters), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _filterDebounceTimer.Change(FILTER_DELAY, Timeout.InfiniteTimeSpan);
 
         if (EnableLifeCycleLogging)
         {
             Logger?.LogDebugLifeCycle(Id, GetType());
         }
+    }
+
+    private void ApplyPendingFilters()
+    {
+        // The timer can fire while the table is disposed, or after a refresh has applied the texts.
+        if (_disposed || _pendingFilters.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var columnKey in _pendingFilters)
+        {
+            Collection?.SetColumnFilter(columnKey, GetFilterText(columnKey));
+        }
+
+        _pendingFilters.Clear();
+        _needsRender = true;
+        StateHasChanged();
     }
 
     protected string TrimCellValue(MaviTableCell? cell)
@@ -380,12 +410,14 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
                 return;
             }
 
+            // Set first, so that a timer that fires during the disposal does nothing.
+            _disposed = true;
+
             if (_filterDebounceTimer != null)
             {
                 await _filterDebounceTimer.DisposeAsync();
             }
 
-            _disposed = true;
             GC.SuppressFinalize(this);
 
             if (EnableLifeCycleLogging)
