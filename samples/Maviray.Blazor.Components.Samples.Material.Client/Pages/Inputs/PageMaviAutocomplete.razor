@@ -300,7 +300,7 @@
         </SampleSection>
 
         <SampleSection Title="Set an error from code" Columns="2"
-                       Description="`SetError` marks the field invalid, for example after your own check in `OnValidSubmit`, and `ClearError` removes the error. It stays while the user types or deletes the text. Picking an option removes it, and so does clearing a field that still has text, with the end button or Escape.">
+                       Description="`SetError` marks the field invalid, for example after your own check in `OnValidSubmit`, and `ClearError` removes the error. It stays while the user types. Anything that changes the value removes it, such as picking an option, deleting the text or clearing the field.">
             <SampleExample Title="Set and clear" Description="Press &quot;Set Invalid&quot;, then pick an option or press &quot;Clear&quot;." Code="@SET_ERROR_CODE">
                 <MaviAutoComplete TItem="string"
                                   @ref="_manualStateAutoComplete"
@@ -816,7 +816,7 @@
         "On an open list, Down and Up move and stop at the ends, Enter picks the highlighted option, and Escape or Tab closes the list without picking.",
         "On a closed list, Down or Up opens the last results again, and Alt+Down opens them with none highlighted. Enter searches at once when the text isn't blank and has at least `MinSearchLength` characters. In a form, Enter submits the form, searching or not.",
         "Escape on a closed list clears the field and its value while the field has text or a picked item. Tab skips the end button, so this is how to clear the field from the keyboard.",
-        "Deleting the text keeps the value.",
+        "Deleting the text empties the value. Leaving the field with other text that picks nothing brings the value's text back; without a value, the text stays.",
         "Home and End move the caret.",
         "A disabled input can't take focus. A read-only one can, and Home and End move its caret, but no key makes it search, open a list or clear.",
         "The input is a combobox named by its label. Without a label, give it an `aria-label`."
@@ -824,8 +824,9 @@
 
     private static readonly Dictionary<string, string> AUTO_COMPLETE_DESCRIPTIONS = new()
     {
-        ["@bind-Value"] = "The picked item. Typing or deleting the text doesn't change it: it stays until the user picks " +
-                            "another option or clears the field with the end button or Escape. The field's text follows a value " +
+        ["@bind-Value"] = "The picked item. Deleting the text empties it, to the default of `TItem`, and so do the end button " +
+                            "and Escape. Other typing keeps it until the user picks an option, and leaving the field then brings " +
+                            "its text back. The field's text follows a value " +
                             "set in code, `null` included. A change is told by the item's text, so a new object with the same " +
                             "text leaves what the user typed.",
         ["OnSearch"] = "Returns the options for the typed text. It runs after a pause in typing, and at once on Enter while " +
@@ -866,12 +867,13 @@
     [
         [
             "`string GetCurrentText()`",
-            "The text in the field: what the user typed, or the picked item's text. It's empty when the field is."
+            "The text in the field: what the user typed, or the picked item's text. It's empty when the field is. With a value " +
+            "bound, typed text is replaced by the value's text shortly after the user leaves the field."
         ],
         [
             "`TItem? GetSelectedItem()`",
             "The item the user picked, `SetSelection` set or the bound value brought. Typing drops it, also when the text matches " +
-            "an item: it's then the default of `TItem`, such as `null`, while the bound value keeps the old item."
+            "an item: it's then the default of `TItem`, such as `null`, until the user picks or leaves the field."
         ],
         [
             "`void SetSelection(TItem? item, string? displayText = null)`",
@@ -887,9 +889,9 @@
         ],
         [
             "`void SetError(string message)`",
-            "Marks the input invalid with this message, until the user picks an option or clears the field with the end " +
-            "button or Escape (deleting the text doesn't clear it), you call " +
-            "`ClearError` or `Reset`, or the input is disabled or read-only. Typing, `SetSelection` and setting the bound " +
+            "Marks the input invalid with this message, until the user picks an option, empties the value by deleting the " +
+            "text, or clears the field with the end button or Escape, you call " +
+            "`ClearError` or `Reset`, or the input is disabled or read-only. Other typing, `SetSelection` and setting the bound " +
             "value in code don't clear it. It does nothing outside an `EditForm`."
         ],
         ["`void ClearError()`", "Removes the error that `SetError` set. The text, the selection and the value stay."]

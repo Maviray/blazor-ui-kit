@@ -262,6 +262,9 @@ visually hidden `role="status"` region announces "{n} results", "1 result" or
 The text follows a bound value set in code, `null` included. A change is told
 by the item's text (`ItemTextSelector`, else `ToString()`), so a parent that
 passes a new copy of the same item on each render doesn't overwrite typing.
+Deleting the text binds the default of `TItem` and validates the field. Other
+text that picks nothing is replaced by the value's text when the user leaves
+the field; with no value bound it stays, for a "create new" flow.
 
 **Methods (via `@ref`):**
 - `string GetCurrentText()` — the raw typed text (for "create new" flows).
