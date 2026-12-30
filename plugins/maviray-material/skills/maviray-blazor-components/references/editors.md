@@ -29,7 +29,11 @@ available in the host.
   `data:` URL** (no upload endpoint), subject to `MaxImageBytes`.
 - **Table**: grid picker (up to 8×8) inserts a table.
 - Optional **Refresh**, **Save**, **Code view** (edit raw HTML), and
-  **Fullscreen** buttons.
+  **Fullscreen** buttons. While the code view is open, Save and
+  `GetContentAsync()` use the HTML in it, and content set from code shows there.
+
+A toolbar popover that would run past the window's right edge is shifted left to
+stay inside it.
 
 The toolbar is hidden when `ReadOnly` is true.
 
@@ -46,8 +50,8 @@ table", and the link popover's Text and URL labels point at their inputs.
 | `Content` / `@bind-Content` | `string?` | — | The editor HTML. Two-way bindable; the model is pushed back on **blur** and after each toolbar command (not on every keystroke). |
 | `ContentChanged` | `EventCallback<string?>` | — | Change callback (enables `@bind-Content`). |
 | `Placeholder` | `string?` | — | Placeholder shown when empty. |
-| `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). |
-| `Disabled` | `bool` | `false` | Dimmed + non-interactive (`pointer-events-none`). |
+| `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). Closes the code view and applies HTML typed there, as leaving it does, unless `Content` changes at the same time. |
+| `Disabled` | `bool` | `false` | Dimmed, ignores the pointer, content not editable, toolbar controls and the code view disabled, open popovers closed. |
 | `MinHeight` | `string` | `"240px"` | Min height of the editing surface / code view. |
 | `ShowSaveButton` | `bool` | `false` | Show the Save toolbar button. |
 | `OnSave` | `EventCallback<string>` | — | Fires with the current HTML when Save is clicked. |
@@ -73,7 +77,7 @@ Block styles are `WysiwygBlockStyle.All` (Normal, Heading 1–6, Quote, Code).
 
 | Method | Purpose |
 |--------|---------|
-| `Task<string> GetContentAsync()` | Current HTML of the surface, sanitized. While the editor starts, the editor's own HTML: the sanitized `Content`, or what `SetContentAsync` or a later parent change set. |
+| `Task<string> GetContentAsync()` | Current HTML of the surface, or of the code view while it is open, sanitized. While the editor starts, the editor's own HTML: the sanitized `Content`, or what `SetContentAsync` or a later parent change set. |
 | `Task<string> GetTextAsync()` | Current plain text (no markup). |
 | `Task SetContentAsync(string? html)` | Sanitize the HTML, replace the content and raise `ContentChanged`. |
 | `Task ClearAsync()` | Clear all content. |
@@ -129,6 +133,16 @@ Read/write imperatively via `@ref` when you don't want to bind:
   externalize images if size matters.
 - **Requires the JS assets** (`maviWysiwygJsInterop.js` + `maviJsInterop.js`).
   Without JS runtime the surface renders but editing/toolbar commands are inert.
+- **Pasted and dropped HTML is sanitized before it is inserted**, with the same
+  sanitizer, so the editor shows only what it saves. What a style sheet in the
+  copied HTML says, as from a spreadsheet or a word processor, is first put on the
+  elements; rules inside `@media` and the like are left out, and so is the sheet.
+  Plain text and pasted picture files are inserted by the
+  browser. If the HTML can't be cleaned (over 10 MB, or the call fails), its
+  plain text is inserted. The HTML goes to .NET as a stream, so Blazor Server's
+  message size limit doesn't apply to the paste itself; it does apply to the
+  content read back on blur and Save, so raise
+  `HubOptions.MaximumReceiveMessageSize` if users write long documents there.
 - **HTML is sanitized in both directions** with
   [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer): `Content`,
   `SetContentAsync` and refresh/code-view HTML are cleaned before they reach the

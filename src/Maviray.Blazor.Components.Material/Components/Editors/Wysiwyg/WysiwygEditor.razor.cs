@@ -28,6 +28,9 @@ public partial class WysiwygEditor : IAsyncDisposable
     private IHtmlSanitizer _sanitizer = WysiwygHtmlSanitizer.Default;
     private static readonly ThemeRoleClassSet _primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
     private string? _openPopover;
+
+    // The popover last moved into the window, so each one is moved once, after the render that opens it.
+    private string? _placedPopover;
     private string _linkUrl = string.Empty;
     private string _linkText = string.Empty;
 
@@ -35,6 +38,9 @@ public partial class WysiwygEditor : IAsyncDisposable
     // parent re-render re-sends it and would reset the write. A Content the parent changes replaces _html.
     private string? _html;
     private string? _lastContent;
+
+    // The most pasted or dropped HTML that is read, well above a long document with a few embedded pictures.
+    private const long MaxInsertedHtmlBytes = 10 * 1024 * 1024;
 
     private const int TableGridMax = 8;
     private int _tableHoverRows;
@@ -73,6 +79,9 @@ public partial class WysiwygEditor : IAsyncDisposable
     private bool _fullscreen;
     private string _codeHtml = string.Empty;
 
+    // The source as the surface holds it, to tell whether the user has typed anything that is not applied yet.
+    private string _appliedCodeHtml = string.Empty;
+
     #endregion
 
     #region Font / color parameters
@@ -107,20 +116,61 @@ public partial class WysiwygEditor : IAsyncDisposable
     {
         await base.OnParametersSetAsync();
 
-        if (string.Equals(Content, _lastContent, StringComparison.Ordinal))
+        // A read-only editor shows its content, not the HTML source, so the code view closes. What was typed there is
+        // applied, unless the same parameters bring other content.
+        var typedSource = ReadOnly && _codeView && _codeHtml != _appliedCodeHtml ? _codeHtml : null;
+        if (ReadOnly)
         {
-            return;
+            _codeView = false;
         }
 
-        _lastContent = Content;
+        // A popover offers commands, so it closes when the editor stops taking them.
+        if (!IsInteractive)
+        {
+            _openPopover = null;
+        }
 
+        if (!string.Equals(Content, _lastContent, StringComparison.Ordinal))
+        {
+            _lastContent = Content;
+
+            if (await ShowNewContentAsync())
+            {
+                return;
+            }
+        }
+
+        if (typedSource is not null)
+        {
+            try
+            {
+                await SetContentAsync(typedSource);
+            }
+            catch (JSException ex)
+            {
+                Logger?.Error(ex, ex.Message);
+            }
+            catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+            {
+                // The circuit or the module is gone, so there is no surface left to write to.
+            }
+        }
+    }
+
+    // Returns whether the Content parameter replaced what the editor holds.
+    private async Task<bool> ShowNewContentAsync()
+    {
         // A Content that is already the editor's HTML (the parent echoing a ContentChanged value) writes nothing.
         if (string.Equals(Content, _html, StringComparison.Ordinal))
         {
-            return;
+            return false;
         }
 
         _html = Sanitize(Content);
+
+        // An open code view shows the new content, so leaving it doesn't bring the old source back.
+        _codeHtml = _html ?? string.Empty;
+        _appliedCodeHtml = _codeHtml;
 
         // Before start-up completes, the start-up loop writes _html.
         if (_jsModule is not null)
@@ -138,6 +188,8 @@ public partial class WysiwygEditor : IAsyncDisposable
                 // The circuit or the module is gone, so there is no surface left to write to.
             }
         }
+
+        return true;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -153,6 +205,8 @@ public partial class WysiwygEditor : IAsyncDisposable
         {
             await StartEditorAsync(JsRuntime);
         }
+
+        await KeepOpenPopoverInWindowAsync();
 
         var jsRuntime = JsRuntime;
 
@@ -195,6 +249,34 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
     }
 
+    private async Task KeepOpenPopoverInWindowAsync()
+    {
+        if (_openPopover == _placedPopover)
+        {
+            return;
+        }
+
+        _placedPopover = _openPopover;
+
+        if (_openPopover is null || _jsModule is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _jsModule.InvokeVoidAsync("keepPopoverInWindow", _surfaceRef);
+        }
+        catch (JSException ex)
+        {
+            Logger?.Error(ex, ex.Message);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+        {
+            // The circuit or the module is gone, and the popover with it.
+        }
+    }
+
     private bool IsInteractive => !ReadOnly && !Disabled;
 
     private void TogglePopover(string name)
@@ -223,9 +305,11 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     #region Public API
 
-    /// <summary>Returns the editor's current HTML, sanitized.</summary>
+    /// <summary>Returns the editor's current HTML, sanitized. While the code view is open, that is the HTML in it.</summary>
     public async Task<string> GetContentAsync()
     {
+        // The surface gets the source only when the code view is left.
+        if (_codeView) return Sanitize(_codeHtml) ?? string.Empty;
         if (_jsModule is null) return _html ?? string.Empty;
         return Sanitize(await _jsModule.InvokeAsync<string>("getHtml", _surfaceRef)) ?? string.Empty;
     }
@@ -240,6 +324,14 @@ public partial class WysiwygEditor : IAsyncDisposable
     public async Task SetContentAsync(string? html)
     {
         var safeHtml = Sanitize(html) ?? string.Empty;
+        _codeHtml = safeHtml;
+        _appliedCodeHtml = safeHtml;
+
+        // A call from code renders nothing by itself, and the source on screen is part of this component's render.
+        if (_codeView)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
 
         if (_jsModule is not null)
         {
@@ -290,6 +382,32 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    ///     Returns pasted or dropped HTML sanitized. The editor's script calls this before it inserts the HTML, so the
+    ///     editor never shows what it would not save.
+    /// </summary>
+    [JSInvokable]
+    public async Task<string> SanitizeInsertedHtmlAsync(IJSStreamReference html)
+    {
+        try
+        {
+            // A stream, because a Blazor Server message is too small for a large paste.
+            await using var stream = await html.OpenReadStreamAsync(MaxInsertedHtmlBytes);
+            using var reader = new StreamReader(stream);
+            return Sanitize(await reader.ReadToEndAsync()) ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            // The script inserts the plain text instead.
+            Logger?.Error(ex, "WysiwygEditor: failed to sanitize pasted or dropped HTML.");
+            throw;
+        }
+        finally
+        {
+            await html.DisposeAsync();
+        }
+    }
+
     [JSInvokable]
     public async Task OnEditorBlurAsync(string html)
     {
@@ -305,6 +423,12 @@ public partial class WysiwygEditor : IAsyncDisposable
     private async Task HandleSaveClickAsync()
     {
         if (!IsInteractive) return;
+
+        // Saving applies what the code view holds, so the surface and the source show what was saved.
+        if (_codeView)
+        {
+            await SetContentAsync(_codeHtml);
+        }
 
         var html = await GetContentAsync();
         await RaiseContentChangedAsync(html);
@@ -339,7 +463,10 @@ public partial class WysiwygEditor : IAsyncDisposable
         if (!_codeView)
         {
             _codeHtml = await GetContentAsync();
-            _codeView = true;
+            _appliedCodeHtml = _codeHtml;
+
+            // ReadOnly can be switched on while the surface is read.
+            _codeView = !ReadOnly;
         }
         else
         {

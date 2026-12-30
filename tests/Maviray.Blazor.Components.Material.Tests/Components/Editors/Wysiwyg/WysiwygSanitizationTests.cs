@@ -1,6 +1,7 @@
 using AngleSharp.Html.Parser;
 using Ganss.Xss;
 using Maviray.Blazor.Components.Material.Components.Editors.Wysiwyg;
+using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Editors.Wysiwyg;
@@ -130,4 +131,57 @@ public class WysiwygSanitizationTests : ComponentTestBase
     private IRenderedComponent<WysiwygEditor> RenderTrackingChanges() =>
         Render<WysiwygEditor>(p => p
             .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, v => _changed = v)));
+
+    // Pasted and dropped HTML is cleaned before the script inserts it, so the editor never shows what won't be saved.
+    [Fact]
+    public async Task InsertedHtml_IsSanitized_BeforeItReachesThePage()
+    {
+        var cut = Render<WysiwygEditor>();
+
+        var html = await cut.Instance.SanitizeInsertedHtmlAsync(new TextStreamReference(
+            "<p>ok</p><form action=\"https://evil.example\"><input name=\"password\"><button>Sign in</button></form>" +
+            "<svg><circle r=\"5\"></circle></svg><iframe src=\"https://evil.example\"></iframe>" +
+            "<img src=\"x.png\" onerror=\"alert(1)\"><a href=\"javascript:alert(2)\">link</a><script>alert(3)</script>"));
+
+        html.Should().Be("<p>ok</p><img src=\"x.png\"><a>link</a>");
+    }
+
+    // More than the 32 KB a Blazor Server message carries, and than the 512,000 bytes a stream allows by default.
+    [Fact]
+    public async Task InsertedHtml_CanBeLarge()
+    {
+        var cut = Render<WysiwygEditor>();
+        var large = "<p>" + new string('a', 2_000_000) + "</p>";
+
+        var html = await cut.Instance.SanitizeInsertedHtmlAsync(new TextStreamReference(large));
+
+        html.Should().Be(large);
+    }
+
+    [Fact]
+    public async Task InsertedHtml_UsesTheSanitizerTheAppRegisters()
+    {
+        var sanitizer = new HtmlSanitizer();
+        sanitizer.AllowedTags.Add("iframe");
+        Services.AddSingleton<IHtmlSanitizer>(sanitizer);
+        var cut = Render<WysiwygEditor>();
+
+        var html = await cut.Instance.SanitizeInsertedHtmlAsync(new TextStreamReference("<iframe></iframe><script></script>"));
+
+        html.Should().Be("<iframe></iframe>");
+    }
+
+    // The script moves a copied style sheet's declarations onto the elements before .NET sees them, so hostile ones
+    // arrive as style attributes.
+    [Fact]
+    public async Task InsertedHtml_LosesScriptInItsStyles_AndKeepsTheFormatting()
+    {
+        var cut = Render<WysiwygEditor>();
+
+        var html = await cut.Instance.SanitizeInsertedHtmlAsync(new TextStreamReference(
+            "<p style=\"background-image: url(javascript:alert(1)); behavior: url(x.htc); width: expression(alert(2)); " +
+            "font-weight: 700\">x</p>"));
+
+        html.Should().Be("<p style=\"font-weight: 700\">x</p>");
+    }
 }
