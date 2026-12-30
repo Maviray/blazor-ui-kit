@@ -46,7 +46,7 @@ public static class SharedParameterDescriptions
             "It validates nothing by itself: for that, the model needs `[Required]` on a nullable or reference property.",
         [(typeof(MaviInputBase<>), "Disabled")] = "Disables the input, so the user can't use it.",
         [(typeof(MaviInputBase<>), "Readonly")] = "Shows the value but stops the user from changing it.",
-        [(typeof(MaviInputBase<>), "Class")] = NO_EFFECT,
+        [(typeof(MaviInputBase<>), "Class")] = "Extra CSS classes for the input's outer element, the one that `Width` sizes.",
 
         [(typeof(MaviMaterialInputBase<>), "StartIcon")] =
             "Icon font classes for an icon at the start of the field.",

@@ -7,7 +7,7 @@
 @typeparam TValue
 @inherits MaviMaterialInputBase<TValue>
 
-<div class="@Width">
+<div class="@CssManager.Combine(Width, Class)">
     <MaviFieldShell Field="this">
         @* The type comes before the value: a number input drops text with a separator, as a mask writes it on blur. *@
         <input @ref="_inputRef"

@@ -9,7 +9,7 @@
 @inject IJSRuntime JsRuntime
 @inject IServiceProvider Services
 
-<div class="@Width relative">
+<div class="@CssManager.Combine(Width, "relative", Class)">
     <MaviFieldShell Field="this">
         <ChildContent>
             <!-- The editable combobox with list autocomplete: focus stays in the input, which points at the active option -->

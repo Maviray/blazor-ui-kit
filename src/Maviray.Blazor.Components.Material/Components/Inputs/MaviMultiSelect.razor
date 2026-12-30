@@ -10,13 +10,14 @@
 @inject IJSRuntime JsRuntime
 @inject IServiceProvider Services
 
-<div class="@CssManager.Combine(Width, "relative")" @ref="_containerRef">
+<div class="@CssManager.Combine(Width, "relative", Class)" @ref="_containerRef">
     <MaviFieldShell Field="this">
         <ChildContent>
             <!-- The combobox: it keeps focus while the list is open and points at the active option -->
             <div @ref="_triggerRef"
                  class="@BuildMultiSelectClass()"
                  id="@Id"
+                 style="@Style"
                  title="@GetTitle()"
                  tabindex="@(Disabled ? null : "0")"
                  role="combobox"

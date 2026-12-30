@@ -10,7 +10,7 @@
 @inject IJSRuntime JsRuntime
 @inject IServiceProvider Services
 
-<div class="@CssManager.Combine(Width, "relative")" @ref="_containerRef">
+<div class="@CssManager.Combine(Width, "relative", Class)" @ref="_containerRef">
     <MaviFieldShell Field="this">
         <ChildContent>
             <!-- The select-only combobox: it keeps focus while the list is open and points at the active option -->

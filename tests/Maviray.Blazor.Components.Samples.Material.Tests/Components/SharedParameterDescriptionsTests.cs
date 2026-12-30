@@ -38,7 +38,6 @@ public class SharedParameterDescriptionsTests
     }
 
     [Theory]
-    [InlineData(typeof(MaviInputBase<>), "Class")]
     [InlineData(typeof(InputBase<>), "DisplayName")]
     public void ParameterNoInputUses_SaysSo(Type declaringType, string rowName) =>
         SharedParameterDescriptions.Find(declaringType, rowName).Should().Be(SharedParameterDescriptions.NO_EFFECT);

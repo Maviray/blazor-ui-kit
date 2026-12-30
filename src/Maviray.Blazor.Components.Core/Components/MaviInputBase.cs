@@ -97,7 +97,7 @@ public abstract class MaviInputBase<TValue> : InputBase<TValue>
     public bool Readonly { get; set; }
 
     /// <summary>
-    ///     Additional CSS classes to apply
+    ///     Additional CSS classes for the input's outermost element
     /// </summary>
     [Parameter]
     public string? Class { get; set; }

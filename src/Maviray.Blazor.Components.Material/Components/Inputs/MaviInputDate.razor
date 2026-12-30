@@ -5,7 +5,7 @@
 @using System.Reflection
 @using Microsoft.Extensions.Logging
 
-<div class="@Width" @ref="_containerRef">
+<div class="@CssManager.Combine(Width, Class)" @ref="_containerRef">
     <MaviFieldShell Field="this" EndContent="@(ShowsCalendarButton ? CalendarButton : null)">
         <ChildContent>
             <input @ref="InputRef"

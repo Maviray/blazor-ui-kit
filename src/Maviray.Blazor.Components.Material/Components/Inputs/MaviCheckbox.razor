@@ -5,7 +5,7 @@
 @inherits MaviInputBase<bool>
 @implements IAsyncDisposable
 
-<div class="@CssManager.Combine(Width, "inline-flex flex-col")">
+<div class="@CssManager.Combine(Width, "inline-flex flex-col", Class)">
     <label class="@GetLabelContainerClass()" for="@Id">
         <!-- Hidden native checkbox for form submission -->
         <input @ref="_input"
@@ -24,7 +24,7 @@
                @attributes="AdditionalAttributes"/>
 
         <!-- Custom Checkbox Visual -->
-        <div class="@GetCheckboxClass()">
+        <div class="@GetCheckboxClass()" style="@Style">
             <!-- Check icon: always rendered -->
             <svg class="@GetCheckmarkClass() @GetCheckIconStateClass()"
                  viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

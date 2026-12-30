@@ -3,7 +3,7 @@
 @using Maviray.Blazor.Components.Core.Constants
 @inherits MaviMaterialInputBase<string>
 
-<div class="@Width">
+<div class="@CssManager.Combine(Width, Class)">
     <MaviFieldShell Field="this" SupportingTextEnd="@(ShowCharacterCount ? CharacterCounter : null)">
         <textarea value="@CurrentValue"
                   placeholder=" "

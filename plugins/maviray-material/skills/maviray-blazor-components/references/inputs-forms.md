@@ -8,6 +8,9 @@ base surface documented in `SKILL.md` (`Label`, `HelperText`, `DisplayHelperText
 `ButtonLabel`, `ShowErrorText`, `InferFromModelAttributes`, `Immediate`, `Class`,
 `Style`, `Title`, `Id`), the `SetError`/`ClearError` methods, and `@bind-Value` +
 `EditForm` validation. Only the **component-specific** additions are listed below.
+`Class` goes on the field's outer element, the one `Width` sizes, so it places
+and spaces the field; `Style` goes on the control (on `MaviCheckbox` the drawn
+box, on `MaviSwitch` the outer element).
 The keys each widget handles are in `SKILL.md` ("Keyboard behavior"). The end
 icon's button is in the tab order, so the keyboard reaches a password toggle or
 your `OnEndIconClick` action; `MaviAutoComplete`'s is only while you set
