@@ -49,6 +49,27 @@ public class MaviButtonGroupTests : ComponentTestBase
         classes.Should().NotContain(["rounded-l-none", "rounded-r-none", "-ml-px"]);
     }
 
+    [Theory]
+    [InlineData(ElementVariant.Filled)]
+    [InlineData(ElementVariant.Outlined)]
+    [InlineData(ElementVariant.Text)]
+    public void ButtonDisabledByItsModel_HasNoHoverClass(ElementVariant variant)
+    {
+        var cut = Render<MaviButtonGroup>(parameters => parameters
+            .Add(p => p.ElementVariant, variant)
+            .Add(p => p.Buttons,
+            [
+                new ButtonModel { Title = "Left" },
+                new ButtonModel { Title = "Middle", Disabled = true },
+                new ButtonModel { Title = "Right" }
+            ]));
+
+        var hovering = cut.FindAll("button")
+            .Select(button => button.ClassList.Any(name => name.StartsWith("hover:", StringComparison.Ordinal)));
+
+        hovering.Should().Equal(true, false, true);
+    }
+
     [Fact]
     public void AriaLabel_NamesItsButton()
     {
