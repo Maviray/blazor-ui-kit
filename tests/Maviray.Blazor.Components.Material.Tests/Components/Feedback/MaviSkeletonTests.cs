@@ -14,6 +14,16 @@ public class MaviSkeletonTests : ComponentTestBase
             .Should().Equal("width:100%", "width:100%", "width:30%");
     }
 
+    // An avatar beside a full-width line in a flex row would otherwise be squeezed to an oval.
+    [Fact]
+    public void Circle_DoesNotShrinkInAFlexRow()
+    {
+        Render<MaviSkeleton>(p => p.Add(x => x.Variant, SkeletonVariant.Circular))
+            .Find("div").ClassList.Should().Contain("shrink-0");
+        Render<MaviSkeleton>(p => p.Add(x => x.Variant, SkeletonVariant.Text))
+            .Find("div").ClassList.Should().NotContain("shrink-0", "a line gives way to what stands beside it");
+    }
+
     // A block has nothing to read out: the loading area that holds it says once that it is loading.
     [Theory]
     [InlineData(1)]
