@@ -6,12 +6,12 @@
      class="@CssManager.Combine("inline-flex flex-col items-center gap-2 select-none", REDUCED_MOTION_PACE, Class)"
      style="@Style"
      @attributes="AdditionalAttributes">
-    <div class="@CssManager.Combine("inline-flex items-end justify-center", WaveGapClass)">
+    <div class="@CssManager.Combine("inline-flex items-end justify-center", WaveGapClass)" style="@WaveGapStyle">
         @for (var line = 0; line < Lines; line++)
         {
             <span class="@CssManager.Combine("rounded-full origin-bottom", LineSizeClass, BackgroundColorClass)"
                   data-mavi-motion="essential"
-                  style="height: @Invariant(LineHeight(line))px; @LineAnimation(line)"></span>
+                  style="@(LineWidthStyle)height: @Invariant(LineHeight(line))px; @LineAnimation(line)"></span>
         }
     </div>
 
@@ -31,6 +31,14 @@
     [Parameter]
     public string? Label { get; set; }
 
+    // The bars' size. A Scale replaces ElementSize, as on the other spinners: it shrinks the large drawing. The sizes
+    // themselves are multiplied, so the space on the page shrinks with them, and the label stays readable.
+    private ElementSize BarSize => HasScale ? ElementSize.Large : ElementSize;
+
+    private string? LineWidthStyle => HasScale ? $"width: {Invariant(4 * Math.Abs(Scale))}px; " : null;
+
+    private string? WaveGapStyle => HasScale ? $"gap: {Invariant(6 * Math.Abs(Scale))}px" : null;
+
     // 0 for the centre line, rising to 1 for the outermost ones.
     private double Distance(int line) => Math.Abs(line - (Lines - 1) / 2.0);
 
@@ -38,12 +46,15 @@
     private double LineHeight(int line)
     {
         var edge = Math.Clamp(Distance(line) / Math.Max((Lines - 1) / 2.0, 1.0), 0.0, 1.0);
-        var tallest = ElementSize switch
+        var tallest = BarSize switch
         {
             ElementSize.Small => 12.0,
             ElementSize.Large => 24.0,
             _ => 18.0
         };
+
+        if (HasScale)
+            tallest *= Math.Abs(Scale);
 
         return Math.Round(tallest * (1.0 - edge * 0.45), 1);
     }
@@ -53,7 +64,7 @@
     private string LineAnimation(int line) =>
         Animation("mavi-loader-equalizer", line % 2 == 0 ? 1.0 : 1.2, "ease-in-out", -Math.Round(Distance(line) * 120) / 1000.0);
 
-    private string WaveGapClass => ElementSize switch
+    private string WaveGapClass => BarSize switch
     {
         ElementSize.Small => "gap-1",
         ElementSize.Large => "gap-1.5",
@@ -61,7 +72,7 @@
     };
 
     // The base height; the inline height and the animation's scale take over from it.
-    private string LineSizeClass => ElementSize switch
+    private string LineSizeClass => BarSize switch
     {
         ElementSize.Small => "w-0.5 h-3",
         ElementSize.Large => "w-1 h-6",

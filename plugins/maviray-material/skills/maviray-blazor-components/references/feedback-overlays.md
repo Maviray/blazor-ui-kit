@@ -362,19 +362,20 @@ setting every spinner keeps moving, three times slower
 | `MaviSpinnerRoller` | Eight dots that roll around the centre | 80px, scaled |
 | `MaviSpinnerGrid` | A 3×3 grid of dots that pulse corner to corner | 80px, scaled |
 | `MaviSpinnerStar` | Eight star rays that pulse in turn | 48px, scaled |
-| `MaviSpinnerEqualizer` | Bars that rise and fall, with an optional label | Sized bars, not scaled |
+| `MaviSpinnerEqualizer` | Bars that rise and fall, with an optional label | Sized bars, not transformed |
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `ElementSize` | `ElementSize` | `Regular` | Scales the drawing: Small 0.5, Regular 0.75, Large 1. The equalizer sizes its bars instead. |
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | The role whose six shade draws the spinner. |
-| `Scale` | `double` | `0` | A scale from 0 to 1 that replaces `ElementSize`'s. Not used by the equalizer. |
+| `Scale` | `double` | `0` | A scale from 0 to 1 that replaces `ElementSize`'s. The equalizer multiplies its large bar sizes by it, not its label. |
 | `AriaLabel` | `string` | `"Loading"` | Accessible name. |
 | `Lines` | `int` | `7` | Equalizer only: the number of bars. |
 | `Label` | `string?` | — | Equalizer only: text shown below the bars. |
 
 The scale is a CSS transform, so a scaled spinner still takes its full drawing
-size (80 or 48px) in the layout.
+size (80 or 48px) in the layout. The equalizer's bars are sized instead, so they
+take only the room they are drawn in.
 
 ```razor
 <MaviSpinnerStar ThemeColorScheme="ThemeColorScheme.Primary" ElementSize="ElementSize.Small" />
