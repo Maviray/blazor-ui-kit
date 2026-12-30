@@ -48,7 +48,7 @@ public class SampleDateModel
 
     [Display(Name = "Birth Date", Description = "You must be at least 18 years old")]
     [Required]
-    [Range(typeof(DateTime), "1/1/1900", "1/1/2007", ErrorMessage = "You must be at least 18 years old")]
+    [Age(18, 100, ErrorMessage = "Enter a birth date that gives an age from 18 to 100")]
     public DateTime DateThirteen { get; set; } = DateTime.Today.AddYears(-25);
 
     [Display(Name = "US Date Format")]

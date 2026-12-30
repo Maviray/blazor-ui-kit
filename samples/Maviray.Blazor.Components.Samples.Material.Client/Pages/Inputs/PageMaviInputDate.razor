@@ -138,7 +138,7 @@
                                Width="w-full"/>
             </SampleExample>
 
-            <SampleExample Title="Birth date (past only)" Description="The calendar offers ages 18 to 100. Every date, typed or picked, is also checked by the model's `[Range]`, whose limits are fixed: 1 January 1900 to 1 January 2007." Code="@BIRTH_CODE">
+            <SampleExample Title="Birth date (past only)" Description="The calendar offers ages 18 to 100, and a validation attribute on the model checks the same limits." Code="@BIRTH_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateThirteen"
                                Min="@DateTime.Today.AddYears(-100)"
                                Max="@DateTime.Today.AddYears(-18)"
