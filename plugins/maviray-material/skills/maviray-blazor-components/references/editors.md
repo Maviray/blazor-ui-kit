@@ -50,15 +50,15 @@ table", and the link popover's Text and URL labels point at their inputs.
 | `Content` / `@bind-Content` | `string?` | — | The editor HTML. Two-way bindable; the model is pushed back on **blur** and after each toolbar command (not on every keystroke). |
 | `ContentChanged` | `EventCallback<string?>` | — | Change callback (enables `@bind-Content`). |
 | `Placeholder` | `string?` | — | Placeholder shown when empty. |
-| `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). Closes the code view and applies HTML typed there, as leaving it does, unless `Content` changes at the same time. |
-| `Disabled` | `bool` | `false` | Dimmed, ignores the pointer, content not editable, toolbar controls and the code view disabled, open popovers closed. |
+| `ReadOnly` | `bool` | `false` | Non-editable, toolbar hidden (content still displays). Closes the code view and applies HTML typed there, as leaving it does, unless `Content` changes at the same time. Leaves fullscreen. |
+| `Disabled` | `bool` | `false` | Dimmed, ignores the pointer, content not editable, toolbar controls and the code view disabled, open popovers closed. In fullscreen it stays there, and its Fullscreen button still works, so the user can leave. |
 | `MinHeight` | `string` | `"240px"` | Min height of the editing surface / code view. |
 | `ShowSaveButton` | `bool` | `false` | Show the Save toolbar button. |
 | `OnSave` | `EventCallback<string>` | — | Fires with the current HTML when Save is clicked. |
 | `ShowRefreshButton` | `bool` | `false` | Show the Refresh toolbar button. |
 | `RefreshContentProvider` | `Func<Task<string?>>?` | — | Supplies HTML when Refresh is clicked (or `RefreshAsync()` is called); result replaces the content. |
 | `ShowCodeViewButton` | `bool` | `true` | Allow toggling a raw-HTML `<textarea>` code view. |
-| `ShowFullscreenButton` | `bool` | `true` | Allow toggling fullscreen. |
+| `ShowFullscreenButton` | `bool` | `true` | Allow toggling fullscreen. Switched off in fullscreen, it leaves it. |
 | `FontFamilies` | `IEnumerable<string>?` | `WysiwygDefaults.Fonts` | Font list for the font popover. |
 | `FontSizes` | `IEnumerable<int>?` | `WysiwygDefaults.Sizes` | Sizes (px) for the size popover. |
 | `ColorPalette` | `IEnumerable<string>?` | `WysiwygDefaults.Colors` | Colors for text/highlight popovers. |

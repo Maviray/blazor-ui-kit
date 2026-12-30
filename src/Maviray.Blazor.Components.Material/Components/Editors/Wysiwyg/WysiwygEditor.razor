@@ -9,7 +9,7 @@
          role="toolbar"
          aria-label="Editor toolbar"
          hidden="@ReadOnly">
-        @* A disabled fieldset takes every control of the toolbar and its popovers out of the tab order and tells
+        @* A disabled fieldset takes the toolbar's controls and their popovers out of the tab order and tells
            screen readers they are unavailable. "contents" leaves the toolbar's layout to the element around it. *@
         <fieldset class="contents" disabled="@Disabled">
             <div class="relative pr-1">
@@ -238,14 +238,16 @@
                     @((MarkupString)WysiwygIcons.Code)
                 </button>
             }
-            @if (ShowFullscreenButton)
-            {
-                <button type="button" class="@ToolbarButtonCss()" title="Fullscreen"
-                        data-mavi-wysiwyg-fullscreen @onclick="ToggleFullscreenAsync">
-                    @((MarkupString)WysiwygIcons.Fullscreen)
-                </button>
-            }
         </fieldset>
+        @* Outside the fieldset, because it still works while a disabled editor is in fullscreen. *@
+        @if (ShowFullscreenButton)
+        {
+            <button type="button" class="@ToolbarButtonCss() @(Disabled && _fullscreen ? "pointer-events-auto" : "")" title="Fullscreen"
+                    disabled="@(Disabled && !_fullscreen)"
+                    data-mavi-wysiwyg-fullscreen @onclick="ToggleFullscreen">
+                @((MarkupString)WysiwygIcons.Fullscreen)
+            </button>
+        }
     </div>
 
     @if (_codeView)

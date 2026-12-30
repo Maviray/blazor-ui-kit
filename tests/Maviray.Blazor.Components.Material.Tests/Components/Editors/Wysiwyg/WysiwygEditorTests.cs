@@ -369,6 +369,54 @@ public class WysiwygEditorTests : ComponentTestBase
         cut.Find("[data-mavi-wysiwyg-root]").GetAttribute("class").Should().Contain("fixed");
     }
 
+    // Without the button that leaves fullscreen, the editor would cover the page for good.
+    [Theory]
+    [InlineData(nameof(WysiwygEditor.ReadOnly), true)]
+    [InlineData(nameof(WysiwygEditor.ShowFullscreenButton), false)]
+    public async Task Fullscreen_IsLeft_WhenItsButtonGoes(string parameter, bool value)
+    {
+        var cut = Render<WysiwygEditor>();
+        await cut.Find("[data-mavi-wysiwyg-fullscreen]").ClickAsync(new());
+
+        cut.Render(p => p.TryAdd(parameter, value));
+
+        IsFullscreen(cut).Should().BeFalse();
+        JSInterop.Invocations["toggleFullscreen"].Select(i => i.Arguments[1]).Should().Equal(true, false);
+
+        cut.Render(p => p.TryAdd(parameter, !value));
+
+        IsFullscreen(cut).Should().BeFalse();
+    }
+
+    // An app may disable the editor only while it saves, so that alone doesn't end fullscreen. The way out stays.
+    [Fact]
+    public async Task Fullscreen_CanBeLeft_WhileDisabled()
+    {
+        var cut = Render<WysiwygEditor>();
+        await cut.Find("[data-mavi-wysiwyg-fullscreen]").ClickAsync(new());
+
+        cut.Render(p => p.Add(x => x.Disabled, true));
+
+        IsFullscreen(cut).Should().BeTrue();
+        var button = cut.Find("[data-mavi-wysiwyg-fullscreen]");
+        IsDisabled(button).Should().BeFalse();
+        button.ClassList.Should().Contain("pointer-events-auto", "a disabled editor ignores the pointer");
+        IsDisabled(cut.Find("[data-mavi-cmd='bold']")).Should().BeTrue();
+
+        await button.ClickAsync(new());
+
+        IsFullscreen(cut).Should().BeFalse();
+        JSInterop.Invocations["toggleFullscreen"].Select(i => i.Arguments[1]).Should().Equal(true, false);
+        IsDisabled(cut.Find("[data-mavi-wysiwyg-fullscreen]")).Should().BeTrue();
+
+        await cut.Find("[data-mavi-wysiwyg-fullscreen]").ClickAsync(new());
+
+        IsFullscreen(cut).Should().BeFalse("a disabled editor doesn't go to fullscreen");
+    }
+
+    private static bool IsFullscreen(IRenderedComponent<WysiwygEditor> cut) =>
+        cut.Find("[data-mavi-wysiwyg-root]").ClassList.Contains("fixed");
+
     [Fact]
     public void ReadOnly_Hides_Toolbar_And_Locks_Surface()
     {

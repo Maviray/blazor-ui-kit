@@ -81,6 +81,9 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     private bool _codeView;
     private bool _fullscreen;
+
+    // Whether the script keeps the page behind the editor from scrolling. It follows _fullscreen after each render.
+    private bool _pageLocked;
     private string _codeHtml = string.Empty;
 
     // The source as the surface holds it, to tell whether the user has typed anything that is not applied yet. Only
@@ -136,6 +139,12 @@ public partial class WysiwygEditor : IAsyncDisposable
             _openPopover = null;
         }
 
+        // Without its button there is no way out of fullscreen, and a read-only editor has no toolbar.
+        if (ReadOnly || !ShowFullscreenButton)
+        {
+            _fullscreen = false;
+        }
+
         if (!string.Equals(Content, _lastContent, StringComparison.Ordinal))
         {
             _lastContent = Content;
@@ -178,23 +187,31 @@ public partial class WysiwygEditor : IAsyncDisposable
         ShowSource(_html ?? string.Empty);
 
         // Before start-up completes, the start-up loop writes _html.
-        if (_jsModule is not null)
-        {
-            try
-            {
-                await _jsModule.InvokeVoidAsync("setHtml", _surfaceRef, _html ?? string.Empty);
-            }
-            catch (JSException ex)
-            {
-                Logger?.Error(ex, ex.Message);
-            }
-            catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
-            {
-                // The circuit or the module is gone, so there is no surface left to write to.
-            }
-        }
+        await TryCallAsync("setHtml", _html ?? string.Empty);
 
         return true;
+    }
+
+    // For calls that a render brings about, which must not fail it.
+    private async Task TryCallAsync(string identifier, params object?[] args)
+    {
+        if (_jsModule is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _jsModule.InvokeVoidAsync(identifier, [_surfaceRef, .. args]);
+        }
+        catch (JSException ex)
+        {
+            Logger?.Error(ex, ex.Message);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+        {
+            // The circuit or the module is gone, and the surface with it.
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -212,6 +229,12 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
 
         await KeepOpenPopoverInWindowAsync();
+
+        if (_jsModule is not null && _pageLocked != _fullscreen)
+        {
+            _pageLocked = _fullscreen;
+            await TryCallAsync("toggleFullscreen", _fullscreen);
+        }
 
         var jsRuntime = JsRuntime;
 
@@ -265,22 +288,9 @@ public partial class WysiwygEditor : IAsyncDisposable
 
         _placedPopover = _openPopover;
 
-        if (_openPopover is null || _jsModule is null)
+        if (_openPopover is not null)
         {
-            return;
-        }
-
-        try
-        {
-            await _jsModule.InvokeVoidAsync("keepPopoverInWindow", _surfaceRef);
-        }
-        catch (JSException ex)
-        {
-            Logger?.Error(ex, ex.Message);
-        }
-        catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
-        {
-            // The circuit or the module is gone, and the popover with it.
+            await TryCallAsync("keepPopoverInWindow");
         }
     }
 
@@ -552,16 +562,8 @@ public partial class WysiwygEditor : IAsyncDisposable
         }
     }
 
-    private async Task ToggleFullscreenAsync()
-    {
-        if (!IsInteractive) return;
-
-        _fullscreen = !_fullscreen;
-        if (_jsModule is not null)
-        {
-            await _jsModule.InvokeVoidAsync("toggleFullscreen", _surfaceRef, _fullscreen);
-        }
-    }
+    // A disabled editor can leave fullscreen, or the user couldn't get back to the page. It can't go there.
+    private void ToggleFullscreen() => _fullscreen = !_fullscreen && IsInteractive;
 
     private Task ExecAsync(string command) => RunCommandAsync("exec", command);
 
