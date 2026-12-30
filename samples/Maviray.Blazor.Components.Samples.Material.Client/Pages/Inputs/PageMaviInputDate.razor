@@ -101,14 +101,14 @@
             <SampleExample Title="DateTime" Description="The short date and time. Picking a day in the calendar sets the time to midnight." Code="@DATETIME_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateEight"
                                DateInputType="DateInputType.DateTime"
-                               StartIcon="lni lni-timer"
+                               StartIcon="lni lni-stopwatch"
                                Width="w-full"/>
             </SampleExample>
 
             <SampleExample Title="Time" Description="The short time. A typed time gets today's date, and a day picked in the calendar gets midnight." Code="@TIME_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateNine"
                                DateInputType="DateInputType.Time"
-                               StartIcon="lni lni-alarm-clock"
+                               StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
             </SampleExample>
 
@@ -172,7 +172,7 @@
             <SampleExample Title="End icon action" Description="The end icon runs your own action, here emptying the date." Code="@ACTION_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateSixteen"
                                StartIcon="lni lni-alarm-1"
-                               EndIcon="lni lni-close"
+                               EndIcon="lni lni-xmark"
                                OnEndIconClick="HandleClearDate"
                                ButtonLabel="Clear date"
                                Width="w-full"/>
@@ -181,8 +181,8 @@
             <SampleExample Title="End icon with alternative" Description="Each click switches between the two end icons. This one runs no action." Code="@TOGGLE_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateSeventeen"
                                StartIcon="lni lni-alarm-1"
-                               EndIcon="lni lni-check-circle"
-                               EndIconAlternative="lni lni-circle-minus"
+                               EndIcon="lni lni-check-circle-1"
+                               EndIconAlternative="lni lni-minus-circle"
                                ButtonLabel="Toggle validation"
                                Width="w-full"/>
             </SampleExample>
@@ -241,7 +241,7 @@
                         ButtonRole="ButtonRole.Submit"
                         ElementVariant="ElementVariant.Outlined"
                         TextTransform="TextTransform.Capitalize"
-                        StartIcon="lni lni-checkmark">
+                        StartIcon="lni lni-check">
             </MaviButton>
         </div>
     </EditForm>
@@ -318,14 +318,14 @@
     private const string DATETIME_CODE = """
         <MaviInputDate @bind-Value="_model.DateEight"
             DateInputType="DateInputType.DateTime"
-            StartIcon="lni lni-timer"
+            StartIcon="lni lni-stopwatch"
             Width="w-full"/>
         """;
 
     private const string TIME_CODE = """
         <MaviInputDate @bind-Value="_model.DateNine"
             DateInputType="DateInputType.Time"
-            StartIcon="lni lni-alarm-clock"
+            StartIcon="lni lni-alarm-1"
             Width="w-full"/>
         """;
 
@@ -384,7 +384,7 @@
     private const string ACTION_CODE = """
         <MaviInputDate @bind-Value="_model.DateSixteen"
             StartIcon="lni lni-alarm-1"
-            EndIcon="lni lni-close"
+            EndIcon="lni lni-xmark"
             OnEndIconClick="HandleClearDate"
             ButtonLabel="Clear date"
             Width="w-full"/>
@@ -400,8 +400,8 @@
     private const string TOGGLE_CODE = """
         <MaviInputDate @bind-Value="_model.DateSeventeen"
             StartIcon="lni lni-alarm-1"
-            EndIcon="lni lni-check-circle"
-            EndIconAlternative="lni lni-circle-minus"
+            EndIcon="lni lni-check-circle-1"
+            EndIconAlternative="lni lni-minus-circle"
             ButtonLabel="Toggle validation"
             Width="w-full"/>
         """;
