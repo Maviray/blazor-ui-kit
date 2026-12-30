@@ -12,7 +12,7 @@ Several of these are **imperatively driven** — hold an `@ref` and call methods
 ## MaviAlert  (`MaviComponentBase`)
 
 Inline alert banner with icon, title, body, and optional dismiss button. Hidden
-until shown via a method (or after `Display`).
+until a `Display` method is called; setting `Title` and `Text` in markup shows nothing by itself.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
@@ -25,6 +25,7 @@ until shown via a method (or after `Display`).
 | `ElementVariant` | `ElementVariant` | `Filled` | `Filled` (role fill + on color), `Outlined` (text token for text and border), `Text` (tonal pair). |
 
 **Methods (via `@ref`):**
+- `Task Display()`: shows the current `Title` and `Text` parameters, in the configured `ThemeColorScheme` and `ElementVariant`
 - `Task Display(string? title, string? text)`
 - `Task Display(string? title, string? text, ElementVariant variant, ThemeColorScheme colorScheme)`
 - `Task Hide()`

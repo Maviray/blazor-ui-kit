@@ -139,8 +139,8 @@
 
     private static readonly Dictionary<string, string> ALERT_DESCRIPTIONS = new()
     {
-        ["Text"] = "The message below the heading. `Display` overwrites it, so a value set only in markup never shows. " +
-                   "Changing it later updates a visible alert.",
+        ["Text"] = "The message below the heading. `Display()` shows it; `Display` with a title and text shows those instead. " +
+                   "Changing it updates a visible alert.",
         ["Icon"] = "Icon font classes for your own icon. Without it, the alert picks an icon by the shown color.",
         ["Dismissible"] = "Adds a close button that hides the alert.",
         ["OnDismiss"] = "Runs when the user clicks the close button, with the alert's `Id`.",
@@ -148,12 +148,16 @@
                                "or a change of this parameter.",
         ["ElementVariant"] = "The alert's style: `Filled`, `Outlined` or `Text`, which has a light background. The four-argument " +
                              "`Display` overrides it until the next `Display` call or a change of this parameter.",
-        ["Title"] = "The heading, also shown as the tooltip. `Display` overwrites it, so a value set only in markup never shows. " +
-                    "Changing it later updates a visible alert."
+        ["Title"] = "The heading, also shown as the tooltip. `Display()` shows it; `Display` with a title and text shows those " +
+                    "instead. Changing it updates a visible alert."
     };
 
     private static readonly IReadOnlyList<string>[] ALERT_METHODS =
     [
+        [
+            "`Task Display()`",
+            "Shows the alert with its current `Title` and `Text`, in its `ThemeColorScheme` and `ElementVariant`."
+        ],
         [
             "`Task Display(string? title, string? text)`",
             "Shows the alert with this title and text, in its `ThemeColorScheme` and `ElementVariant`."
