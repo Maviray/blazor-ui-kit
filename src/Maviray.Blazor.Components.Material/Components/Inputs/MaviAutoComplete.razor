@@ -135,6 +135,18 @@
     private bool _isKeyboardNavigating;
     private string? _searchText;
     private TItem? _selectedItem;
+
+    // The text of the bound value as the component last saw it: when it differs, the value has changed.
+    private string _boundText = string.Empty;
+
+    // Whether SetSelection put the text in the field.
+    private bool _isTextFromSetSelection;
+
+    // The text the field stands at for its value, which leaving restores after the user typed over it: empty after a
+    // pick with ClearOnSelect and after the value is emptied.
+    private string _restingText = string.Empty;
+    private bool _isTextTyped;
+    private bool _hasFocus;
     private bool _isEndIconLoading;
     private CancellationTokenSource? _debounceTokenSource;
 
@@ -247,12 +259,7 @@
             _isDropdownOpen = false;
         }
 
-        // Initialize search text from current value if available
-        if (CurrentValue != null && string.IsNullOrEmpty(_searchText))
-        {
-            _searchText = GetItemText(CurrentValue);
-            _selectedItem = CurrentValue;
-        }
+        FollowValue();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -331,7 +338,14 @@
 
         var inputValue = e.Value?.ToString();
         _searchText = inputValue;
+        _isTextFromSetSelection = false;
+        _isTextTyped = true;
         _selectedItem = default;
+
+        if (string.IsNullOrEmpty(inputValue))
+        {
+            EmptyValue();
+        }
 
         // Automatically trigger search after user stops typing (debounced)
         await PerformSearch();
@@ -357,6 +371,8 @@
     // failure is logged and the next focus tries again.
     private async Task OnInputFocusAsync()
     {
+        _hasFocus = true;
+
         if (Disabled || _inputKeysAttached)
             return;
 
@@ -366,11 +382,20 @@
 
     protected async Task OnBlur(FocusEventArgs e)
     {
+        _hasFocus = false;
+
         // Focus has left, so a search still waiting must not open the list behind it.
         CancelPendingSearch();
 
         // Delay to allow click on dropdown to register
         await Task.Delay(200);
+
+        // Not when focus has come back meanwhile: the user is still typing.
+        if (!_hasFocus)
+        {
+            RestoreValueText();
+        }
+
         CloseDropdown();
     }
 
@@ -381,6 +406,74 @@
     #endregion
 
     #region AutoComplete-Specific Methods
+
+    // The field shows the bound value's text whenever that text changes: a value set in code, or one whose name the
+    // app has only now loaded. Comparing texts keeps what the user typed while the parent passes an equal value on
+    // each render, such as a new copy of the same item.
+    private void FollowValue()
+    {
+        var text = GetItemText(CurrentValue!);
+        var isNewValue = ValueChangedFromOutside();
+
+        if (text == _boundText)
+        {
+            if (isNewValue && text == _searchText)
+            {
+                _selectedItem = CurrentValue;
+            }
+
+            return;
+        }
+
+        _boundText = text;
+
+        // What SetSelection shows for this very item stays.
+        if (_isTextFromSetSelection && !string.IsNullOrEmpty(_searchText) && EqualityComparer<TItem>.Default.Equals(_selectedItem, CurrentValue))
+        {
+            _restingText = _searchText;
+            return;
+        }
+
+        // A search for the replaced text must not open the list.
+        CancelPendingSearch();
+        _isDropdownOpen = false;
+        Navigator.Reset(0, -1);
+        _status = string.Empty;
+
+        _searchText = text;
+        _selectedItem = CurrentValue;
+        _isTextFromSetSelection = false;
+        _restingText = text;
+        _isTextTyped = false;
+    }
+
+    // Emptying a field that showed the value takes the value away. A field that was empty beside its value, after a
+    // pick with ClearOnSelect, keeps it.
+    private void EmptyValue()
+    {
+        if (_restingText.Length == 0 || CurrentValue is null)
+            return;
+
+        _restingText = string.Empty;
+        _boundText = GetItemText(default!);
+        CurrentValue = default;
+        RememberValue();
+    }
+
+    // Typed text picks nothing, so on leaving the field shows its value again. Without a value the text stays, for
+    // GetCurrentText.
+    private void RestoreValueText()
+    {
+        var hasValue = CurrentValue is not null && (_restingText.Length > 0 || !EqualityComparer<TItem>.Default.Equals(CurrentValue, default));
+
+        if (!hasValue || !_isTextTyped || Disabled || Readonly || string.IsNullOrEmpty(_searchText))
+            return;
+
+        _searchText = _restingText;
+        _selectedItem = CurrentValue;
+        _isTextTyped = false;
+        _status = string.Empty;
+    }
 
     // The keys of the APG editable combobox with list autocomplete. Typing stays in the input, and Home and End
     // stay with its caret. A disabled or read-only field ignores them.
@@ -472,6 +565,7 @@
         {
             _searchText = string.Empty;
             _status = string.Empty;
+            EmptyValue();
         }
     }
 
@@ -568,10 +662,16 @@
         CancelPendingSearch();
         _selectedItem = option;
         _searchText = ClearOnSelect ? string.Empty : GetItemText(option);
+        _isTextFromSetSelection = false;
+        _restingText = _searchText;
+        _isTextTyped = false;
         _isDropdownOpen = false;
         Navigator.Reset(0, -1);
 
+        // Before the value is assigned: the parent can render during the assignment, which must change nothing here.
+        _boundText = GetItemText(option);
         CurrentValue = option;
+        RememberValue();
 
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         EditContext?.NotifyFieldChanged(FieldIdentifier);
@@ -635,7 +735,8 @@
     /// <summary>
     ///     Returns the text currently entered in the input field.
     ///     Useful when no matching item is found and a new item needs to be
-    ///     created from the raw user input.
+    ///     created from the raw user input. While a value is bound, leaving the field replaces typed text with the
+    ///     value's text.
     /// </summary>
     /// <returns>The current input text, or an empty string if nothing is entered.</returns>
     public string GetCurrentText() => _searchText ?? string.Empty;
@@ -664,11 +765,19 @@
     {
         CancelPendingSearch();
         _selectedItem = item;
+        _isTextFromSetSelection = true;
         _searchText = !string.IsNullOrEmpty(displayText)
             ? displayText
             : item != null
                 ? GetItemText(item)
                 : string.Empty;
+        _isTextTyped = false;
+
+        if (EqualityComparer<TItem>.Default.Equals(item, CurrentValue))
+        {
+            _restingText = _searchText;
+        }
+
         _isDropdownOpen = false;
         Navigator.Reset(0, -1);
         _status = string.Empty;
@@ -689,8 +798,13 @@
         _isDropdownOpen = false;
         Navigator.Reset(0, -1);
         _status = string.Empty;
+        _isTextFromSetSelection = false;
+        _restingText = string.Empty;
+        _isTextTyped = false;
 
+        _boundText = GetItemText(default!);
         CurrentValue = default;
+        RememberValue();
 
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         EditContext?.NotifyFieldChanged(FieldIdentifier);
@@ -698,8 +812,8 @@
         StateHasChanged();
     }
 
-    // The end button shows a clear icon while there is text to clear, otherwise the search icon.
-    private bool IsClearIconShown => HasValue && !string.IsNullOrWhiteSpace(_searchText);
+    // The end button shows a clear icon while there is text the user may clear, otherwise the search icon.
+    private bool IsClearIconShown => !Readonly && HasValue && !string.IsNullOrWhiteSpace(_searchText);
 
     protected internal override bool HasEndIcon => true;
 

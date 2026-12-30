@@ -3,18 +3,17 @@
 @inherits SamplePageBase
 
 <SamplePage Title="MaviMultiSelect"
-            Intro="`MaviMultiSelect` lets the user pick several values from a list. They show as chips in one line in the field, and chips that don't fit are cut off.">
+            Intro="`MaviMultiSelect` lets the user pick several values from a list. They show as chips in one line in the field: `MaxVisibleChips` of them, three by default, then a count of the rest. Chips that don't fit are cut off.">
     <EditForm Model="@_formSampleModel" OnValidSubmit="OnValidFormSubmit" OnInvalidSubmit="OnInValidFormSubmit" novalidate>
         <DataAnnotationsValidator/>
 
         <SampleSection Title="Sizes" Columns="3"
-                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`. The text under each field counts the list, so each handles `OnSelectionChanged` to render the page again.">
+                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`. The text under each field counts the bound list.">
             <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Countries"
                                  Items="@_countries.Select(c => c.Name)"
                                  ElementSize="ElementSize.Small"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-globe-1"
                                  Width="w-full"/>
                 <SampleValue>
@@ -27,7 +26,6 @@
                                  @bind-Value="_formSampleModel.States"
                                  Items="@_states"
                                  ElementSize="ElementSize.Regular"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-map"
                                  Width="w-full"/>
                 <SampleValue>
@@ -40,7 +38,6 @@
                                  @bind-Value="_formSampleModel.Cities"
                                  Items="@_cities"
                                  ElementSize="ElementSize.Large"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-home"
                                  Width="w-full"/>
                 <SampleValue>
@@ -146,13 +143,12 @@
         </SampleSection>
 
         <SampleSection Title="Enum binding" Columns="3"
-                       Description="Without a `TextSelector`, an enum shows its member name, not its `[Display]` name.">
+                       Description="Without a `TextSelector`, an enum member shows its `[Display]` name when it has one.">
             <SampleExample Title="Skill levels" Code="@SKILL_LEVELS_CODE">
                 <MaviMultiSelect TItem="SkillLevel" TValue="SkillLevel"
                                  @bind-Value="_formSampleModel.SkillLevels"
                                  Items="_skillLevels"
                                  ElementSize="ElementSize.Small"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-bar-chart-4"
                                  Width="w-full"/>
                 <SampleValue>
@@ -188,7 +184,6 @@
                                  ValueSelector="@(c => c.Code)"
                                  TextSelector="@(c => c.Name)"
                                  ElementSize="ElementSize.Regular"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-globe-1"
                                  Width="w-full"/>
                 <SampleValue>
@@ -272,7 +267,6 @@
             @bind-Value="_model.Countries"
             Items="@_countries.Select(c => c.Name)"
             ElementSize="ElementSize.Small"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-globe-1"
             Width="w-full"/>
         <p>
@@ -288,14 +282,6 @@
                     Name = "United States" },
                 new() { Code = "CA", Name = "Canada" }
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -304,7 +290,6 @@
             @bind-Value="_model.States"
             Items="@_states"
             ElementSize="ElementSize.Regular"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-map"
             Width="w-full"/>
         <p>
@@ -320,14 +305,6 @@
                 "Florida", "Illinois", "Pennsylvania",
                 "Ohio"
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -336,7 +313,6 @@
             @bind-Value="_model.Cities"
             Items="@_cities"
             ElementSize="ElementSize.Large"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-home"
             Width="w-full"/>
         <p>
@@ -352,14 +328,6 @@
                 "Chicago", "Houston", "Phoenix",
                 "Philadelphia", "San Antonio"
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -445,7 +413,6 @@
             @bind-Value="_model.SkillLevels"
             Items="_skillLevels"
             ElementSize="ElementSize.Small"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-bar-chart-4"
             Width="w-full"/>
         <p>
@@ -458,14 +425,6 @@
             private readonly IEnumerable<SkillLevel>
                 _skillLevels =
                 Enum.GetValues<SkillLevel>();
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<SkillLevel>> args)
-            {
-            }
         }
         """;
 
@@ -508,7 +467,6 @@
             ValueSelector="@(c => c.Code)"
             TextSelector="@(c => c.Name)"
             ElementSize="ElementSize.Regular"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-globe-1"
             Width="w-full"/>
         <p>
@@ -523,14 +481,6 @@
                     Name = "United States" },
                 new() { Code = "CA", Name = "Canada" }
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -626,40 +576,40 @@
         "On an open list, Down and Up move and stop at the ends, Home and End jump, and typed characters jump to the option that starts with them. Enter or Space selects or unselects the highlighted option, and the list stays open.",
         "On an open list, Ctrl+A or Cmd+A selects all, or clears all when all are selected, unless `ShowSelectAllOption` is off.",
         "Escape, Alt+Up, Tab or a click outside closes the list. The selection stays.",
-        "Unless the field is disabled or read-only, each chip has a remove button named \"Remove\" and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All.",
+        "Unless the field is disabled or read-only, each drawn chip has a remove button named \"Remove\" and the chip's text, which Tab reaches after the field. Tab doesn't reach Select All and Clear All.",
         "Tab skips a disabled field. A read-only one takes focus, but its list doesn't open.",
         "The field is a combobox named by its label. Without a label, give it an `aria-label`."
     ];
 
     private static readonly Dictionary<string, string> MULTI_SELECT_DESCRIPTIONS = new()
     {
-        ["@bind-Value"] = "The selected values. Picking or removing one changes this list itself, so `ValueChanged` and " +
-                            "`@bind-Value:after` don't run for it; Select All and Clear All replace the list. A `null` property " +
-                            "gets an empty list at the start, which a form validates as a change, so start with an empty list " +
-                            "when you use `[MinLength]`.",
+        ["@bind-Value"] = "The selected values. Each change the user makes binds a new list and runs `ValueChanged` and " +
+                            "`@bind-Value:after` once; the list that was bound stays as it was. A `null` property " +
+                            "stays `null` until the user chooses, and is `null` again when the selection empties; a list " +
+                            "stays a list, empty then.",
         ["Items"] = "The options, in order. When it isn't set and `TValue` is an enum or a nullable enum, the enum's " +
                             "values are listed. That needs `InferFromModelAttributes` on, a model property as the binding, and " +
                             "`TItem` the same type as `TValue`.",
         ["ValueSelector"] = "Gets an item's value. Without it, the item is the value when `TItem` and `TValue` are the same type." +
-                            " Otherwise the item is converted with `Convert.ChangeType`, and the value is the default of `TValue`" +
-                            " when that fails, as from an enum to a nullable enum.",
-        ["TextSelector"] = "Gets an item's text. Without it, an item shows its `ToString()`; an enum shows its member name, not " +
-                            "its `[Display]` name.",
+                            " Otherwise the item is converted with `Convert.ChangeType`, to the underlying type of a nullable `TValue`," +
+                            " and the value is the default of `TValue` when that fails.",
+        ["TextSelector"] = "Gets an item's text. Without it, an enum member shows its `[Display]` name, and any other item its " +
+                            "`ToString()`.",
         ["ShowSelectAllOption"] = "Shows Select All above a list that has items, with Clear All while something is selected, and lets " +
                             "Ctrl+A or Cmd+A on the open list do the same.",
         ["EmptyText"] = "The text the open list shows when there are no items. It can't be selected.",
         ["DropdownIcon"] = "Icon font classes for the arrow. The built-in chevron is drawn when it's empty.",
         ["MaxDropdownHeight"] = "A CSS class for the greatest height of the list, which scrolls beyond it. A Tailwind class must be " +
                             "in your CSS build.",
-        ["MaxVisibleChips"] = SharedParameterDescriptions.NO_EFFECT,
+        ["MaxVisibleChips"] = "The most chips the field draws; a \"+N\" badge counts the other selections. `0` or less draws them all.",
         ["OnSelectionChanged"] = "Runs after each change the user makes: an option, a chip's remove button, Select All or Clear All. " +
-                            "It gets the input's id and the list. It doesn't run when your code changes the list.",
+                            "It gets the input's id and the selection, an empty list also when `null` is bound. It runs after `ValueChanged`, and not when your code changes the list.",
         ["ThemeColorScheme"] = "The color of the chips, of the field while it has focus or its list is open, and of the list's " +
                             "border, highlighted option, check boxes and buttons.",
-        ["Title"] = "Has no visible effect: it's the tooltip of the label, which ignores the pointer.",
         ["Style"] = SharedParameterDescriptions.NO_EFFECT,
         ["Required"] = "Shows the required mark on a labelled field that is neither disabled nor read-only, and sets `aria-required`. It " +
-            "validates nothing by itself, and `[Required]` on the model accepts an empty list: use `[MinLength(1)]` there.",
+            "validates nothing by itself. `[Required]` on the model accepts an empty list: for at least one choice, start " +
+            "with a `null` property, or add `[MinLength(1)]`.",
         ["InferFromModelAttributes"] = SharedParameterDescriptions.INFERENCE +
             " For an enum, its values are listed when `Items` isn't set.",
         ["EndIcon"] = SharedParameterDescriptions.NO_EFFECT,
@@ -763,10 +713,5 @@
             : "None";
         Logger?.LogInformation("MultiSelect ID: {Id} - Themes changed: {Count}", args.ElementId, args.Value?.Count ?? 0);
         await Task.CompletedTask;
-    }
-
-    // The counts under some demos belong to this page, which renders again only when it has a handler for the change.
-    private void RefreshSelection<TValue>(ValueChangedCallbackParameters<List<TValue>> args)
-    {
     }
 }

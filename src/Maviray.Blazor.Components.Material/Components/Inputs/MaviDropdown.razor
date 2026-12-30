@@ -1,6 +1,5 @@
 ﻿@typeparam TItem
 @typeparam TValue
-@using System.ComponentModel.DataAnnotations
 @using System.Diagnostics.CodeAnalysis
 @using System.Reflection
 @using Maviray.Blazor.Components.Core.Models
@@ -714,63 +713,9 @@
         _emptyTextClass = $"{ComboboxClasses.EMPTY_TEXT} {fontSize}";
     }
 
-    private TValue GetItemValue(TItem item)
-    {
-        if (item == null)
-            return default!;
+    private TValue GetItemValue(TItem item) => SelectionItem.Value(item, ValueSelector);
 
-        if (ValueSelector != null)
-        {
-            return ValueSelector(item);
-        }
-
-        // If TItem and TValue are the same type, cast directly
-        if (typeof(TItem) == typeof(TValue))
-        {
-            return (TValue)(object)item;
-        }
-
-        // Try to convert
-        try
-        {
-            return (TValue)Convert.ChangeType(item, typeof(TValue))!;
-        }
-        catch
-        {
-            return default!;
-        }
-    }
-
-    private string GetItemText(TItem item)
-    {
-        if (item == null)
-            return string.Empty;
-
-        if (TextSelector != null)
-        {
-            return TextSelector(item) ?? string.Empty;
-        }
-
-        // For enum items, prefer the [Display] name when the member is decorated with it.
-        if (item is Enum enumItem)
-        {
-            var displayName = GetEnumDisplayName(enumItem);
-            if (!string.IsNullOrEmpty(displayName))
-            {
-                return displayName;
-            }
-        }
-
-        return item.ToString() ?? string.Empty;
-    }
-
-    private static string? GetEnumDisplayName(Enum enumValue)
-    {
-        var name = enumValue.ToString();
-        var field = enumValue.GetType().GetField(name);
-
-        return field?.GetCustomAttribute<DisplayAttribute>()?.GetName();
-    }
+    private string GetItemText(TItem item) => SelectionItem.Text(item, TextSelector);
 
     #endregion
 

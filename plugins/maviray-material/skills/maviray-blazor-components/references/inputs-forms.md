@@ -218,12 +218,18 @@ trigger `div`, so input-only attributes (`name`, `placeholder`) have no effect.
 
 Multi-select combobox with chips + Select-All/Clear-All (`aria-multiselectable`
 on the listbox). Same `Items`/`ValueSelector`/`TextSelector`/`EmptyText`/
-`DropdownIcon`/`MaxDropdownHeight` as dropdown, plus:
+`DropdownIcon`/`MaxDropdownHeight` as dropdown, plus the parameters below.
+Enum members show their `[Display]` names, as in the dropdown.
+Each change the user makes binds a new list (`ValueChanged` runs once) and
+leaves the bound one as it was. A `null` value stays `null` until the user
+chooses, and an emptied selection binds `null` again, so `[Required]` fails on
+it. A value that was a list gets an empty one, which `[Required]` accepts: add
+`[MinLength(1)]` for "at least one".
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|
 | `ShowSelectAllOption` | `bool` | `true` | Show Select-All/Clear-All (pointer shortcuts) and enable Control+A in the open list. |
-| `MaxVisibleChips` | `int` | 3 | Chips shown before overflow (0 = unlimited). |
+| `MaxVisibleChips` | `int` | 3 | Chips the field draws before a "+N" badge counts the rest (0 or less = all). |
 | `OnSelectionChanged` | `EventCallback<ValueChangedCallbackParameters<List<TValue>>>` | — | Selection change. |
 
 ```razor
@@ -256,8 +262,15 @@ visually hidden `role="status"` region announces "{n} results", "1 result" or
 | `EmptyText` | `string` | `"No results"` | Row the open list shows when a search finds nothing; not selectable. |
 | `DebounceDelay` | `int` | 300 | Debounce (ms). |
 | `MaxLength` | `int` | 3000 | Input max length. |
-| `ClearOnSelect` | `bool` | `false` | Clear the box after selecting. |
+| `ClearOnSelect` | `bool` | `false` | Clear the box after selecting; the value stays bound. |
 | `MaxDisplayItems` | `int` | 0 | Cap options shown (0 = all). |
+
+The text follows a bound value set in code, `null` included. A change is told
+by the item's text (`ItemTextSelector`, else `ToString()`), so a parent that
+passes a new copy of the same item on each render doesn't overwrite typing.
+Deleting the text binds the default of `TItem` and validates the field. Other
+text that picks nothing is replaced by the value's text when the user leaves
+the field; with no value bound it stays, for a "create new" flow.
 
 **Methods (via `@ref`):**
 - `string GetCurrentText()` — the raw typed text (for "create new" flows).
@@ -269,7 +282,7 @@ visually hidden `role="status"` region announces "{n} results", "1 result" or
 With no `EndIcon`, the end button draws the bundled search icon, and a clear
 (✕) icon while there is text; its name is "Search" or "Clear" unless
 `ButtonLabel` is set. An `EndIcon` string of your own renders as
-`<i class="…">`.
+`<i class="…">`. A `Readonly` field has no clear icon.
 
 ---
 
