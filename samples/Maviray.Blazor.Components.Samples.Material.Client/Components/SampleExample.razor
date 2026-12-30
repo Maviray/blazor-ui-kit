@@ -7,7 +7,7 @@
 
     @if (Description is not null)
     {
-        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "text-(--theme-default-text) mb-2")">
+        <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_MEDIUM, "break-words text-(--theme-default-text) mb-2")">
             <SampleText Text="@Description"/>
         </p>
     }

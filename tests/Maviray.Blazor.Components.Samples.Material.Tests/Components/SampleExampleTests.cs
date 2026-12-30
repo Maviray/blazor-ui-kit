@@ -40,4 +40,9 @@ public class SampleExampleTests : SampleTestBase
                 utility.StartsWith("scale-") || utility.StartsWith("translate-"));
         }
     }
+
+    [Fact]
+    public void LongDescription_CanWrap() =>
+        Render<SampleExample>(p => p.Add(x => x.Description, "Set `Disabled`"))
+            .Find("p").ClassList.Should().Contain("break-words");
 }

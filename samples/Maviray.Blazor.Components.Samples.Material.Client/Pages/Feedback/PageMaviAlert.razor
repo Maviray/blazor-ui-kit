@@ -2,115 +2,168 @@
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
-<PageTitle>MaviAlert</PageTitle>
-
-<div class="p-8 max-w-7xl mx-auto space-y-12">
-
-    <!-- Page Header -->
-    <div class="space-y-2">
-        <h1 class="@Tailwind.Theme.Typography.DISPLAY_MEDIUM">MaviAlert</h1>
-        <p class="@Tailwind.Theme.Typography.BODY_LARGE text-gray-600">
-            Display messages with various styles, colors, and optional dismiss functionality. Display alert messages and text programmatically.
-        </p>
-    </div>
-
-    <div>
-        <EditForm Model="@_sampleSelectVariantsModel" OnValidSubmit="OnValidFormSubmit">
-            <DataAnnotationsValidator/>
-            <div class="flex flex-col gap-2">
-                <div class="flex flex-col 2xl:flex-row gap-2">
-                    <div class="basis-1/2 flex flex-col">
-                        <MaviDropdown TItem="ElementVariant" TValue="ElementVariant"
-                                      @bind-Value="_sampleSelectVariantsModel.ElementVariant"
-                                      Items="_elementVariants"
-                                      ElementSize="ElementSize.Small"
-                                      StartIcon="lni lni-gears-3"
-                                      Width="w-full"/>
+<SamplePage Title="MaviAlert"
+            Intro="`MaviAlert` shows a message in a colored box. It shows nothing until you call its `Display` method, and `Hide` removes it again.">
+    <SampleSection Title="Display and hide"
+                   Description="Choose a variant and a color, type a title and a text, then press Display.">
+        <SampleExample Code="@DISPLAY_CODE">
+            <EditForm Model="@_sampleSelectVariantsModel" OnValidSubmit="OnValidFormSubmit">
+                <DataAnnotationsValidator/>
+                <div class="flex flex-col gap-2">
+                    <div class="flex flex-col 2xl:flex-row gap-2">
+                        <div class="basis-1/2 flex flex-col">
+                            <MaviDropdown TItem="ElementVariant" TValue="ElementVariant"
+                                          @bind-Value="_sampleSelectVariantsModel.ElementVariant"
+                                          Items="_elementVariants"
+                                          ElementSize="ElementSize.Small"
+                                          StartIcon="lni lni-gears-3"
+                                          Width="w-full"/>
+                        </div>
+                        <div class="basis-1/2 flex flex-col gap-2">
+                            <MaviDropdown TItem="ThemeColorScheme" TValue="ThemeColorScheme"
+                                          @bind-Value="_sampleSelectVariantsModel.ThemeColorScheme"
+                                          Items="_colorSchemes"
+                                          ElementSize="ElementSize.Small"
+                                          StartIcon="lni lni-gears-3"
+                                          Width="w-full"/>
+                        </div>
                     </div>
-                    <div class="basis-1/2 flex flex-col gap-2">
-                        <MaviDropdown TItem="ThemeColorScheme" TValue="ThemeColorScheme"
-                                      @bind-Value="_sampleSelectVariantsModel.ThemeColorScheme"
-                                      Items="_colorSchemes"
-                                      ElementSize="ElementSize.Small"
-                                      StartIcon="lni lni-gears-3"
-                                      Width="w-full"/>
-                    </div>
-                </div>
-                <div class="flex flex-col 2xl:flex-row gap-2">
-                    <div class="basis-1/3 flex flex-col">
-                        <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleSelectVariantsModel.Title"
-                                                 ElementSize="ElementSize.Regular"
-                                                 StartIcon="lni lni-android-old"
-                                                 Width="w-full"/>
-                    </div>
-                    <div class="basis-2/3 flex flex-col gap-2">
-                        <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleSelectVariantsModel.Text"
-                                                 ElementSize="ElementSize.Regular"
-                                                 StartIcon="lni lni-android-old"
-                                                 Width="w-full"/>
+                    <div class="flex flex-col 2xl:flex-row gap-2">
+                        <div class="basis-1/3 flex flex-col">
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleSelectVariantsModel.Title"
+                                             ElementSize="ElementSize.Regular"
+                                             StartIcon="lni lni-android-old"
+                                             Width="w-full"/>
+                        </div>
+                        <div class="basis-2/3 flex flex-col gap-2">
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleSelectVariantsModel.Text"
+                                             ElementSize="ElementSize.Regular"
+                                             StartIcon="lni lni-android-old"
+                                             Width="w-full"/>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="p-2">
-                <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                            ElementSize="ElementSize.Regular"
-                            Title="Display"
-                            ButtonRole="ButtonRole.Submit"
-                            ElementVariant="ElementVariant.Outlined"
-                            TextTransform="TextTransform.Capitalize">
+                <div class="p-2">
+                    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                                ElementSize="ElementSize.Regular"
+                                Title="Display"
+                                ButtonRole="ButtonRole.Submit"
+                                ElementVariant="ElementVariant.Outlined"
+                                TextTransform="TextTransform.Capitalize">
 
-                </MaviButton>
-                <MaviButton ThemeColorScheme="ThemeColorScheme.Secondary"
-                            ElementSize="ElementSize.Regular"
-                            Title="Hide"
-                            ButtonRole="ButtonRole.Button"
-                            ElementVariant="ElementVariant.Outlined"
-                            TextTransform="TextTransform.Capitalize"
-                            OnClick="HideAlertProgrammatically">
+                    </MaviButton>
+                    <MaviButton ThemeColorScheme="ThemeColorScheme.Secondary"
+                                ElementSize="ElementSize.Regular"
+                                Title="Hide"
+                                ButtonRole="ButtonRole.Button"
+                                ElementVariant="ElementVariant.Outlined"
+                                TextTransform="TextTransform.Capitalize"
+                                OnClick="HideAlertProgrammatically">
 
-                </MaviButton>
-            </div>
-        </EditForm>
-    </div>
+                    </MaviButton>
+                </div>
+            </EditForm>
 
-    <!-- Section 1: Default (Text) Variant -->
-    <section class="space-y-6">
-        <div class="space-y-2">
-            <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">MaviAlert</h2>
-            <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-                Configurable ElementVariant and ThemeColorScheme parameters
-            </p>
-        </div>
-
-        <div class="space-y-4">
             <MaviAlert @ref="_alert"
                        ThemeColorScheme="ThemeColorScheme.Default"
                        ElementVariant="ElementVariant.Filled"
-                       Title="Initial Title Value"
-                       Text="Initial Title Text"
                        Dismissible="true"
-                       OnDismiss="OnAlertDismiss">
+                       OnDismiss="OnAlertDismiss"/>
+        </SampleExample>
+    </SampleSection>
 
-            </MaviAlert>
-        </div>
+    <SampleSection Title="Fixed variations"
+                   Description="One alert per variant, one the user can close, and one with its own icon. Each appears once you call `Display` on it."
+                   Code="@VARIATIONS_CODE"/>
 
-        <div class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_SMALL, "bg-gray-50 border border-gray-200 rounded-lg p-4")">
-            <code class="text-purple-600">
-                &lt;MaviAlert<br/>
-                ThemeColorScheme="_sampleSelectVariantsModel.ThemeColorScheme"<br/>
-                ElementVariant="_sampleSelectVariantsModel.ElementVariant"<br/>
-                Title="Initial Title Value"<br/>
-                Text="Initial Title Text"<br/>
-                Dismissible="true"<br/>
-                OnDismiss="OnAlertDismiss"&gt;<br/>
-                &lt;/MaviAlert&gt;
-            </code>
-        </div>
-    </section>
-</div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviAlert)" Title="Parameters" Descriptions="ALERT_DESCRIPTIONS"/>
+        <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="ALERT_METHODS"/>
+    </SampleSection>
+</SamplePage>
 
 @code {
+    private const string DISPLAY_CODE = """
+        <MaviAlert @ref="_alert"
+            ThemeColorScheme="ThemeColorScheme.Default"
+            ElementVariant="ElementVariant.Filled"
+            Dismissible="true"
+            OnDismiss="OnAlertDismiss"/>
+
+        @code {
+            private MaviAlert? _alert;
+
+            private async Task OnValidFormSubmit(EditContext context)
+            {
+                if (_alert != null)
+                {
+                    await _alert.Display(_model.Title, _model.Text, _model.ElementVariant, _model.ThemeColorScheme);
+                }
+            }
+
+            private void OnAlertDismiss(string alertId)
+            {
+            }
+        }
+        """;
+
+    private const string VARIATIONS_CODE = """
+        <MaviAlert @ref="_filled" ThemeColorScheme="ThemeColorScheme.Success" ElementVariant="ElementVariant.Filled"/>
+
+        <MaviAlert @ref="_outlined" ThemeColorScheme="ThemeColorScheme.Warning" ElementVariant="ElementVariant.Outlined"/>
+
+        <MaviAlert @ref="_tonal" ThemeColorScheme="ThemeColorScheme.Info" ElementVariant="ElementVariant.Text"/>
+
+        <MaviAlert @ref="_dismissible" ThemeColorScheme="ThemeColorScheme.Alert" Dismissible="true" OnDismiss="OnAlertDismiss"/>
+
+        <MaviAlert @ref="_withIcon" ThemeColorScheme="ThemeColorScheme.Primary" Icon="lni lni-android-old"/>
+
+        @code {
+            private MaviAlert? _filled, _outlined, _tonal, _dismissible, _withIcon;
+
+            protected override async Task OnAfterRenderAsync(bool firstRender)
+            {
+                if (firstRender && _filled != null)
+                {
+                    await _filled.Display("Saved", "Your changes were saved.");
+                    // Call Display on the other alerts the same way.
+                }
+            }
+
+            private void OnAlertDismiss(string alertId)
+            {
+            }
+        }
+        """;
+
+    private static readonly Dictionary<string, string> ALERT_DESCRIPTIONS = new()
+    {
+        ["Text"] = "The message below the heading. `Display` overwrites it, so a value set only in markup never shows. " +
+                   "Changing it later updates a visible alert.",
+        ["Icon"] = "Icon font classes for your own icon. Without it, the alert picks an icon by the shown color.",
+        ["Dismissible"] = "Adds a close button that hides the alert.",
+        ["OnDismiss"] = "Runs when the user clicks the close button, with the alert's `Id`.",
+        ["ThemeColorScheme"] = "The theme color of the alert. The four-argument `Display` overrides it until the next `Display` call " +
+                               "or a change of this parameter.",
+        ["ElementVariant"] = "The alert's style: `Filled`, `Outlined` or `Text`, which has a light background. The four-argument " +
+                             "`Display` overrides it until the next `Display` call or a change of this parameter.",
+        ["Title"] = "The heading, also shown as the tooltip. `Display` overwrites it, so a value set only in markup never shows. " +
+                    "Changing it later updates a visible alert."
+    };
+
+    private static readonly IReadOnlyList<string>[] ALERT_METHODS =
+    [
+        [
+            "`Task Display(string? title, string? text)`",
+            "Shows the alert with this title and text, in its `ThemeColorScheme` and `ElementVariant`."
+        ],
+        [
+            "`Task Display(string? title, string? text, ElementVariant variant, ThemeColorScheme colorScheme)`",
+            "Shows the alert with this title, text, variant and color."
+        ],
+        ["`Task Hide()`", "Hides the alert."]
+    ];
 
     private MaviAlert? _alert;
     private readonly SampleSelectVariantsModel _sampleSelectVariantsModel = new();
@@ -152,5 +205,4 @@
             Logger?.LogError(ex, ex.Message);
         }
     }
-
 }

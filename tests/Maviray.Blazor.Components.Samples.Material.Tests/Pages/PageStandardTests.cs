@@ -63,7 +63,7 @@ public class PageStandardTests : SampleTestBase
                 .Select(name => $"{table.Type.Name}: the description of {name} names no row"));
         }
 
-        problems.Should().BeEmpty();
+        string.Join("; ", problems).Should().BeEmpty();
     }
 
     [Theory(SkipTestWithoutData = true)]

@@ -40,4 +40,9 @@ public class SampleSectionTests : SampleTestBase
         cut.Find("#live").ParentElement!.NextElementSibling!.NodeName.Should().Be("DIV");
         cut.Find("#live").ParentElement!.NextElementSibling!.QuerySelector("pre").Should().NotBeNull();
     }
+
+    [Fact]
+    public void LongDescription_CanWrap() =>
+        Render<SampleSection>(p => p.Add(x => x.Title, "Sizes").Add(x => x.Description, "Set `Size`"))
+            .Find("p").ClassList.Should().Contain("break-words");
 }

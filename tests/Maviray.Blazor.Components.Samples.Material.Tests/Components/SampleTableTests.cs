@@ -22,6 +22,15 @@ public class SampleTableTests : SampleTestBase
             .Find("table").ParentElement!.ClassList.Should().Contain("overflow-x-auto");
 
     [Fact]
+    public void LastColumn_KeepsAMinimumWidth()
+    {
+        var cut = Render<SampleTable>(p => p.Add(x => x.Columns, COLUMNS).Add(x => x.Rows, ROWS));
+
+        cut.FindAll("tbody td:last-child").Should().OnlyContain(td => td.ClassList.Contains("min-w-64"));
+        cut.FindAll("tbody td:first-child").Should().OnlyContain(td => !td.ClassList.Contains("min-w-64"));
+    }
+
+    [Fact]
     public void Title_IsAHeading_OnlyWhenSet()
     {
         Render<SampleTable>(p => p.Add(x => x.Columns, COLUMNS).Add(x => x.Rows, ROWS))

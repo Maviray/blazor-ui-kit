@@ -7,7 +7,7 @@
 
         @if (Intro is not null)
         {
-            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "text-(--theme-default-text) max-w-3xl mt-3")">
+            <p class="@CssManager.Combine(Tailwind.Theme.Typography.BODY_LARGE, "break-words text-(--theme-default-text) max-w-3xl mt-3")">
                 <SampleText Text="@Intro"/>
             </p>
         }

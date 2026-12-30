@@ -126,8 +126,8 @@ It starts from the style most input pages already share. Grays come from the kit
 - Code is always visible: no dialogs and no expanders.
 - Below the `md` breakpoint every section is one column. Wide tables and code scroll inside themselves, so the page
   never scrolls sideways.
-- Section titles have no numbers ("Size variants", not "1. Size Variants"), use sentence case, and have no emoji
-  *(call)*.
+- Section titles have no numbers, use sentence case, and have no emoji *(call)*. Sections that show the same thing have
+  the same title on every page: "Sizes", "States", "Colors".
 
 ### D3. The order of a component page
 
@@ -158,7 +158,8 @@ It starts from the style most input pages already share. Grays come from the kit
   inherited from the framework's `InputBase` and `NavLink`. The default comes from a new instance of the component.
 - **Ignored parameters** stay in the table, described as "Has no effect on this component." The table stays complete and
   true, and the list goes to the owner as possible library issues *(call)*.
-- **Order:** the component's own parameters first, then the inherited ones.
+- **Order:** `@bind-Value` first, because people need it first (the owner's decision after the pilot, 2026-12-30). Then
+  the component's own parameters, then the inherited ones.
 - **Types** read as they are written in C#: `string?`, `EventCallback<bool>`, and `TValue` rather than the type the
   sample happens to use.
 - **Defaults:**

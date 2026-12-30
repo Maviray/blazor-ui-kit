@@ -25,6 +25,10 @@ public class ParameterReaderTests
             "Icon", "Text", "ThemeColorScheme", "ElementSize", "OnClick", "Id", "Class", "Style", "Title");
 
     [Fact]
+    public void BindingRow_ComesFirst() =>
+        Names(typeof(MaviInputString)).Take(2).Should().Equal("@bind-Value", "MaxLength");
+
+    [Fact]
     public void ValueTrio_IsOneBindingRow()
     {
         var names = Names(typeof(MaviMultiSelect<,>)).ToList();

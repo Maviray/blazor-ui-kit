@@ -33,4 +33,9 @@ public class SamplePageTests : SampleTestBase
         cut.Find("p code").TextContent.Should().Be("Text");
         cut.Find("#live").TextContent.Should().Be("Live");
     }
+
+    [Fact]
+    public void LongIntro_CanWrap() =>
+        Render<SamplePage>(p => p.Add(x => x.Title, "MaviBadge").Add(x => x.Intro, "A badge"))
+            .Find("p").ClassList.Should().Contain("break-words");
 }

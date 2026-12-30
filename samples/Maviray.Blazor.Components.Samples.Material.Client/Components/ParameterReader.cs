@@ -49,7 +49,8 @@ public static class ParameterReader
             var closedProperty = closedProperties.First(candidate => candidate.HasSameMetadataDefinitionAs(property));
             var declaringType = property.GetMethod!.GetBaseDefinition().DeclaringType!;
 
-            rows.Add(new ParameterRow(
+            // The binding leads the table, as the parameter most pages set first.
+            rows.Insert(name == BINDING ? 0 : rows.Count, new ParameterRow(
                 name,
                 TypeNameFormatter.Format(nullability.Create(property)),
                 Default(closedProperty.GetValue(first), closedProperty.GetValue(second)),

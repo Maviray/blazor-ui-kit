@@ -311,7 +311,7 @@ table cells stay plain strings. Every string above except `Code` and the titles 
     close generics with `string`. A string that differs between the two is `generated`. Empty collections are `[]`, other
     objects `new()`, and a default date `default`.
   - **Required:** `[EditorRequired]`, or a constructor parameter without a default.
-  - **Binding row:** only when both `Value` and `ValueChanged` exist. It takes the place of `Value`.
+  - **Binding row:** only when both `Value` and `ValueChanged` exist. It is the first row (changed after the pilot).
 
 - [ ] **Step 5: Implement the rest**
   - `SharedParameterDescriptions` is keyed by the generic type definition of the declaring base class and the row name.
@@ -370,7 +370,17 @@ internal sealed record SamplePageEntry(Type Page, string Title, params Type[] Ta
 
 ## How to convert a page
 
-Every page task follows these steps for each of its pages.
+Every page task follows these steps for each of its pages. The pilot pages (`PageMaviBadge`, `PageMaviInputString`,
+`PageMaviAlert`), which the owner approved on 2026-12-30, are the reference for everything these steps leave open.
+
+**Settled by the pilot:**
+- The same section has the same title on every page: "Sizes", "States", "Colors", "Icons and actions", "Reference". In
+  "Reference", the tables are titled "Parameters" and "Methods"; with several types, each table is titled with its type.
+- A snippet defines every handler, field and `@ref` it names, except the model behind `_model`. Continuation lines are
+  indented by 4 spaces, not aligned under the first attribute.
+- Methods tables use `SharedMethodRows` for their columns and for `SetError` and `ClearError`.
+- A parameter that a demo sets but that can never show is removed from the demo, and noted for the owner.
+- A text about a parameter that depends on another one names that condition, such as `InferFromModelAttributes`.
 
 1. **Turn its tests red.** Take the page out of `Pending`, run `PageStandardTests`, and see it fail.
 2. **Rebuild the frame.** `SamplePage` holds the sections in the order of D3: examples, keyboard and accessibility,

@@ -20,10 +20,13 @@
             @foreach (var row in Rows)
             {
                 <tr class="border-t border-(--theme-table-border)">
-                    @foreach (var cell in row)
+                    @for (var i = 0; i < row.Count; i++)
                     {
-                        <td class="@CssManager.Combine("px-4 py-2 align-top", Tailwind.Theme.Typography.BODY_SMALL)">
-                            <SampleText Text="@cell"/>
+                        @* The last column holds the longest text, which would shrink to a sliver on a phone. *@
+                        var widthCss = i == row.Count - 1 ? "min-w-64" : string.Empty;
+
+                        <td class="@CssManager.Combine("px-4 py-2 align-top", widthCss, Tailwind.Theme.Typography.BODY_SMALL)">
+                            <SampleText Text="@row[i]"/>
                         </td>
                     }
                 </tr>
