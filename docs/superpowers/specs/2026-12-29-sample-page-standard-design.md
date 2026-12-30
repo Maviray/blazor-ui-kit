@@ -98,8 +98,13 @@ They live in a new `Components/` folder of the client project, one type per file
 | `SampleCode` | A code block. `SampleExample` uses it; pages use it for code that has no live example. |
 | `SampleParameterTable` | The parameter table of one component (D4). |
 | `SampleTable` | The same table look for hand-written rows, such as public methods and enum values. |
+| `SampleList` | A bullet list of facts, such as what the keys do. |
+| `SampleValue` | The line under an example that shows its bound value, a count or its last event. |
 
-Pages use these instead of their own `h1`–`h3`, `pre` and `table` markup. Two exceptions: markup that is itself the
+`SampleList` and `SampleValue` came in after the review of the whole branch (2026-12-30), which found eleven copies of the
+list and three looks of the value line.
+
+Pages use these instead of their own `h1`–`h3`, `pre`, `table` and bullet-list markup. Two exceptions: markup that is itself the
 thing being shown (the Typography page's samples, the Wysiwyg preview, content inside a card), and the content of a
 "real-world" demo.
 
@@ -209,7 +214,10 @@ and is added to the solution, so CI runs it *(call)*. It keeps the library's tes
 - **Every page:** renders without an exception, and has exactly one `h1`.
 - **Every component page:** has a parameter table for each component it documents, and every parameter has a description.
 - **The standard itself:** a check on the page sources that fails on `gray-*` and `slate-*` classes and on the page's own
-  `h1`, `pre` or `table` markup, with a short list of allowed exceptions (D1, D7).
+  `h1`–`h3`, `pre`, `table` or bullet-list markup, with a short list of allowed exceptions (D1, D7).
+- **Not covered:** the published build. Publishing trims the client, and the parameter tables read the library by
+  reflection, so the client project keeps both library assemblies whole (`TrimmerRootAssembly`). A script found no
+  difference between the tables of both builds (2026-12-30), but no test repeats that.
 
 ## Rollout
 
