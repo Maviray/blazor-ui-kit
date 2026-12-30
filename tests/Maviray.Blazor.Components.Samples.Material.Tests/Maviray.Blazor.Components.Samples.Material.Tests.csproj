@@ -29,10 +29,12 @@
     <ProjectReference Include="..\..\samples\Maviray.Blazor.Components.Samples.Material.Client\Maviray.Blazor.Components.Samples.Material.Client.csproj" />
   </ItemGroup>
 
-  <!-- The page sources, for the tests that check them. -->
+  <!-- The page and layout sources, for the tests that check them. -->
   <ItemGroup>
     <None Include="..\..\samples\Maviray.Blazor.Components.Samples.Material.Client\Pages\**\*.razor"
           Link="Pages\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\Maviray.Blazor.Components.Samples.Material.Client\Layout\**\*.razor"
+          Link="Layout\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
