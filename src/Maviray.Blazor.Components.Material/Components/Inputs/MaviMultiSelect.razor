@@ -606,21 +606,18 @@
         if (Disabled || Readonly)
             return;
 
-        if (CurrentValue == null)
-        {
-            CurrentValue = new();
-        }
+        var selection = CopySelection();
 
         if (IsSelected(value))
         {
-            CurrentValue.Remove(value);
+            selection.Remove(value);
         }
         else
         {
-            CurrentValue.Add(value);
+            selection.Add(value);
         }
 
-        await NotifySelectionChanged();
+        await ChangeSelectionAsync(selection);
     }
 
     private async Task RemoveSelection(TValue value, MouseEventArgs e)
@@ -628,10 +625,11 @@
         if (Disabled || Readonly)
             return;
 
-        if (CurrentValue != null && CurrentValue.Contains(value))
+        var selection = CopySelection();
+
+        if (selection.Remove(value))
         {
-            CurrentValue.Remove(value);
-            await NotifySelectionChanged();
+            await ChangeSelectionAsync(selection);
         }
     }
 
@@ -640,8 +638,7 @@
         if (Disabled || Readonly || EffectiveItems == null)
             return;
 
-        CurrentValue = EffectiveItems.Select(GetItemValue).ToList();
-        await NotifySelectionChanged();
+        await ChangeSelectionAsync(EffectiveItems.Select(GetItemValue).ToList());
     }
 
     private async Task ClearAll()
@@ -649,14 +646,16 @@
         if (Disabled || Readonly)
             return;
 
-        CurrentValue = new();
-        await NotifySelectionChanged();
+        await ChangeSelectionAsync([]);
     }
 
-    private async Task NotifySelectionChanged()
+    // The bound list is never changed in place: the app may hold it, and only a new one reads as a change.
+    private List<TValue> CopySelection() => CurrentValue is null ? [] : [.. CurrentValue];
+
+    private async Task ChangeSelectionAsync(List<TValue> selection)
     {
-        // Trigger validation
-        EditContext?.NotifyFieldChanged(FieldIdentifier);
+        // Also raises ValueChanged and validates the field.
+        CurrentValue = selection;
 
         // Invoke custom callback
         if (OnSelectionChanged.HasDelegate)

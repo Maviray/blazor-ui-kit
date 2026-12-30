@@ -8,13 +8,12 @@
         <DataAnnotationsValidator/>
 
         <SampleSection Title="Sizes" Columns="3"
-                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`. The text under each field counts the list, so each handles `OnSelectionChanged` to render the page again.">
+                       Description="`ElementSize` is `Small`, `Regular` (the default) or `Large`. The text under each field counts the bound list.">
             <SampleExample Title="Small" Code="@SMALL_CODE">
                 <MaviMultiSelect TItem="string" TValue="string"
                                  @bind-Value="_formSampleModel.Countries"
                                  Items="@_countries.Select(c => c.Name)"
                                  ElementSize="ElementSize.Small"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-globe-1"
                                  Width="w-full"/>
                 <SampleValue>
@@ -27,7 +26,6 @@
                                  @bind-Value="_formSampleModel.States"
                                  Items="@_states"
                                  ElementSize="ElementSize.Regular"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-map"
                                  Width="w-full"/>
                 <SampleValue>
@@ -40,7 +38,6 @@
                                  @bind-Value="_formSampleModel.Cities"
                                  Items="@_cities"
                                  ElementSize="ElementSize.Large"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-home"
                                  Width="w-full"/>
                 <SampleValue>
@@ -152,7 +149,6 @@
                                  @bind-Value="_formSampleModel.SkillLevels"
                                  Items="_skillLevels"
                                  ElementSize="ElementSize.Small"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-bar-chart-4"
                                  Width="w-full"/>
                 <SampleValue>
@@ -188,7 +184,6 @@
                                  ValueSelector="@(c => c.Code)"
                                  TextSelector="@(c => c.Name)"
                                  ElementSize="ElementSize.Regular"
-                                 OnSelectionChanged="RefreshSelection"
                                  StartIcon="lni lni-globe-1"
                                  Width="w-full"/>
                 <SampleValue>
@@ -272,7 +267,6 @@
             @bind-Value="_model.Countries"
             Items="@_countries.Select(c => c.Name)"
             ElementSize="ElementSize.Small"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-globe-1"
             Width="w-full"/>
         <p>
@@ -288,14 +282,6 @@
                     Name = "United States" },
                 new() { Code = "CA", Name = "Canada" }
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -304,7 +290,6 @@
             @bind-Value="_model.States"
             Items="@_states"
             ElementSize="ElementSize.Regular"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-map"
             Width="w-full"/>
         <p>
@@ -320,14 +305,6 @@
                 "Florida", "Illinois", "Pennsylvania",
                 "Ohio"
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -336,7 +313,6 @@
             @bind-Value="_model.Cities"
             Items="@_cities"
             ElementSize="ElementSize.Large"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-home"
             Width="w-full"/>
         <p>
@@ -352,14 +328,6 @@
                 "Chicago", "Houston", "Phoenix",
                 "Philadelphia", "San Antonio"
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -445,7 +413,6 @@
             @bind-Value="_model.SkillLevels"
             Items="_skillLevels"
             ElementSize="ElementSize.Small"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-bar-chart-4"
             Width="w-full"/>
         <p>
@@ -458,14 +425,6 @@
             private readonly IEnumerable<SkillLevel>
                 _skillLevels =
                 Enum.GetValues<SkillLevel>();
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<SkillLevel>> args)
-            {
-            }
         }
         """;
 
@@ -508,7 +467,6 @@
             ValueSelector="@(c => c.Code)"
             TextSelector="@(c => c.Name)"
             ElementSize="ElementSize.Regular"
-            OnSelectionChanged="RefreshSelection"
             StartIcon="lni lni-globe-1"
             Width="w-full"/>
         <p>
@@ -523,14 +481,6 @@
                     Name = "United States" },
                 new() { Code = "CA", Name = "Canada" }
             ];
-
-            // A handler makes the page render
-            // again, so the readout follows.
-            private void RefreshSelection(
-                ValueChangedCallbackParameters<
-                    List<string>> args)
-            {
-            }
         }
         """;
 
@@ -633,8 +583,8 @@
 
     private static readonly Dictionary<string, string> MULTI_SELECT_DESCRIPTIONS = new()
     {
-        ["@bind-Value"] = "The selected values. Picking or removing one changes this list itself, so `ValueChanged` and " +
-                            "`@bind-Value:after` don't run for it; Select All and Clear All replace the list. A `null` property " +
+        ["@bind-Value"] = "The selected values. Each change the user makes binds a new list and runs `ValueChanged` and " +
+                            "`@bind-Value:after` once; the list that was bound stays as it was. A `null` property " +
                             "gets an empty list at the start, which a form validates as a change, so start with an empty list " +
                             "when you use `[MinLength]`.",
         ["Items"] = "The options, in order. When it isn't set and `TValue` is an enum or a nullable enum, the enum's " +
@@ -653,7 +603,7 @@
                             "in your CSS build.",
         ["MaxVisibleChips"] = "The most chips the field draws; a \"+N\" badge counts the other selections. `0` or less draws them all.",
         ["OnSelectionChanged"] = "Runs after each change the user makes: an option, a chip's remove button, Select All or Clear All. " +
-                            "It gets the input's id and the list. It doesn't run when your code changes the list.",
+                            "It gets the input's id and the list. It runs after `ValueChanged`, and not when your code changes the list.",
         ["ThemeColorScheme"] = "The color of the chips, of the field while it has focus or its list is open, and of the list's " +
                             "border, highlighted option, check boxes and buttons.",
         ["Title"] = "Has no visible effect: it's the tooltip of the label, which ignores the pointer.",
@@ -763,10 +713,5 @@
             : "None";
         Logger?.LogInformation("MultiSelect ID: {Id} - Themes changed: {Count}", args.ElementId, args.Value?.Count ?? 0);
         await Task.CompletedTask;
-    }
-
-    // The counts under some demos belong to this page, which renders again only when it has a handler for the change.
-    private void RefreshSelection<TValue>(ValueChangedCallbackParameters<List<TValue>> args)
-    {
     }
 }

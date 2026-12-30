@@ -218,7 +218,9 @@ trigger `div`, so input-only attributes (`name`, `placeholder`) have no effect.
 
 Multi-select combobox with chips + Select-All/Clear-All (`aria-multiselectable`
 on the listbox). Same `Items`/`ValueSelector`/`TextSelector`/`EmptyText`/
-`DropdownIcon`/`MaxDropdownHeight` as dropdown, plus:
+`DropdownIcon`/`MaxDropdownHeight` as dropdown, plus the parameters below.
+Each change the user makes binds a new list (`ValueChanged` runs once) and
+leaves the bound one as it was.
 
 | Parameter | Type | Default | Purpose |
 |-----------|------|---------|---------|

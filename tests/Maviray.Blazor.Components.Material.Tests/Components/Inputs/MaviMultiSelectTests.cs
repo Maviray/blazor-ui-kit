@@ -1,4 +1,5 @@
 ﻿using Maviray.Blazor.Components.Material.Tests.TestUtilities;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
@@ -37,6 +38,59 @@ public class MaviMultiSelectTests : ComponentTestBase
         var cut = RenderFruits([.. Fruits]);
 
         ChipNames(cut).Should().Equal("Apple", "Apricot", "Avocado");
+    }
+
+    [Theory]
+    [InlineData("option", "Apple,Banana")]
+    [InlineData("chip", "")]
+    [InlineData("select all", "Apple,Apricot,Avocado,Banana")]
+    [InlineData("clear all", "")]
+    public async Task EachUserAction_BindsANewList_AndReportsItOnce(string action, string expected)
+    {
+        var original = new List<string> { "Apple" };
+        var bound = new List<List<string>>();
+        var reported = new List<List<string>?>();
+        var model = new Basket { Fruits = original };
+        var editContext = new EditContext(model);
+        var notifications = 0;
+        editContext.OnFieldChanged += (_, _) => notifications++;
+        var cut = Render<MaviMultiSelect<string, string>>(p => p
+            .AddCascadingValue(editContext)
+            .Add(x => x.Id, ID)
+            .Bind(x => x.Value, model.Fruits, v => { model.Fruits = v; bound.Add(v!); }, () => model.Fruits!)
+            .Add(x => x.OnSelectionChanged, args => reported.Add(args.Value))
+            .Add(x => x.Items, Fruits));
+
+        await ActAsync(cut, action);
+
+        bound.Should().ContainSingle().Which.Should().NotBeSameAs(original);
+        bound[0].Should().Equal(expected.Split(',', StringSplitOptions.RemoveEmptyEntries));
+        reported.Should().ContainSingle().Which.Should().BeSameAs(bound[0]);
+        notifications.Should().Be(1);
+        original.Should().Equal("Apple");
+    }
+
+    // Opens the list first, except for a chip's remove button, which the closed field has.
+    private static async Task ActAsync(IRenderedComponent<MaviMultiSelect<string, string>> cut, string action)
+    {
+        if (action == "chip")
+        {
+            await cut.Find("button[aria-label='Remove Apple']").ClickAsync(new());
+            return;
+        }
+
+        await cut.Find($"#{ID}").ClickAsync(new());
+
+        var target = action == "option"
+            ? cut.Find($"#{ID}-option-3")
+            : cut.FindAll("button").Single(b => b.TextContent.Trim().Equals(action, StringComparison.OrdinalIgnoreCase));
+
+        await target.ClickAsync(new());
+    }
+
+    private sealed class Basket
+    {
+        public List<string>? Fruits { get; set; }
     }
 
     private IRenderedComponent<MaviMultiSelect<string, string>> RenderFruits(
