@@ -3,617 +3,355 @@
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @inherits SamplePageBase
 
-<PageTitle>MaviToastr</PageTitle>
-
 <MaviToastr Notifications="_toasts"
             Position="_sampleToastrDemoModel.ElementRelativePosition"
             AutoDismiss="true"
             MaxVisible="5"
             OnClose="HandleClose"/>
 
-<div class="mx-auto max-w-7xl flex flex-col p-4 space-y-8">
+<SamplePage Title="MaviToastr"
+            Intro="`MaviToastr` shows short messages, called toasts, at the top or bottom of the screen. You own their list: add a `MaviToastNotification` to show one, and remove it when `OnClose` runs.">
+    <SampleSection Title="Show a toast" Description="Set the toast's content, look, position and time in seconds, then press Display Toast.">
+        <SampleExample Code="@DISPLAY_CODE">
+            <EditForm FormName="DemoMaviToastr" Model="@_sampleToastrDemoModel" OnValidSubmit="OnValidFormSubmit">
+                <DataAnnotationsValidator/>
+                <div class="flex flex-col gap-4">
+                    <div class="flex flex-col lg:flex-row! gap-2">
+                        <div class="basis-1/3 flex flex-col">
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleToastrDemoModel.Title"
+                                                     ElementSize="ElementSize.Regular"
+                                                     StartIcon="lni lni-android-old"
+                                                     Width="w-full"/>
+                        </div>
+                        <div class="basis-2/3 flex flex-col gap-2">
+                            <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleToastrDemoModel.Text"
+                                                     ElementSize="ElementSize.Regular"
+                                                     StartIcon="lni lni-android-old"
+                                                     Width="w-full"/>
+                        </div>
+                    </div>
+                    <div class="flex flex-col lg:flex-row! gap-2">
+                        <MaviDropdown TItem="ElementVariant" TValue="ElementVariant"
+                                      @bind-Value="_sampleToastrDemoModel.ElementVariant"
+                                      Items="_elementVariants"
+                                      ElementSize="ElementSize.Small"
+                                      StartIcon="lni lni-gears-3"
+                                      Width="w-full"/>
 
-<!-- Interactive Demo Section -->
-<section class="space-y-4">
-    <div class="space-y-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Interactive Demo</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-            Configure and test the MaviToastr component with different parameters.
-        </p>
-    </div>
+                        <MaviDropdown TItem="ThemeColorScheme" TValue="ThemeColorScheme"
+                                      @bind-Value="_sampleToastrDemoModel.ThemeColorScheme"
+                                      Items="_colorSchemes"
+                                      ElementSize="ElementSize.Small"
+                                      StartIcon="lni lni-gears-3"
+                                      Width="w-full"/>
 
-    <EditForm FormName="DemoMaviToastr" Model="@_sampleToastrDemoModel" OnValidSubmit="OnValidFormSubmit">
-        <DataAnnotationsValidator/>
-        <div class="flex flex-col gap-4">
-            <div class="flex flex-col lg:flex-row! gap-2">
-                <div class="basis-1/3 flex flex-col">
-                    <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleToastrDemoModel.Title"
-                                             ElementSize="ElementSize.Regular"
-                                             StartIcon="lni lni-android-old"
-                                             Width="w-full"/>
+                        <MaviDropdown TItem="ElementSize" TValue="ElementSize"
+                                      @bind-Value="_sampleToastrDemoModel.ElementSize"
+                                      Items="_size"
+                                      ElementSize="ElementSize.Small"
+                                      StartIcon="lni lni-gears-3"
+                                      Width="w-full"/>
+                    </div>
+                    <div class="flex flex-col lg:flex-row! gap-2">
+                        <MaviDropdown TItem="ElementRelativePosition" TValue="ElementRelativePosition"
+                                      @bind-Value="_sampleToastrDemoModel.ElementRelativePosition"
+                                      Items="_relativePosition"
+                                      ElementSize="ElementSize.Small"
+                                      StartIcon="lni lni-gears-3"
+                                      Width="w-full"/>
+
+                        <MaviInputNumber @bind-Value="_sampleToastrDemoModel.Duration"
+                                         ElementSize="ElementSize.Small"
+                                         StartIcon="lni lni-android-old"
+                                         Width="w-full"/>
+                        <MaviCheckbox @bind-Value="_sampleToastrDemoModel.ShowProgress" ElementSize="ElementSize.Large" Label="Show Progress"/>
+                    </div>
+                    <div>
+                        <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                                    ElementSize="ElementSize.Regular"
+                                    Title="Display Toast"
+                                    ButtonRole="ButtonRole.Submit"
+                                    ElementVariant="ElementVariant.Outlined"
+                                    TextTransform="TextTransform.Capitalize">
+                        </MaviButton>
+                    </div>
                 </div>
-                <div class="basis-2/3 flex flex-col gap-2">
-                    <MaviInputString ConvertEmptyToNull="true" @bind-Value="_sampleToastrDemoModel.Text"
-                                             ElementSize="ElementSize.Regular"
-                                             StartIcon="lni lni-android-old"
-                                             Width="w-full"/>
+            </EditForm>
+        </SampleExample>
+    </SampleSection>
+
+    <SampleSection Title="Toasts inside a dialog"
+                   Description="An open `MaviDialog` or `MaviDrawer` makes the page around it inert, so the toasts show inside the topmost one, where they can be clicked, paused and announced. When it closes, they move to the one below it, or back to the page. A move ends a pause and starts each toast's time again. Use one `MaviToastr` in an app: while a dialog is open, a second one's toasts don't show. `MaviDialog` and `MaviToastr` need `AddMaviComponents()`.">
+        <SampleExample Code="@DIALOG_CODE">
+            <MaviDialog @ref="_dialog" MaviDialogBaseParameters="_dialogParameters">
+                <div class="space-y-4">
+                    <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">Display a toast while this dialog is open.</p>
+                    <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                                ElementSize="ElementSize.Regular"
+                                Title="Display Toast"
+                                ButtonRole="ButtonRole.Button"
+                                ElementVariant="ElementVariant.Filled"
+                                OnClick="DisplayToastFromDialog">
+                    </MaviButton>
                 </div>
-            </div>
-            <div class="flex flex-col lg:flex-row! gap-2">
-                <MaviDropdown TItem="ElementVariant" TValue="ElementVariant"
-                              @bind-Value="_sampleToastrDemoModel.ElementVariant"
-                              Items="_elementVariants"
-                              ElementSize="ElementSize.Small"
-                              StartIcon="lni lni-gears-3"
-                              Width="w-full"/>
+            </MaviDialog>
 
-                <MaviDropdown TItem="ThemeColorScheme" TValue="ThemeColorScheme"
-                              @bind-Value="_sampleToastrDemoModel.ThemeColorScheme"
-                              Items="_colorSchemes"
-                              ElementSize="ElementSize.Small"
-                              StartIcon="lni lni-gears-3"
-                              Width="w-full"/>
-
-                <MaviDropdown TItem="ElementSize" TValue="ElementSize"
-                              @bind-Value="_sampleToastrDemoModel.ElementSize"
-                              Items="_size"
-                              ElementSize="ElementSize.Small"
-                              StartIcon="lni lni-gears-3"
-                              Width="w-full"/>
-            </div>
-            <div class="flex flex-col lg:flex-row! gap-2">
-                <MaviDropdown TItem="ElementRelativePosition" TValue="ElementRelativePosition"
-                              @bind-Value="_sampleToastrDemoModel.ElementRelativePosition"
-                              Items="_relativePosition"
-                              ElementSize="ElementSize.Small"
-                              StartIcon="lni lni-gears-3"
-                              Width="w-full"/>
-
-                <MaviInputNumber @bind-Value="_sampleToastrDemoModel.Duration"
-                                 ElementSize="ElementSize.Small"
-                                 StartIcon="lni lni-android-old"
-                                 Width="w-full"/>
-                <MaviCheckbox @bind-Value="_sampleToastrDemoModel.ShowProgress" ElementSize="ElementSize.Large" Label="Show Progress"/>
-            </div>
             <div>
                 <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
                             ElementSize="ElementSize.Regular"
-                            Title="Display Toast"
-                            ButtonRole="ButtonRole.Submit"
+                            Title="Open Dialog"
+                            ButtonRole="ButtonRole.Button"
                             ElementVariant="ElementVariant.Outlined"
-                            TextTransform="TextTransform.Capitalize">
+                            OnClick="OpenDialog">
                 </MaviButton>
             </div>
-        </div>
-    </EditForm>
-</section>
+        </SampleExample>
+    </SampleSection>
 
-<!-- Toasts Inside a Dialog Section -->
-<section class="space-y-4">
-    <div class="space-y-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Toasts Inside a Dialog</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-            An open MaviDialog makes the page around it inert, so while a dialog is open the toasts show inside the
-            topmost one: they can be seen, clicked, paused by hovering and heard by a screen reader. When it closes they
-            move to the dialog below it, or back to their place in the page. MaviDialog and MaviToastr need
-            AddMaviComponents().
-        </p>
-    </div>
+    <SampleSection Title="More examples">
+        <SampleExample Title="Colored toast"
+                       Description="`ThemeColorScheme` sets the color, such as `Alert` for an error."
+                       Code="@COLOR_CODE"/>
 
-    <MaviDialog @ref="_dialog" MaviDialogBaseParameters="_dialogParameters">
-        <div class="space-y-4">
-            <p class="@Tailwind.Theme.Typography.BODY_MEDIUM">Display a toast while this dialog is open.</p>
-            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                        ElementSize="ElementSize.Regular"
-                        Title="Display Toast"
-                        ButtonRole="ButtonRole.Button"
-                        ElementVariant="ElementVariant.Filled"
-                        OnClick="DisplayToastFromDialog">
-            </MaviButton>
-        </div>
-    </MaviDialog>
+        <SampleExample Title="Closes only by hand"
+                       Description="Without a `Duration`, the toast stays until the user closes it or you remove it."
+                       Code="@MANUAL_CODE"/>
 
-    <div>
-        <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
-                    ElementSize="ElementSize.Regular"
-                    Title="Open Dialog"
-                    ButtonRole="ButtonRole.Button"
-                    ElementVariant="ElementVariant.Outlined"
-                    OnClick="OpenDialog">
-        </MaviButton>
-    </div>
-</section>
+        <SampleExample Title="Position, order and limit" Code="@POSITION_CODE"/>
 
-<!-- Component Parameters Section -->
-<section class="space-y-6">
-    <div class="space-y-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Component Parameters</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-            Complete list of all available parameters and their descriptions for the MaviToastr component.
-        </p>
-    </div>
+        <SampleExample Title="Several toasts at once"
+                       Description="The toasts are ordered by `CreatedAt`, so give ones that you add together different times."
+                       Code="@MULTIPLE_CODE"/>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 border border-gray-200 rounded-lg">
-            <thead class="bg-gray-50">
-            <tr>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Parameter
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Type
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Default
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Description
-                </th>
-            </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Notifications
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    IReadOnlyList&lt;MaviToastNotification&gt;
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Required
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    The list of notifications to display. This parameter is required.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Position
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    ElementRelativePosition
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    CenterTop
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Screen position where toasts appear (TopLeft, TopRight, CenterTop, CenterBottom, BottomLeft, BottomRight).
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    AutoDismiss
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    true
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    If true, toasts with a Duration will automatically close after the specified time. Parent must handle OnClose to remove items.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    NewestOnTop
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    true
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    If true, newer notifications appear at the top of the stack. If false, they appear at the bottom.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    MaxVisible
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    int
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    5
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Maximum number of toasts to display at once. Older toasts beyond this limit won't be shown.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    OnClose
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    EventCallback&lt;string&gt;
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    -
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Event fired when a toast is closed (via user click or auto-dismiss). Receives the toast ID. Parent should remove the notification from the list.
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+        <SampleExample Title="Sizes" Code="@SIZE_CODE"/>
+    </SampleSection>
 
-<!-- MaviToastNotification Record Parameters Section -->
-<section class="space-y-6">
-    <div class="space-y-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">MaviToastNotification Record</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-            Parameters for individual toast notifications.
-        </p>
-    </div>
+    <SampleSection Title="Time limits"
+                   Description="With `AutoDismiss` on and `OnClose` set, a toast with a `Duration` calls `OnClose` when its time is over. The time runs only while the toast is shown: one that waits beyond `MaxVisible` doesn't expire, and one that newer toasts push out gets its full time when it shows again. Pointing at a toast or focusing its close button pauses the time and the progress bar, which continue when neither is the case. `OnClose` only tells you: the toast stays until you remove it from your list."/>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 border border-gray-200 rounded-lg">
-            <thead class="bg-gray-50">
-            <tr>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Property
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Type
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Default
-                </th>
-                <th scope="col" class="px-6 py-3 text-left @Tailwind.Theme.Typography.LABEL_MEDIUM text-gray-700 uppercase tracking-wider">
-                    Description
-                </th>
-            </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Id
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    string
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Required
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Unique identifier for the toast notification.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Title
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    string?
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    null
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Optional title displayed at the top of the toast.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Message
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    string?
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    null
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Main message content of the toast.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    ThemeColorScheme
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    ThemeColorScheme
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Default
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Color scheme for the toast (Default, Primary, Secondary, Success, Warning, Error, Info).
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    ElementVariant
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    ElementVariant
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Filled
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Visual style variant (Filled, Outlined, Text).
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    ElementSize
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    ElementSize
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Regular
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Size of the toast (Small, Regular, Large).
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    CreatedAt
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    DateTimeOffset
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    default
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Timestamp when the notification was created. Defaults to UtcNow if not specified.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Duration
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    TimeSpan?
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    null
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    How long the toast should display before auto-dismissing (if AutoDismiss is true). Null means no auto-dismiss.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    Closable
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    true
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Whether to show the close button on the toast.
-                </td>
-            </tr>
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_MEDIUM font-mono text-purple-600">
-                    ShowProgress
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    bool
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    true
-                </td>
-                <td class="px-6 py-4 @Tailwind.Theme.Typography.BODY_SMALL text-gray-600">
-                    Whether to display a progress bar indicating time remaining (only shown if Duration is set).
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+    <SampleSection Title="Keyboard and accessibility"
+                   Description="A toast doesn't take focus, and the component doesn't move focus when one closes. Tab reaches the close button, named Close notification, and Enter or Space presses it. The toasts are in a polite live region and each one has the `status` role, whatever its color, so a screen reader can announce it without interrupting. Leave out `Duration` for a message that the user must not miss."/>
 
-<!-- Code Examples Section -->
-<section class="space-y-6">
-    <div class="space-y-2">
-        <h2 class="@Tailwind.Theme.Typography.HEADLINE_MEDIUM">Code Examples</h2>
-        <p class="@Tailwind.Theme.Typography.BODY_MEDIUM text-gray-600">
-            Sample code snippets demonstrating common usage patterns.
-        </p>
-    </div>
+    <SampleSection Title="Reference">
+        <SampleParameterTable Type="typeof(MaviToastr)" Title="MaviToastr" Descriptions="TOASTR_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(MaviToastNotification)" Title="MaviToastNotification" Descriptions="NOTIFICATION_DESCRIPTIONS"/>
+    </SampleSection>
+</SamplePage>
 
-    <!-- Basic Usage Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Basic Usage</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>&lt;MaviToastr Notifications="_toasts"
-            Position="ElementRelativePosition.CenterTop"
+@code {
+    private const string DISPLAY_CODE = """
+        <MaviToastr Notifications="_toasts"
+            Position="_model.ElementRelativePosition"
             AutoDismiss="true"
             MaxVisible="5"
-            OnClose="HandleClose" /&gt;
+            OnClose="HandleClose"/>
 
-@@code {
-    private List&lt;MaviToastNotification&gt; _toasts = [];
+        @code {
+            private List<MaviToastNotification> _toasts = [];
 
-    private Task HandleClose(string id)
-    {
-        _toasts = _toasts.Where(t =&gt; t.Id != id).ToList();
-        return Task.CompletedTask;
-    }
-}</code></pre>
-        </div>
-    </div>
+            private void DisplayToast()
+            {
+                _toasts.Insert(0, new(
+                    Guid.NewGuid().ToString("N"),
+                    _model.Title,
+                    _model.Text,
+                    _model.ThemeColorScheme,
+                    _model.ElementVariant,
+                    _model.ElementSize,
+                    DateTimeOffset.UtcNow,
+                    TimeSpan.FromSeconds(_model.Duration),
+                    ShowProgress: _model.ShowProgress));
+            }
 
-    <!-- Success Notification Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Success Notification</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>private void ShowSuccess()
-{
-    var id = Guid.NewGuid().ToString("N");
-    _toasts.Add(new MaviToastNotification(
-        Id: id,
-        Title: "Success!",
-        Message: "Your operation completed successfully.",
-        ThemeColorScheme: ThemeColorScheme.Success,
-        ElementVariant: ElementVariant.Filled,
-        Duration: TimeSpan.FromSeconds(5)
-    ));
-}</code></pre>
-        </div>
-    </div>
+            private Task HandleClose(string id)
+            {
+                _toasts = _toasts.Where(t => t.Id != id).ToList();
+                return Task.CompletedTask;
+            }
+        }
+        """;
 
-    <!-- Error Notification Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Error Notification</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>private void ShowError()
-{
-    var id = Guid.NewGuid().ToString("N");
-    _toasts.Add(new MaviToastNotification(
-        Id: id,
-        Title: "Error",
-        Message: "Something went wrong. Please try again.",
-        ThemeColorScheme: ThemeColorScheme.Error,
-        ElementVariant: ElementVariant.Outlined,
-        Duration: TimeSpan.FromSeconds(10),
-        ShowProgress: true
-    ));
-}</code></pre>
-        </div>
-    </div>
+    private const string DIALOG_CODE = """
+        <MaviDialog @ref="_dialog" MaviDialogBaseParameters="_dialogParameters">
+            <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+                ElementSize="ElementSize.Regular"
+                Title="Display Toast"
+                ButtonRole="ButtonRole.Button"
+                ElementVariant="ElementVariant.Filled"
+                OnClick="DisplayToastFromDialog"/>
+        </MaviDialog>
 
-    <!-- Warning Notification Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Warning Notification</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>private void ShowWarning()
-{
-    var id = Guid.NewGuid().ToString("N");
-    _toasts.Add(new MaviToastNotification(
-        Id: id,
-        Title: "Warning",
-        Message: "Please review your input before proceeding.",
-        ThemeColorScheme: ThemeColorScheme.Warning,
-        ElementVariant: ElementVariant.Filled,
-        ElementSize: ElementSize.Large,
-        Duration: TimeSpan.FromSeconds(7)
-    ));
-}</code></pre>
-        </div>
-    </div>
+        <MaviButton ThemeColorScheme="ThemeColorScheme.Primary"
+            ElementSize="ElementSize.Regular"
+            Title="Open Dialog"
+            ButtonRole="ButtonRole.Button"
+            ElementVariant="ElementVariant.Outlined"
+            OnClick="OpenDialog"/>
 
-    <!-- Info Notification (No Auto-Dismiss) Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Info Notification (Manual Dismiss Only)</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>private void ShowInfo()
-{
-    var id = Guid.NewGuid().ToString("N");
-    _toasts.Add(new MaviToastNotification(
-        Id: id,
-        Title: "Important Information",
-        Message: "This notification requires manual dismissal.",
-        ThemeColorScheme: ThemeColorScheme.Info,
-        ElementVariant: ElementVariant.Outlined,
-        ElementSize: ElementSize.Regular,
-        Duration: null, // No auto-dismiss
-        Closable: true
-    ));
-}</code></pre>
-        </div>
-    </div>
+        @code {
+            private MaviDialog? _dialog;
 
-    <!-- Custom Position Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Custom Position Configuration</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>&lt;!-- Top Right Position --&gt;
-&lt;MaviToastr Notifications="_toasts"
+            private readonly MaviDialogBaseParameters _dialogParameters = new() { Title = "A dialog with toasts" };
+
+            private Task OpenDialog(MouseClickEventArgs args) => _dialog!.Display();
+
+            // DisplayToast is the method of the first example.
+            private void DisplayToastFromDialog(MouseClickEventArgs args) => DisplayToast();
+        }
+        """;
+
+    private const string COLOR_CODE = """
+        @code {
+            private List<MaviToastNotification> _toasts = [];
+
+            private void ShowSuccess()
+            {
+                _toasts.Add(new MaviToastNotification(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Title: "Success!",
+                    Message: "Your operation completed successfully.",
+                    ThemeColorScheme: ThemeColorScheme.Success,
+                    CreatedAt: DateTimeOffset.UtcNow,
+                    Duration: TimeSpan.FromSeconds(5)));
+            }
+        }
+        """;
+
+    private const string MANUAL_CODE = """
+        @code {
+            private List<MaviToastNotification> _toasts = [];
+
+            private void ShowInfo()
+            {
+                _toasts.Add(new MaviToastNotification(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Title: "Important Information",
+                    Message: "This notification requires manual dismissal.",
+                    ThemeColorScheme: ThemeColorScheme.Info,
+                    ElementVariant: ElementVariant.Outlined,
+                    CreatedAt: DateTimeOffset.UtcNow,
+                    Duration: null,
+                    Closable: true));
+            }
+        }
+        """;
+
+    private const string POSITION_CODE = """
+        @* Position is CenterTop (the default), CenterBottom, TopLeft, TopRight, BottomLeft or BottomRight. *@
+        <MaviToastr Notifications="_toasts"
             Position="ElementRelativePosition.TopRight"
             AutoDismiss="true"
             NewestOnTop="false"
             MaxVisible="3"
-            OnClose="HandleClose" /&gt;
+            OnClose="HandleClose"/>
 
-&lt;!-- Bottom Left Position --&gt;
-&lt;MaviToastr Notifications="_toasts"
-            Position="ElementRelativePosition.BottomLeft"
-            AutoDismiss="true"
-            OnClose="HandleClose" /&gt;</code></pre>
-        </div>
-    </div>
+        @code {
+            private List<MaviToastNotification> _toasts = [];
 
-    <!-- Multiple Toasts Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Adding Multiple Toasts at Once</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>private void ShowMultipleNotifications()
-{
-    var notifications = new[]
+            private void HandleClose(string id) => _toasts.RemoveAll(t => t.Id == id);
+        }
+        """;
+
+    private const string MULTIPLE_CODE = """
+        @code {
+            private List<MaviToastNotification> _toasts = [];
+
+            private void ShowMultiple()
+            {
+                var now = DateTimeOffset.UtcNow;
+
+                _toasts.AddRange(
+                [
+                    new MaviToastNotification(
+                        Id: Guid.NewGuid().ToString("N"),
+                        Title: null,
+                        Message: "Processing started...",
+                        ThemeColorScheme: ThemeColorScheme.Info,
+                        CreatedAt: now,
+                        Duration: TimeSpan.FromSeconds(3)),
+                    new MaviToastNotification(
+                        Id: Guid.NewGuid().ToString("N"),
+                        Title: null,
+                        Message: "Upload in progress...",
+                        ThemeColorScheme: ThemeColorScheme.Primary,
+                        CreatedAt: now.AddTicks(1),
+                        Duration: TimeSpan.FromSeconds(5)),
+                    new MaviToastNotification(
+                        Id: Guid.NewGuid().ToString("N"),
+                        Title: "Complete",
+                        Message: "All tasks finished successfully!",
+                        ThemeColorScheme: ThemeColorScheme.Success,
+                        CreatedAt: now.AddTicks(2),
+                        Duration: TimeSpan.FromSeconds(4))
+                ]);
+            }
+        }
+        """;
+
+    private const string SIZE_CODE = """
+        @code {
+            private List<MaviToastNotification> _toasts = [];
+
+            private void ShowSizes()
+            {
+                _toasts.Add(new MaviToastNotification(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Title: null,
+                    Message: "Small toast notification",
+                    ElementSize: ElementSize.Small,
+                    CreatedAt: DateTimeOffset.UtcNow,
+                    Duration: TimeSpan.FromSeconds(3)));
+
+                _toasts.Add(new MaviToastNotification(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Title: "Regular Toast",
+                    Message: "This is a regular-sized notification",
+                    ElementSize: ElementSize.Regular,
+                    CreatedAt: DateTimeOffset.UtcNow,
+                    Duration: TimeSpan.FromSeconds(5)));
+
+                _toasts.Add(new MaviToastNotification(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Title: "Large Important Notice",
+                    Message: "This is a large notification with more emphasis",
+                    ElementSize: ElementSize.Large,
+                    CreatedAt: DateTimeOffset.UtcNow,
+                    Duration: TimeSpan.FromSeconds(7)));
+            }
+        }
+        """;
+
+    private static readonly Dictionary<string, string> TOASTR_DESCRIPTIONS = new()
     {
-        new MaviToastNotification(
-            Id: Guid.NewGuid().ToString("N"),
-            Message: "Processing started...",
-            ThemeColorScheme: ThemeColorScheme.Info,
-            Duration: TimeSpan.FromSeconds(3)
-        ),
-        new MaviToastNotification(
-            Id: Guid.NewGuid().ToString("N"),
-            Message: "Upload in progress...",
-            ThemeColorScheme: ThemeColorScheme.Primary,
-            Duration: TimeSpan.FromSeconds(5)
-        ),
-        new MaviToastNotification(
-            Id: Guid.NewGuid().ToString("N"),
-            Title: "Complete",
-            Message: "All tasks finished successfully!",
-            ThemeColorScheme: ThemeColorScheme.Success,
-            Duration: TimeSpan.FromSeconds(4)
-        )
+        ["Notifications"] = "The toasts to show. You own the list: add to it to show a toast, and remove from it in `OnClose`.",
+        ["Position"] = "Where on the screen the toasts are fixed.",
+        ["AutoDismiss"] = "Calls `OnClose` when a toast's `Duration` is over. With `false`, toasts stay until closed, though " +
+                          "a progress bar still runs.",
+        ["NewestOnTop"] = "Orders the toasts by `CreatedAt`: newest first, or oldest first with `false`. The first one is at " +
+                          "the top, at every position.",
+        ["MaxVisible"] = "The most toasts shown at once, taken from the start of that order. The rest wait in the list. " +
+                         "0 or less means no limit.",
+        ["OnClose"] = "Runs with the toast's `Id` when the user clicks its close button or its time is over. Remove the toast " +
+                      "from the list here. Without it, neither removes a toast.",
+        ["Class"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Style"] = SharedParameterDescriptions.NO_EFFECT,
+        ["Title"] = SharedParameterDescriptions.NO_EFFECT
     };
 
-    _toasts.AddRange(notifications);
-}</code></pre>
-        </div>
-    </div>
-
-    <!-- Different Sizes Example -->
-    <div class="space-y-3">
-        <h3 class="@Tailwind.Theme.Typography.TITLE_LARGE">Different Toast Sizes</h3>
-        <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="@Tailwind.Theme.Typography.BODY_SMALL text-gray-100"><code>// Small size toast
-_toasts.Add(new MaviToastNotification(
-    Id: Guid.NewGuid().ToString("N"),
-    Message: "Small toast notification",
-    ElementSize: ElementSize.Small,
-    Duration: TimeSpan.FromSeconds(3)
-));
-
-// Regular size toast (default)
-_toasts.Add(new MaviToastNotification(
-    Id: Guid.NewGuid().ToString("N"),
-    Title: "Regular Toast",
-    Message: "This is a regular-sized notification",
-    ElementSize: ElementSize.Regular,
-    Duration: TimeSpan.FromSeconds(5)
-));
-
-// Large size toast
-_toasts.Add(new MaviToastNotification(
-    Id: Guid.NewGuid().ToString("N"),
-    Title: "Large Important Notice",
-    Message: "This is a large notification with more emphasis",
-    ElementSize: ElementSize.Large,
-    Duration: TimeSpan.FromSeconds(7)
-));</code></pre>
-        </div>
-    </div>
-</section>
-</div>
-
-@code {
+    private static readonly Dictionary<string, string> NOTIFICATION_DESCRIPTIONS = new()
+    {
+        ["Id"] = "Identifies the toast, and is what `OnClose` receives. It has to be unique in the list.",
+        ["Title"] = "A heading above the message. Pass `null` for none.",
+        ["Message"] = "The text of the toast.",
+        ["ThemeColorScheme"] = "The theme color of the toast.",
+        ["ElementVariant"] = "The style: `Filled`, `Outlined` on white, or `Text`, which has a light background.",
+        ["ElementSize"] = "Small, regular or large: the size of the text, the padding and the close button.",
+        ["CreatedAt"] = "Orders the toasts. Set it to `DateTimeOffset.UtcNow`: a toast without it counts as created at the " +
+                        "moment of each sort, so its place isn't reliable.",
+        ["Duration"] = "How long the toast shows before `OnClose` runs, if `AutoDismiss` is on. Without it, there's no time limit.",
+        ["Closable"] = "Shows the close button.",
+        ["ShowProgress"] = "Shows a bar that shrinks over the `Duration`. Without a `Duration`, there's no bar."
+    };
 
     private readonly SampleToastrDemoModel _sampleToastrDemoModel = new();
 
@@ -655,5 +393,4 @@ _toasts.Add(new MaviToastNotification(
         _toasts = _toasts.Where(t => t.Id != id).ToList();
         return Task.CompletedTask;
     }
-
 }
