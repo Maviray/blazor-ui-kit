@@ -33,8 +33,7 @@ public static class SharedParameterDescriptions
         [(typeof(MaviInputBase<>), "Id")] = "The id of the input's control. A unique one is generated when you don't set it.",
         [(typeof(MaviInputBase<>), "Width")] = "CSS classes that set the input's width, such as `w-full`.",
         [(typeof(MaviInputBase<>), "Style")] = "Inline CSS for the input.",
-        [(typeof(MaviInputBase<>), "Title")] =
-            "Text shown as the input's tooltip. When it's empty, the tooltip shows the `HelperText`.",
+        [(typeof(MaviInputBase<>), "Title")] = "Text shown as the input's tooltip.",
         [(typeof(MaviInputBase<>), "ThemeColorScheme")] = "The theme color of the input, such as its focused or checked state.",
         [(typeof(MaviInputBase<>), "ElementSize")] = "The size of the input: small, regular or large.",
         [(typeof(MaviInputBase<>), "Label")] =

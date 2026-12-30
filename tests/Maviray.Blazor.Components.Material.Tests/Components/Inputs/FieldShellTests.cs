@@ -81,6 +81,20 @@ public class FieldShellTests : ComponentTestBase
 
     [Theory]
     [MemberData(nameof(FieldKinds))]
+    public void Tooltip_IsTheTitle_NeverTheHelperText(string kind)
+    {
+        var hidden = RenderField(kind, new FieldOptions { HelperText = "Internal hint", DisplayHelperText = false });
+        Control(hidden).HasAttribute("title").Should().BeFalse("hidden helper text stays hidden");
+
+        var shown = RenderField(kind, new FieldOptions { HelperText = "Use your work details" });
+        Control(shown).HasAttribute("title").Should().BeFalse("the helper text is already below the field");
+
+        var titled = RenderField(kind, new FieldOptions { HelperText = "Use your work details", Title = "As on your badge" });
+        Control(titled).GetAttribute("title").Should().Be("As on your badge");
+    }
+
+    [Theory]
+    [MemberData(nameof(FieldKinds))]
     public async Task ManualError_IsRendered(string kind)
     {
         var field = RenderField(kind);
@@ -446,6 +460,7 @@ public class FieldShellTests : ComponentTestBase
         parameters.TryAdd(nameof(MaviInputString.DisplayHelperText), options.DisplayHelperText);
         parameters.TryAdd(nameof(MaviInputString.ShowErrorText), options.ShowErrorText);
         parameters.TryAdd(nameof(MaviInputString.StartIcon), options.StartIcon);
+        parameters.TryAdd(nameof(MaviInputString.Title), options.Title);
 
         return parameters;
     }
@@ -458,6 +473,7 @@ public class FieldShellTests : ComponentTestBase
         public bool DisplayHelperText { get; init; } = true;
         public bool ShowErrorText { get; init; } = true;
         public string? StartIcon { get; init; }
+        public string? Title { get; init; }
     }
 
     private sealed class FormModel

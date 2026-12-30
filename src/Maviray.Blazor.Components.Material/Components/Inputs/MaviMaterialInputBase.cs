@@ -166,7 +166,8 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     private const string DEFAULT_BUTTON_LABEL = "Action";
 
-    protected virtual string? GetTitle() => !string.IsNullOrEmpty(Title) ? Title : HelperText;
+    // The control's tooltip is the app's Title alone. The helper text shows below the field, or not at all.
+    protected virtual string? GetTitle() => string.IsNullOrEmpty(Title) ? null : Title;
 
     #endregion
 
