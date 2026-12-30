@@ -273,10 +273,14 @@ public class MaviDropDownMenuTests : ComponentTestBase
         IsOpen(cut).Should().BeTrue();
     }
 
+    // The item's action may have sent the focus elsewhere, such as to the first field of a row it added. Only the
+    // browser knows, so the script gives it back to the button, and only when nothing else has it.
     [Fact]
-    public void ItemClick_SelectsClosesAndFocusesTrigger()
+    public void ItemClick_SelectsCloses_AndLeavesTheFocusToTheScript()
     {
+        var module = JSInterop.SetupModule(MENU_MODULE);
         var cut = Open();
+        var focusCalls = ElementReferenceNames.FocusCalls(JSInterop);
 
         // Enter and Space on a button item are its click.
         Item(cut, "Cut").KeyDown(Key.Enter);
@@ -284,7 +288,38 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         _clicked.Should().ContainSingle().Which.Key.Should().Be("cut");
         IsOpen(cut).Should().BeFalse();
+        cut.WaitForAssertion(() => module.Invocations["focusTriggerIfFree"].Should().HaveCount(1));
+        _references.NameOf(module.Invocations["focusTriggerIfFree"][0].Arguments.Should().ContainSingle().Subject).Should().Be(ID);
+        ElementReferenceNames.FocusCalls(JSInterop).Should().Be(focusCalls, "the button isn't focused whatever the page did");
+    }
+
+    [Fact]
+    public void ItemClick_WhenTheScriptFails_FocusesTheTrigger()
+    {
+        var module = JSInterop.SetupModule(MENU_MODULE);
+        module.SetupVoid("focusTriggerIfFree", _ => true).SetException(new JSException("the script failed"));
+        var cut = Open();
+
+        Item(cut, "Cut").Click();
+
+        cut.WaitForAssertion(() => _references.LastFocused(JSInterop).Should().Be("actions-button"));
+    }
+
+    // Escape changes nothing on the page, and a link goes to its address.
+    [Fact]
+    public void OnlyAChoice_AsksWhetherTheFocusIsFree()
+    {
+        var module = JSInterop.SetupModule(MENU_MODULE);
+        var cut = Open();
+
+        Item(cut, "Copy").KeyDown(Key.Escape);
         _references.LastFocused(JSInterop).Should().Be("actions-button");
+
+        cut.Find(TRIGGER).Click();
+        Item(cut, "Help").Click();
+        IsOpen(cut).Should().BeFalse();
+
+        module.Invocations["focusTriggerIfFree"].Should().BeEmpty();
     }
 
     [Fact]
@@ -819,6 +854,95 @@ public class MaviDropDownMenuTests : ComponentTestBase
         foreach (var className in classes)
             css.Should().Contain(LibraryStylesheet.ClassSelector(className), className);
     }
+
+    public static TheoryData<ElementSize, ElementVariant> IconButtonLooks()
+    {
+        var looks = new TheoryData<ElementSize, ElementVariant>();
+        foreach (var size in Enum.GetValues<ElementSize>())
+        foreach (var variant in Enum.GetValues<ElementVariant>())
+            looks.Add(size, variant);
+        return looks;
+    }
+
+    // The round button can sit in a row of icon buttons, such as a table row's actions, and look like one of them.
+    [Theory]
+    [MemberData(nameof(IconButtonLooks))]
+    public void IconTrigger_WithASizeAndAVariant_LooksLikeAnIconButton(ElementSize size, ElementVariant variant)
+    {
+        var iconButton = Render<MaviButtonIcon>(p => p
+            .Add(x => x.ElementSize, size)
+            .Add(x => x.ElementVariant, variant)
+            .Add(x => x.ThemeColorScheme, ThemeColorScheme.Primary)).Find("button");
+
+        var trigger = RenderMenu(p => p
+            .Add(x => x.ShowIconAsTitle, true)
+            .Add(x => x.ElementSize, size)
+            .Add(x => x.ElementVariant, variant)
+            .Add(x => x.ThemeColorScheme, ThemeColorScheme.Primary)).Find(TRIGGER);
+
+        EnabledClasses(trigger).Should().BeEquivalentTo(iconButton.ClassList);
+    }
+
+    [Fact]
+    public void IconTrigger_ByDefault_IsTheGreyCircle()
+    {
+        var trigger = RenderMenu(p => p.Add(x => x.ShowIconAsTitle, true)).Find(TRIGGER);
+
+        EnabledClasses(trigger).Should().BeEquivalentTo(
+            "inline-flex", "h-9", "w-9", "items-center", "justify-center", "rounded-full", "cursor-pointer",
+            "bg-(--theme-default-two)", "text-(--theme-default-nine)", "transition-colors", "duration-150",
+            "hover:bg-(--theme-default-three)", "active:scale-95");
+    }
+
+    // An icon font's glyph in a plain <i> stands on the text's baseline, above the circle's centre.
+    [Fact]
+    public void IconTrigger_CentresItsIcon()
+    {
+        var cut = RenderMenu(p => p.Add(x => x.ShowIconAsTitle, true).Add(x => x.IconCss, "app-icon"));
+
+        cut.Find($"{TRIGGER} > i").ClassList.Should().Contain(["app-icon", "inline-flex", "items-center", "justify-center"]);
+    }
+
+    // Each of the two changes only what it names.
+    [Fact]
+    public void IconTrigger_WithOnlyASizeOrAVariant_KeepsTheRest()
+    {
+        var sized = RenderMenu(p => p.Add(x => x.ShowIconAsTitle, true).Add(x => x.ElementSize, ElementSize.Small)).Find(TRIGGER);
+        sized.ClassList.Should().Contain(["w-8", "h-8", "bg-(--theme-default-two)"]).And.NotContain(["w-9", "h-9"]);
+
+        var plain = RenderMenu(p => p.Add(x => x.ShowIconAsTitle, true).Add(x => x.ElementVariant, ElementVariant.Text)).Find(TRIGGER);
+        plain.ClassList.Should().Contain(["w-9", "h-9", "bg-transparent"]).And.NotContain("bg-(--theme-default-two)");
+    }
+
+    [Theory]
+    [InlineData(ElementVariant.Filled)]
+    [InlineData(ElementVariant.Outlined)]
+    [InlineData(ElementVariant.Text)]
+    public void DisabledIconTrigger_WithAVariant_DoesNotReactToThePointer(ElementVariant variant)
+    {
+        var trigger = RenderMenu(p => p.Add(x => x.ShowIconAsTitle, true).Add(x => x.ElementVariant, variant), items: []).Find(TRIGGER);
+
+        trigger.HasAttribute("disabled").Should().BeTrue();
+        trigger.ClassList.Should().Contain(["disabled:opacity-40", "disabled:cursor-not-allowed"])
+            .And.NotContain(cssClass => cssClass.StartsWith("hover:"));
+    }
+
+    [Fact]
+    public void TextTrigger_HasNoSizeOrVariant()
+    {
+        var unset = RenderMenu().Find(TRIGGER).ClassName;
+
+        var set = RenderMenu(p => p
+            .Add(x => x.ElementSize, ElementSize.Large)
+            .Add(x => x.ElementVariant, ElementVariant.Outlined)
+            .Add(x => x.ThemeColorScheme, ThemeColorScheme.Primary)).Find(TRIGGER).ClassName;
+
+        set.Should().Be(unset);
+    }
+
+    // The button's classes without those that apply only while it is disabled.
+    private static IEnumerable<string> EnabledClasses(IElement button) =>
+        button.ClassList.Where(cssClass => !cssClass.StartsWith("disabled:"));
 
     private IRenderedComponent<MaviDropDownMenu> OpenDecorated()
     {

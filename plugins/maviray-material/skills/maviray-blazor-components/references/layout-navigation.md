@@ -229,8 +229,9 @@ Enter, Space, Down or a click opens the menu on its first item, Up on its last;
 Down/Up cycle through the items, Home/End go to the ends, and typed letters jump
 to the next match. An item shows its `Icon`, its `BadgeText` pill in
 `BadgeColor` and, when `Selected`, an emphasis with `aria-current="true"`; the
-menu doesn't set `Selected` itself. Choosing an item closes the menu and refocuses the button;
-Escape does too, and Tab or an outside click closes it. A small script places
+menu doesn't set `Selected` itself. Choosing an item closes the menu and refocuses the button,
+unless the handler moved the focus elsewhere (a new row's field, a dialog), which then keeps it;
+Escape refocuses the button too, and Tab or an outside click closes the menu. A small script places
 the open menu from its button, where a scrolling container can't clip it; a menu
 taller than the room on its side is cut to that room and scrolls inside, and the
 menu moves sideways to stay inside the window. The
@@ -250,12 +251,20 @@ index).
 | `IconCollapsed` / `IconExpanded` | `string?` | `null` | An app's own icon font classes in place of the bundled chevrons. |
 | `ShowIconAsTitle` | `bool` | `false` | Render a round icon-only button, named by `Title`. |
 | `IconCss` | `string?` | — | Icon font classes of the icon in the round button. |
+| `ElementSize` | `ElementSize?` | `null` | Size of the round button, as on `MaviButtonIcon`: Small (w-8), Regular (w-10), Large (w-14). Unset: 36px. |
+| `ElementVariant` | `ElementVariant?` | `null` | Look of the round button, as on `MaviButtonIcon`: `Filled, Outlined, Text`. Unset: a grey fill. |
+| `ThemeColorScheme` | `ThemeColorScheme` | `Default` | Color of an `ElementVariant`; the grey button has none. |
 | `TrimToLength` | `int` | 30 | Truncate item titles (with "…"). |
 | `DropDownHorizontalAlightment` | `ElementHorizontalAlignment` | `Left` | Menu alignment. |
 | `ItemClicked` | `EventCallback<MenuItem>` | — | Fires with the chosen item (never a disabled one), links included. A link navigates by itself, so don't navigate here for an item with `NavigateTo`. |
 
 ```razor
 <MaviDropDownMenu Title="Actions" MenuItems="_actions" ItemClicked="OnAction" />
+
+@* Beside small text icon buttons, such as a table row's: the same look, in a box as wide as the button *@
+<MaviDropDownMenu Title="More" MenuItems="_actions" ItemClicked="OnAction" Width="w-fit"
+                  ShowIconAsTitle="true" IconCss="lni lni-menu-kebab-1"
+                  ElementSize="ElementSize.Small" ElementVariant="ElementVariant.Text" />
 ```
 
 ---

@@ -13,11 +13,12 @@
     A menu button (WAI-ARIA APG): a button that opens a menu of items, which are buttons, or links when they have an
     address. Enter, Space, Down or a click opens the menu on its first item, and Up on its last. Down and Up cycle
     through the items, Home and End go to the first and last, and a typed letter goes to the next item that starts
-    with it. A disabled item can be focused but does nothing. Choosing an item closes the menu and focuses the button;
-    a link goes to its address instead, by itself: the menu only follows it for Space, which a link has no click for. A
-    link that requires a full page reload has target="_top", so Blazor's router leaves it to the browser, and Ctrl or a
-    middle click still opens it in a new tab. Escape closes the menu and focuses the button; Tab and a click outside
-    close it. Without items the button is disabled: there is nothing to open.
+    with it. A disabled item can be focused but does nothing. Choosing an item closes the menu and focuses the button,
+    unless the item's action moved the focus elsewhere, such as into a row it added; a link goes to its address instead,
+    by itself: the menu only follows it for Space, which a link has no click for. A link that requires a full page
+    reload has target="_top", so Blazor's router leaves it to the browser, and Ctrl or a middle click still opens it in
+    a new tab. Escape closes the menu and focuses the button; Tab and a click outside close it. Without items the button
+    is disabled: there is nothing to open.
     A small script places the open menu from the button, where a scrolling container can't clip it; without the script,
     the menu's classes place it under or over the button.
 *@
@@ -87,8 +88,9 @@
 
 @code {
 
-    // A pending focus on the button rather than on an item.
+    // A pending focus on the button rather than on an item: in any case, or only when nothing else has the focus.
     private const int TRIGGER = -1;
+    private const int TRIGGER_IF_FREE = -2;
 
     // The look of the library's disabled buttons.
     private const string DISABLED_TRIGGER_CLASS = "disabled:opacity-40 disabled:cursor-not-allowed";
@@ -249,7 +251,7 @@
         if (_isOpen && Items.Count == 0)
         {
             // The items went away. The button can't take focus back: it is disabled now.
-            Close(focusTrigger: false);
+            Close();
         }
         else if (_isOpen)
         {
@@ -275,6 +277,10 @@
             {
                 await ElementFocus.TryFocusAsync(_triggerRef);
             }
+            else if (target == TRIGGER_IF_FREE)
+            {
+                await FocusTriggerIfFreeAsync();
+            }
             else if (_isOpen && target < Items.Count)
             {
                 await ElementFocus.TryFocusAsync(_itemRefs[target]);
@@ -297,7 +303,7 @@
     {
         if (_isOpen)
         {
-            Close(focusTrigger: false);
+            Close();
         }
         else
         {
@@ -317,10 +323,11 @@
         FocusActiveItem();
     }
 
-    private void Close(bool focusTrigger)
+    // Closes the menu, and focuses the button when focusTarget says so.
+    private void Close(int? focusTarget = null)
     {
         _isOpen = false;
-        _pendingFocus = focusTrigger ? TRIGGER : null;
+        _pendingFocus = focusTarget;
     }
 
     private void FocusActiveItem()
@@ -356,7 +363,7 @@
                 Open(atLastItem: true);
                 break;
             case "Escape" or "Tab" when _isOpen:
-                Close(focusTrigger: false);
+                Close();
                 break;
         }
     }
@@ -388,11 +395,11 @@
                 FocusActiveItem();
                 break;
             case "Escape":
-                Close(focusTrigger: true);
+                Close(TRIGGER);
                 break;
             case "Tab":
                 // Focus moves on by itself.
-                Close(focusTrigger: false);
+                Close();
                 break;
             case " " when Items[index] is { Href: { } href } link:
                 // A link has no click for Space, so the menu follows it.
@@ -425,14 +432,14 @@
     // A printable character typed without a command key. Space chooses instead.
     private static bool IsTypeAheadKey(KeyboardEventArgs e) => e.Key is { Length: 1 } key && key != " ";
 
-    // Closes the menu and reports the item, unless it is disabled. Focus goes back to the button, except from a link,
-    // which goes to its address. Returns whether the item was chosen.
+    // Closes the menu and reports the item, unless it is disabled. Focus goes back to the button, unless the item's
+    // action sends it elsewhere, and except from a link, which goes to its address. Returns whether the item was chosen.
     private async Task<bool> ChooseAsync(int index)
     {
         if (!_isOpen || index >= Items.Count || Items[index].Disabled)
             return false;
 
-        Close(focusTrigger: Items[index].Href is null);
+        Close(Items[index].Href is null ? TRIGGER_IF_FREE : null);
         await OnItemSelected.InvokeAsync(index);
 
         return true;
@@ -448,7 +455,7 @@
         if (!_isOpen || clickedMenuId == Id)
             return;
 
-        Close(focusTrigger: false);
+        Close();
         StateHasChanged();
     });
 
@@ -462,6 +469,19 @@
 
     private Task ReleaseMenuAsync() =>
         Script.TryRunAsync(module => _disposed ? ValueTask.CompletedTask : module.InvokeVoidAsync("releaseMenu", _containerRef));
+
+    // The page moves the focus in the same render that closes the menu, or before the button's turn comes, and only the
+    // browser knows whether it did. Without the script the button takes the focus.
+    private async Task FocusTriggerIfFreeAsync()
+    {
+        var asked = await Script.TryRunAsync(module =>
+            _disposed ? ValueTask.CompletedTask : module.InvokeVoidAsync("focusTriggerIfFree", _containerRef));
+
+        if (!asked)
+        {
+            await ElementFocus.TryFocusAsync(_triggerRef);
+        }
+    }
 
     // Once per opening, until it works, and on the button's focus: a small script cancels the page scroll of the keys
     // the menu handles and Escape's default. The keys work without it, so a failure is logged and tried again.
