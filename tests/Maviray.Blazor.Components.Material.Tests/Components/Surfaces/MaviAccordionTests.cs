@@ -84,8 +84,16 @@ public class MaviAccordionTests : ComponentTestBase
         Root(RenderAccordion()).ClassList.Should().Contain("*:last:border-b-0");
     }
 
+    // The accordion clips what sticks out of it, so an outline around the header would be cut off.
+    [Fact]
+    public void Header_DrawsItsFocusOutlineInside()
+    {
+        RenderAccordion().Find("h3 button").ClassList.Should().Contain("focus-visible:-outline-offset-2");
+    }
+
     [Theory]
     [InlineData("bg-(--theme-light-one)")]
+    [InlineData("focus-visible:-outline-offset-2")]
     [InlineData("hover:bg-(--theme-light-two)")]
     [InlineData("bg-(--color-white)")]
     [InlineData(LINE_COLOR)]

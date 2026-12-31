@@ -119,13 +119,15 @@
                 ? "opacity-50 cursor-not-allowed"
                 : "cursor-pointer";
 
-            // The focus outline comes from the global :focus-visible rule.
+            // The focus outline comes from the global :focus-visible rule. It is moved inside the header, because the
+            // accordion clips what sticks out of it.
             return string.Join(" ", new[]
             {
                 "w-full",
                 "flex items-center gap-3",
                 "px-4 py-3",
                 "select-none",
+                "focus-visible:-outline-offset-2",
                 "bg-(--theme-light-one)",
                 !Disabled ? "hover:bg-(--theme-light-two)" : "",
                 RoleSet.OnTonal,
