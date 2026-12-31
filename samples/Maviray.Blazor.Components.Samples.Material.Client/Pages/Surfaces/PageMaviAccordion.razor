@@ -4,7 +4,7 @@
 
 <SamplePage Title="MaviAccordion"
             Intro="`MaviAccordion` stacks headers that open and close the content under them. It holds `MaviAccordionItem`s, and by default at most one of them is open at a time.">
-    <SampleSection Title="Colors" Description="`ColorScheme` colors the headers, the border and the dividers." Code="@COLOR_CODE">
+    <SampleSection Title="Colors" Description="`ColorScheme` colors the text of the headers. The backgrounds and the lines are the same in every scheme." Code="@COLOR_CODE">
         <SampleExample>
             <div class="flex flex-col gap-4">
                 @foreach (var colorScheme in Enum.GetValues<ThemeColorScheme>())
@@ -134,7 +134,7 @@
         ["ChildContent"] = "The `MaviAccordionItem`s.",
         ["AllowMultiple"] = "Lets several items be open at once. With `false`, opening one closes the others.",
         ["Dividers"] = "Draws a line under each item, except one with `IsLast`.",
-        ["ColorScheme"] = "The theme color of the headers, the border and the dividers.",
+        ["ColorScheme"] = "The theme color of the headers' text.",
         ["Title"] = SharedParameterDescriptions.NO_EFFECT
     };
 
@@ -151,7 +151,7 @@
         ["ExpandedChanged"] = "Runs after the user opens or closes this item, with `true` when it is now open. An item " +
                               "that closes because another one opened doesn't call it.",
         ["IsFirst"] = "Obsolete: it has no effect, so leave it out.",
-        ["IsLast"] = "Leaves out the line under the item. Set it on the last one.",
+        ["IsLast"] = "Leaves out the line under the item. The last item of the accordion has no line either way.",
         ["Id"] = "The id of the item, also used in the ids of its header and content. A unique one is generated when you " +
                  "don't set it. Items with the same id open and close together.",
         ["Title"] = "The first line of the header."

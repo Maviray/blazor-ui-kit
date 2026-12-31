@@ -34,8 +34,10 @@ Bordered panel with a floating "fieldset-legend" style title.
 `MaviAccordion` owns expand/collapse state and cascades itself to its items.
 `MaviAccordionItem` must be nested inside a `MaviAccordion`. Each item's header is
 an `<h3>` holding a button with `aria-expanded` and `aria-controls`; the open
-body is a `role="region"` labelled by it. Borders and dividers use the role's
-tonal color.
+body is a `role="region"` labelled by it. `ColorScheme` colors only the header
+text (the role's on-tonal color). In every scheme the headers are `light-one`,
+the open body is white, and the border, the dividers and the line under an open
+header are 1px `light-four`. There is no shadow.
 
 **`MaviAccordion`** (`MaviComponentBase`):
 
@@ -44,7 +46,7 @@ tonal color.
 | `ChildContent` | `RenderFragment?` | — | The items. |
 | `AllowMultiple` | `bool` | `false` | Allow several items open at once (default: single). |
 | `Dividers` | `bool` | `true` | Thin dividers between items. |
-| `ColorScheme` | `ThemeColorScheme` | `Default` | Header/detail tones (note: named `ColorScheme`, not `ThemeColorScheme`). |
+| `ColorScheme` | `ThemeColorScheme` | `Default` | Color of the header text (note: named `ColorScheme`, not `ThemeColorScheme`). |
 
 The accordion's `Title` has no effect.
 
@@ -59,7 +61,7 @@ The accordion's `Title` has no effect.
 | `Disabled` | `bool` | `false` | |
 | `DefaultExpanded` | `bool` | `false` | Start open. |
 | `ExpandedChanged` | `EventCallback<bool>` | — | Fires after toggle. |
-| `IsLast` | `bool` | `false` | Leaves out the divider under the item. Set it on the last one. |
+| `IsLast` | `bool` | `false` | Leaves out the divider under the item. The accordion's last item has none either way. |
 | `IsFirst` | `bool` | `false` | Obsolete, has no effect. |
 
 ```razor

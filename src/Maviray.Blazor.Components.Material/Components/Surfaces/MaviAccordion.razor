@@ -20,8 +20,12 @@
     [Parameter]
     public bool Dividers { get; set; } = true;
 
+    /// <summary>Colors the text of the headers. Backgrounds and lines are the same in every scheme.</summary>
     [Parameter]
     public ThemeColorScheme ColorScheme { get; set; } = ThemeColorScheme.Default;
+
+    /// <summary>The color of the outer border, the dividers and the line between a header and its content.</summary>
+    internal const string LINE_COLOR = "border-(--theme-light-four)";
 
     private readonly HashSet<string?> _open = new(StringComparer.Ordinal);
 
@@ -53,7 +57,7 @@
 
     internal string GetItemFrameClasses(bool isLast)
     {
-        var border = Dividers ? $"border-b {RoleSet.TonalBorder}" : "";
+        var border = Dividers ? $"border-b {LINE_COLOR}" : "";
         if (isLast) border = ""; // no divider on last
 
         return $"overflow-hidden {border}";
@@ -68,8 +72,8 @@
             "w-full",
             "rounded-sm",
             "border",
-            RoleSet.TonalBorder,
-            "shadow-sm", // Material-ish elevation 1
+            LINE_COLOR,
+            "*:last:border-b-0", // the border closes the last item, so its divider would double the line
             "overflow-hidden",
             Class
         }.Where(s => !string.IsNullOrWhiteSpace(s)));
