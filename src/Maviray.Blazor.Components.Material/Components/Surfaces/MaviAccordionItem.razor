@@ -21,7 +21,7 @@
                     <span class="block truncate font-medium">@Title</span>
                     @if (!string.IsNullOrWhiteSpace(SubTitle))
                     {
-                        <span class="block truncate text-sm opacity-80">@SubTitle</span>
+                        <span class="block truncate text-sm">@SubTitle</span>
                     }
                 }
             </span>
@@ -115,22 +115,20 @@
     {
         get
         {
-            var set = RoleSet;
-
             var disabled = Disabled
                 ? "opacity-50 cursor-not-allowed"
                 : "cursor-pointer";
 
-            // Material-ish spacing + interaction states; focus outline comes from the global :focus-visible rule
+            // The focus outline comes from the global :focus-visible rule.
             return string.Join(" ", new[]
             {
                 "w-full",
                 "flex items-center gap-3",
                 "px-4 py-3",
                 "select-none",
-                set.Tonal,
-                !Disabled ? "hover:brightness-95" : "",
-                set.OnTonal,
+                "bg-(--theme-light-one)",
+                !Disabled ? "hover:bg-(--theme-light-two)" : "",
+                RoleSet.OnTonal,
                 "transition-colors",
                 disabled
             }.Where(s => !string.IsNullOrWhiteSpace(s)));
@@ -144,7 +142,6 @@
             "rounded-full",
             "hover:bg-(--color-black)/5",
             "active:bg-(--color-black)/10",
-            RoleSet.Text,
             "transition-transform"
         });
 
@@ -167,9 +164,9 @@
     private string ExpandedDetailsClass
         => string.Join(" ", new[]
         {
-            "bg-(--theme-light-one)",
+            "bg-(--color-white)",
             "border-t",
-            RoleSet.TonalBorder
+            MaviAccordion.LINE_COLOR
         });
 
 }

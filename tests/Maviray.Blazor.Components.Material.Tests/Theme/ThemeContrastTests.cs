@@ -41,6 +41,17 @@ public class ThemeContrastTests
         ContrastRatio.Between(Hex($"--theme-on-{role}-tonal"), Hex($"--theme-{role}-tonal"))
             .Should().BeGreaterThanOrEqualTo(TEXT_CONTRAST);
 
+    /// <summary>An accordion's header is light-one, light-two under the pointer, in every scheme.</summary>
+    [Theory]
+    [MemberData(nameof(Roles))]
+    public void OnTonal_MeetsTextContrastOnTheAccordionHeader(string role)
+    {
+        var on = Hex($"--theme-on-{role}-tonal");
+
+        ContrastRatio.Between(on, Hex("--theme-light-one")).Should().BeGreaterThanOrEqualTo(TEXT_CONTRAST);
+        ContrastRatio.Between(on, Hex("--theme-light-two")).Should().BeGreaterThanOrEqualTo(TEXT_CONTRAST);
+    }
+
     [Fact]
     public void FieldBorder_MeetsNonTextContrast() =>
         ContrastRatio.Between(Hex("--theme-default-eight"), "#FFFFFF").Should().BeGreaterThanOrEqualTo(NON_TEXT_CONTRAST);
