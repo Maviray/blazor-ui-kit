@@ -2,6 +2,36 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## 1.5.0 (2026-12-31)
+
+`MaviAccordion` gets a new look, and the WYSIWYG editor and the option lists keep their rounded corners whole. No
+parameter is added, removed or renamed.
+
+### Changed
+
+- `MaviAccordion` looks the same in every `ColorScheme`, which now colors only the headers' text and arrow (#317). An
+  accordion with a color scheme loses its colored header background when you update.
+  - Every header has the `--theme-light-one` background, and `--theme-light-two` under the pointer. The open content is
+    white.
+  - A 1px `--theme-light-four` line runs around the accordion, between the items and between an open header and its
+    content. The border and the dividers used to have the header's own color, so they didn't show. `Dividers="false"`
+    still removes the lines between the items.
+  - The shadow is gone, and the subtitle is no longer faded.
+  - The last item has no line under it, also without `IsLast`.
+- `maviray.material.min.css` no longer contains the classes `opacity-80` and `hover:brightness-95`, which only the
+  accordion used (#317). An app without its own Tailwind build that uses them has to define them.
+
+### Fixed
+
+- `MaviAccordion`: a header shows its whole focus outline (#317). The accordion cut it off, so a closed header showed no
+  keyboard focus.
+- `WysiwygEditor`: the border has no gaps at the rounded corners any more (#316). The toolbar, the editing area and the
+  code view follow the editor's corners, also when a `Class` sets another radius.
+- `WysiwygEditor`: the code view's text box fills the editor's frame (#316). It had a second border and a white strip
+  below it.
+- `MaviDropdown`, `MaviMultiSelect` and `MaviAutoComplete`: a highlighted option at the edge of a scrolled list no
+  longer makes the list's rounded corner square (#316).
+
 ## 1.4.0 (2026-12-31)
 
 This release fixes about 90 faults in the form fields, buttons, menus, dialogs, tables and the WYSIWYG editor, and adds

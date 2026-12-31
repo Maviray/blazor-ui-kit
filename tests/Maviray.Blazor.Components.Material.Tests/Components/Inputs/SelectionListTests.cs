@@ -89,6 +89,57 @@ public class SelectionListTests : ComponentTestBase
             "text-(--theme-default-ten) hover:bg-(--theme-default-two) text-base");
     }
 
+    // A highlighted option at the edge of a scrolled list is square. Unclipped, it covers the inside of the popup's corner.
+    [Fact]
+    public void Dropdown_Popup_ClipsItsOptionsToItsRoundedCorners()
+    {
+        string? value = null;
+        var cut = Render<MaviDropdown<string, string>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.Items, ["apple", "banana"]));
+
+        cut.Find("[role=combobox]").Click();
+
+        PopupShouldClip(cut);
+    }
+
+    [Fact]
+    public void MultiSelect_Popup_ClipsItsOptionsToItsRoundedCorners()
+    {
+        List<string>? value = null;
+        var cut = Render<MaviMultiSelect<string, string>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.Items, ["apple", "banana"]));
+
+        cut.Find("[role=combobox]").Click();
+
+        PopupShouldClip(cut);
+    }
+
+    [Fact]
+    public async Task AutoComplete_Popup_ClipsItsOptionsToItsRoundedCorners()
+    {
+        string? value = null;
+        var cut = Render<MaviAutoComplete<string>>(p => p
+            .Bind(x => x.Value, value, v => value = v)
+            .Add(x => x.OnSearch, _ => Task.FromResult<IEnumerable<string>>(["apple", "banana"]))
+            .Add(x => x.DebounceDelay, 0));
+
+        await cut.Find("[role=combobox]").InputAsync(new() { Value = "a" });
+
+        PopupShouldClip(cut);
+    }
+
+    // Clipped, not hidden: a box with hidden overflow can still be scrolled by script or by the browser.
+    private static void PopupShouldClip<TComponent>(IRenderedComponent<TComponent> cut)
+        where TComponent : Microsoft.AspNetCore.Components.IComponent
+    {
+        var popup = cut.Find("[data-mavi-popup]");
+
+        popup.QuerySelectorAll("[role=option]").Should().NotBeEmpty();
+        popup.ClassList.Should().Contain(["rounded-md", "overflow-clip"]);
+    }
+
     private static string? OptionClass(IReadOnlyList<AngleSharp.Dom.IElement> options, string text) =>
         options.Single(o => o.TextContent.Trim() == text).GetAttribute("class");
 

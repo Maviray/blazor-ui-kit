@@ -605,8 +605,9 @@ public class WysiwygEditorTests : ComponentTestBase
         JSInterop.Invocations.Identifiers.Should().Contain("dispose").And.NotContain("setHtml");
     }
 
+    // The editor's frame is the text box's border too. As a block, it leaves no strip of the editor below it.
     [Fact]
-    public async Task CodeView_TextareaUsesFieldBorderTokens()
+    public async Task CodeView_Textarea_FillsTheEditorsFrame_WithoutABorderOfItsOwn()
     {
         JSInterop.SetupText("getHtml", "<p>raw</p>").SetVoidResult();
         JSInterop.SetupVoid("setHtml", _ => true);
@@ -614,9 +615,36 @@ public class WysiwygEditorTests : ComponentTestBase
 
         await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());
 
-        var classes = cut.Find("[data-mavi-wysiwyg-codearea]").ClassList;
-        classes.Should().Contain(new[] { "border", "border-(--theme-light-six)", "focus:border-(--theme-light-six)", "focus:ring-0" });
-        classes.Should().NotContain("outline-none");
+        var textarea = cut.Find("[data-mavi-wysiwyg-codearea]");
+        ShouldHaveClasses(textarea, "block", "border-0", "focus:ring-0", "rounded-b-[inherit]");
+        textarea.ClassList.Should().NotContain(["border", "outline-none"]);
+    }
+
+    // A child's background is painted over its parent's border, so a square one cuts the frame's rounded corners. The
+    // corners are inherited: they stay square in fullscreen, and follow a Class of the app.
+    [Fact]
+    public void ToolbarAndSurface_TakeTheFramesRoundedCorners()
+    {
+        var cut = Render<WysiwygEditor>();
+
+        cut.Find("[data-mavi-wysiwyg-root]").ClassList.Should().Contain("rounded-md");
+        ShouldHaveClasses(cut.Find("[data-mavi-wysiwyg-toolbar]"), "rounded-t-[inherit]");
+        ShouldHaveClasses(cut.Find("[data-mavi-wysiwyg-surface]"), "rounded-b-[inherit]");
+    }
+
+    [Fact]
+    public void ReadOnlySurface_TakesAllFourCorners_BecauseTheToolbarIsHidden()
+    {
+        var cut = Render<WysiwygEditor>(p => p.Add(x => x.ReadOnly, true));
+
+        ShouldHaveClasses(cut.Find("[data-mavi-wysiwyg-surface]"), "rounded-[inherit]");
+    }
+
+    private static void ShouldHaveClasses(AngleSharp.Dom.IElement element, params string[] classNames)
+    {
+        element.ClassList.Should().Contain(classNames);
+        foreach (var className in classNames)
+            LibraryStylesheet.Minified().Should().Contain(LibraryStylesheet.ClassSelector(className));
     }
 
     [Fact]
