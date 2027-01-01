@@ -1,5 +1,4 @@
 ﻿using Maviray.Blazor.Components.Samples.Material.Client.Layout;
-using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Maviray.Blazor.Components.Samples.Material.Tests.Layout;

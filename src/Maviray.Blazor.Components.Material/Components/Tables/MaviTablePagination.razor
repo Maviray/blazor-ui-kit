@@ -1,30 +1,28 @@
-﻿@using Microsoft.AspNetCore.Components
-
-<nav aria-label="@NavigationName" class="flex items-center gap-1">
+﻿<nav aria-label="@NavigationName" class="flex items-center gap-1">
     <button type="button"
             aria-label="@FirstPageName"
-            class="@ButtonCss"
+            class="@BUTTON_CSS"
             disabled="@IsOnFirstPage"
             @onclick="() => GoToAsync(1)">
         <MaviIcon Name="IconName.ChevronDoubleLeft" Size="IconSize.Small"/>
     </button>
     <button type="button"
             aria-label="@PreviousPageName"
-            class="@ButtonCss"
+            class="@BUTTON_CSS"
             disabled="@IsOnFirstPage"
             @onclick="() => GoToAsync(CurrentPage - 1)">
         <MaviIcon Name="IconName.ChevronLeft" Size="IconSize.Small"/>
     </button>
     <button type="button"
             aria-label="@NextPageName"
-            class="@ButtonCss"
+            class="@BUTTON_CSS"
             disabled="@IsOnLastPage"
             @onclick="() => GoToAsync(CurrentPage + 1)">
         <MaviIcon Name="IconName.ChevronRight" Size="IconSize.Small"/>
     </button>
     <button type="button"
             aria-label="@LastPageName"
-            class="@ButtonCss"
+            class="@BUTTON_CSS"
             disabled="@IsOnLastPage"
             @onclick="() => GoToAsync(PageCount)">
         <MaviIcon Name="IconName.ChevronDoubleRight" Size="IconSize.Small"/>
@@ -33,7 +31,7 @@
 
 @code {
 
-    private const string ButtonCss = "rounded-full p-1 cursor-pointer transition-colors text-(--theme-default-eight) hover:bg-(--theme-default-two) active:bg-(--theme-default-three) disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent";
+    private const string BUTTON_CSS = "rounded-full p-1 cursor-pointer transition-colors text-(--theme-default-eight) hover:bg-(--theme-default-two) active:bg-(--theme-default-three) disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent";
 
     [Parameter]
     public int CurrentPage { get; set; } = 1;

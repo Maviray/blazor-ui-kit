@@ -428,7 +428,7 @@
 
     private async Task ReactToDialogButtonClick(DialogButtonClickEventArgs args)
     {
-        Logger?.LogInformation($"Dialog ID: {args.ComponentId}. Button Id: {args.MouseEventArgs.ButtonId}. Click Type: {args.ButtonClicked}");
+        Logger?.LogInformation("Dialog ID: {DialogId}. Button Id: {ButtonId}. Click Type: {ClickType}", args.ComponentId, args.MouseEventArgs.ButtonId, args.ButtonClicked);
         await Task.Delay(3000);
     }
 

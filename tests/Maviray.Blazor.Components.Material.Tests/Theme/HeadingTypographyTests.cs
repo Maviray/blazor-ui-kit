@@ -33,7 +33,7 @@ public class HeadingTypographyTests
     {
         var classes = Classes(heading);
 
-        classes.Should().NotContain(c => Regex.IsMatch(c, @"^text-[a-z]+-\\d+$"), "stock colors ignore the theme");
+        classes.Should().NotContain(c => Regex.IsMatch(c, @"^text-[a-z]+-\d+$"), "stock colors ignore the theme");
         ContrastRatio.Between(ThemeVariables.ResolveHex(ThemeVariables.InClass(classes, "text")), "#FFFFFF")
             .Should().BeGreaterThanOrEqualTo(4.5);
     }

@@ -7,13 +7,13 @@ namespace Maviray.Blazor.Components.Material.Components.Interop;
 ///     Receives a text from a script in parts, since Blazor Server closes the connection on a message over 32 KB, the
 ///     default. The script sends all parts at once and messages keep their order, so the text is complete before .NET
 ///     handles the user's next click. A stream would have to be asked for first, and arrive after it.
-///     <paramref name="onReceived" /> gets each complete text, or null for one over <see cref="MaxBytes" />, which is
+///     <paramref name="onReceived" /> gets each complete text, or null for one over <see cref="MAX_BYTES" />, which is
 ///     dropped.
 /// </summary>
 internal sealed class TextReceiver(Func<string?, Task> onReceived)
 {
     /// <summary>The most a text may hold in UTF-8, since the browser decides how much it sends.</summary>
-    public const int MaxBytes = 64 * 1024 * 1024;
+    public const int MAX_BYTES = 64 * 1024 * 1024;
 
     private MemoryStream _bytes = new();
     private bool _isTooLarge;
@@ -21,7 +21,7 @@ internal sealed class TextReceiver(Func<string?, Task> onReceived)
     [JSInvokable]
     public async Task ReceiveAsync(byte[] part, bool isLast)
     {
-        _isTooLarge = _isTooLarge || _bytes.Length + part.Length > MaxBytes;
+        _isTooLarge = _isTooLarge || _bytes.Length + part.Length > MAX_BYTES;
 
         if (!_isTooLarge)
         {

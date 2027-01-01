@@ -1,6 +1,4 @@
-﻿using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-
-namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
+﻿namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
 public class SelectionItemValueTests : ComponentTestBase
 {
