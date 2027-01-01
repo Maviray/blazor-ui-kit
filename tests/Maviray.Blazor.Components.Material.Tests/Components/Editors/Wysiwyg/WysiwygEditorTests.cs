@@ -92,7 +92,7 @@ public class WysiwygEditorTests : ComponentTestBase
     {
         var logs = new CapturingLoggerProvider();
         Services.AddLogging(logging => logging.AddProvider(logs));
-        var tooLarge = new string('a', TextReceiver.MaxBytes + 1);
+        var tooLarge = new string('a', TextReceiver.MAX_BYTES + 1);
         JSInterop.SetupText("getHtml", tooLarge).SetVoidResult();
         var changes = new List<string?>();
         var cut = Render<WysiwygEditor>(p => p

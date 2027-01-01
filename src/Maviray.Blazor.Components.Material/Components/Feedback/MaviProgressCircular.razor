@@ -17,7 +17,7 @@
 </span>
 
 @code {
-    private const double Circumference = 62.832;
+    private const double CIRCUMFERENCE = 62.832;
 
     [Parameter]
     public ElementSize ElementSize { get; set; } = ElementSize.Regular;
@@ -36,11 +36,11 @@
     private double Percent => Math.Clamp(Value ?? 0, 0, 100);
 
     private string Dash => Value.HasValue
-        ? Circumference.ToString("0.###", CultureInfo.InvariantCulture)
+        ? CIRCUMFERENCE.ToString("0.###", CultureInfo.InvariantCulture)
         : "16 47";
 
     private string DashOffset => Value.HasValue
-        ? (Circumference * (1 - Percent / 100)).ToString("0.###", CultureInfo.InvariantCulture)
+        ? (CIRCUMFERENCE * (1 - Percent / 100)).ToString("0.###", CultureInfo.InvariantCulture)
         : "0";
 
     private string RootClass

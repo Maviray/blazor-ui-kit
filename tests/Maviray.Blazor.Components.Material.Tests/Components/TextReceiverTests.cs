@@ -47,7 +47,7 @@ public class TextReceiverTests
     [Fact]
     public async Task TextOverTheLimit_IsDropped_AndTheNextOneArrives()
     {
-        var part = new byte[TextReceiver.MaxBytes / 4];
+        var part = new byte[TextReceiver.MAX_BYTES / 4];
         for (var i = 0; i < 4; i++)
         {
             await _receiver.ReceiveAsync(part, false);
