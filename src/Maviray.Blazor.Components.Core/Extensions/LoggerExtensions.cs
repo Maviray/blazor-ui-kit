@@ -111,7 +111,8 @@ public static class LoggerExtensions
                 return;
             }
 
-            logger.LogInformation(
+            logger.Log(
+                level,
                 "[{Component}.{Member}][{Line}]-[{Id}]: {Message}",
                 callerType.Name,
                 memberName,
