@@ -216,7 +216,7 @@ else
             var colors = GetColorClasses(toast.ThemeColorScheme, toast.ElementVariant);
             var typography = GetTypographyClasses(toast.ElementSize);
             var spacing = GetSpacingClasses(toast.ElementSize);
-            var closeBtn = GetCloseButtonClasses(toast.ThemeColorScheme, toast.ElementVariant, toast.ElementSize);
+            var closeBtn = GetCloseButtonClasses(toast.ElementSize);
             var progress = GetProgressBarClasses(toast.ThemeColorScheme, toast.ElementVariant);
 
             <div class="@($"pointer-events-auto w-[min(28rem,calc(100vw-2rem))] rounded-sm shadow-lg overflow-hidden {colors} {spacing}")"
@@ -405,7 +405,7 @@ else
         };
     }
 
-    private static string GetCloseButtonClasses(ThemeColorScheme scheme, ElementVariant variant, ElementSize size)
+    private static string GetCloseButtonClasses(ElementSize size)
     {
         const string baseClass = "flex items-center justify-center rounded-full p-2 transition-colors cursor-pointer";
 

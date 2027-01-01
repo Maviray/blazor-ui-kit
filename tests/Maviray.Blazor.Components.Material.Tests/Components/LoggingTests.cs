@@ -125,9 +125,6 @@ public class LoggingTests : ComponentTestBase
         logger.Entries.Should().BeEmpty();
     }
 
-    private static AngleSharp.Dom.IElement ClickHandlerOf<TComponent>(IRenderedComponent<TComponent> cut) where TComponent : IComponent =>
-        cut.FindAll("*").First(element => element.HasAttribute("blazor:onclick"));
-
     private void RenderTracingComponent(string component)
     {
         // MaviMenuVertical injects it; apps register it themselves.
