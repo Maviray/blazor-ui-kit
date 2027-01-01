@@ -2,6 +2,14 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## Unreleased
+
+### Fixed
+
+- `LogIfEnabled`, the `ILogger` extension in Core, writes each entry at the level you pass (#320). It wrote every entry
+  at Information, so a log filter for warnings dropped its errors. `ComponentLogLevel` still sets the lowest level it
+  writes. The library's own components don't use it, so this matters only to an app that calls it.
+
 ## 1.5.0 (2026-12-31)
 
 `MaviAccordion` gets a new look, and the WYSIWYG editor and the option lists keep their rounded corners whole. No
