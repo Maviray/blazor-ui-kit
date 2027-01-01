@@ -5,7 +5,6 @@ using Maviray.Blazor.Components.Core.Interfaces;
 using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components.Menus;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 

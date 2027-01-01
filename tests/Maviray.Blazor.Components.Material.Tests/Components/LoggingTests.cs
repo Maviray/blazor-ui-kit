@@ -3,7 +3,6 @@ using Maviray.Blazor.Components.Core.Extensions;
 using Maviray.Blazor.Components.Core.Options;
 using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components;
-using Maviray.Blazor.Components.Material.Components.DataDisplay;
 using Maviray.Blazor.Components.Material.Components.DataDisplay.Icons;
 using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Components.Menus;
