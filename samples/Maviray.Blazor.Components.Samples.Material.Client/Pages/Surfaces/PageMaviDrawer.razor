@@ -299,7 +299,7 @@
             private sealed record GroupSettings
             {
                 public string? Name { get; set; }
-                // One property for each other field.
+                // One property for each other field. A record compares a list by reference: compare its items as well.
             }
         }
         """;
@@ -420,7 +420,9 @@
     private bool _settingsBusy;
     private int _toastCount;
 
-    private bool IsDirty => _settings != _saved;
+    // A record compares a list by reference, so the topics are compared by what they hold, in any order.
+    private bool IsDirty =>
+        !_settings.Topics.ToHashSet().SetEquals(_saved.Topics) || (_settings with { Topics = _saved.Topics }) != _saved;
 
     private Task OpenSettings()
     {
