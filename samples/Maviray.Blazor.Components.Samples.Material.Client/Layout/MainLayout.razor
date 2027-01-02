@@ -59,7 +59,8 @@
                 </header>
 
                 <!-- b) Main content -->
-                <main class="flex-1 h-0 min-h-0 overflow-auto">
+                @* It scrolls, and Blazor resets only the window's scroll position. A new element for each page starts at its top. *@
+                <main @key="_pagePath" class="flex-1 h-0 min-h-0 overflow-auto">
                     @Body
                 </main>
 
@@ -81,6 +82,12 @@
 
     // Below the md breakpoint the side menu covers the page, so it opens on demand and closes after a navigation.
     private bool _phoneMenuOpen;
+
+    // The path of the page in Body. It changes with Body, not with the address: a new path creates the page anew.
+    private string? _pagePath;
+
+    protected override void OnParametersSet() =>
+        _pagePath = NavigationManager?.ToAbsoluteUri(NavigationManager.Uri).AbsolutePath;
 
     protected override void OnInitialized()
     {
