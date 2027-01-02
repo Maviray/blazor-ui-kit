@@ -36,8 +36,8 @@ public class SampleTableCollectionItemModel : ITableDataItem
     [TableColumn(7, "dd.MM.yyyy")]
     public DateTime? SampleDateTime { get; set; }
 
-    public int Id { get; set; }
-    public string? Guid { get; set; }
+    public int Id { get; init; }
+    public string? Guid { get; init; }
 
-    public IEnumerable<MaviTableRowContextMenuItem> ContextMenu { get; set; } = [];
+    public IEnumerable<MaviTableRowContextMenuItem> ContextMenu { get; init; } = [];
 }

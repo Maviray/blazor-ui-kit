@@ -24,7 +24,7 @@
                     <MaviInputString @bind-Value="_settings.Location" Label="Location" ElementSize="ElementSize.Small" Width="w-full"/>
                     <MaviDropdown TItem="string" TValue="string"
                                   @bind-Value="_settings.Language"
-                                  Items="_languages"
+                                  Items="Languages"
                                   Label="Language"
                                   ElementSize="ElementSize.Small"
                                   Width="w-full"/>
@@ -62,14 +62,14 @@
                     <MaviDropdown TItem="string" TValue="string"
                                   Id="drawer-visibility"
                                   @bind-Value="_settings.Visibility"
-                                  Items="_visibilities"
+                                  Items="Visibilities"
                                   Label="Who can see the group"
                                   ElementSize="ElementSize.Small"
                                   Width="w-full"/>
                     <MaviMultiSelect TItem="string" TValue="string"
                                      Id="drawer-topics"
                                      @bind-Value="_settings.Topics"
-                                     Items="_topics"
+                                     Items="AllTopics"
                                      Label="Topics"
                                      ElementSize="ElementSize.Small"
                                      Width="w-full"/>
@@ -122,7 +122,7 @@
             BackdropOpacity="BackdropOpacity.Darken"
             CloseOnBackdropClick="true">
     <nav class="flex flex-col gap-1">
-        @foreach (var link in _links)
+        @foreach (var link in Links)
         {
             <MaviLink Href="@($"PageMaviDrawer#{link.ToLowerInvariant()}")" Label="@link" ElementVariant="ElementVariant.Text" OnClick="() => _leftDrawer!.Hide()"/>
         }
@@ -185,22 +185,22 @@
 </SamplePage>
 
 @code {
-    private static readonly string[] _languages = ["English", "Deutsch", "Français", "Español"];
-    private static readonly string[] _visibilities = ["Everyone", "Members", "Admins", "Only me"];
+    private static readonly string[] Languages = ["English", "Deutsch", "Français", "Español"];
+    private static readonly string[] Visibilities = ["Everyone", "Members", "Admins", "Only me"];
 
-    private static readonly string[] _topics =
+    private static readonly string[] AllTopics =
     [
         "Accessibility", "Branding", "Colour", "Components", "Icons", "Illustration",
         "Layout", "Motion", "Research", "Tokens", "Typography", "Writing"
     ];
 
-    private static readonly string[] _members =
+    private static readonly string[] Members =
     [
         "Alex Morgan", "Amira Haddad", "Ana Souza", "Ben Carter", "Chloé Martin", "Daniel Kim", "Elena Rossi",
         "Hana Sato", "Jonas Berg", "Lena Fischer", "Marco Bianchi", "Nadia Ivanova", "Noah Williams", "Priya Nair",
         "Sam Taylor"
     ];
-    private static readonly string[] _links = ["Overview", "Members", "Projects", "Billing", "Settings"];
+    private static readonly string[] Links = ["Overview", "Members", "Projects", "Billing", "Settings"];
 
     private const string SETTINGS_CODE = """
         <MaviDrawer @ref="_settingsDrawer"
@@ -313,7 +313,7 @@
             BackdropOpacity="BackdropOpacity.Darken"
             CloseOnBackdropClick="true">
             <nav class="flex flex-col gap-1">
-                @foreach (var link in _links)
+                @foreach (var link in Links)
                 {
                     <MaviLink Href="@($"PageMaviDrawer#{link.ToLowerInvariant()}")" Label="@link" ElementVariant="ElementVariant.Text" OnClick="() => _leftDrawer!.Hide()"/>
                 }
@@ -323,7 +323,7 @@
         <MaviButton Id="open-left" Title="Left drawer" ElementVariant="ElementVariant.Outlined" OnClick="() => _leftDrawer!.Display()"/>
 
         @code {
-            private static readonly string[] _links = ["Overview", "Members", "Projects", "Billing", "Settings"];
+            private static readonly string[] Links = ["Overview", "Members", "Projects", "Billing", "Settings"];
 
             private MaviDrawer? _leftDrawer;
         }
@@ -475,13 +475,13 @@
     {
         await Task.Delay(150);
 
-        return _members.Where(member => member.Contains(text, StringComparison.OrdinalIgnoreCase));
+        return Members.Where(member => member.Contains(text, StringComparison.OrdinalIgnoreCase));
     }
 
     private void RaiseToast()
     {
         _toastCount++;
-        _toasts = [.. _toasts, new MaviToastNotification($"drawer-toast-{_toastCount}", "Saved a draft", $"Toast {_toastCount}, raised from inside the drawer.", Duration: TimeSpan.FromSeconds(5))];
+        _toasts = [.. _toasts, new($"drawer-toast-{_toastCount}", "Saved a draft", $"Toast {_toastCount}, raised from inside the drawer.", Duration: TimeSpan.FromSeconds(5))];
     }
 
     private void RemoveToast(string id) => _toasts = _toasts.Where(toast => toast.Id != id).ToList();
@@ -506,6 +506,7 @@
         public bool NotifyOnMentions { get; set; } = true;
         public bool WeeklyDigest { get; set; }
         public string Visibility { get; set; } = "Members";
+        // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Local - IsDirty compares the topics by what they hold
         public List<string> Topics { get; set; } = [];
         public string? Owner { get; set; }
         public DateTime? ReviewDate { get; set; }

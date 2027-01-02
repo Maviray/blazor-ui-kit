@@ -628,15 +628,15 @@
 
     private readonly SampleMultiSelectModel _formSampleModel = new()
     {
-        Departments = new() { "Engineering", "Sales" },
-        JobRoles = new() { "Senior Developer", "Tech Lead" }
+        Departments = ["Engineering", "Sales"],
+        JobRoles = ["Senior Developer", "Tech Lead"]
     };
 
     private string _lastThemeChange = "None";
 
     // Sample data
-    private readonly List<Country> _countries = new()
-    {
+    private readonly List<Country> _countries =
+    [
         new() { Code = "US", Name = "United States" },
         new() { Code = "CA", Name = "Canada" },
         new() { Code = "UK", Name = "United Kingdom" },
@@ -644,56 +644,56 @@
         new() { Code = "FR", Name = "France" },
         new() { Code = "JP", Name = "Japan" },
         new() { Code = "AU", Name = "Australia" }
-    };
+    ];
 
-    private readonly List<string> _states = new()
-    {
+    private readonly List<string> _states =
+    [
         "California", "New York", "Texas", "Florida", "Illinois", "Pennsylvania", "Ohio"
-    };
+    ];
 
-    private readonly List<string> _cities = new()
-    {
+    private readonly List<string> _cities =
+    [
         "Los Angeles", "New York City", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio"
-    };
+    ];
 
-    private readonly List<Department> _departments = new()
-    {
+    private readonly List<Department> _departments =
+    [
         new() { Id = 1, Name = "Engineering", Description = "Software Development" },
         new() { Id = 2, Name = "Sales", Description = "Sales and Marketing" },
         new() { Id = 3, Name = "HR", Description = "Human Resources" },
         new() { Id = 4, Name = "Finance", Description = "Financial Operations" },
         new() { Id = 5, Name = "Operations", Description = "Day-to-day Operations" }
-    };
+    ];
 
-    private readonly List<string> _jobRoles = new()
-    {
+    private readonly List<string> _jobRoles =
+    [
         "Junior Developer", "Senior Developer", "Tech Lead", "Engineering Manager", "Architect"
-    };
+    ];
 
-    private readonly List<string> _languages = new()
-    {
+    private readonly List<string> _languages =
+    [
         "English", "Spanish", "French", "German", "Chinese", "Japanese", "Korean"
-    };
+    ];
 
-    private readonly List<string> _currencies = new()
-    {
+    private readonly List<string> _currencies =
+    [
         "USD - US Dollar", "EUR - Euro", "GBP - British Pound", "JPY - Japanese Yen", "CAD - Canadian Dollar"
-    };
+    ];
 
-    private readonly List<string> _timezones = new()
-    {
+    private readonly List<string> _timezones =
+    [
         "UTC-8 (PST)", "UTC-5 (EST)", "UTC+0 (GMT)", "UTC+1 (CET)", "UTC+9 (JST)"
-    };
+    ];
 
-    private readonly List<string> _colorThemes = new()
-    {
+    private readonly List<string> _colorThemes =
+    [
         "Light", "Dark", "Auto", "High Contrast"
-    };
+    ];
 
-    private readonly List<string> _skillList = new()
-    {
+    private readonly List<string> _skillList =
+    [
         "C#", "JavaScript", "TypeScript", "Python", "Java", "Blazor", "React", "Angular"
-    };
+    ];
 
     private void OnValidFormSubmit(EditContext context)
     {

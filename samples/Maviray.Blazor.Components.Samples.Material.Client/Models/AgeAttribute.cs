@@ -6,11 +6,7 @@ namespace Maviray.Blazor.Components.Samples.Material.Client.Models;
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class AgeAttribute(int minimum, int maximum) : ValidationAttribute
 {
-    public int Minimum { get; } = minimum;
-
-    public int Maximum { get; } = maximum;
-
     public override bool IsValid(object? value) =>
         value is not DateTime birthDate
-        || (birthDate.Date >= DateTime.Today.AddYears(-Maximum) && birthDate.Date <= DateTime.Today.AddYears(-Minimum));
+        || (birthDate.Date >= DateTime.Today.AddYears(-maximum) && birthDate.Date <= DateTime.Today.AddYears(-minimum));
 }
