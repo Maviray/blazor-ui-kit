@@ -162,7 +162,7 @@ public abstract class MaviDialogBase : MaviComponentBase
         if (Busy || !Visible)
             return;
 
-        await HandleButtonClick(new MouseClickEventArgs(null) { Type = "cancel" }, Core.Enums.DialogButtonClick.Close);
+        await HandleButtonClick(new(null) { Type = "cancel" }, Core.Enums.DialogButtonClick.Close);
     }
 
     public async Task Display(MaviDialogBaseParameters parameters)

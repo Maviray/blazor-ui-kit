@@ -115,7 +115,6 @@
     private bool _keysTriedThisOpening;
     private bool _disposed;
     private MenuScript? _script;
-    private ListboxNavigator? _navigator;
     private DotNetObjectReference<MaviMenuPopup>? _dotNetRef;
 
     /// <summary>The menu's items, in order. While there are none, the button is disabled.</summary>
@@ -231,7 +230,7 @@
     </text>;
 
     // Disabled items stay in the cycle: a menu's disabled items can be focused.
-    private ListboxNavigator Navigator => _navigator ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System) { Wraps = true };
+    private ListboxNavigator Navigator => field ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System) { Wraps = true };
 
     private MenuScript Script => _script ??= new(JsRuntime, LogScriptFailure);
 
@@ -531,7 +530,7 @@
         // scroll and resize listeners would stay. The page's click listener is keyed by the menu's id, so it can wait.
         if (_script is not null)
         {
-            await _script.DisposeAsync(module => new ValueTask(Task.WhenAll(
+            await _script.DisposeAsync(module => new(Task.WhenAll(
                 _placement.IsPlaced ? module.InvokeVoidAsync("releaseMenu", _containerRef).AsTask() : Task.CompletedTask,
                 _keysAttached ? module.InvokeVoidAsync("disposeMenuKeys", _containerRef).AsTask() : Task.CompletedTask)));
         }

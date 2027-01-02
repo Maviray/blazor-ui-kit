@@ -1,6 +1,5 @@
 ﻿using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -49,7 +48,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
         await ClickClose(cut);
         await Answer(cut, 0, true);
 
-        cut.WaitForAssertion(() => _module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => _module.Invocations["close"].Should().ContainSingle());
         _closed.Should().Be(1);
     }
 
@@ -144,7 +143,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
         await cut.InvokeAsync(() => cut.Instance.Hide());
         await Answer(cut, 0, true);
 
-        cut.WaitForAssertion(() => _module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => _module.Invocations["close"].Should().ContainSingle());
         _closed.Should().Be(1, "Hide closed it, and the late answer closes nothing");
 
         await Display(cut, 2);
@@ -176,7 +175,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
 
         await Answer(cut, 1, true);
 
-        cut.WaitForAssertion(() => _module.Invocations["close"].Should().HaveCount(2));
+        await cut.WaitForAssertionAsync(() => _module.Invocations["close"].Should().HaveCount(2));
         _closed.Should().Be(2);
     }
 
@@ -189,7 +188,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
         _answers.Should().ContainSingle();
         await Answer(cut, 0, false);
 
-        cut.WaitForAssertion(() => _module.Invocations["showModal"].Should().HaveCount(2, "the drawer stays open"));
+        await cut.WaitForAssertionAsync(() => _module.Invocations["showModal"].Should().HaveCount(2, "the drawer stays open"));
         _closed.Should().Be(0);
     }
 
@@ -204,8 +203,8 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
         await SendEvent(cut, "onclose");
         await cut.InvokeAsync(() => isOpen.SetResult(false));
 
-        cut.WaitForAssertion(() => _answers.Should().ContainSingle());
-        cut.WaitForAssertion(() => _module.Invocations["showModal"].Should().HaveCount(2,
+        await cut.WaitForAssertionAsync(() => _answers.Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => _module.Invocations["showModal"].Should().HaveCount(2,
             "a dialog that CanClose opens in the drawer is on screen only when the drawer is"));
     }
 
@@ -230,7 +229,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
 
         _answers.Should().BeEmpty();
         _closed.Should().Be(1);
-        cut.WaitForAssertion(() => _module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => _module.Invocations["close"].Should().ContainSingle());
     }
 
     private Task<bool> AskCanClose()
@@ -244,7 +243,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
     // through the renderer's dispatcher lets the request run up to CanClose.
     private static async Task ClickClose(IRenderedComponent<MaviDrawer> cut)
     {
-        _ = cut.Find("dialog button[title=Close]").ClickAsync(new MouseEventArgs());
+        _ = cut.Find("dialog button[title=Close]").ClickAsync(new());
         await cut.InvokeAsync(() => { });
     }
 
@@ -261,7 +260,7 @@ public class MaviDrawerCloseRequestTests : ComponentTestBase
     private async Task Display(IRenderedComponent<MaviDrawer> cut, int showModalCalls)
     {
         await cut.InvokeAsync(() => cut.Instance.Display());
-        cut.WaitForAssertion(() => _module.Invocations["showModal"].Should().HaveCount(showModalCalls));
+        await cut.WaitForAssertionAsync(() => _module.Invocations["showModal"].Should().HaveCount(showModalCalls));
     }
 
     private async Task<IRenderedComponent<MaviDrawer>> DisplayDrawer()

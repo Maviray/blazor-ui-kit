@@ -24,7 +24,7 @@ public class HeadingTypographyTests
         var fromSmUp = Size(classes, "sm:text-");
 
         phone.Should().NotBeNull();
-        (fromSmUp ?? phone).Should().BeGreaterThanOrEqualTo(phone!.Value);
+        (fromSmUp ?? phone).Should().BeGreaterThanOrEqualTo(phone.Value);
     }
 
     [Theory]

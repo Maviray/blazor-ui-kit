@@ -50,7 +50,7 @@ public static class ParameterReader
             var declaringType = property.GetMethod!.GetBaseDefinition().DeclaringType!;
 
             // The binding leads the table, as the parameter most pages set first.
-            rows.Insert(name == BINDING ? 0 : rows.Count, new ParameterRow(
+            rows.Insert(name == BINDING ? 0 : rows.Count, new(
                 name,
                 TypeNameFormatter.Format(nullability.Create(property)),
                 Default(closedProperty.GetValue(first), closedProperty.GetValue(second)),
@@ -109,7 +109,7 @@ public static class ParameterReader
         DateTime date when date == default => "default",
         DateTimeOffset date when date == default => "default",
         IFormattable number => number.ToString(null, CultureInfo.InvariantCulture),
-        IEnumerable items when !items.GetEnumerator().MoveNext() => "[]",
+        IEnumerable items when !items.Cast<object>().Any() => "[]",
         _ => "new()"
     };
 

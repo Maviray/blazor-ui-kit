@@ -148,7 +148,7 @@ public class LoggingTests : ComponentTestBase
                 Render<MaviTextArea>(p => p.Bind(x => x.Value, string.Empty, _ => { }));
                 break;
             case "InputDate":
-                Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, new DateTime(2026, 3, 9), _ => { }));
+                Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, new(2026, 3, 9), _ => { }));
                 break;
             case "InputDateNullable":
                 Render<MaviInputDate<DateTime?>>(p => p.Bind(x => x.Value, null, _ => { }));

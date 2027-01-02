@@ -7,7 +7,6 @@ using Maviray.Blazor.Components.Core.Components;
 using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.EventArgs;
 using Maviray.Blazor.Components.Core.Extensions;
-using Maviray.Blazor.Components.Material.Constants;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -53,11 +52,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     ///     color instead. The typed text stays neutral either way.
     /// </summary>
     protected internal string FieldThemeStyle =>
-        HasError
-            ? ERROR_FIELD_STYLE
-            : FieldStyleByScheme.TryGetValue(ThemeColorScheme, out var style)
-                ? style
-                : FieldStyleByScheme[ThemeColorScheme.Primary];
+        HasError ? FieldStyle.ERROR : FieldStyle.For(ThemeColorScheme);
 
     /// <summary>
     ///     The label the field shows: <see cref="MaviInputBase{TValue}.Label" /> when set, otherwise the one
@@ -81,7 +76,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     /// <summary>
     ///     The helper text the field would show without an error. Inputs that supply a default override this.
     /// </summary>
-    internal virtual string? EffectiveHelperText => HelperText;
+    private protected virtual string? EffectiveHelperText => HelperText;
 
     /// <summary>
     ///     The end icon currently shown: <see cref="EndIconAlternative" /> once a click swapped them,
@@ -101,7 +96,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     /// <summary>
     ///     Whether the error text shows: the field has validation messages and <see cref="ShowErrorText" /> is on.
     /// </summary>
-    internal bool ShowsErrorText => ShowErrorText && HasError;
+    private bool ShowsErrorText => ShowErrorText && HasError;
 
     /// <summary>
     ///     The messages the error text shows, empty when it doesn't show.
@@ -170,24 +165,6 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
     // The control's tooltip is the app's Title alone. The helper text shows below the field, or not at all.
     protected virtual string? GetTitle() => string.IsNullOrEmpty(Title) ? null : Title;
-
-    #endregion
-
-    #region Theming
-
-    private const string ERROR_FIELD_STYLE =
-        "--mavi-field-border:var(--theme-alert-text);--mavi-field-border-hover:var(--theme-alert-text);" +
-        "--mavi-field-border-focus:var(--theme-alert-text);--mavi-field-text:var(--theme-default-nine);" +
-        "--mavi-field-text-focus:var(--theme-alert-text);";
-
-    // One style per scheme, built once: neutral at rest and on hover, the role's text color on focus.
-    private static readonly Dictionary<ThemeColorScheme, string> FieldStyleByScheme =
-        Enum.GetValues<ThemeColorScheme>().ToDictionary(scheme => scheme, scheme => BuildFieldStyle(ThemeRoleClasses.For(scheme).RoleName));
-
-    private static string BuildFieldStyle(string role) =>
-        "--mavi-field-border:var(--theme-default-eight);--mavi-field-border-hover:var(--theme-default-ten);" +
-        $"--mavi-field-border-focus:var(--theme-{role}-text);--mavi-field-text:var(--theme-default-nine);" +
-        $"--mavi-field-text-focus:var(--theme-{role}-text);";
 
     #endregion
 
@@ -450,6 +427,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     {
         if (EqualityComparer<TValue>.Default.Equals(value, Value))
         {
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
             EditContext?.NotifyFieldChanged(FieldIdentifier);
             return;
         }
@@ -468,6 +446,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
         // InputBase already notified, unless the text parsed to the value that was bound before.
         if (EqualityComparer<TValue>.Default.Equals(before, Value) && TryParseValueFromString(text, out _, out _))
         {
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
             EditContext?.NotifyFieldChanged(FieldIdentifier);
         }
     }
@@ -632,6 +611,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
 
         ClearRejection();
 
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract - EditContext is null outside a form
         if (EditContext is not null)
         {
             // Re-renders this field (see OnValidationStateChanged) and any validation message.
@@ -664,12 +644,13 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
     {
         InputRejected = true;
 
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract - EditContext is null outside a form
         if (EditContext is null)
         {
             return;
         }
 
-        _rejectionMessages ??= new ValidationMessageStore(EditContext);
+        _rejectionMessages ??= new(EditContext);
         _rejectionMessages.Clear(FieldIdentifier);
         _rejectionMessages.Add(FieldIdentifier, message);
 
@@ -733,7 +714,7 @@ public abstract class MaviMaterialInputBase<TValue> : MaviInputBase<TValue>, IAs
         _hasManualError = false;
         ValidationMessageStore.Clear(FieldIdentifier);
 
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
         EditContext?.NotifyValidationStateChanged();
     }
 

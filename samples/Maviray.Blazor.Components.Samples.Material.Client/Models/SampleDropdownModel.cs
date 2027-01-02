@@ -100,25 +100,27 @@ public enum ProductSize
     Medium,
     Large,
     XLarge,
-    XXLarge
+
+    [Display(Name = "XXLarge")]
+    XxLarge
 }
 
 // Sample data classes
 public class Country
 {
-    public string Code { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
+    public string Code { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 }
 
 public class Department
 {
-    public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
 }
 
 public class ExperienceOption
 {
-    public int Years { get; set; }
-    public string Label { get; set; } = string.Empty;
+    public int Years { get; init; }
+    public string Label { get; init; } = string.Empty;
 }

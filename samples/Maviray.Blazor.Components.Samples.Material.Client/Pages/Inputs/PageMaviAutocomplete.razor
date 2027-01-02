@@ -165,7 +165,7 @@
                     <ItemTemplate Context="user">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-(--theme-primary-two) flex items-center justify-center text-(--theme-primary-eight) font-semibold">
-                                @user.Name.Substring(0, 1).ToUpper()
+                                @user.Name.Substring(0, 1).ToUpperInvariant()
                             </div>
                             <div>
                                 <div class="font-medium">@user.Name</div>
@@ -534,7 +534,7 @@
                         flex items-center justify-center
                         text-(--theme-primary-eight)
                         font-semibold">
-                        @user.Name.Substring(0, 1).ToUpper()
+                        @user.Name.Substring(0, 1).ToUpperInvariant()
                     </div>
                     <div>
                         <div class="font-medium">@user.Name</div>
@@ -910,41 +910,41 @@
     private MaviAutoComplete<string>? _manualStateAutoComplete;
 
     // Sample data
-    private readonly List<string> _countries = new()
-    {
+    private readonly List<string> _countries =
+    [
         "United States", "Canada", "United Kingdom", "Germany", "France",
         "Japan", "Australia", "Brazil", "India", "China", "Mexico", "Italy",
         "Spain", "South Korea", "Russia", "Netherlands", "Sweden", "Switzerland"
-    };
+    ];
 
-    private readonly List<string> _cities = new()
-    {
+    private readonly List<string> _cities =
+    [
         "New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia",
         "San Antonio", "San Diego", "Dallas", "San Jose", "Austin", "Jacksonville",
         "London", "Paris", "Tokyo", "Berlin", "Sydney", "Toronto", "Mumbai", "Dubai"
-    };
+    ];
 
-    private readonly List<string> _languages = new()
-    {
+    private readonly List<string> _languages =
+    [
         "English", "Spanish", "French", "German", "Chinese", "Japanese",
         "Korean", "Portuguese", "Russian", "Arabic", "Hindi", "Italian"
-    };
+    ];
 
-    private readonly List<string> _skills = new()
-    {
+    private readonly List<string> _skills =
+    [
         "C#", "JavaScript", "TypeScript", "Python", "Java", "Go", "Rust",
         "React", "Angular", "Vue", "Blazor", "ASP.NET Core", "Node.js",
         "SQL", "MongoDB", "Docker", "Kubernetes", "Azure", "AWS"
-    };
+    ];
 
-    private readonly List<string> _technologies = new()
-    {
+    private readonly List<string> _technologies =
+    [
         "Blazor", "ASP.NET Core", "Entity Framework", "SignalR", "Tailwind CSS",
         "React", "Angular", "Vue.js", "Docker", "Kubernetes", "Azure", "AWS"
-    };
+    ];
 
-    private readonly List<CountryInfo> _countryInfoList = new()
-    {
+    private readonly List<CountryInfo> _countryInfoList =
+    [
         new() { Code = "US", Name = "United States", Population = 331000000 },
         new() { Code = "CA", Name = "Canada", Population = 38000000 },
         new() { Code = "UK", Name = "United Kingdom", Population = 67000000 },
@@ -952,26 +952,26 @@
         new() { Code = "FR", Name = "France", Population = 65000000 },
         new() { Code = "JP", Name = "Japan", Population = 126000000 },
         new() { Code = "AU", Name = "Australia", Population = 25000000 }
-    };
+    ];
 
-    private readonly List<UserInfo> _users = new()
-    {
+    private readonly List<UserInfo> _users =
+    [
         new() { Id = 1, Name = "John Doe", Email = "john.doe@example.com" },
         new() { Id = 2, Name = "Jane Smith", Email = "jane.smith@example.com" },
         new() { Id = 3, Name = "Bob Johnson", Email = "bob.johnson@example.com" },
         new() { Id = 4, Name = "Alice Williams", Email = "alice.williams@example.com" },
         new() { Id = 5, Name = "Charlie Brown", Email = "charlie.brown@example.com" },
         new() { Id = 6, Name = "Diana Prince", Email = "diana.prince@example.com" }
-    };
+    ];
 
-    private readonly List<ProductInfo> _products = new()
-    {
+    private readonly List<ProductInfo> _products =
+    [
         new() { Id = 1, Name = "Laptop Pro", Price = 1299.99m, Category = "Electronics" },
         new() { Id = 2, Name = "Wireless Mouse", Price = 29.99m, Category = "Accessories" },
         new() { Id = 3, Name = "Mechanical Keyboard", Price = 149.99m, Category = "Accessories" },
         new() { Id = 4, Name = "4K Monitor", Price = 499.99m, Category = "Electronics" },
         new() { Id = 5, Name = "USB-C Hub", Price = 59.99m, Category = "Accessories" }
-    };
+    ];
 
     // Search methods
     private async Task<IEnumerable<string>> SearchCountries(string searchText)
@@ -1191,23 +1191,23 @@
 
     public class CountryInfo
     {
-        public string Code { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
-        public int Population { get; set; }
+        public string Code { get; init; } = string.Empty;
+        public string Name { get; init; } = string.Empty;
+        public int Population { get; init; }
     }
 
     public class UserInfo
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Email { get; init; } = string.Empty;
     }
 
     public class ProductInfo
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public decimal Price { get; set; }
-        public string Category { get; set; } = string.Empty;
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public decimal Price { get; init; }
+        public string Category { get; init; } = string.Empty;
     }
 }

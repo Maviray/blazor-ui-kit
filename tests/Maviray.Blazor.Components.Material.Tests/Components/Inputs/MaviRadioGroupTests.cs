@@ -39,14 +39,14 @@ public class MaviRadioGroupTests : ComponentTestBase
         var reported = new List<string?>();
         var cut = Render<MaviRadioGroup<string>>(p => p
             .Add(x => x.Value, "a")
-            .Add(x => x.ValueChanged, v => reported.Add(v))
+            .Add(x => x.ValueChanged, reported.Add)
             .AddChildContent(Items));
 
         cut.FindAll("input")[1].Change(true);
         cut.Instance.Value.Should().Be("a", "the group reports the click but never writes its own Value parameter");
         cut.Render(p => p
             .Add(x => x.Value, "a")
-            .Add(x => x.ValueChanged, v => reported.Add(v))
+            .Add(x => x.ValueChanged, reported.Add)
             .AddChildContent(Items));
 
         reported.Should().Equal("b");
@@ -79,6 +79,7 @@ public class MaviRadioGroupTests : ComponentTestBase
     {
         string? bound = "a";
         var cut = Render<MaviRadioGroup<string>>(p => p
+            // ReSharper disable once AccessToModifiedClosure - the parent's value, which the test changes too
             .Bind(x => x.Value, bound, v => bound = v)
             .AddChildContent(Items));
 
@@ -131,7 +132,7 @@ public class MaviRadioGroupTests : ComponentTestBase
     [Fact]
     public void RadioGroup_ValueChanged_IsPlainCallback()
     {
-        typeof(MaviRadioGroup<string>).GetProperty(nameof(MaviRadioGroup<string>.ValueChanged))!.PropertyType
+        typeof(MaviRadioGroup<string>).GetProperty(nameof(MaviRadioGroup<>.ValueChanged))!.PropertyType
             .Should().Be(typeof(EventCallback<string?>));
     }
 
@@ -258,7 +259,7 @@ public class MaviRadioGroupTests : ComponentTestBase
         var reported = new List<string?>();
         var cut = RenderGroup(p => p
             .Add(x => x.Value, "a")
-            .Add(x => x.ValueChanged, v => reported.Add(v))
+            .Add(x => x.ValueChanged, reported.Add)
             .Add(x => x.Readonly, true));
 
         cut.FindAll("input").Should().OnlyContain(i => i.HasAttribute("blazor:onclick:preventDefault"));
@@ -305,8 +306,8 @@ public class MaviRadioGroupTests : ComponentTestBase
         foreach (var option in new[] { "a", "b" })
         {
             builder.OpenComponent<MaviRadioGroupItem<string>>(0);
-            builder.AddAttribute(1, nameof(MaviRadioGroupItem<string>.OptionValue), option);
-            builder.AddAttribute(2, nameof(MaviRadioGroupItem<string>.Label), $"Option {option}");
+            builder.AddAttribute(1, nameof(MaviRadioGroupItem<>.OptionValue), option);
+            builder.AddAttribute(2, nameof(MaviRadioGroupItem<>.Label), $"Option {option}");
             builder.CloseComponent();
         }
     };

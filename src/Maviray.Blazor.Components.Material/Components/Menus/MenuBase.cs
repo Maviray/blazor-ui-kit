@@ -2,6 +2,4 @@
 
 namespace Maviray.Blazor.Components.Material.Components.Menus;
 
-public class MenuBase : MaviComponentBase
-{
-}
+public class MenuBase : MaviComponentBase;

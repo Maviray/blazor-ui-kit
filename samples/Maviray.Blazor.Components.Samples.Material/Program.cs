@@ -6,7 +6,7 @@ using _Imports = Maviray.Blazor.Components.Samples.Material.Client._Imports;
 
 namespace Maviray.Blazor.Components.Samples.Material;
 
-public class Program
+public static class Program
 {
     public static void Main(string[] args)
     {

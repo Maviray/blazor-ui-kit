@@ -36,7 +36,7 @@ internal sealed class TextReceiver(Func<string?, Task> onReceived)
         var text = _isTooLarge ? null : Encoding.UTF8.GetString(_bytes.GetBuffer(), 0, (int)_bytes.Length);
 
         // A new buffer, so a large text doesn't keep its memory until the next one.
-        _bytes = new MemoryStream();
+        _bytes = new();
         _isTooLarge = false;
 
         await onReceived(text);

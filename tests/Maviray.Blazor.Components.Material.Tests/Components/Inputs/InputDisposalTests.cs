@@ -87,8 +87,8 @@ public class InputDisposalTests : ComponentTestBase
             .Add(x => x.ValueExpression, () => _model.Date));
 
         // Open the calendar so there is a click listener to detach at disposal.
-        cut.Find("button[aria-label='Choose date']").Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeDatePicker"].Should().HaveCount(1));
+        await cut.Find("button[aria-label='Choose date']").ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeDatePicker"].Should().HaveCount(1));
 
         await DisposeComponentsAsync();
 
@@ -112,7 +112,7 @@ public class InputDisposalTests : ComponentTestBase
             .Add(x => x.ValueExpression, () => _model.Date));
 
         // Opening the calendar loads the script, whose calls then time out.
-        cut.Find("button[aria-label='Choose date']").Click();
+        await cut.Find("button[aria-label='Choose date']").ClickAsync();
         runtime.Calls.Should().Contain("initializeDatePicker");
 
         await DisposeComponentsAsync();
@@ -147,8 +147,8 @@ public class InputDisposalTests : ComponentTestBase
     private sealed class Model
     {
         public string Name { get; } = string.Empty;
-        public DateTime Date { get; }
-        public int Count { get; }
-        public bool Accepted { get; }
+        public DateTime Date { get; set; }
+        public int Count { get; set; }
+        public bool Accepted { get; set; }
     }
 }

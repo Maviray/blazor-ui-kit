@@ -103,7 +103,7 @@ public class MaviSliderTests : ComponentTestBase
     public void InputThenChange_RaisesValueChangedOncePerValue()
     {
         var received = new List<double>();
-        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v => received.Add(v)));
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, received.Add));
 
         cut.Find("input[type=range]").Input("20");
         cut.Find("input[type=range]").Input("30");
@@ -116,7 +116,7 @@ public class MaviSliderTests : ComponentTestBase
     public void ChangeWithoutInput_RaisesValueChanged()
     {
         var received = new List<double>();
-        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v => received.Add(v)));
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, received.Add));
 
         cut.Find("input[type=range]").Change("30");
         cut.Find("input[type=range]").Change("30");
@@ -133,6 +133,7 @@ public class MaviSliderTests : ComponentTestBase
         cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v =>
         {
             received.Add(v);
+            // ReSharper disable once AccessToModifiedClosure - the handler runs after the render that assigns cut
             cut.Render(r => r.Add(x => x.Value, 20));
         }));
 
@@ -148,7 +149,7 @@ public class MaviSliderTests : ComponentTestBase
     public void SameValueAfterTheParentMovedTheSlider_IsReportedAgain()
     {
         var received = new List<double>();
-        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, v => received.Add(v)));
+        var cut = Render<MaviSlider>(p => p.Add(x => x.Value, 10).Add(x => x.ValueChanged, received.Add));
         cut.Find("input[type=range]").Input("30");
         cut.Find("input[type=range]").Change("30");
 

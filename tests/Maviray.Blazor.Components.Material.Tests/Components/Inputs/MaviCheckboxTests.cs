@@ -142,7 +142,7 @@ public class MaviCheckboxTests : ComponentTestBase
     public void Change_UpdatesBoundValueOnce()
     {
         var raised = new List<bool>();
-        var cut = Render<MaviCheckbox>(p => p.Bind(x => x.Value, false, v => raised.Add(v)));
+        var cut = Render<MaviCheckbox>(p => p.Bind(x => x.Value, false, raised.Add));
 
         cut.Find("input").Change(true);
 
@@ -200,7 +200,7 @@ public class MaviCheckboxTests : ComponentTestBase
 
         var cut = Render<MaviCheckbox>(p => p
             .Add(x => x.Indeterminate, true)
-            .Bind(x => x.Value, false, v => raised.Add(v)));
+            .Bind(x => x.Value, false, raised.Add));
         cut.Find("input").Change(true);
 
         raised.Should().Equal(true);
@@ -254,16 +254,12 @@ public class MaviCheckboxTests : ComponentTestBase
     }
 
     // InputBase needs a ValueExpression, which @bind-Value supplies in an app.
-    private IRenderedComponent<MaviCheckbox> RenderCheckbox(Action<ComponentParameterCollectionBuilder<MaviCheckbox>>? configure = null)
-    {
-        Action<ComponentParameterCollectionBuilder<MaviCheckbox>> parameters = p =>
+    private IRenderedComponent<MaviCheckbox> RenderCheckbox(Action<ComponentParameterCollectionBuilder<MaviCheckbox>>? configure = null) =>
+        Render<MaviCheckbox>(p =>
         {
             configure?.Invoke(p);
             p.TryAdd(nameof(MaviCheckbox.ValueExpression), (Expression<Func<bool>>)(() => _model.Accepted));
-        };
-
-        return Render(parameters);
-    }
+        });
 
     private sealed class CheckboxModel
     {

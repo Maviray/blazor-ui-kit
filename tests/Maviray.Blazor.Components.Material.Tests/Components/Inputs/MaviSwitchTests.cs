@@ -280,16 +280,12 @@ public class MaviSwitchTests : ComponentTestBase
     }
 
     // InputBase needs a ValueExpression, which @bind-Value supplies in an app.
-    private IRenderedComponent<MaviSwitch> RenderSwitch(Action<ComponentParameterCollectionBuilder<MaviSwitch>>? configure = null)
-    {
-        Action<ComponentParameterCollectionBuilder<MaviSwitch>> parameters = p =>
+    private IRenderedComponent<MaviSwitch> RenderSwitch(Action<ComponentParameterCollectionBuilder<MaviSwitch>>? configure = null) =>
+        Render<MaviSwitch>(p =>
         {
             configure?.Invoke(p);
             p.TryAdd(nameof(MaviSwitch.ValueExpression), (Expression<Func<bool>>)(() => _model.Notify));
-        };
-
-        return Render(parameters);
-    }
+        });
 
     private sealed class SwitchModel
     {

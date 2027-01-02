@@ -6,7 +6,7 @@ public class MaviMultiSelectTests : ComponentTestBase
 {
     private const string ID = "fruits";
 
-    private static readonly string[] Fruits = ["Apple", "Apricot", "Avocado", "Banana"];
+    private static readonly string[] AllFruits = ["Apple", "Apricot", "Avocado", "Banana"];
 
     public MaviMultiSelectTests() => JSInterop.Mode = JSRuntimeMode.Loose;
 
@@ -17,9 +17,9 @@ public class MaviMultiSelectTests : ComponentTestBase
     [InlineData(0, 4, null)]
     public void MaxVisibleChips_DrawsThatManyChips_AndCountsTheRest(int limit, int chips, string? count)
     {
-        var cut = RenderFruits([.. Fruits], p => p.Add(x => x.MaxVisibleChips, limit));
+        var cut = RenderFruits([.. AllFruits], p => p.Add(x => x.MaxVisibleChips, limit));
 
-        ChipNames(cut).Should().Equal(Fruits.Take(chips));
+        ChipNames(cut).Should().Equal(AllFruits.Take(chips));
         var trigger = cut.Find($"#{ID}").TextContent;
         if (count is null)
         {
@@ -34,7 +34,7 @@ public class MaviMultiSelectTests : ComponentTestBase
     [Fact]
     public void MaxVisibleChips_DefaultsToThree()
     {
-        var cut = RenderFruits([.. Fruits]);
+        var cut = RenderFruits([.. AllFruits]);
 
         ChipNames(cut).Should().Equal("Apple", "Apricot", "Avocado");
     }
@@ -58,7 +58,7 @@ public class MaviMultiSelectTests : ComponentTestBase
             .Add(x => x.Id, ID)
             .Bind(x => x.Value, model.Fruits, v => { model.Fruits = v; bound.Add(v!); }, () => model.Fruits!)
             .Add(x => x.OnSelectionChanged, args => reported.Add(args.Value))
-            .Add(x => x.Items, Fruits));
+            .Add(x => x.Items, AllFruits));
 
         await ActAsync(cut, action);
 
@@ -127,7 +127,7 @@ public class MaviMultiSelectTests : ComponentTestBase
     {
         var model = new Basket { Fruits = startsNull ? null : [] };
         List<string>? reported = null;
-        var cut = RenderBasket(model, new EditContext(model), args => reported = args);
+        var cut = RenderBasket(model, new(model), args => reported = args);
         await cut.Find($"#{ID}").ClickAsync(new());
         await cut.Find($"#{ID}-option-0").ClickAsync(new());
 
@@ -161,7 +161,7 @@ public class MaviMultiSelectTests : ComponentTestBase
     public async Task EmptiedSelection_FollowsAnEmptyListTheAppSetLater()
     {
         var model = new Basket();
-        var cut = RenderBasket(model, new EditContext(model));
+        var cut = RenderBasket(model, new(model));
         await cut.Find($"#{ID}").ClickAsync(new());
         await cut.Find($"#{ID}-option-0").ClickAsync(new());
 
@@ -192,6 +192,7 @@ public class MaviMultiSelectTests : ComponentTestBase
     private enum Shade
     {
         [Display(Name = "Deep red")] DeepRed,
+        // ReSharper disable once UnusedMember.Local - read through Enum.GetValues
         Blue
     }
 
@@ -214,7 +215,7 @@ public class MaviMultiSelectTests : ComponentTestBase
             .Add(x => x.Id, ID)
             .Bind(x => x.Value, model.Fruits, v => { model.Fruits = v; _changes++; }, () => model.Fruits!)
             .Add(x => x.OnSelectionChanged, args => selectionChanged?.Invoke(args.Value))
-            .Add(x => x.Items, Fruits));
+            .Add(x => x.Items, AllFruits));
 
     private sealed class Basket
     {
@@ -230,7 +231,7 @@ public class MaviMultiSelectTests : ComponentTestBase
             p.Add(x => x.Id, ID)
                 .Add(x => x.Value, value)
                 .Add(x => x.ValueExpression, () => _value)
-                .Add(x => x.Items, Fruits);
+                .Add(x => x.Items, AllFruits);
             configure?.Invoke(p);
         });
 

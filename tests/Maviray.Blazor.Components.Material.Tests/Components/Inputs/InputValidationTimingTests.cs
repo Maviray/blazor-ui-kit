@@ -101,6 +101,6 @@ public class InputValidationTimingTests : ComponentTestBase
     private sealed class Model
     {
         public string Name { get; } = string.Empty;
-        public int Count { get; }
+        public int Count { get; set; }
     }
 }

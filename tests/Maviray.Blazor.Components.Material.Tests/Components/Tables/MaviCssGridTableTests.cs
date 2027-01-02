@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Core.Enums;
+﻿using Maviray.Blazor.Components.Core.Attributes;
+using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Components.Tables;
@@ -135,7 +136,7 @@ public class MaviCssGridTableTests : ComponentTestBase
         var cut = Render<MaviCssGridTable>(p => p
             .Add(x => x.FetchData, Load)
             .Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
-                [new MaviTableContextMenuItem { Id = "export", Title = "Export" }])));
+                [new() { Id = "export", Title = "Export" }])));
 
         var trigger = cut.Find($"#{cut.Instance.ContextMenuId}-button");
         trigger.GetAttribute("aria-haspopup").Should().Be("menu");
@@ -152,7 +153,7 @@ public class MaviCssGridTableTests : ComponentTestBase
         var cut = Render<MaviCssGridTable>(p => p
             .Add(x => x.FetchData, LoadWithActions)
             .Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
-                [new MaviTableContextMenuItem { Id = "export", Title = "Export" }])));
+                [new() { Id = "export", Title = "Export" }])));
 
         var menuCells = cut.FindAll("[role=cell]").Where(cell => cell.QuerySelector("[aria-haspopup=menu]") != null).ToList();
 
@@ -165,7 +166,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     public void Filters_AreNamedByTheirColumn_AndKeepTheFocusOutline()
     {
         var cut = Render<MaviCssGridTable>(p => p
-            .Add(x => x.Parameters, new TableParameters { EnableFilters = true })
+            .Add(x => x.Parameters, new() { EnableFilters = true })
             .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Contact { Name = "Ada", City = "London" }]))));
 
         var filters = cut.FindAll("input[type=text][placeholder]");
@@ -182,7 +183,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     public void OwnTexts_ReplaceTheEnglishOnes()
     {
         var cut = Render<MaviCssGridTable>(p => p
-            .Add(x => x.Parameters, new TableParameters
+            .Add(x => x.Parameters, new()
             {
                 EnableFilters = true,
                 RowCountFormat = "{2} Zeilen, {0} bis {1}",
@@ -218,7 +219,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void Table_PassesPaginationTexts()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new()
         {
             GoToFirstPageText = "Anfang",
             GoToPreviousPageText = "Zurück",
@@ -251,7 +252,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void LoadingOverlay_UsesParametersOpacityAndZIndex()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters { BackdropOpacity = BackdropOpacity.Darken, ZIndex = ZIndex.Sixty }));
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new() { BackdropOpacity = BackdropOpacity.Darken, ZIndex = ZIndex.Sixty }));
 
         var backdrop = cut.FindComponent<MaviBackdrop>().Instance;
         backdrop.Opacity.Should().Be(BackdropOpacity.Darken);
@@ -261,7 +262,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void Markup_HasNoStockZinc()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters { Striped = true, EnableFilters = true }));
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new() { Striped = true, EnableFilters = true }));
 
         cut.Markup.Should().NotContain("zinc");
     }
@@ -279,7 +280,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void Striped_OddRowsUseDefaultOne()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters { Striped = true }));
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new() { Striped = true }));
 
         var rows = cut.FindAll("[role=rowgroup]")[1].QuerySelectorAll("[role=row]");
         rows[0].QuerySelector("[role=cell]")!.ClassList.Should().NotContain("bg-(--theme-default-one)");
@@ -291,9 +292,9 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void Condensed_SetAfterTheFirstRender_CompactsCellsAndText()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters()));
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new()));
 
-        cut.Render(p => p.Add(x => x.Parameters, new TableParameters { Condensed = true }));
+        cut.Render(p => p.Add(x => x.Parameters, new() { Condensed = true }));
 
         ShouldUseSpacingAndText(cut, ["px-2", "py-1.5"], Tailwind.Theme.Typography.BODY_SMALL);
     }
@@ -328,7 +329,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void Header_UsesTableHeaderColoursAndSmallUppercaseLabels()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters { EnableFilters = true }));
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new() { EnableFilters = true }));
 
         // The column headers, the cell of the table's menu and the filter cells.
         var headerCells = cut.FindAll("[role=rowgroup]")[0].QuerySelectorAll("[role=columnheader], [role=cell]");
@@ -395,7 +396,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     [Fact]
     public void Filters_LineSeparatesTitlesFromFilters()
     {
-        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new TableParameters { EnableFilters = true }));
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new() { EnableFilters = true }));
 
         var headerRows = cut.FindAll("[role=rowgroup]")[0].QuerySelectorAll("[role=row]");
         foreach (var row in headerRows)
@@ -414,7 +415,7 @@ public class MaviCssGridTableTests : ComponentTestBase
         var cut = Render<MaviCssGridTable>(p => p
             .Add(x => x.FetchData, LoadWithActions)
             .Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
-                [new MaviTableContextMenuItem { Id = "export", Title = "Export" }])));
+                [new() { Id = "export", Title = "Export" }])));
 
         var band = Luminance(ThemeVariables.InClass(cut.Find("[role=columnheader]").ClassList, "bg"));
         var dataCell = cut.FindAll("[role=rowgroup]")[1].QuerySelector("[role=cell]")!;
@@ -484,7 +485,7 @@ public class MaviCssGridTableTests : ComponentTestBase
     public async Task PageSizeList_FollowsTheNewCollectionAfterRefresh(int pageSize)
     {
         var cut = Render<MaviCssGridTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
-        cut.Find("select[id^=select-row-number]").Change("25");
+        await cut.Find("select[id^=select-row-number]").ChangeAsync("25");
         SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal("25");
 
         await cut.InvokeAsync(() => cut.Instance.Refresh());
@@ -526,7 +527,7 @@ public class MaviCssGridTableTests : ComponentTestBase
         public string? Guid { get; init; }
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1)]
+        [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
     }
 
@@ -538,7 +539,7 @@ public class MaviCssGridTableTests : ComponentTestBase
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu =>
             [new() { Key = "edit", Title = "Edit" }, new() { Key = "delete", Title = "Delete" }];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1)]
+        [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
     }
 
@@ -548,11 +549,11 @@ public class MaviCssGridTableTests : ComponentTestBase
         public string? Guid { get; init; }
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1)]
+        [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
 
         [System.ComponentModel.DataAnnotations.Display(Name = "Home city")]
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(2)]
+        [TableColumn(2)]
         public string City { get; init; } = string.Empty;
     }
 }

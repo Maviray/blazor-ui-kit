@@ -65,9 +65,9 @@ public class ToastsInDialogTests : ComponentTestBase
 
         DialogHoldingTheToasts(cut).Should().BeNull("the dialog is not open yet");
 
-        await cut.InvokeAsync(() => showModal.SetVoidResult());
+        await cut.InvokeAsync(showModal.SetVoidResult);
 
-        cut.WaitForAssertion(() => DialogHoldingTheToasts(cut).Should().Be("a"));
+        await cut.WaitForAssertionAsync(() => DialogHoldingTheToasts(cut).Should().Be("a"));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class ToastsInDialogTests : ComponentTestBase
 
         await cut.InvokeAsync(() => Dialog(cut, "a").Display());
 
-        cut.WaitForAssertion(() => DialogHoldingTheToasts(cut).Should().Be("a"));
+        await cut.WaitForAssertionAsync(() => DialogHoldingTheToasts(cut).Should().Be("a"));
         cut.Find("dialog#a").HasAttribute("open").Should().BeTrue();
     }
 
@@ -226,7 +226,7 @@ public class ToastsInDialogTests : ComponentTestBase
         var cut = RenderHost("a");
         await cut.InvokeAsync(() => Dialog(cut, "a").Display());
 
-        await cut.Find("dialog#a button[aria-label='Close notification']").ClickAsync(new MouseEventArgs());
+        await cut.Find("dialog#a button[aria-label='Close notification']").ClickAsync(new());
 
         _closed.Should().Equal("t1");
         cut.FindAll("[data-toast-id]").Should().BeEmpty();

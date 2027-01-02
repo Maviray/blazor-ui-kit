@@ -95,8 +95,8 @@ public class MaviDropdownPlacementTests : ComponentTestBase
         var outsideClick = module.SetupVoid("disposeDropdown", _ => true);
         var cut = RenderDropdown();
 
-        Trigger(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
+        await Trigger(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
         module.Invocations["placeListbox"].Should().HaveCount(1);
 
         var disposing = DisposeComponentsAsync();
@@ -119,8 +119,8 @@ public class MaviDropdownPlacementTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(new ModuleJsRuntime(module));
         var cut = RenderDropdown();
 
-        Trigger(cut).Click();
-        Trigger(cut).KeyDown(Key.Escape);
+        await Trigger(cut).ClickAsync();
+        await Trigger(cut).KeyDownAsync(Key.Escape);
         cut.FindAll(LISTBOX).Should().BeEmpty();
         await DisposeComponentsAsync();
         module.IsDisposed.Should().BeTrue();

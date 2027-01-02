@@ -92,7 +92,7 @@
     private ModalDialogController? _modal;
 
     private ModalDialogController Modal =>
-        _modal ??= new ModalDialogController(JsRuntime, ToastLayer, () => _visible, () => _dialogRef, StateHasChanged, LogScriptFailure);
+        _modal ??= new(JsRuntime, ToastLayer, () => _visible, () => _dialogRef, StateHasChanged, LogScriptFailure);
 
     private bool _visible;
 
@@ -164,7 +164,7 @@
     public RenderFragment? FooterContent { get; set; }
 
     [Inject]
-    private MaviToastLayer ToastLayer { get; set; } = default!;
+    private MaviToastLayer ToastLayer { get; set; } = null!;
 
     private string HeadingId => $"{Id}-heading";
 

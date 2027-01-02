@@ -63,6 +63,7 @@ public class SelectionItemValueTests : ComponentTestBase
 
     private enum Shade
     {
+        // ReSharper disable once UnusedMember.Local - read through Enum.GetValues
         Light,
         Dark
     }

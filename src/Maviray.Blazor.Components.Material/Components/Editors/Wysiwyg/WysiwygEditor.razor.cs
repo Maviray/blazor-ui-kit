@@ -30,7 +30,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     private DotNetObjectReference<TextReceiver>? _sourceReceiver;
     private readonly OutsideClickListener _outsideClick = new();
     private IHtmlSanitizer _sanitizer = WysiwygHtmlSanitizer.Default;
-    private static readonly ThemeRoleClassSet _primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
+    private static readonly ThemeRoleClassSet Primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
     private string? _openPopover;
 
     // The popover last moved into the window, so each one is moved once, after the render that opens it.
@@ -52,7 +52,7 @@ public partial class WysiwygEditor : IAsyncDisposable
 
     [Inject] private IJSRuntime? JsRuntime { get; set; }
 
-    [Inject] private IServiceProvider ServiceProvider { get; set; } = default!;
+    [Inject] private IServiceProvider ServiceProvider { get; set; } = null!;
 
     #region Content parameters
 
@@ -661,7 +661,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     private async Task HandleImageSelectedAsync(InputFileChangeEventArgs e)
     {
         var file = e.File;
-        if (file is null || _jsModule is null || !CanFormat) return;
+        if (_jsModule is null || !CanFormat) return;
         if (file.Size > MaxImageBytes) return;
 
         try

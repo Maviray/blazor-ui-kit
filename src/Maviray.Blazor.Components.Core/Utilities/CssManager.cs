@@ -163,9 +163,7 @@ public static class CssManager
     /// <returns>A combined CSS class string.</returns>
     public static string Merge(string? baseClass, params string?[] additionalClasses)
     {
-        var allClasses = new List<string?> { baseClass };
-        allClasses.AddRange(additionalClasses);
-        return Combine(allClasses.ToArray());
+        return Combine([baseClass, .. additionalClasses]);
     }
 
     /// <summary>

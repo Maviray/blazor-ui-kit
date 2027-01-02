@@ -1,5 +1,4 @@
 ﻿using Maviray.Blazor.Components.Core.Enums;
-using Maviray.Blazor.Components.Core.Models.Buttons;
 using Maviray.Blazor.Components.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Maviray.Blazor.Components.Material.Components.Display;
@@ -35,7 +34,7 @@ public class ReadableLabelTests : ComponentTestBase
     {
         var cut = Render<MaviButtonGroup>(p => p
             .Add(g => g.ElementSize, size)
-            .Add(g => g.Buttons, [new ButtonModel { Title = "One" }, new ButtonModel { Title = "Two" }]));
+            .Add(g => g.Buttons, [new() { Title = "One" }, new() { Title = "Two" }]));
 
         foreach (var button in cut.FindAll("button"))
         {
@@ -126,6 +125,7 @@ public class ReadableLabelTests : ComponentTestBase
         cut.Find("button").ClassList.Should().NotContain("uppercase");
     }
 
+    // ReSharper disable once ClassNeverInstantiated.Local - the renderer creates it
     private class ThrowingChild : ComponentBase
     {
         protected override void OnInitialized() => throw new InvalidOperationException("boom");

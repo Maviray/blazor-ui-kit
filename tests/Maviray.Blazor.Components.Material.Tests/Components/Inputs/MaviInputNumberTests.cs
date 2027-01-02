@@ -388,7 +388,7 @@ public class MaviInputNumberTests : ComponentTestBase
         // The app may set the value it already had (a "clear" button on an empty field), which is no change to see.
         var editContext = new EditContext(_numbers);
         var cut = RenderIntWithMaxTen(editContext, _ => { });
-        cut.Find("input").Change("11");
+        await cut.Find("input").ChangeAsync("11");
 
         await cut.InvokeAsync(() => cut.Instance.ClearError());
 
@@ -407,7 +407,7 @@ public class MaviInputNumberTests : ComponentTestBase
             .Add(x => x.ValueExpression, () => _numbers.NullableInt)
             .Add(x => x.Max, 10m));
         var field = FieldIdentifier.Create(() => _numbers.NullableInt);
-        cut.Find("input").Change("11");
+        await cut.Find("input").ChangeAsync("11");
         editContext.GetValidationMessages(field).Should().NotBeEmpty();
         cut.Find("input").GetAttribute("aria-invalid").Should().Be("true");
 
@@ -443,7 +443,7 @@ public class MaviInputNumberTests : ComponentTestBase
     {
         var editContext = new EditContext(_numbers);
         var cut = RenderIntWithMaxTen(editContext, _ => { });
-        cut.Find("input").Change("11");
+        await cut.Find("input").ChangeAsync("11");
 
         await DisposeComponentsAsync();
 
@@ -486,7 +486,7 @@ public class MaviInputNumberTests : ComponentTestBase
         var value = -0.000015;
         var cut = Render<MaviInputNumber<double>>(p => p
             .Bind(x => x.Value, value, v => value = v)
-            .Add(x => x.FormatCulture, new CultureInfo("de-DE")));
+            .Add(x => x.FormatCulture, new("de-DE")));
 
         cut.Find("input").GetAttribute("value").Should().Be("-0,000015");
 
@@ -579,7 +579,7 @@ public class MaviInputNumberTests : ComponentTestBase
         var script = JSInterop.SetupModule(NUMBER_SCRIPT);
         script.Mode = JSRuntimeMode.Loose;
         _numbers.Int = 6;
-        var cut = RenderIntWithMaxTen(new EditContext(_numbers), _ => { }, immediate: true);
+        var cut = RenderIntWithMaxTen(new(_numbers), _ => { }, immediate: true);
 
         cut.Find("input").Focus();
         cut.Find("input").Input("1");
@@ -731,18 +731,18 @@ public class MaviInputNumberTests : ComponentTestBase
 
     private sealed class NumbersModel
     {
-        public short Short { get; }
-        public short? NullableShort { get; }
+        public short Short { get; set; }
+        public short? NullableShort { get; set; }
         public int Int { get; set; }
-        public int? NullableInt { get; }
-        public long Long { get; }
-        public long? NullableLong { get; }
-        public float Float { get; }
-        public float? NullableFloat { get; }
-        public double Double { get; }
-        public double? NullableDouble { get; }
-        public decimal Decimal { get; }
-        public decimal? NullableDecimal { get; }
+        public int? NullableInt { get; set; }
+        public long Long { get; set; }
+        public long? NullableLong { get; set; }
+        public float Float { get; set; }
+        public float? NullableFloat { get; set; }
+        public double Double { get; set; }
+        public double? NullableDouble { get; set; }
+        public decimal Decimal { get; set; }
+        public decimal? NullableDecimal { get; set; }
     }
 
     private sealed class DiscountModel
@@ -759,26 +759,26 @@ public class MaviInputNumberTests : ComponentTestBase
     private sealed class RangeModel
     {
         [Range(1, 10)]
-        public short Short { get; }
+        public short Short { get; set; }
 
         [Range(1, 10)]
-        public short? NullableShort { get; }
+        public short? NullableShort { get; set; }
 
         [Range(1, 10)]
         [Required]
         [Display(Name = "Quantity")]
-        public int Int { get; }
+        public int Int { get; set; }
 
         [Range(1, 10)]
-        public int? NullableInt { get; }
+        public int? NullableInt { get; set; }
 
         [Range(1, 10)]
-        public long Long { get; }
+        public long Long { get; set; }
 
         [Range(1, 10)]
-        public long? NullableLong { get; }
+        public long? NullableLong { get; set; }
 
         [Range(1, 10)]
-        public double Double { get; }
+        public double Double { get; set; }
     }
 }

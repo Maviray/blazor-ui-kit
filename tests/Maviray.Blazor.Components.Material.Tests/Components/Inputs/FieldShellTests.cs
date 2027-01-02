@@ -59,7 +59,7 @@ public class FieldShellTests : ComponentTestBase
     [MemberData(nameof(FieldKinds))]
     public async Task HelperText_IsReplacedByError(string kind)
     {
-        var field = RenderField(kind, new FieldOptions { HelperText = "Use your work details" });
+        var field = RenderField(kind, new() { HelperText = "Use your work details" });
 
         field.Cut.Find($"#{FIELD_ID}-helper").TextContent.Trim().Should().Be("Use your work details");
         Control(field).GetAttribute("aria-describedby").Should().Be($"{FIELD_ID}-helper");
@@ -76,7 +76,7 @@ public class FieldShellTests : ComponentTestBase
     public void DescribedBy_IsAbsentWhenNothingIsRendered(string kind)
     {
         // Hidden helper text is not rendered, so nothing may point at it.
-        var field = RenderField(kind, new FieldOptions { HelperText = "Hidden", DisplayHelperText = false });
+        var field = RenderField(kind, new() { HelperText = "Hidden", DisplayHelperText = false });
 
         field.Cut.FindAll($"#{FIELD_ID}-helper, #{FIELD_ID}-error").Should().BeEmpty();
         Control(field).HasAttribute("aria-describedby").Should().BeFalse();
@@ -86,13 +86,13 @@ public class FieldShellTests : ComponentTestBase
     [MemberData(nameof(FieldKinds))]
     public void Tooltip_IsTheTitle_NeverTheHelperText(string kind)
     {
-        var hidden = RenderField(kind, new FieldOptions { HelperText = "Internal hint", DisplayHelperText = false });
+        var hidden = RenderField(kind, new() { HelperText = "Internal hint", DisplayHelperText = false });
         Control(hidden).HasAttribute("title").Should().BeFalse("hidden helper text stays hidden");
 
-        var shown = RenderField(kind, new FieldOptions { HelperText = "Use your work details" });
+        var shown = RenderField(kind, new() { HelperText = "Use your work details" });
         Control(shown).HasAttribute("title").Should().BeFalse("the helper text is already below the field");
 
-        var titled = RenderField(kind, new FieldOptions { HelperText = "Use your work details", Title = "As on your badge" });
+        var titled = RenderField(kind, new() { HelperText = "Use your work details", Title = "As on your badge" });
         Control(titled).GetAttribute("title").Should().Be("As on your badge");
     }
 
@@ -113,7 +113,7 @@ public class FieldShellTests : ComponentTestBase
     [MemberData(nameof(FieldKinds))]
     public async Task ShowErrorTextFalse_RendersNoErrorText(string kind)
     {
-        var field = RenderField(kind, new FieldOptions { ShowErrorText = false });
+        var field = RenderField(kind, new() { ShowErrorText = false });
 
         await ValidateAsync(field);
 
@@ -199,7 +199,7 @@ public class FieldShellTests : ComponentTestBase
     [MemberData(nameof(FieldKinds))]
     public void Overlays_DoNotBlockHover(string kind)
     {
-        var field = RenderField(kind, new FieldOptions { StartIcon = "app-icon" });
+        var field = RenderField(kind, new() { StartIcon = "app-icon" });
         var container = Control(field).ParentElement!;
 
         var overlays = container.Children
@@ -220,7 +220,7 @@ public class FieldShellTests : ComponentTestBase
     public void Control_FillsTheFieldBox(string kind)
     {
         // The label, icons and end adornment let the pointer through, so the control has to lie under all of them.
-        var field = RenderField(kind, new FieldOptions { StartIcon = "app-icon" });
+        var field = RenderField(kind, new() { StartIcon = "app-icon" });
 
         Control(field).ClassList.Should().Contain("h-full");
         FieldHeight(Control(field).ParentElement!).Should().BePositive();
@@ -291,7 +291,7 @@ public class FieldShellTests : ComponentTestBase
     [MemberData(nameof(FieldKinds))]
     public async Task FieldChrome_UsesThemeTokens(string kind)
     {
-        var field = RenderField(kind, new FieldOptions { HelperText = "Help", StartIcon = "app-icon" });
+        var field = RenderField(kind, new() { HelperText = "Help", StartIcon = "app-icon" });
         var resting = field.Cut.Markup;
 
         await ValidateAsync(field);
@@ -584,26 +584,26 @@ public class FieldShellTests : ComponentTestBase
     private sealed class FormModel
     {
         [Required(ErrorMessage = REQUIRED)]
-        public string? Name { get; }
+        public string? Name { get; set; }
 
         [Required(ErrorMessage = REQUIRED)]
-        public string? Notes { get; }
+        public string? Notes { get; set; }
 
         [Required(ErrorMessage = REQUIRED)]
-        public int? Count { get; }
+        public int? Count { get; set; }
 
         [Required(ErrorMessage = REQUIRED)]
-        public DateTime? Due { get; }
+        public DateTime? Due { get; set; }
 
         [Required(ErrorMessage = REQUIRED)]
-        public string? Fruit { get; }
+        public string? Fruit { get; set; }
 
         [Required(ErrorMessage = REQUIRED)]
-        public List<string>? Tags { get; }
+        public List<string>? Tags { get; set; }
 
         [Required(ErrorMessage = REQUIRED)]
-        public string? City { get; }
+        public string? City { get; set; }
 
-        public int Quantity { get; }
+        public int Quantity { get; set; }
     }
 }

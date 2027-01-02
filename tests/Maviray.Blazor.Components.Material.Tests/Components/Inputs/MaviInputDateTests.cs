@@ -33,8 +33,8 @@ public class MaviInputDateTests : ComponentTestBase
         dateField.Find("input").Change("11/12/2026");
         nullableField.Find("input").Change("11/12/2026");
 
-        date.Should().Be(new DateTime(2026, 12, 11));
-        nullableDate.Should().Be(new DateTime(2026, 12, 11));
+        date.Should().Be(new(2026, 12, 11));
+        nullableDate.Should().Be(new(2026, 12, 11));
 
         nullableField.Find("input").Change(string.Empty);
 
@@ -89,14 +89,14 @@ public class MaviInputDateTests : ComponentTestBase
 
         cut.Find("input").Change("11/12/2026");
 
-        value.Should().Be(new DateTime(2026, 12, 11));
+        value.Should().Be(new(2026, 12, 11));
         cut.Find("input").GetAttribute("value").Should().Be("11/12/2026");
     }
 
     [Fact]
     public void RejectedText_StaysVisibleWithItsError_UntilAValidCommit()
     {
-        var model = new DateModel { Start = new DateTime(2026, 3, 9) };
+        var model = new DateModel { Start = new(2026, 3, 9) };
         var editContext = new EditContext(model);
         var field = FieldIdentifier.Create(() => model.Start);
         var cut = Render<MaviInputDate<DateTime>>(p => p
@@ -110,7 +110,7 @@ public class MaviInputDateTests : ComponentTestBase
         cut.Find("input").Change("not a date");
         cut.Find("input").Blur();
 
-        model.Start.Should().Be(new DateTime(2026, 3, 9));
+        model.Start.Should().Be(new(2026, 3, 9));
         cut.Find("input").GetAttribute("value").Should().Be("not a date");
         editContext.GetValidationMessages(field).Should().ContainSingle().Which.Should().Contain("Start");
 
@@ -127,7 +127,7 @@ public class MaviInputDateTests : ComponentTestBase
     [InlineData("Saturday, 30 January 2027", "30/01/2027")]
     public void RejectedText_ClearedByPickingADate_ClearsTheValidationMessage(string day, string shown)
     {
-        var model = new DateModel { Start = new DateTime(2027, 1, 31) };
+        var model = new DateModel { Start = new(2027, 1, 31) };
         var editContext = new EditContext(model);
         var cut = Render<MaviInputDate<DateTime>>(p => p
             .AddCascadingValue(editContext)
@@ -209,7 +209,7 @@ public class MaviInputDateTests : ComponentTestBase
 
         cut.Find("input").Change("2026-W20");
 
-        value.Should().Be(new DateTime(2026, 5, 11));
+        value.Should().Be(new(2026, 5, 11));
         cut.Find("input").GetAttribute("value").Should().Be("2026-W20");
     }
 
@@ -231,7 +231,7 @@ public class MaviInputDateTests : ComponentTestBase
 
         cut.Find("input").Change(text);
 
-        value.Should().Be(new DateTime(2026, 5, 11));
+        value.Should().Be(new(2026, 5, 11));
         editContext.GetValidationMessages().Should().ContainSingle().Which.Should().Contain("valid date");
     }
 
@@ -241,19 +241,19 @@ public class MaviInputDateTests : ComponentTestBase
         DateTime? value = null;
         var cut = Render<MaviInputDate<DateTime?>>(p => p
             .Bind(x => x.Value, value, v => value = v)
-            .Add(x => x.FormatCulture, new CultureInfo("en-US"))
+            .Add(x => x.FormatCulture, new("en-US"))
             .Add(x => x.Immediate, true));
 
         cut.Find("input").Focus();
         cut.Find("input").Input("1/2/2");
 
-        value.Should().Be(new DateTime(2002, 1, 2), "Immediate binds each text that reads as a date");
+        value.Should().Be(new(2002, 1, 2), "Immediate binds each text that reads as a date");
         cut.Find("input").GetAttribute("value").Should().Be("1/2/2");
 
         cut.Find("input").Input("1/2/2026");
         cut.Find("input").Blur();
 
-        value.Should().Be(new DateTime(2026, 1, 2));
+        value.Should().Be(new(2026, 1, 2));
         cut.Find("input").GetAttribute("value").Should().Be("1/2/2026");
     }
 
@@ -263,7 +263,7 @@ public class MaviInputDateTests : ComponentTestBase
         DateTime? value = null;
         var cut = Render<MaviInputDate<DateTime?>>(p => p
             .Bind(x => x.Value, value, v => value = v)
-            .Add(x => x.FormatCulture, new CultureInfo("en-US"))
+            .Add(x => x.FormatCulture, new("en-US"))
             .Add(x => x.Immediate, true));
 
         cut.Find("input").Focus();
@@ -271,7 +271,7 @@ public class MaviInputDateTests : ComponentTestBase
         cut.Find("button[aria-label='Choose date']").Click();
         cut.Find("[role=dialog] [role=gridcell] button[aria-label='Tuesday, 20 January 2026']").Click();
 
-        value.Should().Be(new DateTime(2026, 1, 20));
+        value.Should().Be(new(2026, 1, 20));
         cut.Find("input").GetAttribute("value").Should().Be("1/20/2026");
     }
 
@@ -280,12 +280,12 @@ public class MaviInputDateTests : ComponentTestBase
     [InlineData("21/03/2026", "must be on or before 20/03/2026")]
     public void TypedDate_OutsideMinAndMax_IsRejectedAndKeepsTheValue(string text, string message)
     {
-        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15));
+        var (value, editContext, cut) = RenderBounded(new(2026, 3, 15));
 
         cut.Find("input").Change(text);
         cut.Find("input").Blur();
 
-        value().Should().Be(new DateTime(2026, 3, 15));
+        value().Should().Be(new(2026, 3, 15));
         cut.Find("input").GetAttribute("value").Should().Be(text);
         editContext.GetValidationMessages().Should().ContainSingle().Which.Should().Contain(message);
     }
@@ -296,11 +296,11 @@ public class MaviInputDateTests : ComponentTestBase
     [InlineData("20/03/2026 18:45", 20, 18)]
     public void TypedDateTime_OnTheMinOrMaxDay_IsAccepted(string text, int day, int hour)
     {
-        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15), DateInputType.DateTime);
+        var (value, editContext, cut) = RenderBounded(new(2026, 3, 15), DateInputType.DateTime);
 
         cut.Find("input").Change(text);
 
-        value().Should().Be(new DateTime(2026, 3, day, hour, hour == 0 ? 0 : 45, 0));
+        value().Should().Be(new(2026, 3, day, hour, hour == 0 ? 0 : 45, 0));
         editContext.GetValidationMessages().Should().BeEmpty();
     }
 
@@ -312,11 +312,11 @@ public class MaviInputDateTests : ComponentTestBase
     [InlineData(DateInputType.Week, "2026-W12", 16)]
     public void TypedMonthOrWeek_PartlyInTheRange_IsAccepted(DateInputType type, string text, int day)
     {
-        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15), type);
+        var (value, editContext, cut) = RenderBounded(new(2026, 3, 15), type);
 
         cut.Find("input").Change(text);
 
-        value().Should().Be(new DateTime(2026, 3, day));
+        value().Should().Be(new(2026, 3, day));
         editContext.GetValidationMessages().Should().BeEmpty();
     }
 
@@ -327,11 +327,11 @@ public class MaviInputDateTests : ComponentTestBase
     [InlineData(DateInputType.Week, "2026-W13")]
     public void TypedMonthOrWeek_OutsideTheRange_IsRejected(DateInputType type, string text)
     {
-        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 3, 15), type);
+        var (value, editContext, cut) = RenderBounded(new(2026, 3, 15), type);
 
         cut.Find("input").Change(text);
 
-        value().Should().Be(new DateTime(2026, 3, 15));
+        value().Should().Be(new(2026, 3, 15));
         editContext.GetValidationMessages().Should().ContainSingle();
     }
 
@@ -343,25 +343,25 @@ public class MaviInputDateTests : ComponentTestBase
 
         cut.Find("input").Change("14:30");
 
-        value().TimeOfDay.Should().Be(new TimeSpan(14, 30, 0));
+        value().TimeOfDay.Should().Be(new(14, 30, 0));
         editContext.GetValidationMessages().Should().BeEmpty();
     }
 
     [Fact]
     public void ImmediateTyping_OfARejectedDate_KeepsTheValueFromBeforeTheEdit()
     {
-        var (value, _, cut) = RenderBounded(new DateTime(2026, 3, 15), immediate: true);
+        var (value, _, cut) = RenderBounded(new(2026, 3, 15), immediate: true);
 
         cut.Find("input").Focus();
         cut.Find("input").Input("12/03/2026");
-        value().Should().Be(new DateTime(2026, 3, 12), "Immediate binds each date in the range");
+        value().Should().Be(new(2026, 3, 12), "Immediate binds each date in the range");
 
         cut.Find("input").Input("12/04/2026");
-        value().Should().Be(new DateTime(2026, 3, 15), "no part of a rejected date stays bound");
+        value().Should().Be(new(2026, 3, 15), "no part of a rejected date stays bound");
 
         cut.Find("input").Change("12/04/2026");
 
-        value().Should().Be(new DateTime(2026, 3, 15));
+        value().Should().Be(new(2026, 3, 15));
     }
 
     // A field limited to 10 to 20 March 2026.
@@ -423,7 +423,7 @@ public class MaviInputDateTests : ComponentTestBase
 
         cut.Find("input").Change("01/06/2020");
 
-        model.Day.Should().Be(new DateTime(2020, 6, 1));
+        model.Day.Should().Be(new(2020, 6, 1));
         editContext.GetValidationMessages().Should().Equal("Pick a day of the noughties.");
     }
 
@@ -451,7 +451,7 @@ public class MaviInputDateTests : ComponentTestBase
         cut.Find("button[aria-label='Choose date']").Click();
         cut.Find("[role=dialog] [role=gridcell] button[aria-label='Friday, 20 March 2026']").Click();
 
-        value.Should().Be(new DateTime(2026, 3, 20, 14, 30, 45));
+        value.Should().Be(new(2026, 3, 20, 14, 30, 45));
         value.Kind.Should().Be(DateTimeKind.Utc);
     }
 
@@ -466,13 +466,13 @@ public class MaviInputDateTests : ComponentTestBase
 
         cut.Find("input").Change("16:00");
 
-        value.Should().Be(new DateTime(2026, 3, 15, 16, 0, 0));
+        value.Should().Be(new(2026, 3, 15, 16, 0, 0));
         value!.Value.Kind.Should().Be(DateTimeKind.Local);
 
         // Text that names a date is an edit of the date too.
         cut.Find("input").Change("20/03/2026 17:00");
 
-        value.Should().Be(new DateTime(2026, 3, 20, 17, 0, 0));
+        value.Should().Be(new(2026, 3, 20, 17, 0, 0));
     }
 
     [Fact]
@@ -504,18 +504,18 @@ public class MaviInputDateTests : ComponentTestBase
         cut.Find("input").Input("16:00");
         cut.Find("input").Change("16:00");
 
-        value.Should().Be(new DateTime(2026, 3, 15, 16, 0, 0));
+        value.Should().Be(new(2026, 3, 15, 16, 0, 0));
     }
 
     // The user didn't type the date, so a typed time is not refused for it.
     [Fact]
     public void TypedTime_DoesNotCheckTheKeptDateAgainstMinAndMax()
     {
-        var (value, editContext, cut) = RenderBounded(new DateTime(2026, 4, 15, 14, 30, 0), DateInputType.Time);
+        var (value, editContext, cut) = RenderBounded(new(2026, 4, 15, 14, 30, 0), DateInputType.Time);
 
         cut.Find("input").Change("16:00");
 
-        value().Should().Be(new DateTime(2026, 4, 15, 16, 0, 0));
+        value().Should().Be(new(2026, 4, 15, 16, 0, 0));
         editContext.GetValidationMessages().Should().BeEmpty();
     }
 

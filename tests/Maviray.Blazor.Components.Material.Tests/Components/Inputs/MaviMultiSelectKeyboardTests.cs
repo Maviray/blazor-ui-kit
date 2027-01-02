@@ -487,10 +487,10 @@ public class MaviMultiSelectKeyboardTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(runtime);
         var cut = RenderMultiSelect();
 
-        Trigger(cut).Focus();
-        Trigger(cut).KeyDown(Key.Down);
+        await Trigger(cut).FocusAsync();
+        await Trigger(cut).KeyDownAsync(Key.Down);
 
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(2));
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(2));
         Trigger(cut).GetAttribute("aria-expanded").Should().Be("true", "the list works without the script");
         cut.Render();
 
@@ -513,9 +513,9 @@ public class MaviMultiSelectKeyboardTests : ComponentTestBase
         };
 
         act.Should().NotThrow();
-        cut.WaitForAssertion(() => module.Invocations["initializeCombobox"].Should().HaveCount(2, "a failure is not remembered"));
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCombobox"].Should().HaveCount(2, "a failure is not remembered"));
 
-        Trigger(cut).KeyDown(Key.Down);
+        await Trigger(cut).KeyDownAsync(Key.Down);
         Trigger(cut).GetAttribute("aria-expanded").Should().Be("true", "the keys work without the script");
 
         var dispose = async () => await DisposeComponentsAsync();
@@ -528,11 +528,11 @@ public class MaviMultiSelectKeyboardTests : ComponentTestBase
         var module = JSInterop.SetupModule(MODULE);
         var cut = RenderMultiSelect();
 
-        Trigger(cut).Focus();
-        Trigger(cut).Blur();
-        Trigger(cut).Focus();
+        await Trigger(cut).FocusAsync();
+        await Trigger(cut).BlurAsync();
+        await Trigger(cut).FocusAsync();
 
-        cut.WaitForAssertion(() => module.Invocations["initializeCombobox"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCombobox"].Should().HaveCount(1));
 
         await DisposeComponentsAsync();
 

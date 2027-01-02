@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Core.Enums;
+﻿using AngleSharp.Dom;
+using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.AspNetCore.Components.Web;
@@ -39,7 +40,7 @@ public class MaviDialogTests : ComponentTestBase
         dialog.Id.Should().Be("dlg");
         dialog.HasAttribute("open").Should().BeFalse("showModal opens it, as a modal dialog");
         dialog.TextContent.Should().Contain("Body text");
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle()
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle()
             .Which.Arguments.Should().ContainSingle().Which.Should().BeOfType<ElementReference>());
         module.Invocations["close"].Should().BeEmpty();
         JSInterop.Invocations[FOCUS].Should().BeEmpty("showModal focuses the first control, so the dialog moves no focus itself");
@@ -56,10 +57,10 @@ public class MaviDialogTests : ComponentTestBase
         var cut = Render<DialogSkippingBaseInitialization>(p => p.Add(x => x.Id, "dlg"));
 
         await cut.InvokeAsync(() => cut.Instance.Display());
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle());
         await cut.InvokeAsync(() => cut.Instance.Hide());
 
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
     }
 
     [Fact]
@@ -121,7 +122,7 @@ public class MaviDialogTests : ComponentTestBase
 
         _clicked.Should().Equal(DialogButtonClick.Close);
         reported.Should().Be(DialogButtonClick.Close);
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
     }
 
     [Fact]
@@ -153,7 +154,7 @@ public class MaviDialogTests : ComponentTestBase
         await cut.Find("dialog").TriggerEventAsync("oncancel", EventArgs.Empty);
 
         _clicked.Should().Equal(DialogButtonClick.Close);
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
     }
 
     // A click on the backdrop is detected by the dialog's script, which sends the dialog the cancel event that Escape
@@ -197,7 +198,7 @@ public class MaviDialogTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Hide());
 
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
         module.Invocations["close"][0].Arguments.Should().Equal(module.Invocations["showModal"][0].Arguments);
         _clicked.Should().BeEmpty("Hide is not a button");
     }
@@ -223,14 +224,14 @@ public class MaviDialogTests : ComponentTestBase
             builder.CloseComponent();
         });
 
-        cut.Find("#display-and-hide").Click();
+        await cut.Find("#display-and-hide").ClickAsync();
 
         module.Invocations["showModal"].Should().BeEmpty();
         module.Invocations["close"].Should().BeEmpty();
 
         await cut.InvokeAsync(() => dialog.Display());
 
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle("a dialog that renders as visible is opened"));
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle("a dialog that renders as visible is opened"));
     }
 
     [Fact]
@@ -243,7 +244,7 @@ public class MaviDialogTests : ComponentTestBase
         await cut.InvokeAsync(() => cut.Instance.Hide());
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().HaveCount(2));
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().HaveCount(2));
         module.Invocations["close"].Should().ContainSingle();
     }
 
@@ -269,7 +270,7 @@ public class MaviDialogTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().HaveCount(2, "the component knows it is closed"));
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().HaveCount(2, "the component knows it is closed"));
     }
 
     [Fact]
@@ -283,7 +284,7 @@ public class MaviDialogTests : ComponentTestBase
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
 
         _clicked.Should().BeEmpty();
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().HaveCount(2, "a busy dialog stays open"));
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().HaveCount(2, "a busy dialog stays open"));
         module.Invocations["close"].Should().BeEmpty();
     }
 
@@ -310,7 +311,7 @@ public class MaviDialogTests : ComponentTestBase
         var cut = RenderDialog();
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        await cut.Find("dialog button[title=Close]").ClickAsync(new MouseEventArgs());
+        await cut.Find("dialog button[title=Close]").ClickAsync(new());
         await cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
 
         _clicked.Should().Equal(DialogButtonClick.Close);
@@ -349,7 +350,7 @@ public class MaviDialogTests : ComponentTestBase
         await cut.InvokeAsync(() => cut.Instance.Hide());
         await Renderer.Dispatcher.InvokeAsync(complete);
 
-        cut.WaitForAssertion(() => module.Calls.Should().Equal("showModal", "close"));
+        await cut.WaitForAssertionAsync(() => module.Calls.Should().Equal("showModal", "close"));
     }
 
     [Fact]
@@ -363,7 +364,7 @@ public class MaviDialogTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue("without its script the dialog opens non-modal, but on screen"));
+        await cut.WaitForAssertionAsync(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue("without its script the dialog opens non-modal, but on screen"));
         cut.Find("dialog").TextContent.Should().Contain("Body text");
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("dialog"));
         runtime.ImportAttempts.Should().Be(1);
@@ -374,8 +375,8 @@ public class MaviDialogTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().Be(2, "the next display tries the script again"));
-        cut.WaitForAssertion(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue());
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().Be(2, "the next display tries the script again"));
+        await cut.WaitForAssertionAsync(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue());
 
         var dispose = async () => await DisposeComponentsAsync();
         await dispose.Should().NotThrowAsync();
@@ -392,7 +393,7 @@ public class MaviDialogTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue());
+        await cut.WaitForAssertionAsync(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue());
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("dialog"));
 
         await cut.InvokeAsync(() => cut.Instance.Hide());
@@ -470,17 +471,17 @@ public class MaviDialogTests : ComponentTestBase
     {
         var cut = RenderDialog();
         await cut.InvokeAsync(() => cut.Instance.Display());
-        var paragraph = () => cut.Find("p");
-        paragraph().Closest("[inert]").Should().BeNull();
+        IElement Paragraph() => cut.Find("p");
+        Paragraph().Closest("[inert]").Should().BeNull();
 
         await cut.InvokeAsync(() => cut.Instance.SetBusy());
 
-        paragraph().Closest("[inert]").Should().NotBeNull();
+        Paragraph().Closest("[inert]").Should().NotBeNull();
         cut.Find("[role=progressbar]").Closest("[inert]").Should().BeNull("the spinner stays readable");
 
         await cut.InvokeAsync(() => cut.Instance.SetIdle());
 
-        paragraph().Closest("[inert]").Should().BeNull();
+        Paragraph().Closest("[inert]").Should().BeNull();
     }
 
     // The script gives the focus back when the content stops being inert, and must not while the dialog closes.
@@ -488,13 +489,13 @@ public class MaviDialogTests : ComponentTestBase
     public async Task HiddenDialog_MarksItsContentClosed()
     {
         var cut = RenderDialog();
-        var content = () => cut.Find("p").ParentElement!;
+        IElement Content() => cut.Find("p").ParentElement!;
         await cut.InvokeAsync(() => cut.Instance.Display());
-        content().GetAttribute("data-mavi-content").Should().Be("open");
+        Content().GetAttribute("data-mavi-content").Should().Be("open");
 
         await cut.InvokeAsync(() => cut.Instance.Hide());
 
-        content().GetAttribute("data-mavi-content").Should().Be("closed");
+        Content().GetAttribute("data-mavi-content").Should().Be("closed");
     }
 
     private IRenderedComponent<MaviDialog> RenderDialog() =>

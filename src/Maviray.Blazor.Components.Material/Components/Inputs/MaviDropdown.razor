@@ -109,7 +109,6 @@
     private bool _disposed;
     private DotNetObjectReference<MaviDropdown<TItem, TValue>>? _dotNetRef;
     private ComboboxScript? _script;
-    private ListboxNavigator? _navigator;
     private readonly OutsideClickListener _outsideClick = new();
     private readonly PopupPlacement _placement = new();
 
@@ -380,7 +379,7 @@
 
     #region Dropdown Logic
 
-    private ListboxNavigator Navigator => _navigator ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System);
+    private ListboxNavigator Navigator => field ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System);
 
     private string ListboxId => $"{Id}-listbox";
 
@@ -725,7 +724,7 @@
         // that keep the list beside its field.
         if (_script is not null)
         {
-            await _script.DisposeAsync(module => new ValueTask(Task.WhenAll(
+            await _script.DisposeAsync(module => new(Task.WhenAll(
                 _placement.IsPlaced ? module.InvokeVoidAsync("releaseListbox", _triggerRef).AsTask() : Task.CompletedTask,
                 _outsideClick.IsAttached ? module.InvokeVoidAsync("disposeDropdown", _containerRef).AsTask() : Task.CompletedTask,
                 _comboboxKeysAttached ? module.InvokeVoidAsync("disposeCombobox", _triggerRef).AsTask() : Task.CompletedTask)));

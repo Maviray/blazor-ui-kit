@@ -4,6 +4,7 @@
 
 <div class="@GetContainerClasses()" style="@Style" title="@Title">
     <label for="@Id" class="@GetRowClasses()">
+        @* ReSharper disable once Html.AttributeValueNotResolved - a WAI-ARIA role ReSharper doesn't know *@
         <input type="checkbox"
                role="switch"
                id="@Id"
@@ -38,7 +39,7 @@
     @if (ShowsError)
     {
         <div id="@ErrorId" class="@GetMessageClasses()">
-            @foreach (var message in EditContext!.GetValidationMessages(FieldIdentifier))
+            @foreach (var message in EditContext.GetValidationMessages(FieldIdentifier))
             {
                 <span class="block">@message</span>
             }

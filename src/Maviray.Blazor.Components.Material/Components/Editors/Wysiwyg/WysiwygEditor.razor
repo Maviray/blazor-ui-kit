@@ -170,7 +170,7 @@
                         <div class="flex justify-end gap-2">
                             <button type="button" class="rounded px-3 py-1 text-sm hover:bg-(--theme-light-three)"
                                     @onmousedown:preventDefault="true" @onclick="CloseLinkPopover">Cancel</button>
-                            <button type="button" class="rounded @_primary.Fill px-3 py-1 text-sm @_primary.OnFill @_primary.FillHover"
+                            <button type="button" class="rounded @Primary.Fill px-3 py-1 text-sm @Primary.OnFill @Primary.FillHover"
                                     data-mavi-link-insert @onmousedown:preventDefault="true" @onclick="InsertLinkAsync">Insert</button>
                         </div>
                     </div>
@@ -201,7 +201,7 @@
                                     var col = c;
                                     var active = row <= _tableHoverRows && col <= _tableHoverCols;
                                     <button type="button"
-                                            class="@(active ? $"h-4 w-4 border {_primary.FillBorder} {_primary.Tonal}" : "h-4 w-4 border border-(--theme-light-six)")"
+                                            class="@(active ? $"h-4 w-4 border {Primary.FillBorder} {Primary.Tonal}" : "h-4 w-4 border border-(--theme-light-six)")"
                                             aria-label="@(row) × @(col) table"
                                             data-mavi-table-cell="@(row)x@(col)"
                                             @onmousedown:preventDefault="true"

@@ -195,8 +195,6 @@
     private bool _keysAttached;
     private bool _disposed;
     private readonly PopupPlacement _placement = new();
-    private TimeProvider? _timeProvider;
-    private ILogger? _logger;
     private readonly GregorianDateFormat _gregorianFormat = new();
 
     [Parameter]
@@ -233,11 +231,11 @@
     private DateTimeFormatInfo DateFormat => _gregorianFormat.For(CurrentCulture);
 
     // The app's TimeProvider when it registers one, so "today" can be fixed in tests.
-    private TimeProvider Time => _timeProvider ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
+    private TimeProvider Time => field ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     private DateTime Today => Time.GetLocalNow().Date;
 
-    private ILogger? Logger => _logger ??= Services.GetService<ILoggerFactory>()?.CreateLogger<MaviDatePicker>();
+    private ILogger? Logger => field ??= Services.GetService<ILoggerFactory>()?.CreateLogger<MaviDatePicker>();
 
     private DatePickerScript Script => _script ??= new(JsRuntime, LogScriptFailure);
 
@@ -503,7 +501,7 @@
         // listeners that keep the calendar beside its field would stay.
         if (_script is not null)
         {
-            await _script.DisposeAsync(module => new ValueTask(Task.WhenAll(
+            await _script.DisposeAsync(module => new(Task.WhenAll(
                 _placement.IsPlaced ? module.InvokeVoidAsync("releaseCalendar", _wrapperRef).AsTask() : Task.CompletedTask,
                 _keysAttached ? module.InvokeVoidAsync("disposeCalendarKeys", _dialogRef).AsTask() : Task.CompletedTask)));
         }

@@ -72,7 +72,7 @@
                                    placeholder="@EffectiveParameters.FilterPlaceholderText"
                                    aria-label="@GetFilterLabel(column.Title)"
                                    @bind:get="GetFilterText(column.Key)"
-                                   @bind:set="text => UpdateColumnFilter(column.Key, new ChangeEventArgs { Value = text })"
+                                   @bind:set="text => UpdateColumnFilter(column.Key, new() { Value = text })"
                                    @bind:event="oninput"/>
                         </div>
                     </th>

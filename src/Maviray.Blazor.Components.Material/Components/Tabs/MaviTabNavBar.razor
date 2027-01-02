@@ -74,6 +74,7 @@
         _orderStale = HasRendered;
 
         // An app that passes null gets the bar's own context back.
+        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract - see above
         Context ??= _attachedContext ?? new();
         AttachContext();
 
@@ -148,7 +149,7 @@
 
         if (target.Id != Context.SelectedTabId)
         {
-            Context.OnTabClick(new MouseClickEventArgs(target.Id));
+            Context.OnTabClick(new(target.Id));
         }
 
         await ElementFocus.TryFocusAsync(target.ButtonReference);

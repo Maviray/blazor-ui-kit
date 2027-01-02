@@ -47,12 +47,12 @@ public class OutsideClickListenerTests : ComponentTestBase
         listener.IsAttached.Should().BeTrue();
     }
 
-    public static TheoryData<Exception> GoneFailures => new()
-    {
+    public static TheoryData<Exception> GoneFailures =>
+    [
         new JSDisconnectedException("the circuit is gone"),
         new ObjectDisposedException("the module"),
         new TaskCanceledException("the call timed out while the client was away")
-    };
+    ];
 
     // A sync runs from OnAfterRenderAsync, where an escaping exception ends a Blazor Server circuit. A circuit that
     // is gone, or a module or .NET reference disposed while a call was on its way, leaves nothing to manage: it is
@@ -65,6 +65,7 @@ public class OutsideClickListenerTests : ComponentTestBase
         var reported = new List<JSException>();
         var listening = true;
 
+        // ReSharper disable once AccessToModifiedClosure - each sync has to read the current value
         var attach = async () => await listener.SyncAsync(() => listening, () => throw failure, () => ValueTask.CompletedTask, reported.Add);
         await attach.Should().NotThrowAsync();
         listener.IsAttached.Should().BeFalse();
@@ -88,11 +89,11 @@ public class OutsideClickListenerTests : ComponentTestBase
 
         module.Invocations["initializeDropdown"].Should().BeEmpty();
 
-        cut.Find("[role=combobox]").Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
+        await cut.Find("[role=combobox]").ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
 
         await cut.InvokeAsync(cut.Instance.CloseFromJs);
-        cut.WaitForAssertion(() => module.Invocations["disposeDropdown"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["disposeDropdown"].Should().HaveCount(1));
     }
 
     [Fact]
@@ -106,11 +107,11 @@ public class OutsideClickListenerTests : ComponentTestBase
 
         module.Invocations["initializeDropdown"].Should().BeEmpty();
 
-        cut.Find("[role=combobox]").Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
+        await cut.Find("[role=combobox]").ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
 
         await cut.InvokeAsync(cut.Instance.CloseFromJs);
-        cut.WaitForAssertion(() => module.Invocations["disposeDropdown"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["disposeDropdown"].Should().HaveCount(1));
     }
 
     [Fact]
@@ -122,11 +123,11 @@ public class OutsideClickListenerTests : ComponentTestBase
 
         module.Invocations["initializeDatePicker"].Should().BeEmpty();
 
-        cut.Find("button[aria-label='Choose date']").Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeDatePicker"].Should().HaveCount(1));
+        await cut.Find("button[aria-label='Choose date']").ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeDatePicker"].Should().HaveCount(1));
 
         await cut.InvokeAsync(cut.Instance.CloseCalendar);
-        cut.WaitForAssertion(() => module.Invocations["disposeDatePicker"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["disposeDatePicker"].Should().HaveCount(1));
     }
 
     // The cleanups find their elements by reference. Once the render batch that removes the field reaches the browser,
@@ -174,8 +175,8 @@ public class OutsideClickListenerTests : ComponentTestBase
             .Bind(x => x.Value, value, v => value = v)
             .Add(x => x.Items, ["apple"]));
 
-        cut.Find("[role=combobox]").Click();
-        cut.Find("[role=combobox]").KeyDown(Key.Escape);
+        await cut.Find("[role=combobox]").ClickAsync();
+        await cut.Find("[role=combobox]").KeyDownAsync(Key.Escape);
         cut.Find("[role=combobox]").GetAttribute("aria-expanded").Should().Be("false");
 
         await AssertNothingReachesTheDisposedModuleAsync(module, completeAttach);
@@ -192,8 +193,8 @@ public class OutsideClickListenerTests : ComponentTestBase
             .Bind(x => x.Value, value, v => value = v)
             .Add(x => x.Items, ["apple"]));
 
-        cut.Find("[role=combobox]").Click();
-        cut.Find("[role=combobox]").KeyDown(Key.Escape);
+        await cut.Find("[role=combobox]").ClickAsync();
+        await cut.Find("[role=combobox]").KeyDownAsync(Key.Escape);
         cut.Find("[role=combobox]").GetAttribute("aria-expanded").Should().Be("false");
 
         await AssertNothingReachesTheDisposedModuleAsync(module, completeAttach);
@@ -208,7 +209,7 @@ public class OutsideClickListenerTests : ComponentTestBase
         var value = new DateTime(2026, 3, 9);
         var cut = Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, value, v => value = v));
 
-        cut.Find("button[aria-label='Choose date']").Click();
+        await cut.Find("button[aria-label='Choose date']").ClickAsync();
         module.Calls.Should().Contain("initializeDatePicker");
         await cut.InvokeAsync(cut.Instance.CloseCalendar);
 
@@ -220,17 +221,17 @@ public class OutsideClickListenerTests : ComponentTestBase
     {
         var cut = Render<MaviInMemoryTable>(p => p
             .Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
-                [new MaviTableContextMenuItem { Id = "export", Title = "Export" }])));
+                [new() { Id = "export", Title = "Export" }])));
 
         JSInterop.Invocations[REGISTER_GLOBAL].Should().BeEmpty();
 
-        cut.Find($"[data-context-menu-id='{cut.Instance.ContextMenuId}'] button").Click();
-        cut.WaitForAssertion(() => JSInterop.Invocations[REGISTER_GLOBAL].Should().HaveCount(1));
+        await cut.Find($"[data-context-menu-id='{cut.Instance.ContextMenuId}'] button").ClickAsync();
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[REGISTER_GLOBAL].Should().HaveCount(1));
 
         // The open menu listens for the click, and closes on one outside it.
         var menu = cut.FindComponent<MaviMenuPopup>();
         await cut.InvokeAsync(() => menu.Instance.HandleOutsideClick(string.Empty));
-        cut.WaitForAssertion(() => JSInterop.Invocations[UNREGISTER_GLOBAL].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[UNREGISTER_GLOBAL].Should().HaveCount(1));
     }
 
     [Fact]
@@ -241,10 +242,10 @@ public class OutsideClickListenerTests : ComponentTestBase
         JSInterop.Invocations[REGISTER_GLOBAL].Should().BeEmpty();
 
         await cut.Find("[data-mavi-popover-toggle='style']").ClickAsync(new());
-        cut.WaitForAssertion(() => JSInterop.Invocations[REGISTER_GLOBAL].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[REGISTER_GLOBAL].Should().HaveCount(1));
 
         await cut.Find("[data-mavi-popover-toggle='style']").ClickAsync(new());
-        cut.WaitForAssertion(() => JSInterop.Invocations[UNREGISTER_GLOBAL].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[UNREGISTER_GLOBAL].Should().HaveCount(1));
     }
 
     // Focuses the trigger, which attaches the keys, and opens the list, which attaches the click listener. While
@@ -255,8 +256,8 @@ public class OutsideClickListenerTests : ComponentTestBase
         JSRuntimeInvocationHandler keysCleanup,
         JSRuntimeInvocationHandler listenerCleanup)
     {
-        trigger.Focus();
-        trigger.Click();
+        await trigger.FocusAsync();
+        await trigger.ClickAsync();
         module.Invocations["initializeCombobox"].Should().HaveCount(1);
         module.Invocations["initializeDropdown"].Should().HaveCount(1);
 

@@ -1,6 +1,5 @@
 ﻿using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Material.Components.Feedback;
-using Microsoft.AspNetCore.Components.Web;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Feedback;
 
@@ -8,7 +7,7 @@ namespace Maviray.Blazor.Components.Material.Tests.Components.Feedback;
 ///     A dialog is busy while a button is handled, and from <c>SetBusy</c> to <c>SetIdle</c>. Its buttons are then
 ///     disabled, and Escape is ignored.
 /// </summary>
-public class MaviDialogBusyTests : ComponentTestBase
+public sealed class MaviDialogBusyTests : ComponentTestBase
 {
     private const string DIALOG_MODULE = "./_content/Maviray.Blazor.Components.Material/js/maviDialogJsInterop.js";
 
@@ -46,11 +45,11 @@ public class MaviDialogBusyTests : ComponentTestBase
 
         var confirm = ClickAsync("Confirm");
 
-        _cut.WaitForAssertion(() => EnabledButtons().Should().BeEmpty());
+        await _cut.WaitForAssertionAsync(() => EnabledButtons().Should().BeEmpty());
 
         await ClickAsync("Confirm");
         await ClickAsync("Cancel");
-        await _cut.Find("button[title=Close]").ClickAsync(new MouseEventArgs());
+        await _cut.Find("button[title=Close]").ClickAsync(new());
         await _cut.Find("dialog").TriggerEventAsync("oncancel", EventArgs.Empty);
 
         _clicked.Should().Equal(DialogButtonClick.Confirm);
@@ -148,14 +147,14 @@ public class MaviDialogBusyTests : ComponentTestBase
 
         var first = ClickAsync("Confirm");
 
-        _cut.WaitForAssertion(() => EnabledButtons().Should().HaveCount(3));
+        await _cut.WaitForAssertionAsync(() => EnabledButtons().Should().HaveCount(3));
         IsSpinning().Should().BeFalse();
         _cut.Find("h2").TextContent.Trim().Should().Be("Second");
 
         await ClickAsync(answer);
         await first.WaitAsync(PATIENCE, Xunit.TestContext.Current.CancellationToken);
 
-        _cut.WaitForAssertion(() => received.Should().Be(Enum.Parse<DialogButtonClick>(answer)));
+        await _cut.WaitForAssertionAsync(() => received.Should().Be(Enum.Parse<DialogButtonClick>(answer)));
         IsOpen.Should().BeFalse();
         IsSpinning().Should().BeFalse();
     }
@@ -185,12 +184,12 @@ public class MaviDialogBusyTests : ComponentTestBase
 
         var first = ClickAsync("Confirm");
 
-        _cut.WaitForAssertion(() => EnabledButtons().Should().HaveCount(3));
+        await _cut.WaitForAssertionAsync(() => EnabledButtons().Should().HaveCount(3));
 
         await ClickAsync("Confirm");
         await first.WaitAsync(PATIENCE, Xunit.TestContext.Current.CancellationToken);
 
-        _cut.WaitForAssertion(() => done.Should().BeTrue());
+        await _cut.WaitForAssertionAsync(() => done.Should().BeTrue());
         _clicked.Should().Equal(DialogButtonClick.Confirm, DialogButtonClick.Confirm);
         callbacks.Should().Equal([DialogButtonClick.Confirm], "it was registered for the first click, and runs once");
         IsOpen.Should().BeFalse();
@@ -216,12 +215,12 @@ public class MaviDialogBusyTests : ComponentTestBase
         var first = ClickAsync("Confirm");
         await ClickAsync("Cancel");
 
-        _cut.WaitForAssertion(() => IsSpinning().Should().BeTrue());
+        await _cut.WaitForAssertionAsync(() => IsSpinning().Should().BeTrue());
 
         work.SetResult();
         await first.WaitAsync(PATIENCE, Xunit.TestContext.Current.CancellationToken);
 
-        _cut.WaitForAssertion(() => IsSpinning().Should().BeFalse());
+        await _cut.WaitForAssertionAsync(() => IsSpinning().Should().BeFalse());
         await _cut.InvokeAsync(() => Dialog.Display("Unrelated"));
         EnabledButtons().Should().HaveCount(3);
     }
@@ -261,14 +260,14 @@ public class MaviDialogBusyTests : ComponentTestBase
         if (afterAnEarlierAnswer)
             await ClickAsync("Confirm");
 
-        _cut.WaitForAssertion(() => _cut.Find("h2").TextContent.Trim().Should().Be("Overwrite?"));
-        _cut.WaitForAssertion(() => EnabledButtons().Should().HaveCount(3));
+        await _cut.WaitForAssertionAsync(() => _cut.Find("h2").TextContent.Trim().Should().Be("Overwrite?"));
+        await _cut.WaitForAssertionAsync(() => EnabledButtons().Should().HaveCount(3));
         IsSpinning().Should().BeFalse();
 
         await ClickAsync("Confirm");
         await first.WaitAsync(PATIENCE, Xunit.TestContext.Current.CancellationToken);
 
-        _cut.WaitForAssertion(() => answered.Task.IsCompleted.Should().BeTrue());
+        await _cut.WaitForAssertionAsync(() => answered.Task.IsCompleted.Should().BeTrue());
     }
 
     [Fact]
@@ -307,7 +306,7 @@ public class MaviDialogBusyTests : ComponentTestBase
 
         var confirm = ClickAsync("Confirm");
 
-        _cut.WaitForAssertion(() => IsSpinning().Should().BeTrue());
+        await _cut.WaitForAssertionAsync(() => IsSpinning().Should().BeTrue());
         EnabledButtons().Should().BeEmpty();
 
         work.SetResult();
@@ -361,5 +360,5 @@ public class MaviDialogBusyTests : ComponentTestBase
         !_cut.Find("[role=progressbar]").Closest("[role=presentation]")!.ClassList.Contains("hidden");
 
     private Task ClickAsync(string button) =>
-        _cut.FindAll("button").Single(b => b.TextContent.Trim() == button).ClickAsync(new MouseEventArgs());
+        _cut.FindAll("button").Single(b => b.TextContent.Trim() == button).ClickAsync(new());
 }

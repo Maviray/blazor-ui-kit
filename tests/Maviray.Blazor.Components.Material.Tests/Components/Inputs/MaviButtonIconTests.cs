@@ -17,7 +17,7 @@ public class MaviButtonIconTests : ComponentTestBase
 
         var icon = cut.Find("button > i");
 
-        icon.ClassList.Should().Contain(new[] { "lni", "lni-alarm-1", "inline-flex", "items-center", "justify-center" });
+        icon.ClassList.Should().Contain(["lni", "lni-alarm-1", "inline-flex", "items-center", "justify-center"]);
     }
 
     [Fact]

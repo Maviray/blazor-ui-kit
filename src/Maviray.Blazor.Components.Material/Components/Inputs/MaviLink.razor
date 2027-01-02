@@ -87,15 +87,13 @@
 
     private bool _enableLifeCycleLogging;
 
-    private ILogger? _logger;
-
     [Inject]
     private ILoggerFactory? LoggerFactory { get; set; }
 
     [Inject]
     protected IMaviComponentOptions? ComponentOptions { get; set; }
 
-    private ILogger? Logger => _logger ??= LoggerFactory?.CreateLogger(GetType());
+    private ILogger? Logger => field ??= LoggerFactory?.CreateLogger(GetType());
 
     protected override void OnInitialized()
     {
@@ -123,6 +121,7 @@
         }
         else
         {
+            // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract - an app compiled without nullable checks may pass null
             attributes["href"] = Href ?? "";
         }
 

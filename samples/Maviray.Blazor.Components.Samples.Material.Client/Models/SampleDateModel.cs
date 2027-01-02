@@ -76,11 +76,11 @@ public class SampleDateModel
     public DateTime DateTwentyOne { get; set; } = DateTime.Today;
 
     [Display(Name = "Optional Date")]
-    public DateTime? DateTwentyTwo { get; set; } = null;
+    public DateTime? DateTwentyTwo { get; set; }
 
     [Display(Name = "Optional Date Without Clear Button")]
-    public DateTime? DateTwentyThree { get; set; } = null;
+    public DateTime? DateTwentyThree { get; set; }
 
     [Display(Name = "Empty Optional Date")]
-    public DateTime? DateTwentyFour { get; set; } = null;
+    public DateTime? DateTwentyFour { get; set; }
 }

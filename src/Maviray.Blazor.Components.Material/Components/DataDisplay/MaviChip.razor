@@ -68,8 +68,8 @@
 
     private string GetChipClasses()
     {
-        var classes = new List<string>
-        {
+        List<string> classes =
+        [
             "inline-flex",
             "items-center",
             "justify-center",
@@ -79,11 +79,10 @@
             "transition-all",
             "duration-200",
             // Add size classes
-            GetSizeClasses()
-        };
-
-        // Add variant and color classes
-        classes.AddRange(GetVariantClasses());
+            GetSizeClasses(),
+            // Add variant and color classes
+            .. GetVariantClasses()
+        ];
 
         // Add custom classes
         if (!string.IsNullOrEmpty(CssClass))
@@ -115,9 +114,9 @@
 
         return ElementVariant switch
         {
-            ElementVariant.Filled => new List<string> { set.Fill, set.OnFill },
-            ElementVariant.Outlined => new List<string> { "border", "bg-transparent", set.Text, set.Border },
-            _ => new List<string>()
+            ElementVariant.Filled => [set.Fill, set.OnFill],
+            ElementVariant.Outlined => ["border", "bg-transparent", set.Text, set.Border],
+            _ => []
         };
     }
 

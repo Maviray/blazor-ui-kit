@@ -85,6 +85,7 @@
 
     protected override void OnParametersSet()
     {
+        // ReSharper disable once CompareOfFloatsByEqualityOperator - only the very same value counts as a repeat
         if (Value != _lastValue)
         {
             _lastValue = Value;
@@ -109,6 +110,7 @@
     {
         if (!TryParse(e, out var newValue)) return;
 
+        // ReSharper disable once CompareOfFloatsByEqualityOperator - only the very same value counts as a repeat
         var repeatsInput = newValue == _inputValue;
         _inputValue = null;
 
@@ -124,6 +126,7 @@
 
     private async Task SetCurrentAsync(double newValue)
     {
+        // ReSharper disable once CompareOfFloatsByEqualityOperator - only the very same value counts as a repeat
         if (newValue == _current) return;
 
         _current = newValue;
@@ -156,18 +159,9 @@
             "bg-transparent",
             "z-10",
             // Size-specific thumb classes
-            GetThumbSizeClass()
+            GetThumbSizeClass(),
+            Disabled ? "cursor-not-allowed" : "cursor-pointer"
         };
-
-        // Disabled state
-        if (Disabled)
-        {
-            classes.Add("cursor-not-allowed");
-        }
-        else
-        {
-            classes.Add("cursor-pointer");
-        }
 
         if (!string.IsNullOrWhiteSpace(Class))
         {
