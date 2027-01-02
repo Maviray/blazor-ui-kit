@@ -2,6 +2,7 @@
 @using Maviray.Blazor.Components.Material.Constants
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.Extensions.Logging
+@inherits MaviComponentBase
 @implements IAsyncDisposable
 @inject IJSRuntime JsRuntime
 @inject IServiceProvider Services
@@ -13,7 +14,7 @@
     control that opened it can take focus back.
 *@
 @* The wrapper stays while the calendar is closed: the script finds the field from it to place and release the calendar. *@
-<div class="relative inline-block" @ref="_wrapperRef">
+<div id="@Id" class="@CssManager.Combine("relative inline-block", Class)" style="@Style" @ref="_wrapperRef">
     @if (_isOpen)
     {
         var gridStart = GridStart;
@@ -234,8 +235,6 @@
     private TimeProvider Time => field ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     private DateTime Today => Time.GetLocalNow().Date;
-
-    private ILogger? Logger => field ??= Services.GetService<ILoggerFactory>()?.CreateLogger<MaviDatePicker>();
 
     private DatePickerScript Script => _script ??= new(JsRuntime, LogScriptFailure);
 

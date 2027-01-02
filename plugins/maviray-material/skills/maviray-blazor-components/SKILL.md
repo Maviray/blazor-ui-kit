@@ -218,13 +218,13 @@ All components derive from **`MaviComponentBase`**, which provides:
 
 | Parameter | Type | Notes |
 |-----------|------|-------|
-| `Id` | `string?` | Auto-assigned GUID if unset; rendered as the element `id`. |
+| `Id` | `string?` | Rendered as the element `id`. While unset, null or blank, the component uses a GUID it generates once. On a form field the id is on the control, where its label points. |
 | `Class` | `string?` | Extra CSS classes appended to the component's computed classes — the extension seam. |
 | `Style` | `string?` | Inline style. |
 | `Title` | `string?` | Tooltip / accessible title (some components also render it as visible text — see `MaviButton`). |
 
 On a container (radio group, vertical menu, accordion, toastr, backdrop, dialog,
-drawer, button group, the tables, tab content, tab bar, top bar) `Title` shows no
+drawer, button group, the tables, their pagination, the calendar, tab content, tab bar, top bar) `Title` shows no
 tooltip, since one would cover everything inside; `MaviCssGridTable` names its
 scrolling region with it.
 

@@ -30,8 +30,7 @@
     public RadioGroupContext<TValue>? Group { get; set; }
 
     // Identity / UI
-    [Parameter]
-    public override string? Id { get; set; } = $"mavi-radio-item-{Guid.NewGuid():N}";
+    protected override string IdPrefix => "mavi-radio-item-";
 
     [Parameter]
     public string? Label { get; set; }
@@ -78,7 +77,7 @@
         }
     }
 
-    private string ElementId => Group?.GroupId ?? Id ?? $"mavi-radio-item-{Guid.NewGuid():N}";
+    private string? ElementId => Group?.GroupId ?? Id;
     private bool EffectiveDisabled => (Group?.Disabled ?? false) || Disabled;
     private bool EffectiveReadonly => Group?.Readonly ?? false;
     private ElementSize EffectiveSize => Group?.ElementSize ?? ElementSize;

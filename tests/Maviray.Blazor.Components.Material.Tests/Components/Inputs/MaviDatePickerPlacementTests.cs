@@ -20,9 +20,6 @@ public class MaviDatePickerPlacementTests : ComponentTestBase
     private const string SELECTED = "Tuesday, 8 December 2026";
     private const string NEXT_DAY = "Wednesday, 9 December 2026";
 
-    // The calendar's wrapper. It stays in the page while the calendar is closed, and the script finds the field from it.
-    private const string WRAPPER = "DIV relative inline-block";
-
     private static readonly CultureInfo EnGb = new("en-GB");
 
     private readonly FakeTimeProvider _time = new(new(2026, 12, 11, 9, 30, 0, TimeSpan.Zero));
@@ -46,7 +43,7 @@ public class MaviDatePickerPlacementTests : ComponentTestBase
 
         cut.WaitForAssertion(() => module.Invocations["placeCalendar"].Should().HaveCount(1));
         var argument = module.Invocations["placeCalendar"][0].Arguments.Should().ContainSingle().Subject;
-        _references.NameOf(argument).Should().Be(WRAPPER);
+        _references.NameOf(argument).Should().Be(WrapperId(cut));
         ElementReferenceNames.FocusCalls(JSInterop).Should().Be(1, "the day doesn't wait for the script, which loads at the first opening");
         _references.LastFocused(JSInterop).Should().Be(SELECTED);
         ElementReferenceNames.PreventedScroll(JSInterop).Should().BeTrue(
@@ -88,7 +85,7 @@ public class MaviDatePickerPlacementTests : ComponentTestBase
         Day(cut, SELECTED).KeyDown(Key.Escape);
 
         cut.WaitForAssertion(() => module.Invocations["releaseCalendar"].Should().HaveCount(1, "a closed calendar stops following its field"));
-        _references.NameOf(module.Invocations["releaseCalendar"][0].Arguments[0]).Should().Be(WRAPPER);
+        _references.NameOf(module.Invocations["releaseCalendar"][0].Arguments[0]).Should().Be(WrapperId(cut));
 
         CalendarButton(cut).Click();
 
@@ -157,6 +154,9 @@ public class MaviDatePickerPlacementTests : ComponentTestBase
         _references = ElementReferenceNames.Track(cut);
         return cut;
     }
+
+    // The calendar's wrapper. It stays in the page while the calendar is closed, and the script finds the field from it.
+    private static string? WrapperId(IRenderedComponent<MaviInputDate<DateTime?>> cut) => cut.FindComponent<MaviDatePicker>().Instance.Id;
 
     // The button with the calendar icon, found by its icon so the lookup doesn't depend on its name.
     private static AngleSharp.Dom.IElement CalendarButton(IRenderedComponent<MaviInputDate<DateTime?>> cut) =>

@@ -27,8 +27,7 @@
 
 @code {
 
-    [Parameter]
-    public override string? Id { get; set; } = $"mavi-radio-group-{Guid.NewGuid():N}";
+    protected override string IdPrefix => "mavi-radio-group-";
 
     // Selected value for the group
     [Parameter]
@@ -93,7 +92,7 @@
     // Context object cascaded to all MaviRadioGroupItem children
     private RadioGroupContext<TValue> Context => new()
     {
-        GroupId = Id ?? $"mavi-radio-group-{Guid.NewGuid():N}",
+        GroupId = Id!,
         GetValue = () => _selected,
         SetValueAsync = SetValueAsync,
         Disabled = Disabled,

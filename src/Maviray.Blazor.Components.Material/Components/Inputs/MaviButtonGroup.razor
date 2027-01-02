@@ -39,8 +39,7 @@
 
 @code {
 
-    [Parameter]
-    public override string? Id { get; set; } = $"button_group_{Guid.NewGuid()}";
+    protected override string IdPrefix => "button_group_";
 
     [Parameter]
     public ThemeColorScheme ThemeColorScheme { get; set; }

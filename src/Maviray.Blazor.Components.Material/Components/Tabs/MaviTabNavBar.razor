@@ -41,8 +41,7 @@
 
     private TabsScript Script => _script ??= new(JsRuntime, LogScriptFailure);
 
-    [Parameter]
-    public override string? Id { get; set; } = $"mavi-tab-nav-bar-{Guid.NewGuid():N}";
+    protected override string IdPrefix => "mavi-tab-nav-bar-";
 
     [Parameter]
     [EditorRequired]
