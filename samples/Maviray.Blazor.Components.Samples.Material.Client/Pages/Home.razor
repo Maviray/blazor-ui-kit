@@ -1,8 +1,8 @@
 ﻿@page "/"
-@using Maviray.Blazor.Components.Core.Models.Tables
-@using Maviray.Blazor.Components.Material.Components.Tables
-@using Maviray.Blazor.Components.Samples.Material.Client.Enums
+@using Maviray.Blazor.Components.Core.Services
+@using Maviray.Blazor.Components.Material.Components.Menus
 @inherits SamplePageBase
+@inject ICircuitStateService CircuitStateService
 
 <SamplePage Title="Blazor UI Kit" Intro="This is a Blazor UI component library.">
     <div class="flex flex-col space-y-4">
@@ -30,145 +30,41 @@
             </div>
             <div>&#100;&#101;&#118;&#111;&#112;&#115;&#64;&#109;&#97;&#118;&#105;&#114;&#97;&#121;&#46;&#99;&#111;&#109;</div>
         </div>
-
-        <div class="mb-8">
-            <MaviCssGridTable @ref="_maviCssGridTable"
-                              FetchData="FetchDataFullFeatures"
-                              ConstructContextMenu="ConstructMainContextMenu"
-                              OnMainContextMenuClick="OnMainContextMenuClick"
-                              OnRowClick="OnRowClick"
-                              Parameters="_fullFeaturedParameters"
-                              OnRowContextMenuClick="OnRowContextMenuClick">
-            </MaviCssGridTable>
-        </div>
     </div>
+
+    <nav aria-label="Demo pages" class="mt-10">
+        <SampleSection Title="Demo pages">
+            <div class="columns-1 sm:columns-2 lg:columns-3 gap-6">
+                @foreach (var group in _groups)
+                {
+                    @* A group stays whole in its column. *@
+                    <div class="mb-6 break-inside-avoid">
+                        <SampleExample Title="@group.Title">
+                            <ul class="m-0 list-none p-0 space-y-2">
+                                @foreach (var item in group.Items)
+                                {
+                                    <li>
+                                        <MaviLink Href="@(item.NavigateTo ?? string.Empty)"
+                                                  Label="@item.Title"
+                                                  ThemeColorScheme="ThemeColorScheme.Primary"
+                                                  ElementSize="ElementSize.Large"
+                                                  ElementVariant="ElementVariant.Text"/>
+                                    </li>
+                                }
+                            </ul>
+                        </SampleExample>
+                    </div>
+                }
+            </div>
+        </SampleSection>
+    </nav>
 </SamplePage>
 
 @code {
 
-    private MaviCssGridTable? _maviCssGridTable;
+    // The side menu's groups, so a page added to the menu is here too.
+    private IReadOnlyList<MenuItemGroup> _groups = [];
 
-    private readonly TableParameters _fullFeaturedParameters = new()
-    {
-        TableRowContextMenuDisplayStyle = TableRowContextMenuDisplayStyle.DropDown,
-        EnableFilters = true,
-        PaginationHorizontalAlignment = ElementHorizontalAlignment.Center,
-        ContentMenuTitle = "Table Actions",
-        FilterPlaceholderText = "Search...",
-        NoDataAvailableTitle = "No data available to display",
-        RowsPerPageText = "Rows per page",
-        Striped = true
-    };
-
-    private async Task<TableDataCollection> FetchDataFullFeatures() =>
-        // var collection = TableDataCollectionFactory.FromDataSource(Enumerable.Empty<SampleTableCollectionItemModel>());
-        // return Task.FromResult(collection);
-        await GenerateTableData(50);
-
-    private Task<TableDataCollection> GenerateTableData(int count, bool includeContextMenu = true)
-    {
-        var collection = new List<SampleTableCollectionItemModel>();
-
-        for (var i = 0; i < count; i++)
-        {
-            var guid = Guid.NewGuid().ToString("N");
-
-            var contextMenu = includeContextMenu
-                ? new()
-                {
-                    new()
-                    {
-                        Id = 1,
-                        Key = "edit",
-                        Title = "Edit",
-                        Icon = "lni lni-file-pencil",
-                        ElementVariant = ElementVariant.Text,
-                        ThemeColorScheme = ThemeColorScheme.Primary,
-                        ElementSize = ElementSize.Small
-                    },
-                    new()
-                    {
-                        Id = 2,
-                        Key = "delete",
-                        Title = "Delete",
-                        Icon = "lni lni-trash-3",
-                        ElementVariant = ElementVariant.Text,
-                        ThemeColorScheme = ThemeColorScheme.Alert,
-                        ElementSize = ElementSize.Small
-                    },
-                    new()
-                    {
-                        Id = 3,
-                        Key = "details",
-                        Title = "Details",
-                        Icon = "lni lni-envelope-1",
-                        ElementVariant = ElementVariant.Text,
-                        ThemeColorScheme = ThemeColorScheme.Info,
-                        ElementSize = ElementSize.Small
-                    }
-                }
-                : new List<MaviTableRowContextMenuItem>();
-
-            collection.Add(new()
-            {
-                Id = i,
-                Guid = guid,
-                SampleEnum = GetRandomSampleEnum(i),
-                SampleBoolean = i % 2 == 0,
-                SampleInteger = i,
-                SampleString = $"Item {i}",
-                SampleDecimal = i + 0.5m,
-                SampleDouble = i + 0.5,
-                SampleDateTime = DateTime.Now.AddDays(-i),
-                ContextMenu = contextMenu
-            });
-        }
-
-        var result = TableDataCollectionFactory.FromDataSource(collection);
-
-        return Task.FromResult(result);
-    }
-
-    private static SampleEnum GetRandomSampleEnum(int seed)
-    {
-        var random = new Random(seed);
-        var value = random.Next(0, 11);
-        return (SampleEnum)value;
-    }
-
-    private Task<IEnumerable<MaviTableContextMenuItem>> ConstructMainContextMenu()
-    {
-        IEnumerable<MaviTableContextMenuItem> menu = new List<MaviTableContextMenuItem>
-        {
-            new() { Id = "export", Title = "Export to CSV" },
-            new() { Id = "import", Title = "Import Data" },
-            new() { Id = "refresh", Title = "Refresh Table" },
-            new() { Id = "settings", Title = "Table Settings" }
-        };
-
-        return Task.FromResult(menu);
-    }
-
-    private async Task OnMainContextMenuClick(MaviTableContextMenuItem item)
-    {
-        if (item.Id == "refresh")
-        {
-            if (_maviCssGridTable != null)
-            {
-                await _maviCssGridTable.Refresh();
-            }
-        }
-    }
-
-    private Task OnRowClick(TableClickData item)
-    {
-        if (item.Column is { IsNavigational: true })
-        {
-            Logger?.LogInformation("CELL CLICK! Row: {RowId}. Column: {ColumnTitle}. Column Navigational: {ColumnIsNavigational}", item.Row?.Id, item.Column.Title, item.Column.IsNavigational);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    private Task OnRowContextMenuClick(MaviTableRowContextMenuItem menuItem) => Task.CompletedTask;
+    protected override async Task OnInitializedAsync() =>
+        _groups = [.. (await CircuitStateService.GetMenuItems()).OfType<MenuItemGroup>()];
 }
