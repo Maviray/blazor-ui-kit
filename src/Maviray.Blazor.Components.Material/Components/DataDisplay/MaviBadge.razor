@@ -3,13 +3,13 @@
 
 @if (OnClick.HasDelegate)
 {
-    <button type="button" id="@Id" class="@GetContainerCss(true)" style="@Style" @onclick="@HandleButtonClick">
+    <button type="button" id="@Id" class="@GetContainerCss(true)" style="@Style" title="@Title" @onclick="@HandleButtonClick">
         @BadgeContent
     </button>
 }
 else
 {
-    <span id="@Id" class="@GetContainerCss(false)" style="@Style">
+    <span id="@Id" class="@GetContainerCss(false)" style="@Style" title="@Title">
         @BadgeContent
     </span>
 }

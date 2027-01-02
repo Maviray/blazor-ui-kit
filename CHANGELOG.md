@@ -2,6 +2,13 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## Unreleased
+
+### Fixed
+
+- `MaviBadge` shows its `Title` as a tooltip again. Since 1.0.0 only screen readers got it, so nothing told a mouse user
+  what the icon stands for.
+
 ## 1.5.1 (2027-01-02)
 
 ### Fixed
