@@ -38,13 +38,23 @@
         </SampleExample>
     </SampleSection>
 
+    <SampleSection Title="Pagination alignment" Description="`PaginationHorizontalAlignment` places the controls below the rows. The tables above have the default, `Right`, which keeps the page size list at the left." Code="@PAGINATION_CODE">
+        <SampleExample Title="Left">
+            <MaviCssGridTable FetchData="FetchItems" Parameters="_paginationLeftParameters"/>
+        </SampleExample>
+
+        <SampleExample Title="Center">
+            <MaviCssGridTable FetchData="FetchItems" Parameters="_paginationCenterParameters"/>
+        </SampleExample>
+    </SampleSection>
+
     <SampleSection Title="Striped and condensed" Description="`Striped` shades every second row. `Condensed` tightens the cells and uses smaller text.">
         <SampleExample Code="@STRIPED_CODE">
             <MaviCssGridTable FetchData="FetchItems" Parameters="_stripedCondensedParameters"/>
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="No data" Description="What the table shows when the collection has no rows." Columns="2">
+    <SampleSection Title="No data" Description="What the table shows while there are no rows, also when the filters leave none." Columns="2">
         <SampleExample Title="Text" Code="@NO_DATA_TEXT_CODE">
             <MaviCssGridTable FetchData="FetchNothing" Parameters="_noDataParameters"/>
         </SampleExample>
@@ -61,7 +71,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`, which `TableDataCollectionFactory.FromDataSource` builds from items that implement `ITableDataItem`. The `MaviInMemoryTable` page describes the model. Two things differ here: a column without a `HorizontalPosition` is centred, and with `OnRowClick` the cells stay at the left, so a position moves only the column's title." Code="@SharedTableDocs.DATA_MODEL_CODE"/>
+    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`, which `TableDataCollectionFactory.FromDataSource` builds from items that implement `ITableDataItem`. The `MaviInMemoryTable` page describes the model. One thing differs: a column without a `HorizontalPosition` is centred here." Code="@SharedTableDocs.DATA_MODEL_CODE"/>
 
     <SampleSection Title="Keyboard and accessibility">
         <SampleList Items="KEYBOARD_NOTES"/>
@@ -177,6 +187,19 @@
         </div>
         """;
 
+    private const string PAGINATION_CODE = """
+        <MaviCssGridTable FetchData="FetchItems" Parameters="_parameters"/>
+
+        @* The others: ElementHorizontalAlignment.Center and ElementHorizontalAlignment.Right (default) *@
+
+        @code {
+            private readonly TableParameters _parameters = new()
+            {
+                PaginationHorizontalAlignment = ElementHorizontalAlignment.Left
+            };
+        }
+        """;
+
     private const string STRIPED_CODE = """
         <MaviCssGridTable FetchData="FetchItems" Parameters="_parameters"/>
 
@@ -219,14 +242,12 @@
 
     private static readonly IReadOnlyDictionary<string, string> TABLE_DESCRIPTIONS = new Dictionary<string, string>
     {
-        ["NoDataContent"] = "Content shown while the collection has no rows, instead of `NoDataAvailableTitle`. When the filters leave no row, the table shows neither.",
         ["Title"] = "The name of the scrolling part for screen readers, \"Table\" by default. It isn't a tooltip."
     };
 
     private static readonly IReadOnlyDictionary<string, string> PARAMETERS_DESCRIPTIONS = new Dictionary<string, string>
     {
-        ["NoDataAvailableTitle"] = "Shown while the collection has no rows, unless you set `NoDataContent`.",
-        ["PaginationHorizontalAlignment"] = "Has no effect on `MaviCssGridTable`: the page size list is at the left and the paging buttons are at the right."
+        ["PaginationHorizontalAlignment"] = "Where the paging controls sit: `Left`, `Center` or `Right`. With `Right`, the page size list stays at the left."
     };
 
     private static readonly IReadOnlyList<IReadOnlyList<string>> TABLE_METHODS = [SharedMethodRows.REFRESH_TABLE];
@@ -243,6 +264,16 @@
     private readonly TableParameters _iconParameters = new()
     {
         TableRowContextMenuDisplayStyle = TableRowContextMenuDisplayStyle.Icons
+    };
+
+    private readonly TableParameters _paginationLeftParameters = new()
+    {
+        PaginationHorizontalAlignment = ElementHorizontalAlignment.Left
+    };
+
+    private readonly TableParameters _paginationCenterParameters = new()
+    {
+        PaginationHorizontalAlignment = ElementHorizontalAlignment.Center
     };
 
     private readonly TableParameters _stripedCondensedParameters = new()

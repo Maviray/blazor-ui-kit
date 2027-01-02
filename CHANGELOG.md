@@ -7,6 +7,13 @@ Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 ### Fixed
 
 - `MaviValidationMessage` puts its `Class` and `Style` on the message. It accepted both without using them.
+- `MaviCssGridTable` with `OnRowClick`: the cells line up with their column's title. They were always at the left. A
+  column that sets no alignment is centred, as it is without `OnRowClick`: to keep it at the left, set
+  `HorizontalPosition.Left` on it.
+- `MaviCssGridTable` shows `NoDataContent` or `NoDataAvailableTitle` when its filters leave no row, as
+  `MaviInMemoryTable` does. It showed nothing between the filters and the footer.
+- `MaviCssGridTable` applies `PaginationHorizontalAlignment`. With `Left` or `Center`, the page size list and the paging
+  buttons sit there together. The default, `Right`, looks as before.
 
 ## 1.6.0 (2027-01-02)
 
