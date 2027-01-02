@@ -132,7 +132,7 @@ public class SelectionListTests : ComponentTestBase
 
     // Clipped, not hidden: a box with hidden overflow can still be scrolled by script or by the browser.
     private static void PopupShouldClip<TComponent>(IRenderedComponent<TComponent> cut)
-        where TComponent : Microsoft.AspNetCore.Components.IComponent
+        where TComponent : IComponent
     {
         var popup = cut.Find("[data-mavi-popup]");
 

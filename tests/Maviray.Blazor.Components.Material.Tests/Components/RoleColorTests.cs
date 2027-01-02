@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using Maviray.Blazor.Components.Core.Enums;
+﻿using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Interfaces;
 using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components.DataDisplay;
@@ -29,7 +28,7 @@ public class RoleColorTests : ComponentTestBase
     private IRenderedComponent<Toastr> RenderToast(ThemeColorScheme scheme, ElementVariant variant) =>
         Render<Toastr>(p => p.Add(x => x.Notifications,
         [
-            new MaviToastNotification("t1", "Saved", "All good", scheme, variant, Duration: TimeSpan.FromSeconds(5))
+            new("t1", "Saved", "All good", scheme, variant, Duration: TimeSpan.FromSeconds(5))
         ]));
 
     private IRenderedComponent<MaviAlert> RenderAlert(ThemeColorScheme scheme, ElementVariant variant)
@@ -311,6 +310,6 @@ public class RoleColorTests : ComponentTestBase
         var field = typeof(Tailwind.Theme.Badge).GetField(name);
         field.Should().NotBeNull($"Tailwind.Theme.Badge.{name} must exist");
 
-        return (string)field!.GetRawConstantValue()!;
+        return (string)field.GetRawConstantValue()!;
     }
 }

@@ -7,7 +7,6 @@ namespace Maviray.Blazor.Components.Core.Components;
 
 public abstract class MaviComponentBase : ComponentBase
 {
-    private ILogger? _logger;
     protected bool EnableLifeCycleLogging { get; private set; }
 
     [Inject]
@@ -16,7 +15,7 @@ public abstract class MaviComponentBase : ComponentBase
     [Inject]
     protected IMaviComponentOptions? ComponentOptions { get; set; }
 
-    protected ILogger? Logger => _logger ??= LoggerFactory?.CreateLogger(GetType());
+    protected ILogger? Logger => field ??= LoggerFactory?.CreateLogger(GetType());
 
     [Parameter]
     public virtual string? Id { get; set; } = Guid.NewGuid().ToString();

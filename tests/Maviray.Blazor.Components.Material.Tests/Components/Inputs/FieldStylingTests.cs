@@ -23,7 +23,7 @@ public class FieldStylingTests : ComponentTestBase
         var field = kind switch
         {
             "string" => RenderString().Find("input"),
-            "nullable-string" => Render<MaviInputString>(p => p.Bind(x => x.Value, (string?)null, _ => { }).Add(x => x.ConvertEmptyToNull, true)).Find("input"),
+            "nullable-string" => Render<MaviInputString>(p => p.Bind(x => x.Value, null, _ => { }).Add(x => x.ConvertEmptyToNull, true)).Find("input"),
             _ => Render<MaviTextArea>(p => p.Bind(x => x.Value, string.Empty, _ => { })).Find("textarea")
         };
 
@@ -111,17 +111,15 @@ public class FieldStylingTests : ComponentTestBase
     public void DropdownLabel_DoesNotUseThePlaceholderRule()
     {
         // The trigger is a div, which never matches :placeholder-shown, so that rule would float the label for good.
-        string? value = null;
         var cut = Render<MaviDropdown<string, string>>(p => p
-            .Bind(x => x.Value, value, v => value = v)
+            .Bind(x => x.Value, null, _ => { })
             .Add(x => x.Items, ["apple"])
             .Add(x => x.Label, "Fruit"));
 
         cut.Find("label").GetAttribute("class").Should().NotContain("placeholder-shown");
         cut.Find("label").ClassList.Should().NotContain("top-[4px]", "an empty, closed dropdown shows its label in the field");
 
-        value = "apple";
-        cut.Render(p => p.Add(x => x.Value, value));
+        cut.Render(p => p.Add(x => x.Value, "apple"));
 
         cut.Find("label").ClassList.Should().Contain("top-[4px]", "a value floats the label");
     }

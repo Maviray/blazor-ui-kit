@@ -7,14 +7,9 @@ public class TableDataCollection
     private const int DEFAULT_PAGE_SIZE = 10;
 
     private readonly Dictionary<string, string> _columnFilters = new(); // column key -> filter string
-    private List<MaviTableRow>? _cachedFilteredRows;
-
     private IEnumerable<MaviTableRow>? _cachedPageRows;
     private bool _filterCacheDirty = true;
     private int _lastPageNumber;
-
-    // Invalidate cache when filters/sorting changes
-    private int _pageSize = DEFAULT_PAGE_SIZE;
 
     public int CurrentPage { get; set; } = 1;
     public int TotalRows => FilteredRows.Count;
@@ -54,17 +49,17 @@ public class TableDataCollection
     {
         get
         {
-            if (!_filterCacheDirty && _cachedFilteredRows != null)
+            if (!_filterCacheDirty && field != null)
             {
-                return _cachedFilteredRows;
+                return field;
             }
 
-            _cachedFilteredRows = FilterAndSort();
+            field = FilterAndSort();
             _filterCacheDirty = false;
 
             // The page was cut from the rows before. Reading a count first must not leave it in place.
             _cachedPageRows = null;
-            return _cachedFilteredRows;
+            return field;
         }
     }
 
@@ -73,20 +68,20 @@ public class TableDataCollection
     /// </summary>
     public int PageSize
     {
-        get => _pageSize;
+        get;
         set
         {
             var pageSize = value < 1 ? DEFAULT_PAGE_SIZE : value;
 
-            if (_pageSize == pageSize)
+            if (field == pageSize)
             {
                 return;
             }
 
-            _pageSize = pageSize;
+            field = pageSize;
             _filterCacheDirty = true;
         }
-    }
+    } = DEFAULT_PAGE_SIZE;
 
     public IEnumerable<KeyValuePair<string, string>> ColumnSelectOptions =>
         Columns.Select(column => new KeyValuePair<string, string>(column.Title, column.Title)).ToList();

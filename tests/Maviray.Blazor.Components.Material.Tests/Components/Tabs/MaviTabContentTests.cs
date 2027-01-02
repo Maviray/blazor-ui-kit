@@ -1,7 +1,6 @@
 ﻿using Maviray.Blazor.Components.Material.Components.Tabs;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.AspNetCore.Components.Rendering;
-using Microsoft.AspNetCore.Components.Web;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Tabs;
 

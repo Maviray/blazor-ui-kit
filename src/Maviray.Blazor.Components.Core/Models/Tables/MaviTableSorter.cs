@@ -14,6 +14,7 @@ public class MaviTableSorter : IComparer<MaviTableRow>, IComparer<MaviTableCell?
 
     public MaviTableSorter(string columnKey)
     {
+        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract - an app compiled without nullable checks may pass null
         _columnKey = columnKey ?? string.Empty;
     }
 

@@ -255,8 +255,10 @@ public enum IconName
     Sparkles,
     SpeakerXMark,
     SpeakersWave,
+    // ReSharper disable once InconsistentNaming - public: renaming it would break apps
     Squares2x2,
     SquaresPlus,
+    // ReSharper disable once InconsistentNaming - public: renaming it would break apps
     Square3Stack3d,
     Square2Stack,
     Star,

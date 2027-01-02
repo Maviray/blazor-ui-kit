@@ -5,9 +5,9 @@ namespace Maviray.Blazor.Components.Core.Attributes;
 [AttributeUsage(AttributeTargets.Property)]
 public class TableColumnAttribute : Attribute
 {
-    private string? _boolNegative; // resource key, e.g. nameof(SampleResources.No)
-    private string? _boolPositive; // resource key, e.g. nameof(SampleResources.Yes)
-    private HorizontalPosition? _horizontalTextAlignment;
+    private readonly string? _boolNegative; // resource key, e.g. nameof(SampleResources.No)
+    private readonly string? _boolPositive; // resource key, e.g. nameof(SampleResources.Yes)
+    private readonly HorizontalPosition? _horizontalTextAlignment;
 
     public int Sequence { get; init; }
     public bool IsNavigational { get; init; }

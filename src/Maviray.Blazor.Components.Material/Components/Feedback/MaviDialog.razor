@@ -113,13 +113,13 @@
     private ModalDialogController? _modal;
 
     private ModalDialogController Modal =>
-        _modal ??= new ModalDialogController(JsRuntime, ToastLayer, () => Visible, () => _dialogRef, StateHasChanged, LogScriptFailure);
+        _modal ??= new(JsRuntime, ToastLayer, () => Visible, () => _dialogRef, StateHasChanged, LogScriptFailure);
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     [Inject]
-    private MaviToastLayer ToastLayer { get; set; } = default!;
+    private MaviToastLayer ToastLayer { get; set; } = null!;
 
     private string TitleId => $"{Id}-title";
 
@@ -189,7 +189,7 @@
     {
         if (await Modal.BrowserClosedAsync() && !Busy)
         {
-            await HandleButtonClick(new MouseClickEventArgs(null) { Type = "close" }, Core.Enums.DialogButtonClick.Close);
+            await HandleButtonClick(new(null) { Type = "close" }, Core.Enums.DialogButtonClick.Close);
         }
     }
 

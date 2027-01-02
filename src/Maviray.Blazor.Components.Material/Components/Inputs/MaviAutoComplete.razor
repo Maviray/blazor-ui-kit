@@ -115,8 +115,6 @@
     private List<TItem>? _options;
     private bool _isDropdownOpen;
     private ElementReference _inputRef;
-    private ListboxNavigator? _navigator;
-    private TimeProvider? _timeProvider;
     private ComboboxScript? _script;
     private bool _inputKeysAttached;
     private bool _disposed;
@@ -640,11 +638,9 @@
             if (token.IsCancellationRequested)
                 return;
 
-            _options = MaxDisplayItems > 0
-                ? results?.Take(MaxDisplayItems).ToList()
-                : results?.ToList();
-
-            _options ??= [];
+            // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract - an app compiled without nullable checks may return null
+            var found = results ?? [];
+            _options = (MaxDisplayItems > 0 ? found.Take(MaxDisplayItems) : found).ToList();
 
             Navigator.Reset(_options.Count, _options.Count > 0 ? 0 : -1);
             _isKeyboardNavigating = false;
@@ -725,9 +721,9 @@
     };
 
     // The app's TimeProvider when it registers one, so the debounce can be driven in tests.
-    private TimeProvider Time => _timeProvider ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
+    private TimeProvider Time => field ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
-    private ListboxNavigator Navigator => _navigator ??= new(Time);
+    private ListboxNavigator Navigator => field ??= new(Time);
 
     private string ListboxId => $"{Id}-listbox";
 
@@ -741,6 +737,7 @@
             return string.Empty;
 
         if (ItemTextSelector != null)
+            // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract - the app's selector may return null
             return ItemTextSelector(item) ?? string.Empty;
 
         return item.ToString() ?? string.Empty;
@@ -891,7 +888,7 @@
         // listeners that keep the list beside its field would stay.
         if (_script is not null)
         {
-            await _script.DisposeAsync(module => new ValueTask(Task.WhenAll(
+            await _script.DisposeAsync(module => new(Task.WhenAll(
                 _placement.IsPlaced ? module.InvokeVoidAsync("releaseListbox", _inputRef).AsTask() : Task.CompletedTask,
                 _inputKeysAttached ? module.InvokeVoidAsync("disposeAutocompleteInput", _inputRef).AsTask() : Task.CompletedTask)));
         }

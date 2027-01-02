@@ -138,8 +138,8 @@ public class MaviToastrTests : ComponentTestBase
     [Fact]
     public void HiddenToast_StartsTimerWhenShown()
     {
-        var first = Toast("t1") with { CreatedAt = new DateTimeOffset(2026, 1, 1, 0, 0, 1, TimeSpan.Zero) };
-        var second = Toast("t2") with { CreatedAt = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero) };
+        var first = Toast("t1") with { CreatedAt = new(2026, 1, 1, 0, 0, 1, TimeSpan.Zero) };
+        var second = Toast("t2") with { CreatedAt = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero) };
         var cut = RenderToastr(maxVisible: 1, first, second);
 
         _time.Advance(Duration);
@@ -270,7 +270,7 @@ public class MaviToastrTests : ComponentTestBase
     public async Task Dispose_WhilePaused_DoesNotCallOnClose()
     {
         var cut = RenderToastr(Toast("t1"));
-        ToastElement(cut, "t1").TriggerEvent("onmouseenter", new MouseEventArgs());
+        await ToastElement(cut, "t1").TriggerEventAsync("onmouseenter", new MouseEventArgs());
 
         await DisposeComponentsAsync();
         _time.Advance(TimeSpan.FromSeconds(30));

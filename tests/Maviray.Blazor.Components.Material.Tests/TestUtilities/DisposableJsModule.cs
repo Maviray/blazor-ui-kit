@@ -24,7 +24,7 @@ internal sealed class DisposableJsModule : IJSObjectReference
     {
         var call = new TaskCompletionSource();
         _held[identifier] = call;
-        return () => call.SetResult();
+        return call.SetResult;
     }
 
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
@@ -41,7 +41,7 @@ internal sealed class DisposableJsModule : IJSObjectReference
         Calls.Add(identifier);
 
         return _held.TryGetValue(identifier, out var call)
-            ? new ValueTask<TValue>(call.Task.ContinueWith(_ => default(TValue)!, TaskContinuationOptions.ExecuteSynchronously))
+            ? new(call.Task.ContinueWith(_ => default(TValue)!, TaskContinuationOptions.ExecuteSynchronously))
             : ValueTask.FromResult(default(TValue)!);
     }
 

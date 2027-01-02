@@ -1,5 +1,4 @@
 ﻿using Maviray.Blazor.Components.Core.Enums;
-using Maviray.Blazor.Components.Core.Models.Buttons;
 using Maviray.Blazor.Components.Material.Constants;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 
@@ -37,7 +36,7 @@ public class ButtonColorTests : ComponentTestBase
         Render<MaviButtonGroup>(p => p
             .Add(x => x.ThemeColorScheme, scheme)
             .Add(x => x.ElementVariant, variant)
-            .Add(x => x.Buttons, [new ButtonModel { Title = "One" }, new ButtonModel { Title = "Two" }]));
+            .Add(x => x.Buttons, [new() { Title = "One" }, new() { Title = "Two" }]));
 
     private IRenderedComponent<MaviButtonIcon> RenderIcon(ThemeColorScheme scheme, ElementVariant variant) =>
         Render<MaviButtonIcon>(p => p
@@ -181,6 +180,6 @@ public class ButtonColorTests : ComponentTestBase
         var field = typeof(Tailwind.Theme.Button).GetField(name);
         field.Should().NotBeNull($"Tailwind.Theme.Button should have {name}");
 
-        return ((string)field!.GetRawConstantValue()!).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return ((string)field.GetRawConstantValue()!).Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
 }

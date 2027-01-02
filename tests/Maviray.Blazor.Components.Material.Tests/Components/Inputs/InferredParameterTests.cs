@@ -118,7 +118,7 @@ public class InferredParameterTests : ComponentTestBase
         cut.Render(p => p.Add(x => x.Value, _model.Colour));
         cut.Find("[role=combobox]").Click();
 
-        cut.FindAll("[role=option]").Select(o => o.TextContent.Trim()).Should().Contain(["Light", "Dark"]);
+        cut.FindAll("[role=option]").Select(o => o.TextContent.Trim()).Should().Contain([nameof(Shade.Light), nameof(Shade.Dark)]);
         cut.Instance.Items.Should().BeNull();
     }
 
@@ -132,7 +132,7 @@ public class InferredParameterTests : ComponentTestBase
         cut.Render(p => p.Add(x => x.Value, _model.Colours));
         cut.Find("[role=combobox]").Click();
 
-        cut.FindAll("[role=option]").Select(o => o.TextContent.Trim()).Should().Contain(["Light", "Dark"]);
+        cut.FindAll("[role=option]").Select(o => o.TextContent.Trim()).Should().Contain([nameof(Shade.Light), nameof(Shade.Dark)]);
         cut.Instance.Items.Should().BeNull();
     }
 
@@ -213,36 +213,36 @@ public class InferredParameterTests : ComponentTestBase
         [Required]
         [StringLength(40)]
         [DataType(DataType.EmailAddress)]
-        public string? Address { get; }
+        public string? Address { get; set; }
 
         [Display(Name = "Message")]
         [Required]
         [StringLength(40)]
-        public string? Body { get; }
+        public string? Body { get; set; }
 
         [Display(Name = "Quantity")]
         [Required]
-        public int? Amount { get; }
+        public int? Amount { get; set; }
 
         [Display(Name = "Due date")]
         [Required]
-        public DateTime? Deadline { get; }
+        public DateTime? Deadline { get; set; }
 
         [Display(Name = "Fruit")]
         [Required]
-        public string? Choice { get; }
+        public string? Choice { get; set; }
 
         [Display(Name = "Tags")]
         [Required]
-        public List<string>? Labels { get; }
+        public List<string>? Labels { get; set; }
 
         [Display(Name = "City")]
         [Required]
         [MaxLength(40)]
-        public string? Town { get; }
+        public string? Town { get; set; }
 
-        public Shade Colour { get; }
+        public Shade Colour { get; set; }
 
-        public List<Shade>? Colours { get; }
+        public List<Shade>? Colours { get; set; }
     }
 }

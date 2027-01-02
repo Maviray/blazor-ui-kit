@@ -1,8 +1,5 @@
-using Bunit;
 using Maviray.Blazor.Components.Material.Components.Editors.Wysiwyg;
 using Maviray.Blazor.Components.Material.Components.Interop;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -95,7 +92,7 @@ public class WysiwygEditorTests : ComponentTestBase
     {
         var logs = new CapturingLoggerProvider();
         Services.AddLogging(logging => logging.AddProvider(logs));
-        var tooLarge = new string('a', TextReceiver.MaxBytes + 1);
+        var tooLarge = new string('a', TextReceiver.MAX_BYTES + 1);
         JSInterop.SetupText("getHtml", tooLarge).SetVoidResult();
         var changes = new List<string?>();
         var cut = Render<WysiwygEditor>(p => p
@@ -267,8 +264,8 @@ public class WysiwygEditorTests : ComponentTestBase
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
-        cut.Find("[data-mavi-link-url]").Input("https://example.com");
-        cut.Find("[data-mavi-link-text]").Input("Example");
+        await cut.Find("[data-mavi-link-url]").InputAsync("https://example.com");
+        await cut.Find("[data-mavi-link-text]").InputAsync("Example");
         await cut.Find("[data-mavi-link-insert]").ClickAsync(new());
 
         var inv = JSInterop.Invocations["insertLink"].Last();
@@ -289,7 +286,7 @@ public class WysiwygEditorTests : ComponentTestBase
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
-        cut.Find("[data-mavi-link-url]").Input(url);
+        await cut.Find("[data-mavi-link-url]").InputAsync(url);
         await cut.Find("[data-mavi-link-insert]").ClickAsync(new());
 
         JSInterop.Invocations.Identifiers.Should().NotContain("insertLink");
@@ -306,7 +303,7 @@ public class WysiwygEditorTests : ComponentTestBase
         var cut = Render<WysiwygEditor>();
 
         await cut.Find("[data-mavi-popover-toggle='link']").ClickAsync(new());
-        cut.Find("[data-mavi-link-url]").Input(url);
+        await cut.Find("[data-mavi-link-url]").InputAsync(url);
         await cut.Find("[data-mavi-link-insert]").ClickAsync(new());
 
         JSInterop.Invocations["insertLink"].Last().Arguments[1].Should().Be(url);
@@ -321,7 +318,7 @@ public class WysiwygEditorTests : ComponentTestBase
         var file = InputFileContent.CreateFromText("PNGDATA", "pic.png", contentType: "image/png");
         cut.FindComponent<InputFile>().UploadFiles(file);
 
-        cut.WaitForAssertion(() => JSInterop.Invocations.Identifiers.Should().Contain("insertImage"));
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations.Identifiers.Should().Contain("insertImage"));
 
         JSInterop.Invocations["insertImage"].Last().Arguments[1]!.ToString()
             .Should().Be("data:image/png;base64,UE5HREFUQQ==");
@@ -660,7 +657,7 @@ public class WysiwygEditorTests : ComponentTestBase
             RoleShadeGuard.ShouldUseRoleTokensOnly(cut.Markup);
         }
 
-        cut.Find("[data-mavi-table-cell='2x2']").MouseOver();
+        await cut.Find("[data-mavi-table-cell='2x2']").MouseOverAsync();
         RoleShadeGuard.ShouldUseRoleTokensOnly(cut.Markup);
     }
 
@@ -927,6 +924,7 @@ public class WysiwygEditorTests : ComponentTestBase
             .Add(x => x.ContentChanged, EventCallback.Factory.Create<string?>(this, value =>
             {
                 changes.Add(value);
+                // ReSharper disable once AccessToModifiedClosure - the handler runs after the render that assigns cut
                 cut!.Render(again => again.Add(x => x.Content, value).Add(x => x.ReadOnly, true));
             })));
         await cut.Find("[data-mavi-wysiwyg-codeview]").ClickAsync(new());

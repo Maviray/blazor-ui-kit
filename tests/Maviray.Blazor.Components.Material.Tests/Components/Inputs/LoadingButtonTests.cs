@@ -1,8 +1,6 @@
 ﻿using Bunit.Rendering;
 using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.EventArgs;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
@@ -78,6 +76,7 @@ public class LoadingButtonTests : ComponentTestBase
             builder.AddAttribute(1, nameof(MaviButtonBase.OnClick),
                 EventCallback.Factory.Create<MouseClickEventArgs>(this, () =>
                 {
+                    // ReSharper disable once AccessToModifiedClosure - the handler runs after the render that assigns cut
                     prevented = cut!.Find("button").HasAttribute(PREVENT_DEFAULT);
 
                     return _click.Task;

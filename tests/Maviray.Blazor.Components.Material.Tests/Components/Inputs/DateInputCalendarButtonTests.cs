@@ -20,10 +20,10 @@ public class DateInputCalendarButtonTests : ComponentTestBase
 
     public static TheoryData<Type, string> LockedFields => new()
     {
-        { typeof(MaviInputDate<DateTime>), nameof(MaviInputDate<DateTime>.Readonly) },
-        { typeof(MaviInputDate<DateTime>), nameof(MaviInputDate<DateTime>.Disabled) },
-        { typeof(MaviInputDate<DateTime?>), nameof(MaviInputDate<DateTime?>.Readonly) },
-        { typeof(MaviInputDate<DateTime?>), nameof(MaviInputDate<DateTime?>.Disabled) }
+        { typeof(MaviInputDate<DateTime>), nameof(MaviInputDate<>.Readonly) },
+        { typeof(MaviInputDate<DateTime>), nameof(MaviInputDate<>.Disabled) },
+        { typeof(MaviInputDate<DateTime?>), nameof(MaviInputDate<>.Readonly) },
+        { typeof(MaviInputDate<DateTime?>), nameof(MaviInputDate<>.Disabled) }
     };
 
     public static TheoryData<Type> DateInputs => [typeof(MaviInputDate<DateTime>), typeof(MaviInputDate<DateTime?>)];
@@ -44,7 +44,7 @@ public class DateInputCalendarButtonTests : ComponentTestBase
     [MemberData(nameof(DateInputs))]
     public void ReadonlyField_ClickingTheFieldOrItsButton_LeavesTheCalendarClosed(Type inputType)
     {
-        var cut = RenderDateInput(inputType, nameof(MaviInputDate<DateTime>.Readonly));
+        var cut = RenderDateInput(inputType, nameof(MaviInputDate<>.Readonly));
 
         cut.Find("input").Click();
         cut.Find(CALENDAR_BUTTON).Click();
@@ -80,8 +80,8 @@ public class DateInputCalendarButtonTests : ComponentTestBase
         Render(builder =>
         {
             builder.OpenComponent(0, inputType);
-            builder.AddAttribute(1, nameof(MaviInputDate<DateTime>.Value), value);
-            builder.AddAttribute(2, nameof(MaviInputDate<DateTime>.ValueExpression), (Expression<Func<TValue>>)(() => value));
+            builder.AddAttribute(1, nameof(MaviInputDate<>.Value), value);
+            builder.AddAttribute(2, nameof(MaviInputDate<>.ValueExpression), (Expression<Func<TValue>>)(() => value));
 
             if (lockingParameter != null)
             {

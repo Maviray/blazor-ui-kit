@@ -256,7 +256,7 @@ public static class InputFormatMasks
     ///     Custom format for phone numbers (US style).
     ///     Example: (123) 456-7890
     ///     NOTE: Requires special string handling/masking implementation
-    ///     Not directly usable with standard numeric format - use InputBase<string> with masking
+    ///     Not directly usable with standard numeric format - use <c>InputBase&lt;string&gt;</c> with masking
     /// </summary>
     public const string PHONE_NUMBER = "(###) ###-####";
 
@@ -264,7 +264,7 @@ public static class InputFormatMasks
     ///     Custom format for social security number.
     ///     Example: 123-45-6789
     ///     NOTE: Requires special string handling/masking implementation
-    ///     Not directly usable with standard numeric format - use InputBase<string> with masking
+    ///     Not directly usable with standard numeric format - use <c>InputBase&lt;string&gt;</c> with masking
     /// </summary>
     public const string SOCIAL_SECURITY_NUMBER = "###-##-####";
 
@@ -272,7 +272,7 @@ public static class InputFormatMasks
     ///     Custom format for credit card display.
     ///     Example: 1234 5678 9012 3456
     ///     NOTE: Requires special string handling/masking implementation
-    ///     Not directly usable with standard numeric format - use InputBase<string> with masking
+    ///     Not directly usable with standard numeric format - use <c>InputBase&lt;string&gt;</c> with masking
     /// </summary>
     public const string CREDIT_CARD = "#### #### #### ####";
 
@@ -280,7 +280,7 @@ public static class InputFormatMasks
     ///     Custom format for postal/zip code (9 digits with dash).
     ///     Example: 12345-6789
     ///     NOTE: Requires special string handling/masking implementation
-    ///     Not directly usable with standard numeric format - use InputBase<string> with masking
+    ///     Not directly usable with standard numeric format - use <c>InputBase&lt;string&gt;</c> with masking
     /// </summary>
     public const string ZIP_CODE9 = "00000-0000";
 

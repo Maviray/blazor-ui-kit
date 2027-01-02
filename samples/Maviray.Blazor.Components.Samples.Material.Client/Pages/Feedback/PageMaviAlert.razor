@@ -186,7 +186,7 @@
         }
         catch (Exception ex)
         {
-            Logger?.LogError(ex, ex.Message);
+            Logger?.LogError(ex, "Failed to display the alert");
         }
     }
 
@@ -206,7 +206,7 @@
         }
         catch (Exception ex)
         {
-            Logger?.LogError(ex, ex.Message);
+            Logger?.LogError(ex, "Failed to hide the alert");
         }
     }
 }

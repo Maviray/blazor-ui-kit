@@ -1,10 +1,10 @@
-﻿using Maviray.Blazor.Components.Core.Enums;
+﻿using Maviray.Blazor.Components.Core.Attributes;
+using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Components.Tables;
 using Maviray.Blazor.Components.Material.Constants;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components.Web;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Tables;
 
@@ -140,8 +140,8 @@ public class MaviInMemoryTableTests : ComponentTestBase
         var cut = RenderPagedTable(p => p
             .Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
             [
-                new MaviTableContextMenuItem { Id = "export", Title = "Export" },
-                new MaviTableContextMenuItem { Id = "import", Title = "Import", Disabled = true }
+                new() { Id = "export", Title = "Export" },
+                new() { Id = "import", Title = "Import", Disabled = true }
             ]))
             .Add(x => x.OnMainContextMenuClick, item => chosen = item));
 
@@ -246,7 +246,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     public void Filters_AreNamedByTheirColumn_AndKeepTheFocusOutline()
     {
         var cut = Render<MaviInMemoryTable>(p => p
-            .Add(x => x.Parameters, new TableParameters { EnableFilters = true })
+            .Add(x => x.Parameters, new() { EnableFilters = true })
             .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new Contact { Name = "Ada", City = "London" }]))));
 
         var filters = cut.FindAll("input[type=text][placeholder]");
@@ -271,7 +271,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     public void OwnTexts_ReplaceTheEnglishOnes()
     {
         var cut = Render<MaviInMemoryTable>(p => p
-            .Add(x => x.Parameters, new TableParameters
+            .Add(x => x.Parameters, new()
             {
                 EnableFilters = true,
                 RowCountFormat = "{2} Zeilen, {0} bis {1}",
@@ -307,7 +307,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Table_PassesPaginationTexts()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new()
         {
             GoToFirstPageText = "Anfang",
             GoToPreviousPageText = "Zurück",
@@ -340,7 +340,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void LoadingOverlay_UsesParametersOpacityAndZIndex()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { BackdropOpacity = BackdropOpacity.Darken, ZIndex = ZIndex.Sixty }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { BackdropOpacity = BackdropOpacity.Darken, ZIndex = ZIndex.Sixty }));
 
         var backdrop = cut.FindComponent<MaviBackdrop>().Instance;
         backdrop.Opacity.Should().Be(BackdropOpacity.Darken);
@@ -350,7 +350,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Striped_OddRowsUseDefaultOne()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { Striped = true }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { Striped = true }));
 
         var rows = cut.FindAll("tbody tr");
         rows[0].ClassList.Should().NotContain("bg-(--theme-default-one)");
@@ -362,7 +362,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Striped_RowsHoverToADifferentColourThanTheStripe()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { Striped = true }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { Striped = true }));
 
         var row = cut.FindAll("tbody tr")[1];
         row.ClassList.Should().Contain("hover:bg-(--theme-default-two)");
@@ -372,7 +372,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Condensed_UsesCompactSpacingAndSmallText()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { Condensed = true }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { Condensed = true }));
 
         var cell = cut.Find("tbody tr td");
         cell.ClassList.Should().Contain(["px-2", "py-1.5"]);
@@ -383,7 +383,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void NotCondensed_UsesRegularSpacingAndText()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { Condensed = false }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { Condensed = false }));
 
         var cell = cut.Find("tbody tr td");
         cell.ClassList.Should().Contain(["px-6", "py-4"]);
@@ -394,7 +394,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Markup_HasNoStockZinc()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { Striped = true, EnableFilters = true }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { Striped = true, EnableFilters = true }));
 
         cut.Markup.Should().NotContain("zinc");
     }
@@ -412,7 +412,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Header_UsesTableHeaderColoursAndSmallUppercaseLabels()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { EnableFilters = true }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { EnableFilters = true }));
 
         cut.Find("thead").ClassList.Should().Contain("bg-(--theme-table-header)");
         var label = cut.Find("thead th button");
@@ -450,7 +450,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     [Fact]
     public void Filters_LineSeparatesTitlesFromFilters()
     {
-        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new TableParameters { EnableFilters = true }));
+        var cut = RenderPagedTable(p => p.Add(x => x.Parameters, new() { EnableFilters = true }));
 
         cut.FindAll("thead tr").Should().HaveCount(2);
         cut.Find("thead tr").ClassList.Should().Contain(["border-b", "border-(--theme-table-border)"]);
@@ -461,7 +461,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     public void MenuButtons_DarkenOnHover()
     {
         var cut = RenderPagedTable(p => p.Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
-            [new MaviTableContextMenuItem { Id = "export", Title = "Export" }])));
+            [new() { Id = "export", Title = "Export" }])));
 
         var band = Luminance(ThemeVariables.InClass(cut.Find("thead").ClassList, "bg"));
         var hoveredRow = Luminance(ThemeVariables.InClass(cut.Find("tbody tr").ClassList, "hover:bg"));
@@ -563,7 +563,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
     public async Task PageSizeList_FollowsTheNewCollectionAfterRefresh(int pageSize)
     {
         var cut = Render<MaviInMemoryTable>(p => p.Add(x => x.FetchData, () => LoadWithPageSize(pageSize)));
-        cut.Find("select[id^=select-row-number]").Change("25");
+        await cut.Find("select[id^=select-row-number]").ChangeAsync("25");
         SelectedPageSizes(cut.FindAll("select[id^=select-row-number] option")).Should().Equal("25");
 
         await cut.InvokeAsync(() => cut.Instance.Refresh());
@@ -610,17 +610,19 @@ public class MaviInMemoryTableTests : ComponentTestBase
         public string? Guid { get; init; }
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1, true)]
+        // ReSharper disable UnusedMember.Local - the table reads the columns by reflection
+        [TableColumn(1, true)]
         public string Unset { get; init; } = "a";
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(2, HorizontalPosition.Left)]
+        [TableColumn(2, HorizontalPosition.Left)]
         public string Start { get; init; } = "b";
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(3, HorizontalTextAlignment = HorizontalPosition.Center)]
+        [TableColumn(3, HorizontalTextAlignment = HorizontalPosition.Center)]
         public string Middle { get; init; } = "c";
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(4, HorizontalPosition.Right)]
+        [TableColumn(4, HorizontalPosition.Right)]
         public string End { get; init; } = "d";
+        // ReSharper restore UnusedMember.Local
     }
 
     private sealed class Item : ITableDataItem
@@ -630,7 +632,7 @@ public class MaviInMemoryTableTests : ComponentTestBase
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu =>
             [new() { Key = "delete", Title = "Delete" }, new() { Key = "archive", Title = "Archive", Disabled = true }];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1)]
+        [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
     }
 
@@ -640,11 +642,11 @@ public class MaviInMemoryTableTests : ComponentTestBase
         public string? Guid { get; init; }
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1)]
+        [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
 
         [System.ComponentModel.DataAnnotations.Display(Name = "Home city")]
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(2)]
+        [TableColumn(2)]
         public string City { get; init; } = string.Empty;
     }
 }

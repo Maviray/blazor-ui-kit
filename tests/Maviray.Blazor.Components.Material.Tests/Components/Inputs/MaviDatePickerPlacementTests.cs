@@ -25,7 +25,7 @@ public class MaviDatePickerPlacementTests : ComponentTestBase
 
     private static readonly CultureInfo EnGb = new("en-GB");
 
-    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 11, 9, 30, 0, TimeSpan.Zero));
+    private readonly FakeTimeProvider _time = new(new(2026, 12, 11, 9, 30, 0, TimeSpan.Zero));
     private DateTime? _value = new DateTime(2026, 12, 8);
     private ElementReferenceNames _references = null!;
 
@@ -106,8 +106,8 @@ public class MaviDatePickerPlacementTests : ComponentTestBase
         var keys = module.SetupVoid("disposeCalendarKeys", _ => true);
         var cut = RenderDateInput();
 
-        CalendarButton(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(1));
+        await CalendarButton(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(1));
         module.Invocations["placeCalendar"].Should().HaveCount(1);
 
         var disposing = DisposeComponentsAsync();

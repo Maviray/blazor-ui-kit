@@ -13,7 +13,7 @@ namespace Maviray.Blazor.Components.Material.Components.Editors.Wysiwyg;
 
 public partial class WysiwygEditor : IAsyncDisposable
 {
-    private const string JsModulePath =
+    private const string JS_MODULE_PATH =
         "./_content/Maviray.Blazor.Components.Material/js/maviWysiwygJsInterop.js";
 
     private ElementReference _surfaceRef;
@@ -30,7 +30,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     private DotNetObjectReference<TextReceiver>? _sourceReceiver;
     private readonly OutsideClickListener _outsideClick = new();
     private IHtmlSanitizer _sanitizer = WysiwygHtmlSanitizer.Default;
-    private static readonly ThemeRoleClassSet _primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
+    private static readonly ThemeRoleClassSet Primary = ThemeRoleClasses.For(ThemeColorScheme.Primary);
     private string? _openPopover;
 
     // The popover last moved into the window, so each one is moved once, after the render that opens it.
@@ -44,15 +44,15 @@ public partial class WysiwygEditor : IAsyncDisposable
     private string? _lastContent;
 
     // The most pasted or dropped HTML that is read, well above a long document with a few embedded pictures.
-    private const long MaxInsertedHtmlBytes = 10 * 1024 * 1024;
+    private const long MAX_INSERTED_HTML_BYTES = 10 * 1024 * 1024;
 
-    private const int TableGridMax = 8;
+    private const int TABLE_GRID_MAX = 8;
     private int _tableHoverRows;
     private int _tableHoverCols;
 
     [Inject] private IJSRuntime? JsRuntime { get; set; }
 
-    [Inject] private IServiceProvider ServiceProvider { get; set; } = default!;
+    [Inject] private IServiceProvider ServiceProvider { get; set; } = null!;
 
     #region Content parameters
 
@@ -251,7 +251,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     /// </summary>
     private async Task StartEditorAsync(IJSRuntime jsRuntime)
     {
-        var module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", JsModulePath);
+        var module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", JS_MODULE_PATH);
 
         if (_disposed)
         {
@@ -392,7 +392,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     #region Internal helpers
 
     private static readonly string ContentTooLarge =
-        $"WysiwygEditor: the content is over {TextReceiver.MaxBytes / (1024 * 1024)} MB and can't be read.";
+        $"WysiwygEditor: the content is over {TextReceiver.MAX_BYTES / (1024 * 1024)} MB and can't be read.";
 
     /// <summary>
     ///     Calls a function of the script that sends a text to the receiver it is given as its last argument. Returns
@@ -482,7 +482,7 @@ public partial class WysiwygEditor : IAsyncDisposable
         try
         {
             // A stream, because a Blazor Server message is too small for a large paste.
-            await using var stream = await html.OpenReadStreamAsync(MaxInsertedHtmlBytes);
+            await using var stream = await html.OpenReadStreamAsync(MAX_INSERTED_HTML_BYTES);
             using var reader = new StreamReader(stream);
             return Sanitize(await reader.ReadToEndAsync()) ?? string.Empty;
         }
@@ -661,7 +661,7 @@ public partial class WysiwygEditor : IAsyncDisposable
     private async Task HandleImageSelectedAsync(InputFileChangeEventArgs e)
     {
         var file = e.File;
-        if (file is null || _jsModule is null || !CanFormat) return;
+        if (_jsModule is null || !CanFormat) return;
         if (file.Size > MaxImageBytes) return;
 
         try

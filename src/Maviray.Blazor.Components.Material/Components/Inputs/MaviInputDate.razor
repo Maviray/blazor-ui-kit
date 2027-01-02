@@ -3,7 +3,6 @@
 @using System.Diagnostics.CodeAnalysis
 @using System.Globalization
 @using System.Reflection
-@using Microsoft.Extensions.Logging
 
 <div class="@CssManager.Combine(Width, Class)" @ref="_containerRef">
     <MaviFieldShell Field="this" EndContent="@(ShowsCalendarButton ? CalendarButton : null)">
@@ -85,7 +84,7 @@
         : "date";
 
     // A field that accepts typed text and has no helper text of its own says how to write the date.
-    internal override string? EffectiveHelperText =>
+    private protected override string? EffectiveHelperText =>
         !string.IsNullOrEmpty(HelperText) ? HelperText
         : Disabled || Readonly ? null
         : $"Format: {FormatHint()}";
@@ -132,6 +131,7 @@
 
             if (hadRejection)
             {
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
                 EditContext?.NotifyValidationStateChanged();
             }
         }
@@ -237,7 +237,7 @@
     private DateTime FirstDayAllowed(DateTime min) =>
         EffectiveDateInputType switch
         {
-            DateInputType.Month => new DateTime(min.Year, min.Month, 1),
+            DateInputType.Month => new(min.Year, min.Month, 1),
             DateInputType.Week => min.Date.AddDays(-(((int)min.DayOfWeek + 6) % 7)),
             _ => min.Date
         };
@@ -315,6 +315,7 @@
 
             if (hadRejection)
             {
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
                 EditContext?.NotifyValidationStateChanged();
             }
         }
@@ -341,7 +342,7 @@
     // display value back even when it renders the same as before, as when a date is retyped in another format.
     private async Task HandleTextCommit(string? text)
     {
-        await HandleChange(new ChangeEventArgs { Value = text });
+        await HandleChange(new() { Value = text });
 
         // The field reports typed text when it loses focus. When it lost it to the calendar it had just opened, the
         // calendar still shows the day from before the typing.
@@ -363,6 +364,7 @@
         _isTyping = false;
         CurrentValue = default;
         RememberValue();
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
         EditContext?.NotifyFieldChanged(FieldIdentifier);
 
         if (hadRejection)

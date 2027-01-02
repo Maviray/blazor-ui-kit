@@ -1,7 +1,5 @@
-﻿@using Maviray.Blazor.Components.Core.Models
-@using Maviray.Blazor.Components.Material.Constants
+﻿@using Maviray.Blazor.Components.Material.Constants
 @using Microsoft.Extensions.Logging
-@using Microsoft.JSInterop
 @inherits MaviInputBase<bool>
 @implements IAsyncDisposable
 
@@ -55,7 +53,7 @@
     @if (ShowsError)
     {
         <div id="@ErrorId" class="@GetMessageClass()">
-            @foreach (var message in EditContext!.GetValidationMessages(FieldIdentifier))
+            @foreach (var message in EditContext.GetValidationMessages(FieldIdentifier))
             {
                 <span class="block">@message</span>
             }
@@ -222,18 +220,14 @@
 
     private string GetLabelTextClass()
     {
-        var classes = new List<string>();
-
-        classes.Add(ElementSize switch
+        var sizeClass = ElementSize switch
         {
             ElementSize.Small => Tailwind.Theme.Typography.LABEL_SMALL,
             ElementSize.Large => Tailwind.Theme.Typography.LABEL_LARGE,
             _ => Tailwind.Theme.Typography.LABEL_MEDIUM
-        });
+        };
 
-        classes.Add(Disabled ? "text-(--theme-default-six)" : "text-(--theme-default-nine)");
-
-        return string.Join(" ", classes);
+        return $"{sizeClass} {(Disabled ? "text-(--theme-default-six)" : "text-(--theme-default-nine)")}";
     }
 
     private string GetMessageClass() =>

@@ -153,7 +153,7 @@
             <SampleExample Title="US format (MM/dd/yyyy)" Code="@US_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateFourteen"
                                DisplayFormat="MM/dd/yyyy"
-                               FormatCulture="@(new CultureInfo("en-US"))"
+                               FormatCulture="@(new("en-US"))"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
             </SampleExample>
@@ -161,7 +161,7 @@
             <SampleExample Title="European format (dd.MM.yyyy)" Code="@EUROPEAN_CODE">
                 <MaviInputDate @bind-Value="_formSampleModel.DateFifteen"
                                DisplayFormat="dd.MM.yyyy"
-                               FormatCulture="@(new CultureInfo("de-DE"))"
+                               FormatCulture="@(new("de-DE"))"
                                StartIcon="lni lni-alarm-1"
                                Width="w-full"/>
             </SampleExample>
@@ -208,7 +208,7 @@
                                HelperText="Click the X to clear the date"
                                Width="w-full"/>
                 <SampleValue>
-                    Current value: <code>@(_formSampleModel.DateTwentyTwo?.ToString("d") ?? "null")</code>
+                    Current value: <code>@(_formSampleModel.DateTwentyTwo?.ToString("d", CultureInfo.CurrentCulture) ?? "null")</code>
                 </SampleValue>
             </SampleExample>
 
@@ -219,7 +219,7 @@
                                HelperText="No clear button available"
                                Width="w-full"/>
                 <SampleValue>
-                    Current value: <code>@(_formSampleModel.DateTwentyThree?.ToString("d") ?? "null")</code>
+                    Current value: <code>@(_formSampleModel.DateTwentyThree?.ToString("d", CultureInfo.CurrentCulture) ?? "null")</code>
                 </SampleValue>
             </SampleExample>
 
@@ -229,7 +229,7 @@
                                HelperText="This field started with null value"
                                Width="w-full"/>
                 <SampleValue>
-                    Current value: <code>@(_formSampleModel.DateTwentyFour?.ToString("d") ?? "null")</code>
+                    Current value: <code>@(_formSampleModel.DateTwentyFour?.ToString("d", CultureInfo.CurrentCulture) ?? "null")</code>
                 </SampleValue>
             </SampleExample>
         </SampleSection>

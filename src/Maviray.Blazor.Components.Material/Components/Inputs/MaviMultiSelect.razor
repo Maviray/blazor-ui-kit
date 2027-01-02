@@ -53,7 +53,7 @@
                                 {
                                     <button type="button"
                                             class="@GetChipRemoveButtonClass()"
-                                            @onclick="async e => await RemoveSelection(selectedValue, e)"
+                                            @onclick="() => RemoveSelection(selectedValue)"
                                             @onclick:stopPropagation="true"
                                             @onkeydown:stopPropagation="true"
                                             aria-label="Remove @displayText">
@@ -170,7 +170,6 @@
     private bool _disposed;
     private DotNetObjectReference<MaviMultiSelect<TItem, TValue>>? _dotNetRef;
     private ComboboxScript? _script;
-    private ListboxNavigator? _navigator;
     private readonly OutsideClickListener _outsideClick = new();
     private readonly PopupPlacement _placement = new();
 
@@ -395,7 +394,7 @@
         }
     }
 
-    private ListboxNavigator Navigator => _navigator ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System);
+    private ListboxNavigator Navigator => field ??= new(Services.GetService<TimeProvider>() ?? TimeProvider.System);
 
     private string ListboxId => $"{Id}-listbox";
 
@@ -615,7 +614,7 @@
         await ChangeSelectionAsync(selection);
     }
 
-    private async Task RemoveSelection(TValue value, MouseEventArgs e)
+    private async Task RemoveSelection(TValue value)
     {
         if (Disabled || Readonly)
             return;
@@ -848,7 +847,7 @@
         // that keep the popup beside its field.
         if (_script is not null)
         {
-            await _script.DisposeAsync(module => new ValueTask(Task.WhenAll(
+            await _script.DisposeAsync(module => new(Task.WhenAll(
                 _placement.IsPlaced ? module.InvokeVoidAsync("releaseListbox", _triggerRef).AsTask() : Task.CompletedTask,
                 _outsideClick.IsAttached ? module.InvokeVoidAsync("disposeDropdown", _containerRef).AsTask() : Task.CompletedTask,
                 _comboboxKeysAttached ? module.InvokeVoidAsync("disposeCombobox", _triggerRef).AsTask() : Task.CompletedTask)));

@@ -1,5 +1,4 @@
 ﻿@using Maviray.Blazor.Components.Core.Models.Tables
-@using Maviray.Blazor.Components.Material.Components.DataDisplay.Icons
 @using Maviray.Blazor.Components.Material.Components.Feedback
 @using Maviray.Blazor.Components.Material.Components.Inputs
 @using Maviray.Blazor.Components.Material.Components.Menus
@@ -74,7 +73,7 @@
                                placeholder="@EffectiveParameters.FilterPlaceholderText"
                                aria-label="@GetFilterLabel(column.Title)"
                                @bind:get="GetFilterText(column.Key)"
-                               @bind:set="text => UpdateColumnFilter(column.Key, new ChangeEventArgs { Value = text })"
+                               @bind:set="text => UpdateColumnFilter(column.Key, new() { Value = text })"
                                @bind:event="oninput"/>
                     </div>
                 }
@@ -209,7 +208,7 @@
 </div>
 
 @code {
-    private int VisibleColumnsCount => VisibleColumns.Count() + 1;
+    private int VisibleColumnsCount => VisibleColumns.Count + 1;
 
     private string GetAriaSort(string columnKey)
     {

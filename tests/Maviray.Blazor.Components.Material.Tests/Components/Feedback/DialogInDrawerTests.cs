@@ -38,7 +38,7 @@ public class DialogInDrawerTests : ComponentTestBase
         // The close() the dialog sent makes the browser fire its close event.
         await cut.Find("dialog#dlg").TriggerEventAsync("onclose", EventArgs.Empty);
 
-        cut.WaitForAssertion(() => _module.Invocations["close"].Should().ContainSingle()
+        await cut.WaitForAssertionAsync(() => _module.Invocations["close"].Should().ContainSingle()
             .Which.Arguments.Should().Equal(dialogRef));
         _asked.Should().Be(0);
         _closed.Should().Be(0);
@@ -75,9 +75,9 @@ public class DialogInDrawerTests : ComponentTestBase
                 .AddChildContent("<p>Dialog body</p>")));
 
         await cut.InvokeAsync(() => cut.Instance.Display());
-        cut.WaitForAssertion(() => _module.Invocations["showModal"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => _module.Invocations["showModal"].Should().ContainSingle());
         await cut.InvokeAsync(() => Dialog(cut).Display());
-        cut.WaitForAssertion(() => _module.Invocations["showModal"].Should().HaveCount(2));
+        await cut.WaitForAssertionAsync(() => _module.Invocations["showModal"].Should().HaveCount(2));
 
         return cut;
     }

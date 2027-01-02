@@ -1,6 +1,6 @@
-﻿using Maviray.Blazor.Components.Material.Components.Feedback;
+﻿using AngleSharp.Dom;
+using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
@@ -34,7 +34,7 @@ public class MaviDrawerTests : ComponentTestBase
         await cut.InvokeAsync(() => cut.Instance.Display());
 
         cut.Find("dialog").HasAttribute("open").Should().BeFalse("showModal opens it, as a modal dialog");
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle()
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle()
             .Which.Arguments.Should().ContainSingle().Which.Should().BeOfType<ElementReference>());
         module.Invocations["close"].Should().BeEmpty();
 
@@ -52,7 +52,7 @@ public class MaviDrawerTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Hide());
 
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
         module.Invocations["close"][0].Arguments.Should().Equal(module.Invocations["showModal"][0].Arguments);
         _closed.Should().Be(1);
     }
@@ -70,7 +70,7 @@ public class MaviDrawerTests : ComponentTestBase
         await cut.InvokeAsync(() => cut.Instance.Display());
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle());
         module.Invocations["close"].Should().BeEmpty();
     }
 
@@ -81,9 +81,9 @@ public class MaviDrawerTests : ComponentTestBase
         var cut = RenderDrawer();
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        await cut.Find("dialog button[title=Close]").ClickAsync(new MouseEventArgs());
+        await cut.Find("dialog button[title=Close]").ClickAsync(new());
 
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
         _closed.Should().Be(1);
     }
 
@@ -97,7 +97,7 @@ public class MaviDrawerTests : ComponentTestBase
         // Escape, or a click on the backdrop when CloseOnBackdropClick is on: the script sends the cancel event.
         await cut.Find("dialog").TriggerEventAsync("oncancel", EventArgs.Empty);
 
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
         _closed.Should().Be(1);
     }
 
@@ -107,7 +107,7 @@ public class MaviDrawerTests : ComponentTestBase
         var module = JSInterop.SetupModule(DRAWER_MODULE);
         var cut = RenderDrawer();
         await cut.InvokeAsync(() => cut.Instance.Display());
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle());
 
         // The browser closed the dialog on its own, as Chrome does on a second Escape after a cancelled one; isOpen
         // answers false.
@@ -118,7 +118,7 @@ public class MaviDrawerTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().HaveCount(2, "the drawer knows it is closed"));
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().HaveCount(2, "the drawer knows it is closed"));
     }
 
     [Fact]
@@ -128,13 +128,13 @@ public class MaviDrawerTests : ComponentTestBase
         var isOpen = module.Setup<bool>("isOpen", _ => true);
         var cut = RenderDrawer();
         await cut.InvokeAsync(() => cut.Instance.Display());
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle());
 
         // The script answers after the event, as it does in a browser.
         _ = cut.Find("dialog").TriggerEventAsync("onclose", EventArgs.Empty);
         await cut.InvokeAsync(() => isOpen.SetResult(false));
 
-        cut.WaitForAssertion(() => _closed.Should().Be(1));
+        await cut.WaitForAssertionAsync(() => _closed.Should().Be(1));
         module.Invocations["showModal"].Should().ContainSingle("nothing asks, so the drawer doesn't come back before it closes");
         module.Invocations["close"].Should().BeEmpty();
     }
@@ -164,7 +164,7 @@ public class MaviDrawerTests : ComponentTestBase
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue("without its script the drawer opens non-modal, but on screen"));
+        await cut.WaitForAssertionAsync(() => cut.Find("dialog").HasAttribute("open").Should().BeTrue("without its script the drawer opens non-modal, but on screen"));
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("drawer"));
 
         await cut.InvokeAsync(() => cut.Instance.Hide());
@@ -198,10 +198,10 @@ public class MaviDrawerTests : ComponentTestBase
             .Add(x => x.Heading, "Settings"));
 
         await cut.InvokeAsync(() => cut.Instance.Display());
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().ContainSingle());
         await cut.InvokeAsync(() => cut.Instance.Hide());
 
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
     }
 
     [Fact]
@@ -210,11 +210,11 @@ public class MaviDrawerTests : ComponentTestBase
         JSInterop.SetupModule(DRAWER_MODULE);
         var cut = RenderDrawer();
         var drawer = cut.Instance;
-        await cut.InvokeAsync(() => drawer.Display());
+        await cut.InvokeAsync(drawer.Display);
         await DisposeComponentsAsync();
 
         // An app that saves, then hides the drawer, after the user left the page.
-        await cut.InvokeAsync(() => drawer.Hide());
+        await cut.InvokeAsync(drawer.Hide);
 
         _closed.Should().Be(0, "disposal is not a close");
     }
@@ -236,11 +236,11 @@ public class MaviDrawerTests : ComponentTestBase
 
         await hide.Should().NotThrowAsync();
         logs.Entries.Should().Contain(entry => entry.Level >= LogLevel.Warning && entry.Message.Contains("drw"));
-        cut.WaitForAssertion(() => module.Invocations["close"].Should().ContainSingle());
+        await cut.WaitForAssertionAsync(() => module.Invocations["close"].Should().ContainSingle());
 
         await cut.InvokeAsync(() => cut.Instance.Display());
 
-        cut.WaitForAssertion(() => module.Invocations["showModal"].Should().HaveCount(2));
+        await cut.WaitForAssertionAsync(() => module.Invocations["showModal"].Should().HaveCount(2));
     }
 
     [Fact]
@@ -259,17 +259,17 @@ public class MaviDrawerTests : ComponentTestBase
     {
         var cut = RenderDrawer();
         await cut.InvokeAsync(() => cut.Instance.Display());
-        var paragraph = () => cut.Find("p");
-        paragraph().Closest("[inert]").Should().BeNull();
+        IElement Paragraph() => cut.Find("p");
+        Paragraph().Closest("[inert]").Should().BeNull();
 
         cut.Render(p => p.Add(x => x.Busy, true));
 
-        paragraph().Closest("[inert]").Should().NotBeNull();
+        Paragraph().Closest("[inert]").Should().NotBeNull();
         cut.Find("[role=progressbar]").Closest("[inert]").Should().BeNull("the spinner stays readable");
 
         cut.Render(p => p.Add(x => x.Busy, false));
 
-        paragraph().Closest("[inert]").Should().BeNull();
+        Paragraph().Closest("[inert]").Should().BeNull();
     }
 
     // The script gives the focus back when the content stops being inert, and must not while the drawer closes.
@@ -277,13 +277,13 @@ public class MaviDrawerTests : ComponentTestBase
     public async Task HiddenDrawer_MarksItsContentClosed()
     {
         var cut = RenderDrawer();
-        var content = () => cut.Find("p").ParentElement!;
+        IElement Content() => cut.Find("p").ParentElement!;
         await cut.InvokeAsync(() => cut.Instance.Display());
-        content().GetAttribute("data-mavi-content").Should().Be("open");
+        Content().GetAttribute("data-mavi-content").Should().Be("open");
 
         await cut.InvokeAsync(() => cut.Instance.Hide());
 
-        content().GetAttribute("data-mavi-content").Should().Be("closed");
+        Content().GetAttribute("data-mavi-content").Should().Be("closed");
     }
 
     private IRenderedComponent<MaviDrawer> RenderDrawer() =>

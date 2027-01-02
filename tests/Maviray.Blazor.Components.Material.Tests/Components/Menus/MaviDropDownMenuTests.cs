@@ -4,7 +4,6 @@ using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Material.Components.Menus;
 using Maviray.Blazor.Components.Material.Constants;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
@@ -471,8 +470,8 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().BeEmpty("a closed menu costs no interop");
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
 
         var popup = cut.FindComponent<MaviMenuPopup>();
         await cut.InvokeAsync(() => popup.Instance.HandleOutsideClick(ID));
@@ -483,7 +482,7 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         IsOpen(cut).Should().BeFalse();
         ElementReferenceNames.FocusCalls(JSInterop).Should().Be(focusCalls, "focus stays where the user clicked");
-        cut.WaitForAssertion(() => JSInterop.Invocations[UNREGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[UNREGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
     }
 
     [Fact]
@@ -494,12 +493,12 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         module.Invocations["initializeMenuKeys"].Should().BeEmpty("a menu nobody uses costs no interop");
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeMenuKeys"].Should().HaveCount(1));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeMenuKeys"].Should().HaveCount(1));
         module.Invocations["initializeMenuKeys"][0].Arguments.Should().ContainSingle().Which.Should().BeOfType<ElementReference>();
 
-        Item(cut, "Copy").KeyDown(Key.Escape);
-        cut.Find(TRIGGER).Click();
+        await Item(cut, "Copy").KeyDownAsync(Key.Escape);
+        await cut.Find(TRIGGER).ClickAsync();
         module.Invocations["initializeMenuKeys"].Should().HaveCount(1, "the keys stay attached until the menu goes");
         module.Invocations["disposeMenuKeys"].Should().BeEmpty();
 
@@ -533,19 +532,19 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         module.Invocations["placeMenu"].Should().BeEmpty("a closed menu needs no placing");
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => module.Invocations["placeMenu"].Should().HaveCount(1));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeMenu"].Should().HaveCount(1));
         var arguments = module.Invocations["placeMenu"][0].Arguments;
         arguments.Should().HaveCount(2);
         arguments[0].Should().BeOfType<ElementReference>();
         arguments[1].Should().Be("right", "the menu lines up with the edge its alignment names");
         module.Invocations["releaseMenu"].Should().BeEmpty();
 
-        Item(cut, "Copy").KeyDown(Key.Escape);
-        cut.WaitForAssertion(() => module.Invocations["releaseMenu"].Should().HaveCount(1, "closing stops following scrolls and resizes"));
+        await Item(cut, "Copy").KeyDownAsync(Key.Escape);
+        await cut.WaitForAssertionAsync(() => module.Invocations["releaseMenu"].Should().HaveCount(1, "closing stops following scrolls and resizes"));
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => module.Invocations["placeMenu"].Should().HaveCount(2, "each opening is placed"));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeMenu"].Should().HaveCount(2, "each opening is placed"));
 
         await DisposeComponentsAsync();
 
@@ -579,8 +578,8 @@ public class MaviDropDownMenuTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(new ModuleJsRuntime(module));
         var cut = RenderMenu();
 
-        cut.Find(TRIGGER).Click();
-        Item(cut, "Copy").KeyDown(Key.Escape);
+        await cut.Find(TRIGGER).ClickAsync();
+        await Item(cut, "Copy").KeyDownAsync(Key.Escape);
         IsOpen(cut).Should().BeFalse();
         await DisposeComponentsAsync();
         module.IsDisposed.Should().BeTrue();
@@ -601,7 +600,7 @@ public class MaviDropDownMenuTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(runtime);
         var cut = RenderMenu();
 
-        cut.Find(TRIGGER).Click();
+        await cut.Find(TRIGGER).ClickAsync();
         await DisposeComponentsAsync();
 
         module.Calls.Should().Equal(["placeMenu", "releaseMenu"], "disposal stops the menu following its button, even before it is placed");
@@ -625,8 +624,8 @@ public class MaviDropDownMenuTests : ComponentTestBase
         var outsideClick = JSInterop.SetupVoid(UNREGISTER_OUTSIDE_CLICK, _ => true);
         var cut = RenderMenu();
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
         module.Invocations["placeMenu"].Should().HaveCount(1);
         module.Invocations["initializeMenuKeys"].Should().HaveCount(1);
 
@@ -654,8 +653,8 @@ public class MaviDropDownMenuTests : ComponentTestBase
         JSInterop.SetupVoid(UNREGISTER_OUTSIDE_CLICK, _ => true).SetCanceled();
         var cut = RenderMenu();
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => JSInterop.Invocations[REGISTER_OUTSIDE_CLICK].Should().HaveCount(1));
         module.Invocations["initializeMenuKeys"].Should().HaveCount(1);
 
         await DisposeComponentsAsync();
@@ -693,20 +692,20 @@ public class MaviDropDownMenuTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(runtime);
         var cut = RenderMenu();
 
-        cut.Find(TRIGGER).KeyDown(Key.Down);
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(1));
+        await cut.Find(TRIGGER).KeyDownAsync(Key.Down);
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(1));
         IsOpen(cut).Should().BeTrue("the keys work without the script");
 
-        Item(cut, "Copy").KeyDown(Key.Down);
-        Item(cut, "Cut").KeyDown(Key.Enter);
-        Item(cut, "Cut").Click();
+        await Item(cut, "Copy").KeyDownAsync(Key.Down);
+        await Item(cut, "Cut").KeyDownAsync(Key.Enter);
+        await Item(cut, "Cut").ClickAsync();
 
         _clicked.Should().ContainSingle().Which.Key.Should().Be("cut");
         IsOpen(cut).Should().BeFalse();
 
-        cut.Find(TRIGGER).KeyDown(Key.Down);
+        await cut.Find(TRIGGER).KeyDownAsync(Key.Down);
         IsOpen(cut).Should().BeTrue();
-        Item(cut, "Copy").KeyDown(Key.Escape);
+        await Item(cut, "Copy").KeyDownAsync(Key.Escape);
         IsOpen(cut).Should().BeFalse();
 
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("menu"));
@@ -724,16 +723,16 @@ public class MaviDropDownMenuTests : ComponentTestBase
         module.SetupVoid("initializeMenuKeys", _ => true).SetException(new JSException("the script failed"));
         var cut = RenderMenu();
 
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeMenuKeys"].Should().HaveCount(1));
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeMenuKeys"].Should().HaveCount(1));
 
-        Item(cut, "Copy").KeyDown(Key.Down);
+        await Item(cut, "Copy").KeyDownAsync(Key.Down);
         _references.LastFocused(JSInterop).Should().Be("Cut", "the keys work without the script");
         module.Invocations["initializeMenuKeys"].Should().HaveCount(1, "it tries once per opening");
 
-        Item(cut, "Cut").KeyDown(Key.Tab);
-        cut.Find(TRIGGER).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeMenuKeys"].Should().HaveCount(2, "a failure is not remembered"));
+        await Item(cut, "Cut").KeyDownAsync(Key.Tab);
+        await cut.Find(TRIGGER).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeMenuKeys"].Should().HaveCount(2, "a failure is not remembered"));
         logs.Entries.Count(entry => entry.Level == LogLevel.Warning).Should().BeGreaterThanOrEqualTo(2);
 
         var dispose = async () => await DisposeComponentsAsync();
@@ -837,7 +836,7 @@ public class MaviDropDownMenuTests : ComponentTestBase
 
         cut.Find(TRIGGER).HasAttribute("disabled").Should().BeTrue("a hidden item is nothing to show");
 
-        cut.Render(p => p.Add(x => x.MenuItems, [.. hidden, new MenuItem { Title = "Copy" }]));
+        cut.Render(p => p.Add(x => x.MenuItems, [.. hidden, new() { Title = "Copy" }]));
 
         cut.Find(TRIGGER).HasAttribute("disabled").Should().BeFalse();
     }

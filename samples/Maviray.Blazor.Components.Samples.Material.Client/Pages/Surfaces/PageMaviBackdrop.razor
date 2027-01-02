@@ -224,7 +224,7 @@
     private readonly BackdropDemoModel _demoModel = new();
     private readonly IEnumerable<BackdropOpacity> _backdropOpacities = Enum.GetValues<BackdropOpacity>();
     private readonly IEnumerable<ZIndex> _zIndexes = Enum.GetValues<ZIndex>();
-    private readonly IEnumerable<bool> _boolOptions = new[] { true, false };
+    private readonly IEnumerable<bool> _boolOptions = [true, false];
     private int _backdropClickCount;
 
     private async Task OnValidFormSubmit(EditContext context)

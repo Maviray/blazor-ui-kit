@@ -69,7 +69,7 @@ public class MaviToastLayerTests
         var changes = 0;
         _layer.Changed += () => changes++;
 
-        _layer.Remove(new object());
+        _layer.Remove(new());
 
         _layer.Top.Should().BeSameAs(_lower);
         changes.Should().Be(0);

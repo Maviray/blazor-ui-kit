@@ -1,6 +1,4 @@
-﻿using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-
-namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
+﻿namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
 public class SelectionItemValueTests : ComponentTestBase
 {
@@ -65,6 +63,7 @@ public class SelectionItemValueTests : ComponentTestBase
 
     private enum Shade
     {
+        // ReSharper disable once UnusedMember.Local - read through Enum.GetValues
         Light,
         Dark
     }

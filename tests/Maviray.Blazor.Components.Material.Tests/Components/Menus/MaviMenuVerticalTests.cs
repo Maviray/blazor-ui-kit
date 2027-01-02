@@ -5,8 +5,6 @@ using Maviray.Blazor.Components.Core.Interfaces;
 using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components.Menus;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Menus;
@@ -270,7 +268,7 @@ public class MaviMenuVerticalTests : ComponentTestBase
         var cut = RenderClickable(Items(), []);
         cut.Find("[title='Help']").Click();
 
-        cut.Find("[title='Home']").Click(new MouseEventArgs { CtrlKey = ctrl, MetaKey = meta, ShiftKey = shift });
+        cut.Find("[title='Home']").Click(new() { CtrlKey = ctrl, MetaKey = meta, ShiftKey = shift });
 
         Emphasised(cut, "Help").Should().BeTrue();
     }
@@ -503,7 +501,7 @@ public class MaviMenuVerticalTests : ComponentTestBase
         {
             var name = control.QuerySelector("span.sr-only");
             name.Should().NotBeNull();
-            name!.TextContent.Should().Be(control.GetAttribute("title"));
+            name.TextContent.Should().Be(control.GetAttribute("title"));
         }
 
         cut.Find("li > a").GetAttribute("title").Should().Be("Home");

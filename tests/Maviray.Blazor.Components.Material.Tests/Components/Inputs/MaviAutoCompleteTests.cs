@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using Maviray.Blazor.Components.Material.Tests.TestUtilities;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -46,7 +45,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
         _pendingSearches["a"].SetResult(["a-result"]);
         await firstSearch;
 
-        cut.WaitForAssertion(() =>
+        await cut.WaitForAssertionAsync(() =>
             cut.FindAll("[role=option]").Select(o => o.TextContent.Trim()).Should().Equal("ab-result"));
     }
 
@@ -57,7 +56,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
 
         await cut.Find("input").InputAsync(new() { Value = "a" });
 
-        cut.WaitForAssertion(() => cut.FindAll("[role=option]").Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => cut.FindAll("[role=option]").Should().HaveCount(1));
         JSInterop.Invocations.Identifiers.Should().NotContain("eval");
 
         // Width now comes from CSS: the list spans its positioned container.
@@ -309,7 +308,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
 
         await Input(cut).KeyDownAsync(Key.Enter);
 
-        cut.WaitForAssertion(() => Input(cut).GetAttribute("aria-expanded").Should().Be("true"));
+        await cut.WaitForAssertionAsync(() => Input(cut).GetAttribute("aria-expanded").Should().Be("true"));
     }
 
     [Theory]
@@ -440,7 +439,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
 
         await Input(cut).KeyDownAsync(Key.Down);
 
-        cut.WaitForAssertion(() => module.Invocations["scrollActiveOption"].Should().NotBeEmpty());
+        await cut.WaitForAssertionAsync(() => module.Invocations["scrollActiveOption"].Should().NotBeEmpty());
     }
 
     [Fact]
@@ -455,7 +454,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
         await Input(cut).KeyDownAsync(Key.Down);
         await Input(cut).KeyDownAsync(Key.Enter);
 
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(2, "the focus and the scroll each import, as a failed import is not kept"));
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(2, "the focus and the scroll each import, as a failed import is not kept"));
         _selected.Should().Equal("Apricot");
         Input(cut).GetAttribute("value").Should().Be("Apricot");
 
@@ -475,10 +474,10 @@ public class MaviAutoCompleteTests : ComponentTestBase
         module.Invocations["initializeAutocompleteInput"].Should().BeEmpty("a field nobody focuses costs no interop");
 
         await Input(cut).FocusAsync(new());
-        Input(cut).Blur();
+        await Input(cut).BlurAsync();
         await Input(cut).FocusAsync(new());
 
-        cut.WaitForAssertion(() => module.Invocations["initializeAutocompleteInput"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeAutocompleteInput"].Should().HaveCount(1));
         module.Invocations["initializeAutocompleteInput"][0].Arguments.Should().ContainSingle().Which.Should().BeOfType<ElementReference>();
 
         await DisposeComponentsAsync();
@@ -497,7 +496,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
         var cut = RenderFruit();
 
         await Input(cut).FocusAsync(new());
-        Input(cut).Blur();
+        await Input(cut).BlurAsync();
         await Input(cut).FocusAsync(new());
 
         module.Invocations["initializeAutocompleteInput"].Should().HaveCount(2, "a failure is not remembered");
@@ -721,7 +720,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
     {
         var cut = Render<MaviAutoComplete<Fruit>>(p => p
             .Add(x => x.Id, ID)
-            .Add(x => x.Value, new Fruit("Apple"))
+            .Add(x => x.Value, new("Apple"))
             .Add(x => x.ValueExpression, () => _fruit)
             .Add(x => x.ItemTextSelector, fruit => fruit.Name)
             .Add(x => x.OnSearch, _ => Task.FromResult<IEnumerable<Fruit>>([]))
@@ -733,7 +732,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
         cut.Instance.GetSelectedItem().Should().BeSameAs(reloaded);
 
         await cut.Find("input").InputAsync(new() { Value = "Appl" });
-        cut.Render(p => p.Add(x => x.Value, new Fruit("Apple")));
+        cut.Render(p => p.Add(x => x.Value, new("Apple")));
 
         cut.Find("input").GetAttribute("value").Should().Be("Appl");
         cut.Instance.GetSelectedItem().Should().BeNull("the typed text picks no item");
@@ -767,7 +766,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
     [Fact]
     public async Task DeletingTheText_BindsNull_AndValidatesOnce()
     {
-        var model = new Basket { Fruit = "Apple" };
+        var model = new Basket { Choice = "Apple" };
         var editContext = new EditContext(model);
         editContext.EnableDataAnnotationsValidation(Services);
         var notifications = 0;
@@ -776,14 +775,14 @@ public class MaviAutoCompleteTests : ComponentTestBase
         var cut = Render<MaviAutoComplete<string>>(p => p
             .AddCascadingValue(editContext)
             .Add(x => x.Id, ID)
-            .Bind(x => x.Value, model.Fruit, v => { model.Fruit = v; changes.Add(v); }, () => model.Fruit)
+            .Bind(x => x.Value, model.Choice, v => { model.Choice = v; changes.Add(v); }, () => model.Choice)
             .Add(x => x.OnSearch, SearchFruits)
             .Add(x => x.OnReSet, () => _resets++)
             .Add(x => x.DebounceDelay, 0));
 
         await Type(cut, "");
 
-        model.Fruit.Should().BeNull();
+        model.Choice.Should().BeNull();
         changes.Should().Equal([null]);
         notifications.Should().Be(1);
         editContext.GetValidationMessages().Should().ContainSingle();
@@ -909,7 +908,7 @@ public class MaviAutoCompleteTests : ComponentTestBase
     private sealed class Basket
     {
         [Required]
-        public string? Fruit { get; set; }
+        public string? Choice { get; set; }
     }
 
     private sealed class Fruit(string name)
@@ -982,14 +981,14 @@ public class MaviAutoCompleteTests : ComponentTestBase
 
     private (IRenderedComponent<MaviAutoComplete<string>> Cut, Func<int> Notifications) RenderInForm(string? bound)
     {
-        var model = new Basket { Fruit = bound };
+        var model = new Basket { Choice = bound };
         var editContext = new EditContext(model);
         var notifications = 0;
         editContext.OnFieldChanged += (_, _) => notifications++;
         var cut = Render<MaviAutoComplete<string>>(p => p
             .AddCascadingValue(editContext)
             .Add(x => x.Id, ID)
-            .Bind(x => x.Value, model.Fruit, v => model.Fruit = v, () => model.Fruit)
+            .Bind(x => x.Value, model.Choice, v => model.Choice = v, () => model.Choice)
             .Add(x => x.OnSearch, SearchFruits)
             .Add(x => x.DebounceDelay, 0));
 

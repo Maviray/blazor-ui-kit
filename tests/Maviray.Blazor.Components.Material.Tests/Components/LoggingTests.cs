@@ -3,7 +3,6 @@ using Maviray.Blazor.Components.Core.Extensions;
 using Maviray.Blazor.Components.Core.Options;
 using Maviray.Blazor.Components.Core.Services;
 using Maviray.Blazor.Components.Material.Components;
-using Maviray.Blazor.Components.Material.Components.DataDisplay;
 using Maviray.Blazor.Components.Material.Components.DataDisplay.Icons;
 using Maviray.Blazor.Components.Material.Components.Feedback;
 using Maviray.Blazor.Components.Material.Components.Menus;
@@ -103,8 +102,28 @@ public class LoggingTests : ComponentTestBase
         logger.Entries[1].Message.Should().EndWith("-[field-1]: opened");
     }
 
-    private static AngleSharp.Dom.IElement ClickHandlerOf<TComponent>(IRenderedComponent<TComponent> cut) where TComponent : IComponent =>
-        cut.FindAll("*").First(element => element.HasAttribute("blazor:onclick"));
+    [Theory]
+    [InlineData(LogLevel.Debug)]
+    [InlineData(LogLevel.Warning)]
+    [InlineData(LogLevel.Error)]
+    public void LogIfEnabled_WritesAtTheGivenLevel(LogLevel level)
+    {
+        var logger = new RecordingLogger(LogLevel.Trace);
+
+        logger.LogIfEnabled(new MaviComponentOptions { ComponentLogLevel = LogLevel.Debug }, "field-1", typeof(MaviInputString), level, "opened");
+
+        logger.Entries.Should().ContainSingle().Which.Level.Should().Be(level);
+    }
+
+    [Fact]
+    public void LogIfEnabled_BelowTheConfiguredLevel_WritesNothing()
+    {
+        var logger = new RecordingLogger(LogLevel.Trace);
+
+        logger.LogIfEnabled(new MaviComponentOptions { ComponentLogLevel = LogLevel.Warning }, "field-1", typeof(MaviInputString), LogLevel.Information, "opened");
+
+        logger.Entries.Should().BeEmpty();
+    }
 
     private void RenderTracingComponent(string component)
     {
@@ -129,7 +148,7 @@ public class LoggingTests : ComponentTestBase
                 Render<MaviTextArea>(p => p.Bind(x => x.Value, string.Empty, _ => { }));
                 break;
             case "InputDate":
-                Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, new DateTime(2026, 3, 9), _ => { }));
+                Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, new(2026, 3, 9), _ => { }));
                 break;
             case "InputDateNullable":
                 Render<MaviInputDate<DateTime?>>(p => p.Bind(x => x.Value, null, _ => { }));

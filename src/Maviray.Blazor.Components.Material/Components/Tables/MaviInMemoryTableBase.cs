@@ -31,7 +31,6 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     // One timer for all boxes: it applies every column changed since it last did.
     private ITimer? _filterDebounceTimer;
     private readonly HashSet<string> _pendingFilters = [];
-    private TimeProvider? _timeProvider;
 
     // The texts of the filter boxes by column key. The table keeps them, so a new collection is filtered like the last one.
     private Dictionary<string, string> _filterTexts = new();
@@ -42,10 +41,10 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
     private readonly TableParameters _defaultParameters = new();
 
     [Inject]
-    private IServiceProvider Services { get; set; } = default!;
+    private IServiceProvider Services { get; set; } = null!;
 
     // The app's TimeProvider when it registers one, so the delay of the filters can be driven in tests.
-    private TimeProvider Time => _timeProvider ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
+    private TimeProvider Time => field ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     protected TableDataCollection? Collection;
     protected IEnumerable<MaviTableContextMenuItem>? MainMenuItems;
@@ -274,21 +273,16 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
             ? STANDARD_PAGE_SIZES.Append(collection.PageSize).Distinct().Order()
             : STANDARD_PAGE_SIZES;
 
-    protected virtual async Task UpdatePageSize(ChangeEventArgs e)
+    protected virtual Task UpdatePageSize(ChangeEventArgs e)
     {
-        if (Collection == null)
+        if (Collection != null && int.TryParse(e.Value?.ToString(), out var newSize))
         {
-            return;
+            Collection.PageSize = newSize;
+            Collection.CurrentPage = 1;
+            _needsRender = true;
         }
 
-        if (!int.TryParse(e?.Value?.ToString(), out var newSize))
-        {
-            return;
-        }
-
-        Collection.PageSize = newSize;
-        Collection.CurrentPage = 1;
-        _needsRender = true;
+        return Task.CompletedTask;
     }
 
     protected virtual async Task ContextMenuClick(MaviTableContextMenuItem? item)
@@ -403,7 +397,7 @@ public abstract class MaviInMemoryTableBase : MaviComponentBase, IAsyncDisposabl
 
     // A row's menu reports the action at that place in its list. A keyboard choice has no mouse, so the arguments are empty.
     private protected Task RowMenuItemChosen(MaviTableRow row, int index) =>
-        RowContextMenuItemClick(new MouseEventArgs(), row, index < row.ContextActions.Count ? row.ContextActions[index] : null);
+        RowContextMenuItemClick(new(), row, index < row.ContextActions.Count ? row.ContextActions[index] : null);
 
     // A row's menu opens above its button on the last rows of the page, where it would run past the table's bottom
     // edge: rows in the lower half of the page that have fewer rows below them than the menu has items.

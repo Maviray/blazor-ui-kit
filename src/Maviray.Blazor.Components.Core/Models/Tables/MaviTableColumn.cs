@@ -5,7 +5,6 @@ namespace Maviray.Blazor.Components.Core.Models.Tables;
 
 public class MaviTableColumn
 {
-    private Type? _dataType;
     private HorizontalPosition? _horizontalTextAlignment;
     public string Key { get; set; } = Guid.NewGuid().ToString();
     public string Title { get; set; } = string.Empty;
@@ -30,11 +29,11 @@ public class MaviTableColumn
 
     public Type? DataType
     {
-        get => _dataType;
+        get;
         set
         {
-            _dataType = value;
-            ColumnType = InferColumnType(_dataType);
+            field = value;
+            ColumnType = InferColumnType(value);
         }
     }
 

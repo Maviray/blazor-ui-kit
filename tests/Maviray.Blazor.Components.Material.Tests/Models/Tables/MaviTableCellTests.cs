@@ -12,7 +12,7 @@ public class MaviTableCellTests
         var first = cell.Guid;
 
         cell.Guid.Should().Be(first);
-        System.Guid.TryParse(first, out _).Should().BeTrue();
+        Guid.TryParse(first, out _).Should().BeTrue();
         new MaviTableCell().Guid.Should().NotBe(first);
     }
 }
