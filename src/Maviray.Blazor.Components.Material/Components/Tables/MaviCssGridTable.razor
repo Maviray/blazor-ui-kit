@@ -88,6 +88,16 @@
             {
                 var pageRowCount = Collection.GetCurrentPageRows().Count();
 
+                @* The filters can leave no row. The header stays, with the filter boxes to change. *@
+                if (pageRowCount == 0)
+                {
+                    <div role="row" class="contents">
+                        <div role="cell" aria-colspan="@VisibleColumnsCount" class="col-span-full bg-white border-b @BORDER_COLOR_CLASS">
+                            @NoData
+                        </div>
+                    </div>
+                }
+
                 foreach (var (row, rowIndex) in Collection.GetCurrentPageRows().Select((r, i) => (r, i)))
                 {
                     <div role="row" @key="row.Guid" class="group contents">
@@ -194,21 +204,26 @@
     }
     else
     {
-        @if (NoDataContent != null)
-        {
-            @NoDataContent
-        }
-        else
-        {
-            <div class="w-full min-h-40 flex items-center justify-center">
-                <div class="@Tailwind.Theme.Typography.BODY_LARGE @Tailwind.Theme.Colors.Text.THEME_DEFAULT_SEVEN_TEXT">@EffectiveParameters.NoDataAvailableTitle</div>
-            </div>
-        }
+        @NoData
     }
 </div>
 
 @code {
     private int VisibleColumnsCount => VisibleColumns.Count + 1;
+
+    private RenderFragment NoData =>
+        @<text>
+            @if (NoDataContent != null)
+            {
+                @NoDataContent
+            }
+            else
+            {
+                <div class="w-full min-h-40 flex items-center justify-center">
+                    <div class="@Tailwind.Theme.Typography.BODY_LARGE @Tailwind.Theme.Colors.Text.THEME_DEFAULT_SEVEN_TEXT">@EffectiveParameters.NoDataAvailableTitle</div>
+                </div>
+            }
+        </text>;
 
     private string GetAriaSort(string columnKey)
     {

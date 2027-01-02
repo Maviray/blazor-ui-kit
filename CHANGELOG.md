@@ -10,6 +10,8 @@ Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 - `MaviCssGridTable` with `OnRowClick`: the cells line up with their column's title. They were always at the left. A
   column that sets no alignment is centred, as it is without `OnRowClick`: to keep it at the left, set
   `HorizontalPosition.Left` on it.
+- `MaviCssGridTable` shows `NoDataContent` or `NoDataAvailableTitle` when its filters leave no row, as
+  `MaviInMemoryTable` does. It showed nothing between the filters and the footer.
 
 ## 1.6.0 (2027-01-02)
 

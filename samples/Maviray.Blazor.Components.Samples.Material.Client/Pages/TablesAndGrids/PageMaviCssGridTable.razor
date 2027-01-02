@@ -44,7 +44,7 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="No data" Description="What the table shows when the collection has no rows." Columns="2">
+    <SampleSection Title="No data" Description="What the table shows while there are no rows, also when the filters leave none." Columns="2">
         <SampleExample Title="Text" Code="@NO_DATA_TEXT_CODE">
             <MaviCssGridTable FetchData="FetchNothing" Parameters="_noDataParameters"/>
         </SampleExample>
@@ -219,13 +219,11 @@
 
     private static readonly IReadOnlyDictionary<string, string> TABLE_DESCRIPTIONS = new Dictionary<string, string>
     {
-        ["NoDataContent"] = "Content shown while the collection has no rows, instead of `NoDataAvailableTitle`. When the filters leave no row, the table shows neither.",
         ["Title"] = "The name of the scrolling part for screen readers, \"Table\" by default. It isn't a tooltip."
     };
 
     private static readonly IReadOnlyDictionary<string, string> PARAMETERS_DESCRIPTIONS = new Dictionary<string, string>
     {
-        ["NoDataAvailableTitle"] = "Shown while the collection has no rows, unless you set `NoDataContent`.",
         ["PaginationHorizontalAlignment"] = "Has no effect on `MaviCssGridTable`: the page size list is at the left and the paging buttons are at the right."
     };
 

@@ -46,7 +46,7 @@ Context-menu models below.
 | `FetchData` | `Func<Task<TableDataCollection>>?` | Async data source. Called on init and on `Refresh()`. Return a built `TableDataCollection` (see below). |
 | `ConstructContextMenu` | `Func<Task<IEnumerable<MaviTableContextMenuItem>>>?` | Builds the toolbar ("main") action menu (the meatballs button in the header). |
 | `Parameters` | `TableParameters?` | Behavior/labels/appearance config (below). Defaults to `new()`. |
-| `NoDataContent` | `RenderFragment?` | Custom empty-state content. |
+| `NoDataContent` | `RenderFragment?` | Custom empty-state content, also shown when the filters leave no row. |
 | `OnRowClick` | `EventCallback<TableClickData>` | Fires when a cell/row is clicked; payload has `.Row` and `.Column`. |
 | `OnMainContextMenuClick` | `EventCallback<MaviTableContextMenuItem>` | Fires when a toolbar menu action is chosen. |
 | `OnRowContextMenuClick` | `EventCallback<MaviTableRowContextMenuItem>` | Fires when a per-row action is chosen. |
