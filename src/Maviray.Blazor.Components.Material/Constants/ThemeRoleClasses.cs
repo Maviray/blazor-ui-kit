@@ -9,7 +9,7 @@ internal static class ThemeRoleClasses
     {
         return scheme switch
         {
-            ThemeColorScheme.Default => new ThemeRoleClassSet
+            ThemeColorScheme.Default => new()
             {
                 RoleName = "default",
                 Fill = "bg-(--theme-default-fill)",
@@ -28,7 +28,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-default-tonal)",
                 OnTonal = "text-(--theme-on-default-tonal)"
             },
-            ThemeColorScheme.Primary => new ThemeRoleClassSet
+            ThemeColorScheme.Primary => new()
             {
                 RoleName = "primary",
                 Fill = "bg-(--theme-primary-fill)",
@@ -47,7 +47,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-primary-tonal)",
                 OnTonal = "text-(--theme-on-primary-tonal)"
             },
-            ThemeColorScheme.Secondary => new ThemeRoleClassSet
+            ThemeColorScheme.Secondary => new()
             {
                 RoleName = "secondary",
                 Fill = "bg-(--theme-secondary-fill)",
@@ -66,7 +66,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-secondary-tonal)",
                 OnTonal = "text-(--theme-on-secondary-tonal)"
             },
-            ThemeColorScheme.Tertiary => new ThemeRoleClassSet
+            ThemeColorScheme.Tertiary => new()
             {
                 RoleName = "tertiary",
                 Fill = "bg-(--theme-tertiary-fill)",
@@ -85,7 +85,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-tertiary-tonal)",
                 OnTonal = "text-(--theme-on-tertiary-tonal)"
             },
-            ThemeColorScheme.Accent => new ThemeRoleClassSet
+            ThemeColorScheme.Accent => new()
             {
                 RoleName = "accent",
                 Fill = "bg-(--theme-accent-fill)",
@@ -104,7 +104,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-accent-tonal)",
                 OnTonal = "text-(--theme-on-accent-tonal)"
             },
-            ThemeColorScheme.Highlight => new ThemeRoleClassSet
+            ThemeColorScheme.Highlight => new()
             {
                 RoleName = "highlight",
                 Fill = "bg-(--theme-highlight-fill)",
@@ -123,7 +123,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-highlight-tonal)",
                 OnTonal = "text-(--theme-on-highlight-tonal)"
             },
-            ThemeColorScheme.Success => new ThemeRoleClassSet
+            ThemeColorScheme.Success => new()
             {
                 RoleName = "success",
                 Fill = "bg-(--theme-success-fill)",
@@ -142,7 +142,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-success-tonal)",
                 OnTonal = "text-(--theme-on-success-tonal)"
             },
-            ThemeColorScheme.Info => new ThemeRoleClassSet
+            ThemeColorScheme.Info => new()
             {
                 RoleName = "info",
                 Fill = "bg-(--theme-info-fill)",
@@ -161,7 +161,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-info-tonal)",
                 OnTonal = "text-(--theme-on-info-tonal)"
             },
-            ThemeColorScheme.Warning => new ThemeRoleClassSet
+            ThemeColorScheme.Warning => new()
             {
                 RoleName = "warning",
                 Fill = "bg-(--theme-warning-fill)",
@@ -180,7 +180,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-warning-tonal)",
                 OnTonal = "text-(--theme-on-warning-tonal)"
             },
-            ThemeColorScheme.Alert => new ThemeRoleClassSet
+            ThemeColorScheme.Alert => new()
             {
                 RoleName = "alert",
                 Fill = "bg-(--theme-alert-fill)",
@@ -199,7 +199,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-alert-tonal)",
                 OnTonal = "text-(--theme-on-alert-tonal)"
             },
-            ThemeColorScheme.Light => new ThemeRoleClassSet
+            ThemeColorScheme.Light => new()
             {
                 RoleName = "light",
                 Fill = "bg-(--theme-light-fill)",
@@ -218,7 +218,7 @@ internal static class ThemeRoleClasses
                 TonalHover = "hover:bg-(--theme-light-tonal)",
                 OnTonal = "text-(--theme-on-light-tonal)"
             },
-            ThemeColorScheme.Dark => new ThemeRoleClassSet
+            ThemeColorScheme.Dark => new()
             {
                 RoleName = "dark",
                 Fill = "bg-(--theme-dark-fill)",

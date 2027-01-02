@@ -1,5 +1,4 @@
-﻿@using System.Collections.Concurrent
-@using System.ComponentModel.DataAnnotations
+﻿@using System.ComponentModel.DataAnnotations
 @using System.Diagnostics.CodeAnalysis
 @using System.Globalization
 @using System.Reflection
@@ -40,9 +39,6 @@
 
     // Chosen once per value type; null when TValue isn't a supported number type.
     private static readonly NumericValueStrategy<TValue>? StrategyForType = NumericValueConverter.For<TValue>();
-
-    // The model's range limits, read once per property.
-    private static readonly ConcurrentDictionary<PropertyInfo, (decimal? Min, decimal? Max)> RangeByProperty = new();
 
     private string? _rawInputValue;
     private string? _plainFormat;
@@ -120,7 +116,7 @@
     public bool AllowScientificNotation { get; set; }
 
     [Inject]
-    private IJSRuntime JsRuntime { get; set; } = default!;
+    private IJSRuntime JsRuntime { get; set; } = null!;
 
     private NumberInputScript Script => _script ??= new(JsRuntime, LogScriptFailure);
 
@@ -347,16 +343,16 @@
 
         _rawInputValue = e.Value?.ToString();
 
-        TValue? parsedValue = default;
         var message = IsUnreadable(_rawInputValue) ? InvalidIntegerMessage : null;
 
-        if (message is null && TryParseValueFromString(_rawInputValue, out parsedValue, out message))
+        if (message is null && TryParseValueFromString(_rawInputValue, out var parsedValue, out message))
         {
             var hadRejection = ClearRejection();
             CommitValue(parsedValue);
 
             if (hadRejection)
             {
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract - EditContext is null outside a form
                 EditContext?.NotifyValidationStateChanged();
             }
         }
@@ -419,7 +415,7 @@
 
     // Bound with @bind, which tells Blazor that the change event altered the input's text. Blazor then writes the
     // display value back even when it renders the same as before, as when 1,250 is retyped as 1250.
-    private Task HandleTextCommit(string? text) => HandleChange(new ChangeEventArgs { Value = text });
+    private Task HandleTextCommit(string? text) => HandleChange(new() { Value = text });
 
     protected override void OnBlur()
     {
@@ -453,15 +449,6 @@
 
     // The label and required flag come from the base; a number adds its range limits.
     protected override void InferTypeSpecificAttributes(PropertyInfo propertyInfo) =>
-        (_inferredMin, _inferredMax) = RangeByProperty.GetOrAdd(propertyInfo, static p => ReadRange(p));
-
-    private static (decimal? Min, decimal? Max) ReadRange(PropertyInfo property)
-    {
-        var range = property.GetCustomAttribute<RangeAttribute>();
-
-        return (
-            range is null ? null : NumericValueConverter.ToRangeLimit(range.Minimum, range.ParseLimitsInInvariantCulture),
-            range is null ? null : NumericValueConverter.ToRangeLimit(range.Maximum, range.ParseLimitsInInvariantCulture));
-    }
+        (_inferredMin, _inferredMax) = NumericRange.For(propertyInfo);
 
 }

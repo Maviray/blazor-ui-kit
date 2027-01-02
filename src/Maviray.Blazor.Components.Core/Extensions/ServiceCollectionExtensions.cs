@@ -13,7 +13,7 @@ public static class ServiceCollectionExtensions
         /// </summary>
         public IServiceCollection AddMaviComponents()
         {
-            return services.AddMaviComponents(options => { });
+            return services.AddMaviComponents(_ => { });
         }
 
         /// <summary>

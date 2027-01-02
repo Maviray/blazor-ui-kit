@@ -25,9 +25,13 @@ public abstract class MaviInputDateBase<TValue,
     [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TComponent>
     : MaviMaterialInputBase<TValue> where TComponent : MaviInputDateBase<TValue, TComponent>
 {
+    // ReSharper disable once InconsistentNaming - protected: renaming it would break derived fields in apps
     protected ElementReference _containerRef;
+    // ReSharper disable once InconsistentNaming - protected: renaming it would break derived fields in apps
     protected DotNetObjectReference<TComponent>? _dotNetRef;
+    // ReSharper disable once InconsistentNaming - protected: renaming it would break derived fields in apps
     protected bool _isCalendarOpen;
+    // ReSharper disable once InconsistentNaming - protected: renaming it would break derived fields in apps
     protected string? _rawInputValue;
 
     // The calendar button and the input, set by the derived markup: focus goes back to one of them when the
@@ -350,12 +354,8 @@ public abstract class MaviInputDateBase<TValue,
         // If custom DisplayFormat is set, prioritize it
         if (!string.IsNullOrEmpty(DisplayFormat))
         {
-            var formats = new List<string> { DisplayFormat };
-
             // Add common variations and fallback formats
-            formats.AddRange(GetCommonFormatsForType());
-
-            return formats.ToArray();
+            return [DisplayFormat, .. GetCommonFormatsForType()];
         }
 
         return GetCommonFormatsForType();

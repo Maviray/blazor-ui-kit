@@ -33,7 +33,7 @@ public class MaviButtonBase : MaviAttributesComponent
     [Parameter]
     public EventCallback<MouseClickEventArgs> OnClick { get; set; }
 
-    protected string Role => ButtonRole.ToString().ToLower();
+    protected string Role => ButtonRole.ToString().ToLowerInvariant();
 
     protected bool IsLoading { get; set; }
 

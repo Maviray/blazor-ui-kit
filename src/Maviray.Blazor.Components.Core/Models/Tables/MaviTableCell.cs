@@ -10,7 +10,7 @@ public class MaviTableCell
     public string Guid
     {
         get => field ??= System.Guid.NewGuid().ToString();
-        set => field = value;
+        set;
     }
     public string Value { get; set; } = string.Empty;
     public TableColumnDataType ColumnType { get; set; }

@@ -6,8 +6,6 @@ namespace Maviray.Blazor.Components.Core.Components;
 
 public class MavirayLayoutBase : LayoutComponentBase
 {
-    private ILogger? _logger;
-
     [Inject]
     protected ICircuitStateService? CircuitStateService { get; set; }
 
@@ -17,5 +15,5 @@ public class MavirayLayoutBase : LayoutComponentBase
     [Inject]
     private ILoggerFactory? LoggerFactory { get; set; }
 
-    protected ILogger? Logger => _logger ??= LoggerFactory?.CreateLogger(GetType());
+    protected ILogger? Logger => field ??= LoggerFactory?.CreateLogger(GetType());
 }

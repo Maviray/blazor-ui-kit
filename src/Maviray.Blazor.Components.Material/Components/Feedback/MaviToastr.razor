@@ -57,14 +57,12 @@ else
     public string AriaLabel { get; set; } = "Notifications";
 
     [Inject]
-    private IServiceProvider Services { get; set; } = default!;
+    private IServiceProvider Services { get; set; } = null!;
 
     [Inject]
-    private MaviToastLayer ToastLayer { get; set; } = default!;
+    private MaviToastLayer ToastLayer { get; set; } = null!;
 
-    private TimeProvider? _timeProvider;
-
-    private TimeProvider Time => _timeProvider ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
+    private TimeProvider Time => field ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
     // One timer per visible toast that has a Duration.
     private readonly Dictionary<string, ToastTimer> _timers = new(StringComparer.Ordinal);
@@ -140,7 +138,7 @@ else
 
         var wanted = ClosesByItself
             ? VisibleToasts.Where(t => t.Duration is not null).ToDictionary(t => t.Id, StringComparer.Ordinal)
-            : new Dictionary<string, MaviToastNotification>(StringComparer.Ordinal);
+            : new(StringComparer.Ordinal);
 
         foreach (var id in _timers.Keys.Where(id => !wanted.ContainsKey(id)).ToArray())
         {

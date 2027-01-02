@@ -18,6 +18,7 @@ internal static class SelectionItem
 
         if (textSelector != null)
         {
+            // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract - the app's selector may return null
             return textSelector(item) ?? string.Empty;
         }
 
@@ -56,7 +57,7 @@ internal static class SelectionItem
         // Try to convert. ChangeType has no nullable targets, so it gets the underlying type.
         try
         {
-            return (TValue)Convert.ChangeType(item, Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue))!;
+            return (TValue)Convert.ChangeType(item, Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue));
         }
         catch
         {

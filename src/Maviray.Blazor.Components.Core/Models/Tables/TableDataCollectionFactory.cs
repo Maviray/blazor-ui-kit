@@ -1,12 +1,14 @@
 ﻿using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Maviray.Blazor.Components.Core.Attributes;
 
 namespace Maviray.Blazor.Components.Core.Models.Tables;
 
+// ReSharper disable once ConvertToStaticClass - public: an app may create or derive from it
 public class TableDataCollectionFactory
 {
     private static readonly ConcurrentDictionary<Enum, string> EnumDisplayNames = new();
@@ -105,7 +107,7 @@ public class TableDataCollectionFactory
 
         if (type == typeof(DateTime) || type == typeof(DateTime?))
         {
-            return ((DateTime)raw).ToString(attr.DatTimeFormat);
+            return ((DateTime)raw).ToString(attr.DatTimeFormat, CultureInfo.CurrentCulture);
         }
 
         // A boxed nullable enum is the enum itself, so this covers both.
