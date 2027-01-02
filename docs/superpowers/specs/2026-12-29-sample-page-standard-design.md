@@ -201,6 +201,7 @@ missing description shows as "—", never as an error.
 - **Typography, Theme Colors, Screen Sizes and Line Icons** get the page frame, sections and code blocks, but no
   parameter table. The Screen Sizes demo keeps its colors, which are its point.
 - **Home** gets the page frame. Its text and table stay as they are *(call)*.
+  *2027-01-02: the table made way for an index of the demo pages, taken from the side menu.*
 - **The layout's header** has an `h1`, "Blazor UI Kit", so each page would have two. It becomes a `span` with the same
   look *(call)*.
 
