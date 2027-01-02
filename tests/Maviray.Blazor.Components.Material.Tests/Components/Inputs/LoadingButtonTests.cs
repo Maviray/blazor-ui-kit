@@ -76,6 +76,7 @@ public class LoadingButtonTests : ComponentTestBase
             builder.AddAttribute(1, nameof(MaviButtonBase.OnClick),
                 EventCallback.Factory.Create<MouseClickEventArgs>(this, () =>
                 {
+                    // ReSharper disable once AccessToModifiedClosure - the handler runs after the render that assigns cut
                     prevented = cut!.Find("button").HasAttribute(PREVENT_DEFAULT);
 
                     return _click.Task;

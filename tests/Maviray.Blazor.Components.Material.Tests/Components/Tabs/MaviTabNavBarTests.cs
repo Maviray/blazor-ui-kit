@@ -314,11 +314,11 @@ public class MaviTabNavBarTests : ComponentTestBase
 
         module.Invocations["initializeTabKeys"].Should().BeEmpty("tabs nobody uses cost no interop");
 
-        cut.Find("#nav-tab-t1").FocusIn();
-        cut.WaitForAssertion(() => module.Invocations["initializeTabKeys"].Should().HaveCount(1));
+        await cut.Find("#nav-tab-t1").FocusInAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeTabKeys"].Should().HaveCount(1));
         module.Invocations["initializeTabKeys"][0].Arguments.Should().ContainSingle().Which.Should().BeOfType<ElementReference>();
 
-        cut.Find("#nav-tab-t2").FocusIn();
+        await cut.Find("#nav-tab-t2").FocusInAsync();
         module.Invocations["initializeTabKeys"].Should().HaveCount(1, "the keys stay attached");
         module.Invocations["disposeTabKeys"].Should().BeEmpty();
 
@@ -335,10 +335,11 @@ public class MaviTabNavBarTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(new ModuleJsRuntime(module));
         var cut = RenderTabs();
 
-        cut.Find("#nav-tab-t1").FocusIn();
+        // The focus handler waits for the held call, so it is awaited only once that completes.
+        var focus = cut.Find("#nav-tab-t1").FocusInAsync();
         await DisposeComponentsAsync();
         await Renderer.Dispatcher.InvokeAsync(complete);
-        await Renderer.Dispatcher.InvokeAsync(() => { });
+        await focus;
 
         module.CallsAfterDispose.Should().BeEmpty();
         Renderer.UnhandledException.IsCompleted.Should().BeFalse("an exception after disposal would end a Blazor Server circuit");
@@ -353,18 +354,18 @@ public class MaviTabNavBarTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(runtime);
         var cut = RenderTabs(initial: "t1");
 
-        cut.Find("#nav-tab-t1").FocusIn();
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().Be(1));
+        await cut.Find("#nav-tab-t1").FocusInAsync();
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().Be(1));
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("tab list"));
 
-        cut.Find("#nav-tab-t1").KeyDown(Key.Right);
-        cut.Find("#nav-tab-t2").KeyDown(Key.End);
-        cut.Find("#nav-tab-t3").KeyDown(Key.Right);
+        await cut.Find("#nav-tab-t1").KeyDownAsync(Key.Right);
+        await cut.Find("#nav-tab-t2").KeyDownAsync(Key.End);
+        await cut.Find("#nav-tab-t3").KeyDownAsync(Key.Right);
 
         _clicked.Should().Equal("t2", "t3", "t1");
 
-        cut.Find("#nav-tab-t1").FocusIn();
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().Be(2, "a failure is not remembered"));
+        await cut.Find("#nav-tab-t1").FocusInAsync();
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().Be(2, "a failure is not remembered"));
 
         var dispose = async () => await DisposeComponentsAsync();
         await dispose.Should().NotThrowAsync();

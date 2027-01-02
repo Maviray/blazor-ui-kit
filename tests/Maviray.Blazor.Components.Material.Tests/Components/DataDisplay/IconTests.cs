@@ -1,4 +1,5 @@
-﻿using Maviray.Blazor.Components.Core.Enums;
+﻿using Maviray.Blazor.Components.Core.Attributes;
+using Maviray.Blazor.Components.Core.Enums;
 using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.DataDisplay.Icons;
 using Maviray.Blazor.Components.Material.Components.Feedback;
@@ -125,10 +126,10 @@ public class IconTests : ComponentTestBase
     [Fact]
     public void IconPaths_AreSharedBetweenLookups()
     {
-        ReferenceEquals(
-                MaviIconMiniPaths.GetIconPaths(IconName.AcademicCap),
-                MaviIconMiniPaths.GetIconPaths(IconName.AcademicCap))
-            .Should().BeTrue("a lookup must not build a new path list on every render");
+        var first = MaviIconMiniPaths.GetIconPaths(IconName.AcademicCap);
+        var second = MaviIconMiniPaths.GetIconPaths(IconName.AcademicCap);
+
+        ReferenceEquals(first, second).Should().BeTrue("a lookup must not build a new path list on every render");
     }
 
     [Theory]
@@ -239,25 +240,25 @@ public class IconTests : ComponentTestBase
                 var dropdown = Render<MaviDropdown<string, string>>(p => p
                     .Bind(x => x.Value, chosen, v => chosen = v)
                     .Add(x => x.Items, ["apple", "banana"]));
-                dropdown.Find("[role=combobox]").Click();
+                await dropdown.Find("[role=combobox]").ClickAsync();
                 return dropdown.Markup;
             case "InputDate":
-                return Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, new DateTime(2026, 3, 9), _ => { })).Markup;
+                return Render<MaviInputDate<DateTime>>(p => p.Bind(x => x.Value, new(2026, 3, 9), _ => { })).Markup;
             case "InputDateNullable":
-                return Render<MaviInputDate<DateTime?>>(p => p.Bind(x => x.Value, new DateTime?(new DateTime(2026, 3, 9)), _ => { })).Markup;
+                return Render<MaviInputDate<DateTime?>>(p => p.Bind(x => x.Value, new DateTime(2026, 3, 9), _ => { })).Markup;
             case "MultiSelect":
                 List<string>? picked = ["apple"];
                 var multiSelect = Render<MaviMultiSelect<string, string>>(p => p
                     .Bind(x => x.Value, picked, v => picked = v)
                     .Add(x => x.Items, ["apple", "banana"]));
-                multiSelect.Find("[role=combobox]").Click();
+                await multiSelect.Find("[role=combobox]").ClickAsync();
                 return multiSelect.Markup;
             case "DropDownMenu":
                 var menu = Render<MaviDropDownMenu>(p => p
                     .Add(x => x.DisplayIcons, true)
                     .Add(x => x.MenuItems, Array.Empty<MenuItem>()));
                 var collapsed = menu.Markup;
-                menu.Find("button").Click();
+                await menu.Find("button").ClickAsync();
                 return collapsed + menu.Markup;
             case "CssGridTable":
                 return await RenderTable<MaviCssGridTable>();
@@ -274,7 +275,7 @@ public class IconTests : ComponentTestBase
             .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource(
                 new List<Row> { new() { Name = "One" }, new() { Name = "Two" } })))
             .Add(x => x.ConstructContextMenu, () => Task.FromResult<IEnumerable<MaviTableContextMenuItem>>(
-                [new MaviTableContextMenuItem { Id = "export", Title = "Export" }])));
+                [new() { Id = "export", Title = "Export" }])));
 
         return Task.FromResult(cut.Markup);
     }
@@ -285,9 +286,9 @@ public class IconTests : ComponentTestBase
         public string? Guid { get; init; }
 
         public IEnumerable<MaviTableRowContextMenuItem> ContextMenu =>
-            [new MaviTableRowContextMenuItem { Key = "edit", Title = "Edit" }];
+            [new() { Key = "edit", Title = "Edit" }];
 
-        [Maviray.Blazor.Components.Core.Attributes.TableColumn(1)]
+        [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
     }
 }

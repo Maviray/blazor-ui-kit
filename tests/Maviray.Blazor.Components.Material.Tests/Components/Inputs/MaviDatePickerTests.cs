@@ -30,7 +30,7 @@ public class MaviDatePickerTests : ComponentTestBase
     private static readonly CultureInfo EnGb = new("en-GB");
 
     // Friday 11 December 2026. The machine's own date differs, so a day marked today came from the provider.
-    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 11, 9, 30, 0, TimeSpan.Zero));
+    private readonly FakeTimeProvider _time = new(new(2026, 12, 11, 9, 30, 0, TimeSpan.Zero));
     private readonly Dictionary<string, string> _referencePlaces = [];
     private DateTime? _value = new DateTime(2026, 12, 8);
 
@@ -159,7 +159,7 @@ public class MaviDatePickerTests : ComponentTestBase
 
         var day = grid.QuerySelector("[role=gridcell] button[aria-label='Friday, 11 December 2026']");
         day.Should().NotBeNull();
-        day!.TextContent.Trim().Should().Be("11");
+        day.TextContent.Trim().Should().Be("11");
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public class MaviDatePickerTests : ComponentTestBase
         ShouldReferTo(focus[1].Arguments[0], Day(cut, NEXT_DAY));
         Day(cut, NEXT_DAY).GetAttribute("tabindex").Should().Be("0");
         Day(cut, SELECTED).GetAttribute("tabindex").Should().Be("-1");
-        _value.Should().Be(new DateTime(2026, 12, 8), "moving doesn't select");
+        _value.Should().Be(new(2026, 12, 8), "moving doesn't select");
     }
 
     [Theory]
@@ -303,7 +303,7 @@ public class MaviDatePickerTests : ComponentTestBase
 
         Day(cut, NEXT_DAY).Click();
 
-        _value.Should().Be(new DateTime(2026, 12, 9));
+        _value.Should().Be(new(2026, 12, 9));
         IsOpen(cut).Should().BeFalse();
         ShouldReferTo(LastFocus(), CalendarButton(cut));
     }
@@ -316,7 +316,7 @@ public class MaviDatePickerTests : ComponentTestBase
 
         Day(cut, NEXT_DAY).KeyDown(Key.Space);
 
-        _value.Should().Be(new DateTime(2026, 12, 9));
+        _value.Should().Be(new(2026, 12, 9));
         IsOpen(cut).Should().BeFalse();
         ShouldReferTo(LastFocus(), CalendarButton(cut));
     }
@@ -330,7 +330,7 @@ public class MaviDatePickerTests : ComponentTestBase
         Day(cut, NEXT_DAY).KeyDown(Key.Escape);
 
         IsOpen(cut).Should().BeFalse();
-        _value.Should().Be(new DateTime(2026, 12, 8), "Escape closes without a change");
+        _value.Should().Be(new(2026, 12, 8), "Escape closes without a change");
         CalendarButton(cut).GetAttribute("aria-expanded").Should().Be("false");
         ShouldReferTo(LastFocus(), CalendarButton(cut));
     }
@@ -353,7 +353,7 @@ public class MaviDatePickerTests : ComponentTestBase
 
         Day(cut, TODAY).Click();
 
-        _value.Should().Be(new DateTime(2026, 12, 11));
+        _value.Should().Be(new(2026, 12, 11));
         IsOpen(cut).Should().BeFalse();
         ShouldReferTo(LastFocus(), CalendarButton(cut));
     }
@@ -389,13 +389,13 @@ public class MaviDatePickerTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(nameof(MaviInputDate<DateTime?>.Disabled))]
-    [InlineData(nameof(MaviInputDate<DateTime?>.Readonly))]
+    [InlineData(nameof(MaviInputDate<>.Disabled))]
+    [InlineData(nameof(MaviInputDate<>.Readonly))]
     public void Disabled_IgnoresKeys(string lockingParameter)
     {
         var cut = Open();
 
-        if (lockingParameter == nameof(MaviInputDate<DateTime?>.Disabled))
+        if (lockingParameter == nameof(MaviInputDate<>.Disabled))
         {
             cut.Render(p => p.Add(x => x.Disabled, true));
         }
@@ -409,7 +409,7 @@ public class MaviDatePickerTests : ComponentTestBase
         CalendarButton(cut).HasAttribute("disabled").Should().BeTrue();
         cut.Find("input").Click();
         IsOpen(cut).Should().BeFalse();
-        _value.Should().Be(new DateTime(2026, 12, 8));
+        _value.Should().Be(new(2026, 12, 8));
     }
 
     [Fact]
@@ -543,17 +543,17 @@ public class MaviDatePickerTests : ComponentTestBase
 
         module.Invocations["initializeCalendarKeys"].Should().BeEmpty("a closed calendar costs no interop");
 
-        CalendarButton(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(1));
+        await CalendarButton(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(1));
         module.Invocations["initializeCalendarKeys"][0].Arguments.Should().ContainSingle()
             .Which.Should().BeOfType<ElementReference>();
         ShouldReferTo(module.Invocations["initializeCalendarKeys"][0].Arguments[0], cut.Find(DIALOG));
 
-        Day(cut, SELECTED).KeyDown(Key.Escape);
-        cut.WaitForAssertion(() => module.Invocations["disposeCalendarKeys"].Should().HaveCount(1));
+        await Day(cut, SELECTED).KeyDownAsync(Key.Escape);
+        await cut.WaitForAssertionAsync(() => module.Invocations["disposeCalendarKeys"].Should().HaveCount(1));
 
-        CalendarButton(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(2));
+        await CalendarButton(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(2));
 
         await DisposeComponentsAsync();
 
@@ -569,16 +569,16 @@ public class MaviDatePickerTests : ComponentTestBase
         Services.AddSingleton<IJSRuntime>(runtime);
         var cut = RenderDateInput();
 
-        CalendarButton(cut).Click();
-        cut.WaitForAssertion(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(1));
+        await CalendarButton(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => runtime.ImportAttempts.Should().BeGreaterThanOrEqualTo(1));
 
-        Day(cut, SELECTED).KeyDown(Key.Right);
+        await Day(cut, SELECTED).KeyDownAsync(Key.Right);
         Day(cut, NEXT_DAY).GetAttribute("tabindex").Should().Be("0", "the arrow keys work without the script");
 
-        Day(cut, NEXT_DAY).KeyDown(Key.Enter);
-        Day(cut, NEXT_DAY).Click();
+        await Day(cut, NEXT_DAY).KeyDownAsync(Key.Enter);
+        await Day(cut, NEXT_DAY).ClickAsync();
 
-        _value.Should().Be(new DateTime(2026, 12, 9));
+        _value.Should().Be(new(2026, 12, 9));
         IsOpen(cut).Should().BeFalse();
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("date"));
 
@@ -595,18 +595,18 @@ public class MaviDatePickerTests : ComponentTestBase
         module.SetupVoid("initializeCalendarKeys", _ => true).SetException(new JSException("the script failed"));
         var cut = RenderDateInput();
 
-        CalendarButton(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(1));
+        await CalendarButton(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(1));
 
-        Day(cut, SELECTED).KeyDown(Key.Right);
+        await Day(cut, SELECTED).KeyDownAsync(Key.Right);
         Day(cut, NEXT_DAY).GetAttribute("tabindex").Should().Be("0", "the keys work without the script");
         module.Invocations["initializeCalendarKeys"].Should().HaveCount(1, "it tries once per opening");
 
-        Day(cut, NEXT_DAY).KeyDown(Key.Escape);
+        await Day(cut, NEXT_DAY).KeyDownAsync(Key.Escape);
         module.Invocations["disposeCalendarKeys"].Should().BeEmpty("nothing was attached");
 
-        CalendarButton(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(2, "a failure is not remembered"));
+        await CalendarButton(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeCalendarKeys"].Should().HaveCount(2, "a failure is not remembered"));
         logs.Entries.Count(entry => entry.Level == LogLevel.Warning).Should().BeGreaterThanOrEqualTo(2);
 
         var dispose = async () => await DisposeComponentsAsync();
@@ -620,7 +620,7 @@ public class MaviDatePickerTests : ComponentTestBase
         // ar-SA formats with the Um Al-Qura calendar by default, which ends in November 2077.
         using var culture = new CultureScope("ar-SA", "ar-SA");
 
-        var cut = RenderPicker(new DateTime(2078, 3, 15));
+        var cut = RenderPicker(new(2078, 3, 15));
 
         cut.Find($"{DIALOG} select[aria-label='Year']").GetAttribute("value").Should().Be("2078");
         cut.Find($"{DIALOG} [aria-live]").TextContent.Should().Contain("2078");
@@ -634,7 +634,7 @@ public class MaviDatePickerTests : ComponentTestBase
     {
         using var culture = new CultureScope(cultureName, cultureName);
 
-        var cut = RenderPicker(new DateTime(2026, 12, 8));
+        var cut = RenderPicker(new(2026, 12, 8));
 
         var december = cut.Find($"{DIALOG} select[aria-label='Month'] option[value='12']").TextContent.Trim();
         cut.Find($"{DIALOG} select[aria-label='Year']").GetAttribute("value").Should().Be("2026");
@@ -663,7 +663,7 @@ public class MaviDatePickerTests : ComponentTestBase
         cut.FindAll($"{DIALOG} button").Single(element => Name(element) == button).Click();
 
         raised.Should().Be(expected is null ? null : DateTime.Parse(expected, CultureInfo.InvariantCulture));
-        cut.Instance.Value.Should().Be(new DateTime(2026, 12, 8), "the parent owns Value; it didn't pass a new one");
+        cut.Instance.Value.Should().Be(new(2026, 12, 8), "the parent owns Value; it didn't pass a new one");
     }
 
     private IRenderedComponent<MaviInputDate<DateTime?>> RenderDateInput(

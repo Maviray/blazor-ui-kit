@@ -33,7 +33,7 @@ internal sealed class ThrowingJsRuntime(Exception failure) : IJSRuntime
 
     private ValueTask<TValue> Fail<TValue>() =>
         failure is OperationCanceledException
-            ? ValueTask.FromCanceled<TValue>(new CancellationToken(canceled: true))
+            ? ValueTask.FromCanceled<TValue>(new(canceled: true))
             : ValueTask.FromException<TValue>(failure);
 
     private sealed class FailingModule(ThrowingJsRuntime runtime) : IJSObjectReference
@@ -50,7 +50,7 @@ internal sealed class ThrowingJsRuntime(Exception failure) : IJSRuntime
         public ValueTask DisposeAsync()
         {
             runtime.Calls.Add("dispose module");
-            return new ValueTask(runtime.Fail<object>().AsTask());
+            return new(runtime.Fail<object>().AsTask());
         }
     }
 }

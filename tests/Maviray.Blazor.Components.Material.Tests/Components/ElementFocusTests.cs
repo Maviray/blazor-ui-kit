@@ -11,12 +11,12 @@ namespace Maviray.Blazor.Components.Material.Tests.Components;
 /// </summary>
 public class ElementFocusTests
 {
-    public static TheoryData<Exception> Failures => new()
-    {
+    public static TheoryData<Exception> Failures =>
+    [
         new JSException("the element left the page"),
         new JSDisconnectedException("the circuit is gone"),
         new TaskCanceledException("the call timed out while the client was away")
-    };
+    ];
 
     [Theory]
     [MemberData(nameof(Failures))]

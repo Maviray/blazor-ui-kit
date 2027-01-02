@@ -71,6 +71,7 @@ public class ParseMessageNameTests : ComponentTestBase
         _editContext.GetValidationMessages().Should().Equal($"The {expected} field must be a valid boolean.");
     }
 
+    // ReSharper disable once ClassNeverInstantiated.Local - the renderer creates it
     private sealed class ParsingCheckbox : MaviCheckbox
     {
         public void Parse(string text) => CurrentValueAsString = text;

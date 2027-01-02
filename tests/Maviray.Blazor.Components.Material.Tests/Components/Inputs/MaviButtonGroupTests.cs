@@ -1,5 +1,4 @@
 ﻿using Maviray.Blazor.Components.Core.Enums;
-using Maviray.Blazor.Components.Core.Models.Buttons;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components.Inputs;
 
@@ -14,7 +13,7 @@ public class MaviButtonGroupTests : ComponentTestBase
         var cut = Render<MaviButtonGroup>(parameters => parameters
             .Add(p => p.Buttons,
             [
-                new ButtonModel { Title = "Back", StartIcon = "lni lni-chevron-left", EndIcon = "lni lni-check-square-2" }
+                new() { Title = "Back", StartIcon = "lni lni-chevron-left", EndIcon = "lni lni-check-square-2" }
             ]));
 
         cut.FindAll("button > i").Should().HaveCount(2)
@@ -28,7 +27,7 @@ public class MaviButtonGroupTests : ComponentTestBase
     public void ButtonRole_SetsTheButtonsType(ButtonRole role, string type)
     {
         var cut = Render<MaviButtonGroup>(parameters => parameters
-            .Add(p => p.Buttons, [new ButtonModel { Title = "Delete", ButtonRole = role }]));
+            .Add(p => p.Buttons, [new() { Title = "Delete", ButtonRole = role }]));
 
         cut.Find("button").GetAttribute("type").Should().Be(type);
     }
@@ -41,7 +40,7 @@ public class MaviButtonGroupTests : ComponentTestBase
     {
         var cut = Render<MaviButtonGroup>(parameters => parameters
             .Add(p => p.ElementVariant, variant)
-            .Add(p => p.Buttons, [new ButtonModel { Title = "Only" }]));
+            .Add(p => p.Buttons, [new() { Title = "Only" }]));
 
         var classes = cut.Find("button").ClassList;
 
@@ -59,9 +58,9 @@ public class MaviButtonGroupTests : ComponentTestBase
             .Add(p => p.ElementVariant, variant)
             .Add(p => p.Buttons,
             [
-                new ButtonModel { Title = "Left" },
-                new ButtonModel { Title = "Middle", Disabled = true },
-                new ButtonModel { Title = "Right" }
+                new() { Title = "Left" },
+                new() { Title = "Middle", Disabled = true },
+                new() { Title = "Right" }
             ]));
 
         var hovering = cut.FindAll("button")
@@ -76,8 +75,8 @@ public class MaviButtonGroupTests : ComponentTestBase
         var cut = Render<MaviButtonGroup>(parameters => parameters
             .Add(p => p.Buttons,
             [
-                new ButtonModel { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
-                new ButtonModel { Title = "Next" }
+                new() { StartIcon = "lni lni-chevron-left", AriaLabel = "Previous" },
+                new() { Title = "Next" }
             ]));
 
         var buttons = cut.FindAll("button");

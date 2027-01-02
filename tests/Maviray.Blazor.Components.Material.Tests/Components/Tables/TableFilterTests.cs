@@ -13,7 +13,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
     private const string NAME = "filter-Name-";
     private const string COLOUR = "filter-Colour-";
 
-    private static readonly TimeSpan DELAY = TimeSpan.FromMilliseconds(300);
+    private static TimeSpan Delay => TimeSpan.FromMilliseconds(300);
 
     private readonly FakeTimeProvider _time = new();
 
@@ -36,9 +36,9 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         var cut = RenderTable();
 
         Type(cut, NAME, "Ap");
-        _time.Advance(DELAY / 2);
+        _time.Advance(Delay / 2);
         Type(cut, COLOUR, "Red");
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
 
         WaitForRows(cut, "Apple");
     }
@@ -49,9 +49,9 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         var cut = RenderTable();
 
         Type(cut, NAME, "Cher");
-        _time.Advance(DELAY / 2);
+        _time.Advance(Delay / 2);
         Type(cut, NAME, "Apr");
-        _time.Advance(DELAY - TimeSpan.FromMilliseconds(1));
+        _time.Advance(Delay - TimeSpan.FromMilliseconds(1));
 
         RowNames(cut).Should().HaveCount(3, "the delay starts again with each change");
 
@@ -65,12 +65,12 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
     {
         var cut = RenderTable();
         Type(cut, NAME, "Ap");
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
         WaitForRows(cut, "Apple", "Apricot");
 
         Type(cut, NAME, "");
         Type(cut, COLOUR, "Red");
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
 
         WaitForRows(cut, "Apple", "Cherry");
     }
@@ -83,7 +83,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         Type(cut, NAME, "Cher");
 
         await DisposeComponentsAsync();
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
 
         collection.FilteredRows.Should().HaveCount(3);
     }
@@ -93,7 +93,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
     {
         var cut = RenderTable();
         Type(cut, NAME, "Ap");
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
         WaitForRows(cut, "Apple", "Apricot");
         _fruits = [.. _fruits, new() { Name = "Grape", Colour = "Green" }];
 
@@ -122,8 +122,8 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
             Enumerable.Range(1, 25).Select(i => new Fruit { Name = $"Apple {i:00}" }).ToList());
         var cut = RenderTable(() => collection);
         Type(cut, NAME, "Apple");
-        _time.Advance(DELAY);
-        cut.Find("button[aria-label='Last page']").Click();
+        _time.Advance(Delay);
+        await cut.Find("button[aria-label='Last page']").ClickAsync();
         collection.Rows.RemoveRange(12, 13);
 
         await cut.InvokeAsync(cut.Instance.Refresh);
@@ -138,14 +138,14 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         var cut = RenderTable(() =>
         {
             var column = new MaviTableColumn { Title = "Name" };
-            return new TableDataCollection
+            return new()
             {
                 Columns = [column],
                 Rows = _fruits.Select(f => new MaviTableRow { Cells = [new() { ColumnKey = column.Key, Value = f.Name }] }).ToList()
             };
         });
         Type(cut, "filter-", "Cher");
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
         WaitForRows(cut, "Cherry");
 
         await cut.InvokeAsync(cut.Instance.Refresh);
@@ -167,7 +167,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         Type(cut, NAME, "Apple");
 
         await cut.InvokeAsync(cut.Instance.Refresh);
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
         await cut.InvokeAsync(() => { });
 
         RowNames(cut).First().Should().Be("Apple 11");
@@ -180,10 +180,10 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         var collection = TableDataCollectionFactory.FromDataSource(_fruits);
         var cut = RenderTable(() => collection);
         Type(cut, NAME, "Cher");
-        _time.Advance(DELAY);
+        _time.Advance(Delay);
         WaitForRows(cut, "Cherry");
 
-        cut.Render(p => p.Add(x => x.Parameters, new TableParameters { EnableFilters = false }));
+        cut.Render(p => p.Add(x => x.Parameters, new() { EnableFilters = false }));
         await cut.InvokeAsync(cut.Instance.Refresh);
 
         RowNames(cut).Should().Equal("Apple", "Apricot", "Cherry");
@@ -193,7 +193,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
 
     private IRenderedComponent<TTable> RenderTable(Func<TableDataCollection>? fetch = null) =>
         Render<TTable>(p => p
-            .Add(x => x.Parameters, new TableParameters { EnableFilters = true })
+            .Add(x => x.Parameters, new() { EnableFilters = true })
             .Add(x => x.FetchData, () => Task.FromResult(fetch?.Invoke() ?? TableDataCollectionFactory.FromDataSource(_fruits))));
 
     // The box whose id starts with the given text; ids are "filter-{column key}-{table id}".

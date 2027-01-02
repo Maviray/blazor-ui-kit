@@ -37,7 +37,7 @@ public class InputCultureTests : ComponentTestBase
 
         var cut = Render<MaviInputNumber<decimal>>(p => p
             .Bind(x => x.Value, value, v => value = v)
-            .Add(x => x.FormatCulture, new CultureInfo("de-DE")));
+            .Add(x => x.FormatCulture, new("de-DE")));
 
         cut.Find("input").Change("1,5");
 
@@ -83,7 +83,7 @@ public class InputCultureTests : ComponentTestBase
 
         cut.Find("input").Change("20/2/2081");
 
-        value.Should().Be(new DateTime(2081, 2, 20));
+        value.Should().Be(new(2081, 2, 20));
     }
 
     [Fact]

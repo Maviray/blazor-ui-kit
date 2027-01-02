@@ -1,4 +1,3 @@
-using System.Text;
 using Maviray.Blazor.Components.Material.Components.Interop;
 
 namespace Maviray.Blazor.Components.Material.Tests.Components;
@@ -10,7 +9,7 @@ public class TextReceiverTests
 
     public TextReceiverTests()
     {
-        _receiver = new TextReceiver(text =>
+        _receiver = new(text =>
         {
             _received.Add(text);
             return Task.CompletedTask;
@@ -20,7 +19,7 @@ public class TextReceiverTests
     [Fact]
     public async Task Parts_AreJoined_AlsoInsideACharacter()
     {
-        var bytes = Encoding.UTF8.GetBytes("a\u20ac\U0001F600z");
+        var bytes = "a\u20ac\U0001F600z"u8.ToArray();
 
         foreach (var part in bytes[..^1])
         {

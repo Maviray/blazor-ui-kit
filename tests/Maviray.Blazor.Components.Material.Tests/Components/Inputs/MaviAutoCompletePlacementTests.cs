@@ -49,7 +49,7 @@ public class MaviAutoCompletePlacementTests : ComponentTestBase
         _pendingSearches["a"].SetResult(Members);
         await typing;
 
-        cut.WaitForAssertion(() => module.Invocations["placeListbox"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeListbox"].Should().HaveCount(1));
         _references.NameOf(module.Invocations["placeListbox"][0].Arguments[0]).Should().Be(ID, "the script finds the list and the field from the input");
     }
 
@@ -63,13 +63,13 @@ public class MaviAutoCompletePlacementTests : ComponentTestBase
         var typing = Type(cut, "a");
         _pendingSearches["a"].SetResult(Members);
         await typing;
-        cut.WaitForAssertion(() => module.Invocations["placeListbox"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeListbox"].Should().HaveCount(1));
 
         typing = Type(cut, "an");
         _pendingSearches["an"].SetResult(["Ana", "Anton"]);
         await typing;
 
-        cut.WaitForAssertion(() => cut.FindAll("[role=option]").Should().HaveCount(2));
+        await cut.WaitForAssertionAsync(() => cut.FindAll("[role=option]").Should().HaveCount(2));
         module.Invocations["placeListbox"].Should().HaveCount(1);
         module.Invocations["releaseListbox"].Should().BeEmpty();
     }
@@ -81,13 +81,13 @@ public class MaviAutoCompletePlacementTests : ComponentTestBase
         var cut = RenderAutoComplete(SearchMembers);
 
         await Type(cut, "a");
-        cut.WaitForAssertion(() => module.Invocations["placeListbox"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeListbox"].Should().HaveCount(1));
         module.Invocations["releaseListbox"].Should().BeEmpty();
 
         await Input(cut).KeyDownAsync(Key.Escape);
 
         cut.FindAll(LISTBOX).Should().BeEmpty();
-        cut.WaitForAssertion(() => module.Invocations["releaseListbox"].Should().HaveCount(1, "a closed list stops following its field"));
+        await cut.WaitForAssertionAsync(() => module.Invocations["releaseListbox"].Should().HaveCount(1, "a closed list stops following its field"));
         _references.NameOf(module.Invocations["releaseListbox"][0].Arguments[0]).Should().Be(ID);
     }
 
@@ -104,7 +104,7 @@ public class MaviAutoCompletePlacementTests : ComponentTestBase
         await Input(cut).FocusAsync(new());
         module.Invocations["initializeAutocompleteInput"].Should().HaveCount(1);
         await Type(cut, "a");
-        cut.WaitForAssertion(() => module.Invocations["placeListbox"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeListbox"].Should().HaveCount(1));
 
         var disposing = DisposeComponentsAsync();
 
@@ -127,7 +127,7 @@ public class MaviAutoCompletePlacementTests : ComponentTestBase
 
         await Type(cut, "a");
 
-        cut.WaitForAssertion(() => module.Invocations["placeListbox"].Should().HaveCount(1));
+        await cut.WaitForAssertionAsync(() => module.Invocations["placeListbox"].Should().HaveCount(1));
         cut.Find(LISTBOX).ClassList.Should().Contain("absolute", "without the script the classes place the list below its field");
         logs.Entries.Should().Contain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("clip"),
             "the warning says a scrolling container may clip the list");

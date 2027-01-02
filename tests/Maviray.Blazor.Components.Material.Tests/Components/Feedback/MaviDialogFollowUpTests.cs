@@ -7,7 +7,7 @@ namespace Maviray.Blazor.Components.Material.Tests.Components.Feedback;
 ///     What a button's handlers may do with the dialog: open it again with a follow-up question, close it, or both. The
 ///     handlers are the <c>DialogButtonClick</c> parameter and the callback passed to <c>Display</c>.
 /// </summary>
-public class MaviDialogFollowUpTests : ComponentTestBase
+public sealed class MaviDialogFollowUpTests : ComponentTestBase
 {
     private const string DIALOG_MODULE = "./_content/Maviray.Blazor.Components.Material/js/maviDialogJsInterop.js";
 

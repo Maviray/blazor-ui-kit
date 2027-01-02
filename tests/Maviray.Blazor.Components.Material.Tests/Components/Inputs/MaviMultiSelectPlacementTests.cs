@@ -96,8 +96,8 @@ public class MaviMultiSelectPlacementTests : ComponentTestBase
         var outsideClick = module.SetupVoid("disposeDropdown", _ => true);
         var cut = RenderMultiSelect();
 
-        Trigger(cut).Click();
-        cut.WaitForAssertion(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
+        await Trigger(cut).ClickAsync();
+        await cut.WaitForAssertionAsync(() => module.Invocations["initializeDropdown"].Should().HaveCount(1));
         module.Invocations["placeListbox"].Should().HaveCount(1);
 
         var disposing = DisposeComponentsAsync();

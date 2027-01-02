@@ -5,7 +5,7 @@ namespace Maviray.Blazor.Components.Material.Tests.TestUtilities;
 /// <summary>Fails when markup colors itself with a numbered role shade instead of a role token.</summary>
 internal static class RoleShadeGuard
 {
-    private static readonly Regex RoleShade = new(@"--theme-(primary|secondary|tertiary|accent|highlight|success|info|warning|alert)-(one|two|three|four|five|six|seven|eight|nine|ten)", RegexOptions.Compiled);
+    private static readonly Regex RoleShade = new("--theme-(primary|secondary|tertiary|accent|highlight|success|info|warning|alert)-(one|two|three|four|five|six|seven|eight|nine|ten)", RegexOptions.Compiled);
 
     public static void ShouldUseRoleTokensOnly(string markup)
     {

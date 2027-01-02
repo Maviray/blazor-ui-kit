@@ -45,12 +45,12 @@ public class MaviButtonTests : ComponentTestBase
 
         var clicking = cut.Find("button").ClickAsync();
 
-        cut.WaitForAssertion(() => cut.Find("button").TextContent.Trim().Should().Be("Saving"));
+        await cut.WaitForAssertionAsync(() => cut.Find("button").TextContent.Trim().Should().Be("Saving"));
 
         click.SetResult();
         await clicking;
 
-        cut.WaitForAssertion(() => cut.Find("button").TextContent.Trim().Should().Be("Save"));
+        await cut.WaitForAssertionAsync(() => cut.Find("button").TextContent.Trim().Should().Be("Save"));
     }
 
     [Theory]

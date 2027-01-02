@@ -10,7 +10,7 @@ public class TableDataCollectionFactoryTests
     public void BoolColumn_WithoutLabels_ReadsTrueAndFalse()
     {
         var collection = TableDataCollectionFactory.FromDataSource(
-            [new Flags { Plain = true, Optional = false }, new Flags { Plain = false }]);
+            [new() { Plain = true, Optional = false }, new Flags { Plain = false }]);
 
         Values(collection, nameof(Flags.Plain)).Should().Equal("True", "False");
         Values(collection, nameof(Flags.Optional)).Should().Equal("False", "");
@@ -20,7 +20,7 @@ public class TableDataCollectionFactoryTests
     [Fact]
     public void BoolColumn_WithLabels_ReadsTheLabels()
     {
-        var collection = TableDataCollectionFactory.FromDataSource([new Flags { Labelled = true }, new Flags()]);
+        var collection = TableDataCollectionFactory.FromDataSource([new() { Labelled = true }, new Flags()]);
 
         Values(collection, nameof(Flags.Labelled)).Should().Equal("Yes", "No");
     }
@@ -28,7 +28,7 @@ public class TableDataCollectionFactoryTests
     [Fact]
     public void BoolColumn_WithAnEmptyLabel_StaysBlank()
     {
-        var collection = TableDataCollectionFactory.FromDataSource([new Flags { Marked = true }, new Flags()]);
+        var collection = TableDataCollectionFactory.FromDataSource([new() { Marked = true }, new Flags()]);
 
         Values(collection, nameof(Flags.Marked)).Should().Equal("x", "");
     }
@@ -39,7 +39,7 @@ public class TableDataCollectionFactoryTests
         var shared = new MaviTableRowContextMenuItem { Key = "delete", Title = "Delete" };
 
         var collection = TableDataCollectionFactory.FromDataSource(
-            [new Owner { Id = 7, Guid = "seven", ContextMenu = [shared] }, new Owner { Id = 8, Guid = "eight", ContextMenu = [shared] }]);
+            [new() { Id = 7, Guid = "seven", ContextMenu = [shared] }, new Owner { Id = 8, Guid = "eight", ContextMenu = [shared] }]);
 
         collection.Rows.Select(row => (row.ContextActions[0].RowId, row.ContextActions[0].RowGuid, row.ContextActions[0].Key))
             .Should().Equal((7, "seven", "delete"), (8, "eight", "delete"));
