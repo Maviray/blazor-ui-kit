@@ -2,7 +2,7 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
-## Unreleased
+## 1.5.1 (2027-01-02)
 
 ### Fixed
 
