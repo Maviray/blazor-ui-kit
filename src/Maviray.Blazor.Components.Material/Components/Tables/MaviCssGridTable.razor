@@ -88,6 +88,16 @@
             {
                 var pageRowCount = Collection.GetCurrentPageRows().Count();
 
+                @* The filters can leave no row. The header stays, with the filter boxes to change. *@
+                if (pageRowCount == 0)
+                {
+                    <div role="row" class="contents">
+                        <div role="cell" aria-colspan="@VisibleColumnsCount" class="col-span-full bg-white border-b @BORDER_COLOR_CLASS">
+                            @NoData
+                        </div>
+                    </div>
+                }
+
                 foreach (var (row, rowIndex) in Collection.GetCurrentPageRows().Select((r, i) => (r, i)))
                 {
                     <div role="row" @key="row.Guid" class="group contents">
@@ -98,7 +108,7 @@
                                 @if (OnRowClick.HasDelegate)
                                 {
                                     <button type="button"
-                                            class="w-full text-left cursor-pointer truncate"
+                                            class="w-full @GetTextAlignment(col) cursor-pointer truncate"
                                             @onclick="async () => { await RowClick(row, col); }">
                                         @TrimCellValue(cell)
                                     </button>
@@ -194,21 +204,26 @@
     }
     else
     {
-        @if (NoDataContent != null)
-        {
-            @NoDataContent
-        }
-        else
-        {
-            <div class="w-full min-h-40 flex items-center justify-center">
-                <div class="@Tailwind.Theme.Typography.BODY_LARGE @Tailwind.Theme.Colors.Text.THEME_DEFAULT_SEVEN_TEXT">@EffectiveParameters.NoDataAvailableTitle</div>
-            </div>
-        }
+        @NoData
     }
 </div>
 
 @code {
     private int VisibleColumnsCount => VisibleColumns.Count + 1;
+
+    private RenderFragment NoData =>
+        @<text>
+            @if (NoDataContent != null)
+            {
+                @NoDataContent
+            }
+            else
+            {
+                <div class="w-full min-h-40 flex items-center justify-center">
+                    <div class="@Tailwind.Theme.Typography.BODY_LARGE @Tailwind.Theme.Colors.Text.THEME_DEFAULT_SEVEN_TEXT">@EffectiveParameters.NoDataAvailableTitle</div>
+                </div>
+            }
+        </text>;
 
     private string GetAriaSort(string columnKey)
     {
@@ -260,6 +275,14 @@
         }
     }
 
+    // The content of a cell that is a button, which is as wide as the cell.
+    private static string GetTextAlignment(MaviTableColumn column) => column.HorizontalTextAlignment switch
+    {
+        HorizontalPosition.Left => "text-left",
+        HorizontalPosition.Right => "text-right",
+        _ => "text-center"
+    };
+
     private string GetColumnHeaderCss(MaviTableColumn column) => $"{HEADER_TEXT_CLASS} flex items-center {GetColumnHeaderHorizontalAlignmentCss(column)}";
 
     private string GetColumnHeaderHorizontalAlignmentCss(MaviTableColumn column)
@@ -297,7 +320,15 @@
     // No truncate: a cell that hides its overflow would cut off the open menu.
     private string GetContextMenuCellCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} text-right border-b {BORDER_COLOR_CLASS}";
 
-    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex flex-wrap items-center justify-between gap-2 w-full";
+    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex flex-wrap items-center {GetPaginationAlignment()} w-full";
+
+    // At the right, the default, the paging buttons have the end of the footer and the page size list its start.
+    private string GetPaginationAlignment() => EffectiveParameters.PaginationHorizontalAlignment switch
+    {
+        ElementHorizontalAlignment.Left => "justify-start gap-4",
+        ElementHorizontalAlignment.Center => "justify-center gap-4",
+        _ => "justify-between gap-2"
+    };
 
     protected override async Task RefreshTable()
     {

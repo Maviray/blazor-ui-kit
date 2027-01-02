@@ -12,6 +12,7 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
 {
     private const string NAME = "filter-Name-";
     private const string COLOUR = "filter-Colour-";
+    private const string NO_DATA = "No data available to display";
 
     private static TimeSpan Delay => TimeSpan.FromMilliseconds(300);
 
@@ -73,6 +74,37 @@ public abstract class TableFilterTests<TTable> : ComponentTestBase
         _time.Advance(Delay);
 
         WaitForRows(cut, "Apple", "Cherry");
+    }
+
+    [Fact]
+    public void AFilterWithoutAMatch_ShowsTheNoDataText_UntilARowMatches()
+    {
+        var cut = RenderTable();
+
+        Type(cut, NAME, "Plum");
+        _time.Advance(Delay);
+
+        WaitForAssertion(() => cut.Markup.Should().Contain(NO_DATA));
+        Box(cut, NAME).GetAttribute("value").Should().Be("Plum", "the box stays, so the filter can be changed");
+
+        Type(cut, NAME, "Cher");
+        _time.Advance(Delay);
+
+        WaitForRows(cut, "Cherry");
+        cut.Markup.Should().NotContain(NO_DATA);
+    }
+
+    [Fact]
+    public void AFilterWithoutAMatch_ShowsTheAppsNoDataContent()
+    {
+        var cut = RenderTable();
+        cut.Render(p => p.Add(x => x.NoDataContent, "<p>No such fruit</p>"));
+
+        Type(cut, NAME, "Plum");
+        _time.Advance(Delay);
+
+        WaitForAssertion(() => cut.FindAll("p").Select(p => p.TextContent).Should().Equal("No such fruit"));
+        cut.Markup.Should().NotContain(NO_DATA);
     }
 
     [Fact]

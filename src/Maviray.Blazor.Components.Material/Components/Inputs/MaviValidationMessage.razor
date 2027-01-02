@@ -2,7 +2,7 @@
 
 @if (!string.IsNullOrEmpty(_message))
 {
-    <div id="@Id" class="mt-1.5 px-3.5 text-xs leading-tight text-(--theme-alert-text)">
+    <div id="@Id" class="@CssManager.Combine("mt-1.5 px-3.5 text-xs leading-tight text-(--theme-alert-text)", Class)" style="@Style">
         @_message
     </div>
 }

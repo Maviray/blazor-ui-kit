@@ -1,7 +1,7 @@
 ﻿namespace Maviray.Blazor.Components.Samples.Material.Client.Components;
 
 /// <summary>
-///     The columns of a methods table, and the rows of the methods that every text-style input has.
+///     The columns of a methods table, and the rows of the methods that every text-style input or both tables have.
 /// </summary>
 public static class SharedMethodRows
 {
@@ -15,4 +15,11 @@ public static class SharedMethodRows
     ];
 
     public static readonly IReadOnlyList<string> CLEAR_ERROR = ["`void ClearError()`", "Removes the error that `SetError` set."];
+
+    public static readonly IReadOnlyList<string> REFRESH_TABLE =
+    [
+        "`Task Refresh()`",
+        "Calls `FetchData` and `ConstructContextMenu` again. The text in the filter boxes stays and filters the new rows. " +
+        "The page, page size and sort belong to the collection, so a new one starts fresh; a page past the last one shows the last."
+    ];
 }

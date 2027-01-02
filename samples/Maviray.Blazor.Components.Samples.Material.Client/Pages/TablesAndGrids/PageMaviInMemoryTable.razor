@@ -2,7 +2,6 @@
 @using Maviray.Blazor.Components.Core.Extensions
 @using Maviray.Blazor.Components.Core.Models.Tables
 @using Maviray.Blazor.Components.Material.Components.Tables
-@using Maviray.Blazor.Components.Samples.Material.Client.Enums
 @inherits SamplePageBase
 
 <SamplePage Title="MaviInMemoryTable"
@@ -118,15 +117,15 @@
         </SampleExample>
     </SampleSection>
 
-    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. A `HorizontalPosition` aligns the column's title and cells; without one they stay at the left (`MaviCssGridTable` centres them), and `true` makes the column navigational, with semibold cells. Cells show text: a `bool` shows the two labels you give, or `True` and `False` without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@DATA_MODEL_CODE"/>
+    <SampleSection Title="Data model" Description="The table shows a `TableDataCollection`. Build one yourself, or let `TableDataCollectionFactory.FromDataSource` build it from items that implement `ITableDataItem`: each property with `[TableColumn]` becomes a column, ordered by its number, and `[Display]` names it. A `HorizontalPosition` aligns the column's title and cells; without one they stay at the left (`MaviCssGridTable` centres them), and `true` makes the column navigational, with semibold cells. Cells show text: a `bool` shows the two labels you give, or `True` and `False` without them, a `DateTime` uses your format or `dd.MM.yyyy`, and an enum member its `Display` name, or else its own. Sorting compares numbers (`int`, `long`, `decimal`, `double` and `float`), `DateTime`, `bool` and enums by value, and every other type by its text." Code="@SharedTableDocs.DATA_MODEL_CODE"/>
 
     <SampleSection Title="Keyboard and accessibility">
-        <SampleList Items="KEYBOARD_NOTES"/>
+        <SampleList Items="SharedTableDocs.KEYBOARD_NOTES"/>
     </SampleSection>
 
     <SampleSection Title="Reference">
         <SampleParameterTable Type="typeof(MaviInMemoryTable)" Title="MaviInMemoryTable" Descriptions="TABLE_DESCRIPTIONS"/>
-        <SampleParameterTable Type="typeof(TableParameters)" Title="TableParameters" Descriptions="PARAMETERS_DESCRIPTIONS"/>
+        <SampleParameterTable Type="typeof(TableParameters)" Title="TableParameters"/>
         <SampleTable Title="Methods" Columns="SharedMethodRows.COLUMNS" Rows="TABLE_METHODS"/>
     </SampleSection>
 </SamplePage>
@@ -473,108 +472,15 @@
         }
         """;
 
-    private const string DATA_MODEL_CODE = """
-        @using System.ComponentModel.DataAnnotations
-        @using Maviray.Blazor.Components.Core.Attributes
-        @using Maviray.Blazor.Components.Core.Models.Tables
-
-        @code {
-            public class Product : ITableDataItem
-            {
-                public int Id { get; set; }
-                public string? Guid { get; set; }
-
-                [Display(Name = "Product Name")]
-                [TableColumn(1)]
-                public string? Name { get; set; }
-
-                [Display(Name = "Delivery day")]
-                [TableColumn(2)]
-                public DayOfWeek DeliveryDay { get; set; }
-
-                [Display(Name = "In Stock")]
-                [TableColumn(3, "Positive", "Negative")]
-                public bool? InStock { get; set; }
-
-                [Display(Name = "Quantity")]
-                [TableColumn(4)]
-                public int? Quantity { get; set; }
-
-                [Display(Name = "Price")]
-                [TableColumn(5)]
-                public decimal? Price { get; set; }
-
-                [Display(Name = "Last Updated")]
-                [TableColumn(6, "dd.MM.yyyy")]
-                public DateTime? Updated { get; set; }
-
-                // The actions of the item's row. FromDataSource gives each row its own copy, with the item's Id as
-                // RowId and its Guid as RowGuid where you set none.
-                public IEnumerable<MaviTableRowContextMenuItem> ContextMenu { get; set; } = [];
-            }
-
-            private readonly List<Product> _products = [];
-
-            private Task<TableDataCollection> FetchData() =>
-                Task.FromResult(TableDataCollectionFactory.FromDataSource(_products));
-        }
-        """;
-
-    private static readonly string[] KEYBOARD_NOTES =
-    [
-        "A column title is a button: Enter or Space sorts by it, and again reverses the order. The header reports the order to screen readers.",
-        "Each filter box is named after its column. With `OnRowClick`, each cell is a button.",
-        "The paging buttons are named by the `GoTo` texts of `TableParameters`.",
-        "The table's menu and each row's menu open with Enter, Space or Down on the first item, and with Up on the last.",
-        "Down and Up cycle through the items, Home and End go to the first and last, and Enter or Space chooses.",
-        "Escape closes a menu and returns to its button."
-    ];
-
     private static readonly IReadOnlyDictionary<string, string> TABLE_DESCRIPTIONS = new Dictionary<string, string>
     {
-        ["FetchData"] = "Returns the data. The table calls it when it's created and on `Refresh`.",
-        ["ConstructContextMenu"] = "Returns the items of the table's menu, after `FetchData`. The menu button shows only when there is an item.",
-        ["Parameters"] = "The table's settings and texts. Without it, the defaults of `TableParameters` apply.",
-        ["OnMainContextMenuClick"] = "Runs with the item chosen in the table's menu.",
-        ["OnRowClick"] = "Runs with the row and column of a clicked cell, and makes each cell a button. `Row.DataItemId` is your item's `Id`; `Row.Id` only numbers the rows.",
-        ["OnRowContextMenuClick"] = "Runs with the action chosen on a row. From `FromDataSource` it is the row's copy of an action of your item's `ContextMenu`, whose `RowId` and `RowGuid` name the item.",
-        ["NoDataContent"] = "Content shown while there are no rows, also after filtering, instead of `NoDataAvailableTitle`.",
         ["Id"] = "The id of the `table` element. A unique one is generated when you don't set it.",
         ["Class"] = "Extra CSS classes for the `table` element.",
         ["Style"] = "Inline CSS for the `table` element.",
         ["Title"] = SharedParameterDescriptions.NO_EFFECT
     };
 
-    private static readonly IReadOnlyDictionary<string, string> PARAMETERS_DESCRIPTIONS = new Dictionary<string, string>
-    {
-        ["ContentMenuTitle"] = "The accessible name and tooltip of the table's menu button, and of each row's in the `DropDown` style.",
-        ["NoDataAvailableTitle"] = "Shown while there are no rows, unless you set `NoDataContent`.",
-        ["RowsPerPageText"] = "The label of the page size list.",
-        ["SelectNumberOfRowsToDisplayText"] = "The tooltip of the page size list.",
-        ["GoToFirstPageText"] = "The accessible name of the first page button. The paging buttons show while there are rows.",
-        ["GoToPreviousPageText"] = "The accessible name of the previous page button.",
-        ["GoToNextPageText"] = "The accessible name of the next page button.",
-        ["GoToLastPageText"] = "The accessible name of the last page button.",
-        ["FilterPlaceholderText"] = "With `EnableFilters`, the placeholder of the filter boxes.",
-        ["RowCountFormat"] = "The row count beside the paging buttons: `{0}` is the first row shown, `{1}` the last and `{2}` the number of rows.",
-        ["FilterLabelFormat"] = "With `EnableFilters`, the accessible name of a filter box: `{0}` is the column's title.",
-        ["PaginationLabel"] = "The accessible name of the group of paging buttons.",
-        ["LoadingLabel"] = "The accessible name of the spinner shown while the data loads.",
-        ["TableRowContextMenuDisplayStyle"] = "How a row shows its actions: `DropDown`, a menu, or `Icons`, one button per action. The menu uses only an action's `Title` and `Disabled`.",
-        ["EnableFilters"] = "Adds a filter box under each column title. A filter applies shortly after you stop typing.",
-        ["PaginationHorizontalAlignment"] = "Where the paging controls sit: `Left`, `Center` or `Right`.",
-        ["BackdropOpacity"] = "The veil over the table while it loads: `None`, `Lighten` or `Darken`.",
-        ["ZIndex"] = "The stacking order of that veil.",
-        ["Striped"] = "Shades every second row.",
-        ["Condensed"] = "Tightens the cells and uses smaller text.",
-        ["MaxCellCharsToDisplay"] = "Above 0, a longer value is cut to this many characters and ends in `...`. The tooltip has the full value."
-    };
-
-    private static readonly IReadOnlyList<IReadOnlyList<string>> TABLE_METHODS =
-    [
-        ["`Task Refresh()`", "Calls `FetchData` and `ConstructContextMenu` again. The text in the filter boxes stays and filters the new rows. The page, page size and sort belong to the collection, so a new one starts fresh; a page past the last one shows the last."]
-    ];
-
+    private static readonly IReadOnlyList<IReadOnlyList<string>> TABLE_METHODS = [SharedMethodRows.REFRESH_TABLE];
 
     private MaviInMemoryTable? _maviInMemoryTable;
 
@@ -707,82 +613,14 @@
 
     private Task<TableDataCollection> FetchDataEventHandling() => GenerateTableData(20);
 
-    private async Task<TableDataCollection> GenerateTableData(int count, bool includeContextMenu = true)
+    private static async Task<TableDataCollection> GenerateTableData(int count, bool includeContextMenu = true)
     {
         await Task.Delay(3000);
 
-        var collection = new List<SampleTableCollectionItemModel>();
-
-        for (var i = 0; i < count; i++)
-        {
-            var guid = Guid.NewGuid().ToString("N");
-
-            var contextMenu = includeContextMenu
-                ? new()
-                {
-                    new()
-                    {
-                        Id = 1,
-                        Key = "edit",
-                        Title = "Edit",
-                        Icon = "lni lni-file-pencil",
-                        ElementVariant = ElementVariant.Text,
-                        ThemeColorScheme = ThemeColorScheme.Primary,
-                        ElementSize = ElementSize.Small
-                    },
-                    new()
-                    {
-                        Id = 2,
-                        Key = "delete",
-                        Title = "Delete",
-                        Icon = "lni lni-trash-3",
-                        ElementVariant = ElementVariant.Text,
-                        ThemeColorScheme = ThemeColorScheme.Alert,
-                        ElementSize = ElementSize.Small
-                    },
-                    new()
-                    {
-                        Id = 3,
-                        Key = "details",
-                        Title = "Details",
-                        Icon = "lni lni-envelope-1",
-                        ElementVariant = ElementVariant.Text,
-                        ThemeColorScheme = ThemeColorScheme.Info,
-                        ElementSize = ElementSize.Small
-                    }
-                }
-                : new List<MaviTableRowContextMenuItem>();
-
-            collection.Add(new()
-            {
-                Id = i,
-                Guid = guid,
-                SampleEnum = GetRandomSampleEnum(i),
-                SampleBoolean = i % 2 == 0,
-                SampleInteger = i,
-                SampleString = $"Item {i}",
-                SampleDecimal = i + 0.5m,
-                SampleDouble = i + 0.5,
-                SampleDateTime = DateTime.Now.AddDays(-i),
-                ContextMenu = contextMenu
-            });
-        }
-
-        return TableDataCollectionFactory.FromDataSource(collection);
+        return SampleTableData.Create(count, includeContextMenu);
     }
 
-    private Task<IEnumerable<MaviTableContextMenuItem>> ConstructMainContextMenu()
-    {
-        IEnumerable<MaviTableContextMenuItem> menu = new List<MaviTableContextMenuItem>
-        {
-            new() { Id = "export", Title = "Export to CSV" },
-            new() { Id = "import", Title = "Import Data" },
-            new() { Id = "refresh", Title = "Refresh Table" },
-            new() { Id = "settings", Title = "Table Settings", Disabled = true }
-        };
-
-        return Task.FromResult(menu);
-    }
+    private static Task<IEnumerable<MaviTableContextMenuItem>> ConstructMainContextMenu() => Task.FromResult(SampleTableData.CreateMenu());
 
     private Task OnMainContextMenuClick(MaviTableContextMenuItem item)
     {
@@ -818,13 +656,6 @@
         Logger?.Information($"Row context menu click: {menuItem.Key} - {menuItem.Title}");
         StateHasChanged();
         return Task.CompletedTask;
-    }
-
-    private static SampleEnum GetRandomSampleEnum(int seed)
-    {
-        var random = new Random(seed);
-        var value = random.Next(0, 11);
-        return (SampleEnum)value;
     }
 
     private async Task SimulateDataLoad(MouseClickEventArgs args)

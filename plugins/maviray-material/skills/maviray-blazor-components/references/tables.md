@@ -46,7 +46,7 @@ Context-menu models below.
 | `FetchData` | `Func<Task<TableDataCollection>>?` | Async data source. Called on init and on `Refresh()`. Return a built `TableDataCollection` (see below). |
 | `ConstructContextMenu` | `Func<Task<IEnumerable<MaviTableContextMenuItem>>>?` | Builds the toolbar ("main") action menu (the meatballs button in the header). |
 | `Parameters` | `TableParameters?` | Behavior/labels/appearance config (below). Defaults to `new()`. |
-| `NoDataContent` | `RenderFragment?` | Custom empty-state content. |
+| `NoDataContent` | `RenderFragment?` | Custom empty-state content, also shown when the filters leave no row. |
 | `OnRowClick` | `EventCallback<TableClickData>` | Fires when a cell/row is clicked; payload has `.Row` and `.Column`. |
 | `OnMainContextMenuClick` | `EventCallback<MaviTableContextMenuItem>` | Fires when a toolbar menu action is chosen. |
 | `OnRowContextMenuClick` | `EventCallback<MaviTableRowContextMenuItem>` | Fires when a per-row action is chosen. |
@@ -66,7 +66,7 @@ Context-menu models below.
 |----------|---------|---------|
 | `EnableFilters` | `false` | Show a per-column filter row (debounced ~300ms, contains-match). Each filter is named by `FilterLabelFormat` for screen readers. |
 | `TableRowContextMenuDisplayStyle` | `DropDown` | `DropDown` (meatballs → menu button) or `Icons` (inline action icons). |
-| `PaginationHorizontalAlignment` | `Right` | `Left/Center/Right`. |
+| `PaginationHorizontalAlignment` | `Right` | `Left/Center/Right`: where the page size list and the paging buttons sit. With `Right`, `MaviCssGridTable` keeps the page size list at the left. |
 | `Striped` | `false` | Zebra rows: every second row is `--theme-default-one`. |
 | `Condensed` | `false` | Tighter rows (`px-2 py-1.5`) and small text. |
 | `MaxCellCharsToDisplay` | 0 | Truncate cell text with "…" (0 = no limit). |
