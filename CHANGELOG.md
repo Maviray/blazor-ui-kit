@@ -7,6 +7,9 @@ Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 ### Fixed
 
 - `MaviValidationMessage` puts its `Class` and `Style` on the message. It accepted both without using them.
+- `MaviCssGridTable` with `OnRowClick`: the cells line up with their column's title. They were always at the left. A
+  column that sets no alignment is centred, as it is without `OnRowClick`: to keep it at the left, set
+  `HorizontalPosition.Left` on it.
 
 ## 1.6.0 (2027-01-02)
 

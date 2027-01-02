@@ -98,7 +98,7 @@
                                 @if (OnRowClick.HasDelegate)
                                 {
                                     <button type="button"
-                                            class="w-full text-left cursor-pointer truncate"
+                                            class="w-full @GetTextAlignment(col) cursor-pointer truncate"
                                             @onclick="async () => { await RowClick(row, col); }">
                                         @TrimCellValue(cell)
                                     </button>
@@ -259,6 +259,14 @@
                 return "justify-start";
         }
     }
+
+    // The content of a cell that is a button, which is as wide as the cell.
+    private static string GetTextAlignment(MaviTableColumn column) => column.HorizontalTextAlignment switch
+    {
+        HorizontalPosition.Left => "text-left",
+        HorizontalPosition.Right => "text-right",
+        _ => "text-center"
+    };
 
     private string GetColumnHeaderCss(MaviTableColumn column) => $"{HEADER_TEXT_CLASS} flex items-center {GetColumnHeaderHorizontalAlignmentCss(column)}";
 

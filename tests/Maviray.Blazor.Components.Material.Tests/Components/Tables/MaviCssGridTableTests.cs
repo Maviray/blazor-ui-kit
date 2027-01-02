@@ -68,11 +68,28 @@ public class MaviCssGridTableTests : ComponentTestBase
             .Add(x => x.OnRowClick, data => clicked = data));
 
         var button = cut.Find("[role=cell] button[type=button]");
-        button.ClassList.Should().Contain(["w-full", "text-left"]);
+        button.ClassList.Should().Contain("w-full");
 
         button.Click();
 
         clicked.Should().NotBeNull();
+    }
+
+    // A column without an alignment is centred in this table.
+    [Theory]
+    [InlineData(0, "justify-center", "text-center")]
+    [InlineData(1, "justify-start", "text-left")]
+    [InlineData(2, "justify-end", "text-right")]
+    [InlineData(3, "justify-center", "text-center")]
+    public void RowClick_KeepsTheCellsInLineWithTheirTitle(int column, string title, string cell)
+    {
+        var cut = Render<MaviCssGridTable>(p => p
+            .Add(x => x.FetchData, () => Task.FromResult(TableDataCollectionFactory.FromDataSource([new AlignedItem()])))
+            .Add(x => x.OnRowClick, _ => { }));
+
+        cut.FindAll("[role=columnheader] > div")[column].ClassList.Should().Contain(title);
+        cut.FindAll("[role=cell] > button.truncate")[column].ClassList.Where(c => c.StartsWith("text-"))
+            .Should().Equal(cell);
     }
 
     [Fact]
@@ -529,6 +546,27 @@ public class MaviCssGridTableTests : ComponentTestBase
 
         [TableColumn(1)]
         public string Name { get; init; } = string.Empty;
+    }
+
+    private sealed class AlignedItem : ITableDataItem
+    {
+        public int Id { get; init; }
+        public string? Guid { get; init; }
+        public IEnumerable<MaviTableRowContextMenuItem> ContextMenu => [];
+
+        // ReSharper disable UnusedMember.Local - the table reads the columns by reflection
+        [TableColumn(1)]
+        public string NotSet { get; init; } = "a";
+
+        [TableColumn(2, HorizontalPosition.Left)]
+        public string Left { get; init; } = "b";
+
+        [TableColumn(3, HorizontalPosition.Right)]
+        public string Right { get; init; } = "c";
+
+        [TableColumn(4, HorizontalPosition.Center)]
+        public string Center { get; init; } = "d";
+        // ReSharper restore UnusedMember.Local
     }
 
     private sealed class ItemWithActions : ITableDataItem
