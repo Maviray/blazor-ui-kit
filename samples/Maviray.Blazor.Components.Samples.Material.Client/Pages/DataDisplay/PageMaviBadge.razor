@@ -34,7 +34,7 @@
     </SampleSection>
 
     <SampleSection Title="Colors"
-                   Description="`ThemeColorScheme` sets the color of the count pill. `Title` names the badge for screen readers.">
+                   Description="`ThemeColorScheme` sets the color of the count pill. `Title` is the tooltip, and names the badge for screen readers.">
         <SampleExample Code="@COLOR_CODE">
             <div class="flex flex-wrap gap-2">
                 <MaviBadge Icon="lni lni-home-2" Text="1" Title="Default" ElementSize="ElementSize.Large" ThemeColorScheme="ThemeColorScheme.Default"/>
@@ -173,7 +173,7 @@
         ["ThemeColorScheme"] = "The theme color of the count pill.",
         ["ElementSize"] = "The size of the icon: small, regular or large. A small badge also has a smaller count pill.",
         ["OnClick"] = "Turns the badge into a button and runs on each click.",
-        ["Title"] = "Text for screen readers only, read before the count. It isn't a tooltip."
+        ["Title"] = "The badge's tooltip. Screen readers read it before the count."
     };
 
     private static readonly string[] BADGE_TEXTS = ["1", "28", "311", "text 4"];
