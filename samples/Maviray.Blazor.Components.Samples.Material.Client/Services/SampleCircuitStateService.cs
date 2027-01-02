@@ -304,6 +304,12 @@ public class SampleCircuitStateService : CircuitStateService
                         Title = "InMemory Table",
                         Icon = "lni lni-colour-palette-3",
                         NavigateTo = "PageMaviInMemoryTable"
+                    },
+                    new()
+                    {
+                        Title = "CSS Grid Table",
+                        Icon = "lni lni-colour-palette-3",
+                        NavigateTo = "PageMaviCssGridTable"
                     }
                 ]
             }

@@ -3,6 +3,7 @@ using Maviray.Blazor.Components.Core.Components;
 using Maviray.Blazor.Components.Material.Components.DataDisplay;
 using Maviray.Blazor.Components.Material.Components.Inputs;
 using Maviray.Blazor.Components.Material.Components.Spinner;
+using Maviray.Blazor.Components.Material.Components.Tables;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace Maviray.Blazor.Components.Samples.Material.Tests.Components;
@@ -16,6 +17,7 @@ public class SharedParameterDescriptionsTests
     [InlineData(typeof(MaviMaterialInputBase<>))]
     [InlineData(typeof(MaviButtonBase))]
     [InlineData(typeof(MaviSpinnerBase))]
+    [InlineData(typeof(MaviInMemoryTableBase))]
     [InlineData(typeof(InputBase<>))]
     public void Shared_CoversEveryBaseParameter(Type baseType)
     {

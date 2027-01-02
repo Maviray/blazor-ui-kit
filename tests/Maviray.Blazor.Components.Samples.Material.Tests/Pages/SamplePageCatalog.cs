@@ -55,6 +55,7 @@ internal static class SamplePageCatalog
         new(typeof(PageMaviTabs), "Tabs", typeof(MaviTabNavBar), typeof(MaviTab), typeof(MaviTabContent)),
         new(typeof(PageWysiwygEditor), "WysiwygEditor", typeof(WysiwygEditor)),
         new(typeof(PageMaviInMemoryTable), "MaviInMemoryTable", typeof(MaviInMemoryTable), typeof(TableParameters)),
+        new(typeof(PageMaviCssGridTable), "MaviCssGridTable", typeof(MaviCssGridTable), typeof(TableParameters)),
         new(typeof(PageMaviButton), "Buttons", typeof(MaviButton), typeof(MaviButtonIcon)),
         new(typeof(PageMaviButtonGroup), "MaviButtonGroup", typeof(MaviButtonGroup), typeof(ButtonModel)),
         new(typeof(PageMaviLink), "MaviLink", typeof(MaviLink)),

@@ -22,6 +22,7 @@ The owner chose to standardize the structure as well as the style: thin pages, s
 - Changes to the library in `src/`. A library bug found on the way becomes an issue, not part of this work.
 - New pages for components that have none, such as `MaviDatePicker`, `MaviCssGridTable`, `TopNavBar` and
   `MaviErrorHandler`.
+  *2027-01-02: `MaviCssGridTable` got a page, because its only demo went with the home page's table.*
 - New demos beyond what a thin page needs to show its component's main options.
 - Syntax highlighting, copy buttons, search, a table of contents or a dark theme.
 - Changes to routes or to the side menu. Two of its group badges show wrong counts (Base says 9 and has 7 pages, Inputs

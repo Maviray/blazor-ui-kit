@@ -1,13 +1,15 @@
 ﻿using Maviray.Blazor.Components.Core.Components;
+using Maviray.Blazor.Components.Core.Models.Tables;
 using Maviray.Blazor.Components.Material.Components.Inputs;
 using Maviray.Blazor.Components.Material.Components.Spinner;
+using Maviray.Blazor.Components.Material.Components.Tables;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace Maviray.Blazor.Components.Samples.Material.Client.Components;
 
 /// <summary>
-///     The descriptions of the parameters that components inherit, keyed by the class that declares them. A page
-///     replaces one where its component behaves differently.
+///     The descriptions of the parameters that components inherit, and of the settings that both tables take, keyed by
+///     the class that declares them. A page replaces one where its component behaves differently.
 /// </summary>
 public static class SharedParameterDescriptions
 {
@@ -80,6 +82,60 @@ public static class SharedParameterDescriptions
         [(typeof(MaviSpinnerBase), "AriaLabel")] = "The accessible name of the spinner.",
         [(typeof(MaviSpinnerBase), "AdditionalAttributes")] =
             "Any other HTML attributes, such as `data-testid`, which the spinner adds to its root element.",
+
+        [(typeof(MaviInMemoryTableBase), "FetchData")] =
+            "Returns the data. The table calls it when it's created and on `Refresh`.",
+        [(typeof(MaviInMemoryTableBase), "ConstructContextMenu")] =
+            "Returns the items of the table's menu, after `FetchData`. The menu button shows only when there is " +
+            "an item.",
+        [(typeof(MaviInMemoryTableBase), "Parameters")] =
+            "The table's settings and texts. Without it, the defaults of `TableParameters` apply.",
+        [(typeof(MaviInMemoryTableBase), "OnMainContextMenuClick")] = "Runs with the item chosen in the table's menu.",
+        [(typeof(MaviInMemoryTableBase), "OnRowClick")] =
+            "Runs with the row and column of a clicked cell, and makes each cell a button. `Row.DataItemId` is " +
+            "your item's `Id`; `Row.Id` only numbers the rows.",
+        [(typeof(MaviInMemoryTableBase), "OnRowContextMenuClick")] =
+            "Runs with the action chosen on a row. From `FromDataSource` it is the row's copy of an action of " +
+            "your item's `ContextMenu`, whose `RowId` and `RowGuid` name the item.",
+        [(typeof(MaviInMemoryTableBase), "NoDataContent")] =
+            "Content shown while there are no rows, also after filtering, instead of `NoDataAvailableTitle`.",
+
+        [(typeof(TableParameters), "ContentMenuTitle")] =
+            "The accessible name and tooltip of the table's menu button, and of each row's in the `DropDown` " +
+            "style.",
+        [(typeof(TableParameters), "NoDataAvailableTitle")] =
+            "Shown while there are no rows, unless you set `NoDataContent`.",
+        [(typeof(TableParameters), "RowsPerPageText")] = "The label of the page size list.",
+        [(typeof(TableParameters), "SelectNumberOfRowsToDisplayText")] = "The tooltip of the page size list.",
+        [(typeof(TableParameters), "GoToFirstPageText")] =
+            "The accessible name of the first page button. The paging buttons show while there are rows.",
+        [(typeof(TableParameters), "GoToPreviousPageText")] = "The accessible name of the previous page button.",
+        [(typeof(TableParameters), "GoToNextPageText")] = "The accessible name of the next page button.",
+        [(typeof(TableParameters), "GoToLastPageText")] = "The accessible name of the last page button.",
+        [(typeof(TableParameters), "FilterPlaceholderText")] =
+            "With `EnableFilters`, the placeholder of the filter boxes.",
+        [(typeof(TableParameters), "RowCountFormat")] =
+            "The row count beside the paging buttons: `{0}` is the first row shown, `{1}` the last and `{2}` the " +
+            "number of rows.",
+        [(typeof(TableParameters), "FilterLabelFormat")] =
+            "With `EnableFilters`, the accessible name of a filter box: `{0}` is the column's title.",
+        [(typeof(TableParameters), "PaginationLabel")] = "The accessible name of the group of paging buttons.",
+        [(typeof(TableParameters), "LoadingLabel")] = "The accessible name of the spinner shown while the data loads.",
+        [(typeof(TableParameters), "TableRowContextMenuDisplayStyle")] =
+            "How a row shows its actions: `DropDown`, a menu, or `Icons`, one button per action. The menu uses " +
+            "only an action's `Title` and `Disabled`.",
+        [(typeof(TableParameters), "EnableFilters")] =
+            "Adds a filter box under each column title. A filter applies shortly after you stop typing.",
+        [(typeof(TableParameters), "PaginationHorizontalAlignment")] =
+            "Where the paging controls sit: `Left`, `Center` or `Right`.",
+        [(typeof(TableParameters), "BackdropOpacity")] =
+            "The veil over the table while it loads: `None`, `Lighten` or `Darken`.",
+        [(typeof(TableParameters), "ZIndex")] = "The stacking order of that veil.",
+        [(typeof(TableParameters), "Striped")] = "Shades every second row.",
+        [(typeof(TableParameters), "Condensed")] = "Tightens the cells and uses smaller text.",
+        [(typeof(TableParameters), "MaxCellCharsToDisplay")] =
+            "Above 0, a longer value is cut to this many characters and ends in `...`. The tooltip has the full " +
+            "value.",
 
         [(typeof(InputBase<>), "@bind-Value")] = "The input's value, bound both ways.",
         [(typeof(InputBase<>), "AdditionalAttributes")] =
