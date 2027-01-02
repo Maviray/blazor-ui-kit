@@ -35,7 +35,8 @@ disabled at the ends and named by the four page texts of `TableParameters`
 `MaviTablePagination` takes them as `FirstPageText`, `PreviousPageText`,
 `NextPageText` and `LastPageText`; a null or blank text falls back to "First
 page", "Previous page", "Next page" or "Last page". Its `Label` names the
-`<nav>`, "Pagination" without one. The menus are covered under
+`<nav>`, "Pagination" without one, and `Id`, `Class` and `Style` go on it. The
+menus are covered under
 Context-menu models below.
 
 ## Parameters (both components)

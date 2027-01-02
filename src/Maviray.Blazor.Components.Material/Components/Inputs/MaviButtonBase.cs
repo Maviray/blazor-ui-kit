@@ -9,8 +9,7 @@ namespace Maviray.Blazor.Components.Material.Components.Inputs;
 
 public class MaviButtonBase : MaviAttributesComponent
 {
-    [Parameter]
-    public override string? Id { get; set; } = $"button_{Guid.NewGuid()}";
+    protected override string IdPrefix => "button_";
 
     [Parameter]
     public ButtonRole ButtonRole { get; set; }

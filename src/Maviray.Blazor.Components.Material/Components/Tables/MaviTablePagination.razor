@@ -1,4 +1,6 @@
-﻿<nav aria-label="@NavigationName" class="flex items-center gap-1">
+﻿@inherits MaviComponentBase
+
+<nav id="@Id" aria-label="@NavigationName" class="@CssManager.Combine("flex items-center gap-1", Class)" style="@Style">
     <button type="button"
             aria-label="@FirstPageName"
             class="@BUTTON_CSS"

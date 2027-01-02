@@ -372,6 +372,7 @@ The calendar popup used by the date inputs; usable on its own.
 | `Min` / `Max` | `DateTime?` | Selectable range (year list spans ±100y otherwise). |
 | `Culture` | `CultureInfo?` | Month/day names, first day of week. Defaults to `CultureInfo.CurrentUICulture` (the UI language). |
 | `IsOpen` / `@bind-IsOpen` | `bool` | Open state. `IsOpenChanged(false)` fires when it closes itself (day chosen, Escape, OK): move focus back to the opener then. |
+| `Class`, `Style`, `Id` | | As base, on the wrapper, which stays in the page while the calendar is closed. |
 
 A date picker dialog (WAI-ARIA APG): `role="dialog"`, `aria-modal="true"`, a polite live
 heading with the month shown, "Previous month"/"Next month" buttons, labelled month/year
@@ -418,4 +419,5 @@ A standalone, imperatively-driven alert-colored message line (independent of the
 `EditContext`), for ad-hoc field errors.
 
 **Methods (via `@ref`):** `void Show(string message)`, `void Hide()`.
-Renders nothing until `Show` is called.
+Renders nothing until `Show` is called. `Id` is on the message, so a control's
+`aria-describedby` can name it.

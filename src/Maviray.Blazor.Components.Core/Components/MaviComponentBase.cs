@@ -17,8 +17,23 @@ public abstract class MaviComponentBase : ComponentBase
 
     protected ILogger? Logger => field ??= LoggerFactory?.CreateLogger(GetType());
 
+    /// <summary>
+    ///     The id of the component's element. While it's null or blank, the component uses an id of its own, which it
+    ///     generates once.
+    /// </summary>
     [Parameter]
-    public virtual string? Id { get; set; } = Guid.NewGuid().ToString();
+    public virtual string? Id
+    {
+        get => string.IsNullOrWhiteSpace(field) ? GeneratedId : field;
+        set;
+    }
+
+    private string GeneratedId => field ??= $"{IdPrefix}{Guid.NewGuid()}";
+
+    /// <summary>
+    ///     What the generated <see cref="Id" /> starts with.
+    /// </summary>
+    protected virtual string IdPrefix => string.Empty;
 
     [Parameter]
     public string? Class { get; set; }

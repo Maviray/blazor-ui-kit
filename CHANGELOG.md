@@ -4,8 +4,16 @@ Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
 ## Unreleased
 
+### Added
+
+- `MaviDatePicker` and `MaviTablePagination` take `Id`, `Class` and `Style`. They had no id at all.
+
 ### Fixed
 
+- A null or blank `Id` counts as not set, so the component keeps its generated id. It used to end up with no id or an
+  empty one, and the parts of a menu, drawer or date field got ids such as `-button`, the same for each one on the page.
+  The buttons of a `MaviRadioGroup` with an empty `Id` weren't one group for the browser.
+- `MaviValidationMessage` puts its `Id` on the message. It accepted one without using it.
 - `MaviBadge` shows its `Title` as a tooltip again. Since 1.0.0 only screen readers got it, so nothing told a mouse user
   what the icon stands for.
 
