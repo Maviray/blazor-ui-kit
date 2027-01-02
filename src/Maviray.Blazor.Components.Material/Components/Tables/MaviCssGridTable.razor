@@ -320,7 +320,15 @@
     // No truncate: a cell that hides its overflow would cut off the open menu.
     private string GetContextMenuCellCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} text-right border-b {BORDER_COLOR_CLASS}";
 
-    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex flex-wrap items-center justify-between gap-2 w-full";
+    private string GetFooterRowCss() => $"{HEADER_BACKGROUND_CLASS} {GetCellSpacing()} flex flex-wrap items-center {GetPaginationAlignment()} w-full";
+
+    // At the right, the default, the paging buttons have the end of the footer and the page size list its start.
+    private string GetPaginationAlignment() => EffectiveParameters.PaginationHorizontalAlignment switch
+    {
+        ElementHorizontalAlignment.Left => "justify-start gap-4",
+        ElementHorizontalAlignment.Center => "justify-center gap-4",
+        _ => "justify-between gap-2"
+    };
 
     protected override async Task RefreshTable()
     {

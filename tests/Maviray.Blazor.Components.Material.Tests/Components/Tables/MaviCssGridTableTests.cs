@@ -92,6 +92,17 @@ public class MaviCssGridTableTests : ComponentTestBase
             .Should().Equal(cell);
     }
 
+    [Theory]
+    [InlineData(ElementHorizontalAlignment.Left, "justify-start")]
+    [InlineData(ElementHorizontalAlignment.Center, "justify-center")]
+    [InlineData(ElementHorizontalAlignment.Right, "justify-between")]
+    public void PaginationHorizontalAlignment_PlacesTheControls(ElementHorizontalAlignment alignment, string expected)
+    {
+        var cut = RenderGridWith(p => p.Add(x => x.Parameters, new() { PaginationHorizontalAlignment = alignment }));
+
+        cut.Find("[id^=pagination-] > div").ClassList.Where(c => c.StartsWith("justify-")).Should().Equal(expected);
+    }
+
     [Fact]
     public void GridTable_HasTableRoles()
     {

@@ -66,7 +66,7 @@ Context-menu models below.
 |----------|---------|---------|
 | `EnableFilters` | `false` | Show a per-column filter row (debounced ~300ms, contains-match). Each filter is named by `FilterLabelFormat` for screen readers. |
 | `TableRowContextMenuDisplayStyle` | `DropDown` | `DropDown` (meatballs → menu button) or `Icons` (inline action icons). |
-| `PaginationHorizontalAlignment` | `Right` | `Left/Center/Right`. |
+| `PaginationHorizontalAlignment` | `Right` | `Left/Center/Right`: where the page size list and the paging buttons sit. With `Right`, `MaviCssGridTable` keeps the page size list at the left. |
 | `Striped` | `false` | Zebra rows: every second row is `--theme-default-one`. |
 | `Condensed` | `false` | Tighter rows (`px-2 py-1.5`) and small text. |
 | `MaxCellCharsToDisplay` | 0 | Truncate cell text with "…" (0 = no limit). |
