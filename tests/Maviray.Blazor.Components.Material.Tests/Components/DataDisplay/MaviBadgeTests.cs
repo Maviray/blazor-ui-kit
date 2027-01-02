@@ -41,6 +41,34 @@ public class MaviBadgeTests : ComponentTestBase
         cut.FindAll("[aria-hidden=true]").Should().OnlyContain(e => !e.TextContent.Contains('3'));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Badge_ShowsItsTitleAsTooltip(bool clickable)
+    {
+        var cut = Render<MaviBadge>(p =>
+        {
+            p.Add(x => x.Icon, "lni lni-bell").Add(x => x.Title, "Notifications").Add(x => x.Text, "3");
+
+            if (clickable)
+            {
+                p.Add(x => x.OnClick, () => { });
+            }
+        });
+
+        var root = cut.Find("*");
+        root.TagName.Should().Be(clickable ? "BUTTON" : "SPAN");
+        root.GetAttribute("title").Should().Be("Notifications");
+    }
+
+    [Fact]
+    public void Badge_WithoutTitle_HasNoTooltip()
+    {
+        var cut = Render<MaviBadge>(p => p.Add(x => x.Text, "3"));
+
+        cut.Find("*").HasAttribute("title").Should().BeFalse();
+    }
+
     [Fact]
     public void BadgeCount_IsTwelvePixelPill()
     {

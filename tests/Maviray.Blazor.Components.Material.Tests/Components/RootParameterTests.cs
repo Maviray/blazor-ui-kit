@@ -32,21 +32,23 @@ public class RootParameterTests : ComponentTestBase
     [
         typeof(MaviCard), typeof(MaviPanel), typeof(MaviChip), typeof(MaviRadioGroup<string>), typeof(MaviRadioGroupItem<string>),
         typeof(MaviToastr), typeof(MaviMenuVertical), typeof(MaviAccordion), typeof(MaviAccordionItem), typeof(MaviTab),
-        typeof(MaviSlider), typeof(MaviCssGridTable)
+        typeof(MaviSlider), typeof(MaviCssGridTable), typeof(MaviDatePicker), typeof(MaviTablePagination)
     ];
 
     // A radio button and a slider keep the id on their input, which their label points at.
     public static TheoryData<Type> RootsWithTheirOwnId =>
     [
         typeof(MaviCard), typeof(MaviPanel), typeof(MaviChip), typeof(MaviRadioGroup<string>), typeof(MaviToastr),
-        typeof(MaviMenuVertical), typeof(MaviAccordion), typeof(MaviAccordionItem), typeof(MaviTab), typeof(MaviCssGridTable)
+        typeof(MaviMenuVertical), typeof(MaviAccordion), typeof(MaviAccordionItem), typeof(MaviTab), typeof(MaviCssGridTable),
+        typeof(MaviDatePicker), typeof(MaviTablePagination)
     ];
 
     public static TheoryData<Type> Containers =>
     [
         typeof(MaviRadioGroup<string>), typeof(MaviToastr), typeof(MaviMenuVertical), typeof(MaviAccordion),
         typeof(MaviBackdrop), typeof(MaviDialog), typeof(MaviDrawer), typeof(MaviButtonGroup), typeof(MaviInMemoryTable),
-        typeof(MaviCssGridTable), typeof(MaviTabContent), typeof(MaviTabNavBar), typeof(TopNavBar)
+        typeof(MaviCssGridTable), typeof(MaviTabContent), typeof(MaviTabNavBar), typeof(TopNavBar), typeof(MaviDatePicker),
+        typeof(MaviTablePagination)
     ];
 
     // The slider's Class stays on its range input, the element that takes the pointer.

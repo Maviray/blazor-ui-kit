@@ -24,10 +24,17 @@ public abstract class MaviInputBase<TValue> : InputBase<TValue>
     protected ILogger? Logger => field ??= LoggerFactory?.CreateLogger(GetType());
 
     /// <summary>
-    ///     Unique identifier for the input component
+    ///     The id of the input's control. While it's null or blank, the input uses an id of its own, which it generates
+    ///     once.
     /// </summary>
     [Parameter]
-    public virtual string? Id { get; set; } = $"input_{Guid.NewGuid()}";
+    public virtual string? Id
+    {
+        get => string.IsNullOrWhiteSpace(field) ? GeneratedId : field;
+        set;
+    }
+
+    private string GeneratedId => field ??= $"input_{Guid.NewGuid()}";
 
     /// <summary>
     ///     Width CSS class (e.g., "w-96", "w-full")

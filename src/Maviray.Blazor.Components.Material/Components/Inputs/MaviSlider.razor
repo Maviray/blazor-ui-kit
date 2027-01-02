@@ -41,8 +41,7 @@
 
 @code {
 
-    [Parameter]
-    public override string? Id { get; set; } = $"slider_{Guid.NewGuid()}";
+    protected override string IdPrefix => "slider_";
 
     [Parameter]
     public double Min { get; set; }

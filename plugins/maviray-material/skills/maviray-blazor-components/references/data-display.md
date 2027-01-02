@@ -16,7 +16,7 @@ followed by the count, which is visible text.
 | `ThemeColorScheme` | `ThemeColorScheme` | `Default` | The pill's fill and on colors. |
 | `ElementSize` | `ElementSize` | `Regular` | Icon size; `Small` also draws a smaller pill. |
 | `OnClick` | `EventCallback<MouseClickEventArgs>` | — | Click handler; makes the badge a button. |
-| `Title` | `string?` | — | Accessible name (visually hidden). Set it whenever the icon alone carries meaning. |
+| `Title` | `string?` | — | Tooltip, and the accessible name (visually hidden). Set it whenever the icon alone carries meaning. |
 | `Class`, `Style`, `Id` | | | As base. |
 
 ```razor

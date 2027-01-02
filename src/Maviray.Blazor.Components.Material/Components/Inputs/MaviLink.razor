@@ -37,8 +37,17 @@
 
 @code {
 
+    /// <summary>
+    ///     The id of the link. While it's null or blank, the link uses an id of its own, which it generates once.
+    /// </summary>
     [Parameter]
-    public string? Id { get; set; } = $"link_{Guid.NewGuid()}";
+    public string? Id
+    {
+        get => string.IsNullOrWhiteSpace(field) ? GeneratedId : field;
+        set;
+    }
+
+    private string GeneratedId => field ??= $"link_{Guid.NewGuid()}";
 
     [Parameter]
     public RenderFragment? LeftIcon { get; set; }
