@@ -2,6 +2,12 @@
 
 Changes to the Maviray.Blazor.Components packages (Core, Material, Tailwind).
 
+## Unreleased
+
+### Fixed
+
+- `MaviValidationMessage` puts its `Class` and `Style` on the message. It accepted both without using them.
+
 ## 1.6.0 (2027-01-02)
 
 A component keeps its generated id when an app passes an empty one, `MaviDatePicker` and `MaviTablePagination` get an

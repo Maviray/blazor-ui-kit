@@ -419,5 +419,5 @@ A standalone, imperatively-driven alert-colored message line (independent of the
 `EditContext`), for ad-hoc field errors.
 
 **Methods (via `@ref`):** `void Show(string message)`, `void Hide()`.
-Renders nothing until `Show` is called. `Id` is on the message, so a control's
-`aria-describedby` can name it.
+Renders nothing until `Show` is called. `Id`, `Class` and `Style` are on the
+message, so a control's `aria-describedby` can name it by its `Id`.
